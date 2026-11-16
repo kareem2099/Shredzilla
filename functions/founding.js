@@ -1,23 +1,21 @@
 /**
- * Founding members: the first FOUNDING_LIMIT accounts, numbered #1, #2… in the order they were
- * created. Kept free of Firebase so it can be unit tested.
+ * Founding members: the first FOUNDING_LIMIT accounts to finish onboarding, numbered #1, #2… in
+ * that order. Kept free of Firebase so it can be unit tested.
  */
 const FOUNDING_LIMIT = 100;
 
+/** Onboarding's last step saves this field; until then the account isn't really in the app. */
+const ONBOARDING_DONE_FIELD = "weeklyGoalFrequency";
+
 /**
- * Numbers for accounts that don't have one yet, in creation order, after the highest number in use.
- * @param {{uid: string, created: number}[]} users every account, any order
- * @param {Map<string, number>} assigned uid -> number already given
+ * True for the profile write that finished onboarding: the last step's answer appears for the
+ * first time. Changing the weekly goal later in Settings doesn't count again.
+ * @param {object|undefined} before profile data before the write (undefined when it didn't exist)
+ * @param {object|undefined} after profile data after the write (undefined when it was deleted)
  */
-function planFounders(users, assigned, limit = FOUNDING_LIMIT) {
-  let next = Math.max(0, ...assigned.values()) + 1;
-  const plan = [];
-  for (const user of [...users].sort((a, b) => a.created - b.created || a.uid.localeCompare(b.uid))) {
-    if (next > limit) break;
-    if (assigned.has(user.uid)) continue;
-    plan.push({ uid: user.uid, number: next++ });
-  }
-  return plan;
+function finishedOnboarding(before, after) {
+  const done = (data) => data != null && data[ONBOARDING_DONE_FIELD] != null;
+  return done(after) && !done(before);
 }
 
-module.exports = { planFounders, FOUNDING_LIMIT };
+module.exports = { finishedOnboarding, FOUNDING_LIMIT, ONBOARDING_DONE_FIELD };

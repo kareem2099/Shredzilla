@@ -43,10 +43,14 @@ fun AppNavigationHost(
     var isLoading by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
 
-    // Email and Google sign-in finish the same way: find where the user belongs, then go there.
-    // The spinner stays up until routing is done, and a session we can't load is signed out again
-    // so the user isn't left signed in on the login screen.
-    fun signIn(silentFailure: (Throwable) -> Boolean = { false }, attempt: suspend () -> Result<FirebaseUser>) {
+    // Email and Google sign-in finish the same way: read the profile to find where the user
+    // belongs, go there, then run afterRouting (Google saves its profile fields only after that
+    // read). The spinner stays up until routing is done.
+    fun signIn(
+        silentFailure: (Throwable) -> Boolean = { false },
+        afterRouting: (FirebaseUser) -> Unit = {},
+        attempt: suspend () -> Result<FirebaseUser>,
+    ) {
         if (isLoading) return // double-tap guard
         isLoading = true
         mainViewModel.viewModelScope.launch {
@@ -58,6 +62,7 @@ fun AppNavigationHost(
                     val dest = mainViewModel.resolveStartDestination(user.uid).getOrElse {
                         if (isNew) AppRoutes.ONBOARDING else AppRoutes.FITNESS_MAIN
                     }
+                    afterRouting(user)
                     navController.navigate(dest) {
                         popUpTo(AppRoutes.AUTH) { inclusive = true }
                         launchSingleTop = true
@@ -101,7 +106,10 @@ fun AppNavigationHost(
                                 signIn { firebaseEmailAuthManager.signInUser(email, password) }
                             },
                             // Cancelling the Google sheet isn't an error worth a toast
-                            onGoogleSignInClick = { signIn(silentFailure = { it.message?.contains("cancelled", true) == true }) { firebaseGoogleAuthManager.signInWithGoogle() } },
+                            onGoogleSignInClick = { signIn(
+                                silentFailure = { it.message?.contains("cancelled", true) == true },
+                                afterRouting = firebaseGoogleAuthManager::saveProfile,
+                            ) { firebaseGoogleAuthManager.signInWithGoogle() } },
                             onNavigateToRegister = { navController.navigate(AppRoutes.REGISTER) },
                             onNavigateToForgotPassword = { navController.navigate(AppRoutes.FORGOT_PASSWORD) },
                             isLoading = isLoading

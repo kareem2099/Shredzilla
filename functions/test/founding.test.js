@@ -1,28 +1,24 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { planFounders } = require("../founding");
+const { finishedOnboarding } = require("../founding");
 
-const users = [
-  { uid: "c", created: 300 },
-  { uid: "a", created: 100 },
-  { uid: "b", created: 200 },
-];
+const done = { gender: "Male", weeklyGoalFrequency: "3 times per week" };
 
-test("numbers follow sign-up order", () => {
-  assert.deepEqual(planFounders(users, new Map()), [
-    { uid: "a", number: 1 }, { uid: "b", number: 2 }, { uid: "c", number: 3 },
-  ]);
+test("the write that saves the last onboarding step counts", () => {
+  assert.equal(finishedOnboarding({ gender: "Male" }, done), true);
+  assert.equal(finishedOnboarding(undefined, done), true);
 });
 
-test("existing numbers are kept and the rest continue after them", () => {
-  assert.deepEqual(planFounders(users, new Map([["a", 1]])), [
-    { uid: "b", number: 2 }, { uid: "c", number: 3 },
-  ]);
+test("earlier steps and sign-in writes don't count", () => {
+  assert.equal(finishedOnboarding(undefined, { uid: "a", email: "a@x" }), false);
+  assert.equal(finishedOnboarding({ uid: "a" }, { uid: "a", gender: "Female", age: 30 }), false);
 });
 
-test("stops at the limit", () => {
-  assert.deepEqual(planFounders(users, new Map(), 2), [
-    { uid: "a", number: 1 }, { uid: "b", number: 2 },
-  ]);
-  assert.deepEqual(planFounders(users, new Map([["a", 1], ["b", 2]]), 2), []);
+test("later profile writes and goal changes don't count again", () => {
+  assert.equal(finishedOnboarding(done, { ...done, stats: { sets: 1 } }), false);
+  assert.equal(finishedOnboarding(done, { ...done, weeklyGoalFrequency: "Every day" }), false);
+});
+
+test("a deleted profile doesn't count", () => {
+  assert.equal(finishedOnboarding(done, undefined), false);
 });

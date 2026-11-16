@@ -24,7 +24,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 /** What the UI should react to after talking to Google Play. */
 sealed interface BillingEvent {
     data object ProUnlocked : BillingEvent
-    data class TipReceived(val tip: SupportTip) : BillingEvent
+    /** The purchase token goes to the server, which confirms the tip with Google Play before counting it. */
+    data class TipReceived(val tip: SupportTip, val purchaseToken: String) : BillingEvent
     /** Paid with a slow method (cash, bank transfer); Play finishes it later and the app picks it up then. */
     data object Pending : BillingEvent
     data class Failed(val message: String) : BillingEvent
@@ -151,7 +152,7 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
                 }
                 purchase.products.mapNotNull(SupportTip::forProduct).forEach { tip ->
                     client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()) { result, _ ->
-                        if (result.responseCode == BillingClient.BillingResponseCode.OK) eventChannel.trySend(BillingEvent.TipReceived(tip))
+                        if (result.responseCode == BillingClient.BillingResponseCode.OK) eventChannel.trySend(BillingEvent.TipReceived(tip, purchase.purchaseToken))
                     }
                 }
             }

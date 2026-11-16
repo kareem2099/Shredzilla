@@ -90,18 +90,8 @@ class FirebaseGoogleAuth(private val activity: Activity) {
                 }
             }
 
-            // Save / merge the profile: written to the device first and synced on its own. Waiting
-            // for the server here hung on weak connections and then signed the user out again.
-            val userMap = hashMapOf<String, Any?>().apply {
-                put("uid", firebaseUser.uid)
-                put("email", firebaseUser.email)
-                if (!firebaseUser.displayName.isNullOrEmpty()) {
-                    put("name", firebaseUser.displayName)
-                }
-            }
-            db.collection("users").document(firebaseUser.uid)
-                .set(userMap, SetOptions.merge())
-                .addOnFailureListener { e -> Log.e("GoogleAuth", "Profile write failed", e) }
+            // The profile is saved by saveProfile() once the caller has read it to decide where to
+            // go: a write still pending on this device would hide the server's copy from that read.
             Result.success(firebaseUser)
 
         } catch (e: GetCredentialCancellationException) {
@@ -117,6 +107,26 @@ class FirebaseGoogleAuth(private val activity: Activity) {
                 Result.failure(Exception("Google Sign-In failed. Please try again."))
             }
         }
+    }
+
+    /**
+     * Saves the Google account's uid, email and name on the profile (merged, so nothing else
+     * changes). Call it only after the profile was read for routing: right after a reinstall or
+     * cleared storage, reading while this write is pending returns just these three fields, and
+     * a returning user would be sent through onboarding again. Written to the device first and
+     * synced on its own; waiting for the server here hung on weak connections.
+     */
+    fun saveProfile(firebaseUser: FirebaseUser) {
+        val userMap = hashMapOf<String, Any?>().apply {
+            put("uid", firebaseUser.uid)
+            put("email", firebaseUser.email)
+            if (!firebaseUser.displayName.isNullOrEmpty()) {
+                put("name", firebaseUser.displayName)
+            }
+        }
+        db.collection("users").document(firebaseUser.uid)
+            .set(userMap, SetOptions.merge())
+            .addOnFailureListener { e -> Log.e("GoogleAuth", "Profile write failed", e) }
     }
 
     suspend fun signOut() {

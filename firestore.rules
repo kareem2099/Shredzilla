@@ -5,10 +5,12 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // Pro time from ads is written only by the admobReward Cloud Function after AdMob
-    // confirms the ad was watched; the app can read these fields but never set them.
+    // Written only by Cloud Functions; the app can read these fields but never set them.
+    // Pro time from ads: admobReward, after AdMob confirms the ad was watched.
+    // Supporter tips: recordTip, after Google Play confirms the purchase (from 1.7.2; older
+    // versions counted tips themselves, so deploy this once most people have updated).
     function serverOwned() {
-      return ['proUntil', 'proAdTimes', 'proAdTxns'];
+      return ['proUntil', 'proAdTimes', 'proAdTxns', 'supporterTips'];
     }
 
     // A user's own profile document
@@ -31,5 +33,8 @@ service cloud.firestore {
     match /founders/{uid} {
       allow read: if isOwner(uid);
     }
+
+    // tipPurchases/{sha256(token)}: which Google Play tip purchases recordTip already counted.
+    // Server only; no rule here, so the app can't read or write it.
   }
 }

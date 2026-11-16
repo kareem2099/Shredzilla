@@ -317,8 +317,7 @@ class MainViewModel(
             try {
                 val user = FirebaseAuth.getInstance().currentUser
                 if (user != null) {
-                    // Firebase refuses to delete an account without a recent sign-in. Check that up front,
-                    // otherwise the data would be wiped while the account itself survives.
+                    // Firebase refuses to delete an account without a recent sign-in; say so up front.
                     val lastSignIn = user.metadata?.lastSignInTimestamp ?: 0L
                     if (System.currentTimeMillis() - lastSignIn > RECENT_LOGIN_WINDOW_MS) {
                         throw FirebaseAuthRecentLoginRequiredException(
@@ -327,9 +326,11 @@ class MainViewModel(
                         )
                     }
 
-                    userDataManager.userProfileImageLocalPath?.let(ImageStorageUtils::deleteImageFromInternalStorage)
-                    userDataManager.deleteAllUserData(user.uid, accountCreatedMillis = user.metadata?.creationTimestamp ?: lastSignIn)
+                    // The account goes first; the deleteAccountData Cloud Function then removes everything
+                    // it stored on the server. Deleting data here first could wipe it while the account
+                    // itself survived (for example when Firebase still asks for a recent sign-in).
                     user.delete().await()
+                    userDataManager.userProfileImageLocalPath?.let(ImageStorageUtils::deleteImageFromInternalStorage)
 
                     onSuccess()
                 } else {

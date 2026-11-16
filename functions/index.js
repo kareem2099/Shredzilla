@@ -1,11 +1,14 @@
-const { onRequest } = require("firebase-functions/v2/https");
+const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const { initializeApp } = require("firebase-admin/app");
-const { getFirestore, Timestamp } = require("firebase-admin/firestore");
+const { getFirestore, Timestamp, FieldValue } = require("firebase-admin/firestore");
 const functionsV1 = require("firebase-functions/v1");
-const { getAuth } = require("firebase-admin/auth");
 const { verifyCallback } = require("./ssv");
-const { planFounders, FOUNDING_LIMIT } = require("./founding");
+const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { finishedOnboarding, FOUNDING_LIMIT } = require("./founding");
+const { createHash } = require("crypto");
+const { GoogleAuth } = require("google-auth-library");
+const { PACKAGE_NAME, validTipRequest, tipCounts } = require("./tips");
 const { grantAdHour } = require("./adHours");
 
 initializeApp();
@@ -78,66 +81,94 @@ exports.admobReward = onRequest({ region: "us-central1", invoker: "public", maxI
 
 // --- Founding members ---------------------------------------------------------------------------
 // The number lives in founders/{uid}, not in the profile: every app version writes the profile
-// (1.6.0 sign-up even replaces it whole), and no app version writes here.
+// (1.6.0 sign-up even replaces it whole), and no app version writes here. Accounts from before
+// this rule were numbered once by sign-up order (meta/founding.backfilled); #1 to #16 keep theirs.
 
 const foundingMeta = () => db.collection("meta").doc("founding");
 const founderRef = (uid) => db.collection("founders").doc(uid);
 
 /**
- * Numbers the first accounts once, in sign-up order, so members who joined before this function
- * existed get theirs too. Safe to run again: it only fills numbers that are missing, up to the limit.
+ * Gives the next founding number when an account finishes onboarding, while fewer than
+ * FOUNDING_LIMIT have been given. Creating accounts alone (for example with a script calling the
+ * Auth API) earns nothing; with App Check enforced on Firestore, only the real app can finish
+ * onboarding.
  */
-async function backfillFounders() {
-  const meta = await foundingMeta().get();
-  if (meta.exists && meta.data().backfilled) return { backfilled: false, count: meta.data().count };
-
-  const users = [];
-  let pageToken;
-  do {
-    const page = await getAuth().listUsers(1000, pageToken);
-    page.users.forEach((u) => users.push({ uid: u.uid, created: Date.parse(u.metadata.creationTime) }));
-    pageToken = page.pageToken;
-  } while (pageToken);
-
-  return db.runTransaction(async (tx) => {
-    const fresh = await tx.get(foundingMeta());
-    if (fresh.exists && fresh.data().backfilled) return { backfilled: false, count: fresh.data().count };
-    const docs = users.length ? await tx.getAll(...users.map((u) => founderRef(u.uid))) : [];
-    const assigned = new Map();
-    docs.forEach((d) => { if (d.exists) assigned.set(d.id, d.data().number); });
-    const plan = planFounders(users, assigned);
-    plan.forEach(({ uid, number }) => tx.set(founderRef(uid), { number, at: Timestamp.now() }));
-    const count = Math.max(0, ...assigned.values(), ...plan.map((p) => p.number));
-    tx.set(foundingMeta(), { count, limit: FOUNDING_LIMIT, backfilled: true }, { merge: true });
-    return { backfilled: true, count, assigned: plan.length };
-  });
-}
-
-/** Gives a new account the next founding number while fewer than FOUNDING_LIMIT have been given. */
-exports.assignFoundingNumber = functionsV1.region("us-central1").auth.user().onCreate(async (user) => {
-  await backfillFounders(); // first run numbers everyone who signed up before; it may include this user
+exports.numberFounder = onDocumentWritten({ document: "users/{uid}", region: "us-central1" }, async (event) => {
+  if (!finishedOnboarding(event.data?.before?.data(), event.data?.after?.data())) return;
+  const uid = event.params.uid;
   const result = await db.runTransaction(async (tx) => {
     const meta = await tx.get(foundingMeta());
-    const existing = await tx.get(founderRef(user.uid));
+    const existing = await tx.get(founderRef(uid));
     if (existing.exists) return "already";
     const count = meta.exists ? meta.data().count || 0 : 0;
     if (count >= FOUNDING_LIMIT) return "full";
-    tx.set(founderRef(user.uid), { number: count + 1, at: Timestamp.now() });
-    tx.set(foundingMeta(), { count: count + 1, limit: FOUNDING_LIMIT, backfilled: true }, { merge: true });
+    tx.set(founderRef(uid), { number: count + 1, at: Timestamp.now() });
+    tx.set(foundingMeta(), { count: count + 1, limit: FOUNDING_LIMIT }, { merge: true });
     return `#${count + 1}`;
   });
-  logger.info("founding", { uid: user.uid, result });
-});
-
-/** A deleted account's number goes with it; it is never given to anyone else. */
-exports.removeFounder = functionsV1.region("us-central1").auth.user().onDelete(async (user) => {
-  await founderRef(user.uid).delete();
+  logger.info("founding", { uid, result });
 });
 
 /**
- * Runs the one-time numbering of existing accounts right away instead of waiting for the next
- * sign-up. Harmless to call by anyone: it only fills missing numbers in sign-up order.
+ * When an account is deleted (from the app, the console or anywhere else), everything it stored
+ * goes with it: the profile, every subcollection under it (sets, workouts, records, measurements,
+ * lists, exercises) and its founding number, which is never given to anyone else. recursiveDelete
+ * also reaches sets under day documents that were never written themselves.
+ * The app deletes the account first and leaves this to the server, so data can't be wiped while
+ * the account survives.
  */
-exports.foundingBackfill = onRequest({ region: "us-central1", invoker: "public", maxInstances: 1 }, async (req, res) => {
-  res.json(await backfillFounders());
+exports.deleteAccountData = functionsV1.region("us-central1").runWith({ timeoutSeconds: 300 })
+  .auth.user().onDelete(async (user) => {
+    await db.recursiveDelete(db.collection("users").doc(user.uid));
+    await founderRef(user.uid).delete();
+    logger.info("account data deleted", { uid: user.uid });
+  });
+
+// --- Supporter tips -------------------------------------------------------------------------------
+
+const playAuth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
+
+/** Google Play's record of a one-time purchase, or null when Play doesn't know the token. */
+async function playPurchase(productId, purchaseToken) {
+  const client = await playAuth.getClient();
+  const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}` +
+    `/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
+  try {
+    return (await client.request({ url })).data;
+  } catch (e) {
+    const status = e.response?.status;
+    if (status === 400 || status === 404 || status === 410) return null; // unknown or expired token
+    logger.error("Play purchase lookup failed", { status, message: e.message });
+    throw new HttpsError("unavailable", "Couldn't reach Google Play; try again later.");
+  }
+}
+
+/**
+ * Counts a supporter tip only after Google Play confirms it was bought: the app sends the purchase
+ * token, Play is asked directly, and each token counts once (tipPurchases/{sha256(token)}), so the
+ * count can't be raised by writing to the profile or by sending the same purchase twice.
+ * "unavailable" errors mean the app should keep the tip and try again later.
+ */
+exports.recordTip = onCall({ region: "us-central1", maxInstances: 5 }, async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "Sign in to record a tip.");
+  const { productId, purchaseToken } = req.data || {};
+  if (!validTipRequest(productId, purchaseToken)) throw new HttpsError("invalid-argument", "Not a tip purchase.");
+
+  const purchase = await playPurchase(productId, purchaseToken);
+  if (!tipCounts(purchase)) {
+    logger.warn("tip not counted", { uid, productId, state: purchase?.purchaseState ?? "unknown" });
+    return { counted: false, reason: "not_purchased" };
+  }
+
+  const tipRef = db.collection("tipPurchases").doc(createHash("sha256").update(purchaseToken).digest("hex"));
+  const counted = await db.runTransaction(async (tx) => {
+    if ((await tx.get(tipRef)).exists) return false;
+    tx.set(tipRef, { uid, productId, orderId: purchase.orderId ?? null, at: Timestamp.now() });
+    tx.set(db.collection("users").doc(uid), { supporterTips: FieldValue.increment(1) }, { merge: true });
+    return true;
+  });
+  logger.info("tip", { uid, productId, counted });
+  return counted ? { counted: true } : { counted: false, reason: "duplicate" };
 });
+

@@ -22,6 +22,8 @@ object AppRoutes {
     const val WORKOUT_REMINDERS = "workout_reminders_screen" 
     const val DEFAULT_REST_TIME_SETTINGS = "default_rest_time_settings_screen" 
     const val THEME_SETTINGS = "theme_settings_screen" 
+    const val ABOUT_YOU_SETTINGS = "about_you_settings" // Gender, age, height, weight from onboarding
+    const val WEEKLY_GOAL_SETTINGS = "weekly_goal_settings" // Days per week from onboarding
     const val CREATE_NEW_LIST = "create_new_list_screen" 
     const val EXERCISE_LIST_DETAIL = "exercise_list_detail_screen/{listId}/{listName}" 
     const val EDIT_LIST_SCREEN = "edit_list_screen/{listId}" // New route for editing a list

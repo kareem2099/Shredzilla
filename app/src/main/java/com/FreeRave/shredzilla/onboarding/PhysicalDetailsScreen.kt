@@ -44,17 +44,17 @@ import com.FreeRave.shredzilla.ui.theme.ShredzillaTheme
 import com.FreeRave.shredzilla.ui.theme.ThemeManager
 import com.FreeRave.shredzilla.ui.theme.glass
 
-private val AgeRange = 13..100
-private val HeightRangeCm = 120..230
-private val HeightRangeIn = 47..91
-private val WeightRangeKg = 30..250
-private val WeightRangeLb = 66..550
-private const val CM_PER_INCH = 2.54
-private const val LB_PER_KG = 2.20462
+internal val AgeRange = 13..100
+internal val HeightRangeCm = 120..230
+internal val HeightRangeIn = 47..91
+internal val WeightRangeKg = 30..250
+internal val WeightRangeLb = 66..550
+internal const val CM_PER_INCH = 2.54
+internal const val LB_PER_KG = 2.20462
 
 /** Starting points near typical values so most people only nudge the rulers a little. */
-private fun defaultHeightCm(gender: String?) = if (gender == "Female") 163 else 176
-private fun defaultWeightKg(gender: String?) = if (gender == "Female") 60 else 75
+internal fun defaultHeightCm(gender: String?) = if (gender == "Female") 163 else 176
+internal fun defaultWeightKg(gender: String?) = if (gender == "Female") 60 else 75
 
 /** Step 2 — age, height and weight on snapping rulers instead of free-text fields. */
 @Composable
@@ -113,8 +113,9 @@ fun PhysicalDetailsScreen(
     }
 }
 
+/** One value on a snapping ruler; also used by Settings, About you. */
 @Composable
-private fun MetricCard(
+internal fun MetricCard(
     icon: ImageVector,
     label: String,
     value: Int,

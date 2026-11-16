@@ -32,8 +32,8 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
-import com.google.firebase.firestore.ktx.firestore
-import com.google.firebase.ktx.Firebase
+import com.google.firebase.firestore.firestore
+import com.google.firebase.Firebase
 import com.FreeRave.shredzilla.models.exerciseIdOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,11 +46,6 @@ import java.util.Locale
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.async
-import com.google.firebase.firestore.CollectionReference
-import com.FreeRave.shredzilla.utils.dateKeysBetween
 import com.FreeRave.shredzilla.onboarding.workoutFrequencyOptions
 import com.FreeRave.shredzilla.models.WorkoutProgram
 import com.FreeRave.shredzilla.models.TrainingLevel
@@ -59,8 +54,6 @@ import com.FreeRave.shredzilla.models.initialGlobalExerciseList
 // Data classes that might be moved here or kept in a common 'models' package
 // For now, assuming UserExerciseList and RecordedSet are accessible (e.g. from navigation or models package)
 
-private const val FIRESTORE_BATCH_LIMIT = 500
-private const val DELETE_PARALLELISM = 20
 
 class UserDataManager(
     private val context: Context, // If needed for any utility functions
@@ -78,6 +71,13 @@ class UserDataManager(
     var userLengthUnit by mutableStateOf(LengthUnit.CENTIMETRES)
     var userWorkoutReminderSetting by mutableStateOf("Never")
     var userWeeklyGoalDays by mutableStateOf<Int?>(null)
+    /** Onboarding's "about you" answers, in years, centimetres and kilograms; null until known. */
+    var userAge by mutableStateOf<Int?>(null)
+        private set
+    var userHeightCm by mutableStateOf<Int?>(null)
+        private set
+    var userBodyWeightKg by mutableStateOf<Int?>(null)
+        private set
     /** Week keys (first day of the week) the user marked as deload weeks. */
     var deloadWeeks by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -147,6 +147,9 @@ class UserDataManager(
         userLengthUnit = LengthUnit.CENTIMETRES
         userWorkoutReminderSetting = "Never"
         userWeeklyGoalDays = null
+        userAge = null
+        userHeightCm = null
+        userBodyWeightKg = null
         deloadWeeks = emptySet()
         deloadReminderDismissedWeek = null
         measurementCadence = MeasurementCadence.WEEKLY
@@ -166,38 +169,6 @@ class UserDataManager(
         todayTotalReps = 0
         todayTotalSets = 0
         todayUniqueExercises = 0
-    }
-
-    /**
-     * Deletes everything stored under users/{uid}. Firestore doesn't delete subcollections with their
-     * parent, so each one is emptied explicitly. Old day documents were never written, so days are
-     * also enumerated by key from [accountCreatedMillis] to today to reach every logged set.
-     */
-    suspend fun deleteAllUserData(userId: String, accountCreatedMillis: Long) = coroutineScope {
-        val userDoc = db.collection("users").document(userId)
-        val days = userDoc.collection("dailyActivity")
-        val listedDayKeys = days.get().await().documents.map { it.id }
-        val allDayKeys = (listedDayKeys + dateKeysBetween(accountCreatedMillis, System.currentTimeMillis())).distinct()
-
-        allDayKeys.chunked(DELETE_PARALLELISM).forEach { chunk ->
-            chunk.map { key -> async { deleteCollection(days.document(key).collection("recordedSets")) } }.awaitAll()
-        }
-        listOf(
-            days,
-            userDoc.collection("exerciseLists"),
-            userDoc.collection("exercises"),
-            userDoc.collection(TrainingHistoryStore.WORKOUTS),
-            userDoc.collection(TrainingHistoryStore.RECORDS),
-            userDoc.collection(TrainingHistoryStore.MEASUREMENTS)
-        ).forEach { deleteCollection(it) }
-        userDoc.delete().await()
-    }
-
-    private suspend fun deleteCollection(collection: CollectionReference) {
-        val docs = collection.get().await().documents
-        docs.chunked(FIRESTORE_BATCH_LIMIT).forEach { chunk ->
-            db.runBatch { batch -> chunk.forEach { batch.delete(it.reference) } }.await()
-        }
     }
 
     // --- Firestore Listeners ---
@@ -253,6 +224,9 @@ class UserDataManager(
                         userWeeklyGoalDays = workoutFrequencyOptions
                             .indexOf(userDocSnapshot.getString("weeklyGoalFrequency"))
                             .takeIf { it >= 0 }?.plus(1)
+                        userAge = userDocSnapshot.getLong("age")?.toInt()
+                        userHeightCm = (userDocSnapshot.get("height") as? Number)?.toDouble()?.let { Math.round(it).toInt() }
+                        userBodyWeightKg = (userDocSnapshot.get("weight") as? Number)?.toDouble()?.let { Math.round(it).toInt() }
                         userDocSnapshot.getString("workoutReminder")
                             ?.let { userWorkoutReminderSetting = it }
                         @Suppress("UNCHECKED_CAST")
@@ -679,9 +653,12 @@ class UserDataManager(
     fun dismissDeloadReminder(weekKey: String, currentUser: FirebaseUser?) =
         updateUserSetting(currentUser?.uid, "deloadReminderDismissedWeek", weekKey)
 
-    fun recordSupporterTip(currentUser: FirebaseUser?) {
+    /**
+     * Shows a new tip right away. The count itself is written by the recordTip Cloud Function once
+     * Google Play confirms the purchase (see TipReporter); the profile listener then brings it back.
+     */
+    fun noteSupporterTip() {
         supporterTips += 1
-        updateUserSetting(currentUser?.uid, "supporterTips", FieldValue.increment(1))
     }
 
     /** Saves every notification choice at once; the inactivity reminder keeps its old string format. */
@@ -755,6 +732,39 @@ class UserDataManager(
             mapOf("stats" to mapOf("trainingDays" to raised.trainingDays, "sets" to raised.sets, "records" to raised.records)),
             SetOptions.merge()
         )
+    }
+
+    /**
+     * Saves gender, age, height (cm) and weight (kg) the way onboarding stores them: height and
+     * weight as doubles. The gender also picks the app's palette.
+     */
+    fun updateAboutYou(gender: String, age: Int, heightCm: Int, weightKg: Int, currentUser: FirebaseUser?) {
+        userAge = age
+        userHeightCm = heightCm
+        userBodyWeightKg = weightKg
+        val uid = currentUser?.uid ?: return
+        db.collection("users").document(uid).set(
+            mapOf("gender" to gender, "age" to age, "height" to heightCm.toDouble(), "weight" to weightKg.toDouble()),
+            SetOptions.merge()
+        ).addOnFailureListener { e -> Log.e("Firestore", "Failed to save profile details", e) }
+    }
+
+    /** About you's weight following the newest body weight logged on the Body page. */
+    fun updateBodyWeight(weightKg: Double, currentUser: FirebaseUser?) {
+        userBodyWeightKg = Math.round(weightKg).toInt()
+        val uid = currentUser?.uid ?: return
+        db.collection("users").document(uid).set(mapOf("weight" to weightKg), SetOptions.merge())
+            .addOnFailureListener { e -> Log.e("Firestore", "Failed to save body weight", e) }
+    }
+
+    /** Saves the weekly goal as onboarding does: the label ("3 times per week") and its nudge days. */
+    fun updateWeeklyGoal(daysPerWeek: Int, nudgeDays: Int, currentUser: FirebaseUser?) {
+        userWeeklyGoalDays = daysPerWeek
+        val uid = currentUser?.uid ?: return
+        db.collection("users").document(uid).set(
+            mapOf("weeklyGoalFrequency" to workoutFrequencyOptions[daysPerWeek - 1], "nudgeDays" to nudgeDays),
+            SetOptions.merge()
+        ).addOnFailureListener { e -> Log.e("Firestore", "Failed to save weekly goal", e) }
     }
 
     fun updateAccentTheme(key: String?, currentUser: FirebaseUser?) {

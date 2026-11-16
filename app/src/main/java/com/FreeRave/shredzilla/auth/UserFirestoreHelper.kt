@@ -19,8 +19,11 @@ object UserFirestoreHelper {
      */
     suspend fun getUserData(userId: String): Result<Map<String, Any>?> {
         val doc = db.collection("users").document(userId)
+        // A cached copy with pending writes may be only what this device just wrote: sign-in merges
+        // {uid, email, name} without waiting for the server, so after a reinstall or cleared data
+        // the "profile" in the cache would have no onboarding answers. Ask the server instead.
         runCatching { doc.get(Source.CACHE).await() }.getOrNull()
-            ?.takeIf { it.exists() }
+            ?.takeIf { it.exists() && !it.metadata.hasPendingWrites() }
             ?.let { return Result.success(it.data) }
         return try {
             val snapshot = withTimeout(SERVER_TIMEOUT_MS) { doc.get(Source.SERVER).await() }

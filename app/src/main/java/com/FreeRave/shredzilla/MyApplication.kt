@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla
 
+import com.google.firebase.FirebaseApp
+import com.google.firebase.appcheck.FirebaseAppCheck
 import android.annotation.SuppressLint
 import android.app.Application
 import android.provider.Settings
@@ -12,6 +14,7 @@ class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         resetUnusableAuthKey()
+        installAppCheck()
         // Debug builds use the real ad unit, so the server-side reward callback can be tested end to
         // end, but always mark this device as a test device: AdMob then serves labelled test ads and
         // a developer's own views never count as real impressions.
@@ -21,6 +24,17 @@ class MyApplication : Application() {
             )
         }
         MobileAds.initialize(this) {}
+    }
+
+    /**
+     * App Check attaches a token to every Firebase request proving it comes from this app on a
+     * genuine device, so the API key alone can't be used by a script. The provider depends on the
+     * build type (src/release: Play Integrity, src/debug and src/minifiedDebug: debug tokens).
+     * Installed before anything uses Firebase so the first requests already carry a token.
+     */
+    private fun installAppCheck() {
+        FirebaseApp.initializeApp(this)
+        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(appCheckProviderFactory())
     }
 
     /**

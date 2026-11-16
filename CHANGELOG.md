@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Planned as 1.7.2.
+
+### Added
+- **About you** in Settings: gender (which also picks the palette), age, height and weight on the onboarding rulers, in the account's units.
+- **Weekly goal** in Settings, with the same picker as onboarding.
+- Logging a body weight on the Body page updates About you; it always follows the newest entry with a weight.
+- **App Check**: Firebase requests carry a Play Integrity token (release) or a debug token (test builds). Registered but not enforced yet; enforce once most people run this version.
+
+### Fixed
+- After clearing app storage or reinstalling, Google sign-in sent returning users through onboarding again. The profile written at sign-in was still pending when the app read it, so the read came back with only uid, email and name. The app now reads the profile, decides where to go, then saves those fields.
+
+### Changed
+- **Supporter tips are confirmed by the server.** The app sends each tip's Google Play purchase token to the `recordTip` Cloud Function, which checks it with the Google Play Developer API and counts each purchase once (`tipPurchases/{sha256}`). Tips that can't be sent yet are kept on the device and resent. `firestore.rules` makes `supporterTips` server-only; deploy it once most people have this version, since older versions count tips themselves.
+- **Account deletion runs on the server.** The app deletes the account first; the `deleteAccountData` Cloud Function then removes the profile, every subcollection (including sets under day documents that were never written) and the founding number. Data can no longer be wiped while the account survives.
+- **Founding numbers go to accounts that finish onboarding** (`numberFounder`), not to every account created. Numbers #1–#16 are unchanged; the one-time backfill endpoint is gone.
+- Firebase moves to **BoM 35.2** (Auth 25, Firestore 27, Messaging 26, Analytics 24, Remote Config 24, App Check 20, Functions) without the removed `-ktx` libraries, and Kotlin compiles with the project's **2.4.0** plugin instead of AGP's bundled 2.2.10.
+- Cloud Functions use `firebase-functions` 7.4 and `firebase-admin` 14.5.
+
 ### Planned
 - Translations: Arabic (right-to-left), Russian, German, French and Spanish, with an in-app language choice
 - Real workout activity indicators on `DayPill` strip

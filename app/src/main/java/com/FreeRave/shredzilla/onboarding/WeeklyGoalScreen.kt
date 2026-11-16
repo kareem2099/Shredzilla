@@ -47,7 +47,7 @@ val workoutFrequencyOptions = listOf(
 private const val DAYS_IN_WEEK = 7
 
 /** Days without a workout before we nudge: the more often you train, the shorter the grace period. */
-private fun nudgeDaysFor(daysPerWeek: Int) = DAYS_IN_WEEK + 1 - daysPerWeek
+internal fun nudgeDaysFor(daysPerWeek: Int) = DAYS_IN_WEEK + 1 - daysPerWeek
 
 private fun intensityLabel(daysPerWeek: Int) = when (daysPerWeek) {
     1, 2 -> "Easy start"
@@ -64,8 +64,6 @@ fun WeeklyGoalScreen(
     isLoading: Boolean = false
 ) {
     var daysPerWeek by rememberSaveable { mutableIntStateOf(3) }
-    val palette = MaterialTheme.glass
-    val nudgeDays = nudgeDaysFor(daysPerWeek)
 
     OnboardingScaffold(
         step = 5,
@@ -74,46 +72,54 @@ fun WeeklyGoalScreen(
         ctaText = "Start training",
         ctaLoading = isLoading,
         onBack = onBack,
-        onCta = { onWeeklyGoalSelected(workoutFrequencyOptions[daysPerWeek - 1], nudgeDays) }
+        onCta = { onWeeklyGoalSelected(workoutFrequencyOptions[daysPerWeek - 1], nudgeDaysFor(daysPerWeek)) }
     ) {
-        GlassCard(modifier = Modifier.fillMaxWidth()) {
-            GlassChip(
-                text = intensityLabel(daysPerWeek),
-                highlighted = true,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
-            AnimatedContent(
-                targetState = daysPerWeek,
-                transitionSpec = { (scaleIn(initialScale = 0.8f) + fadeIn()) togetherWith fadeOut() },
-                label = "daysPerWeek",
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            ) { days ->
-                Text(text = days.toString(), fontSize = 88.sp, fontWeight = FontWeight.Black, color = palette.content)
-            }
-            Text(
-                text = "days per week",
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.contentMuted,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
-            GlassNumberRow(
-                range = 1..DAYS_IN_WEEK,
-                selected = daysPerWeek,
-                onSelect = { daysPerWeek = it },
-                fillUpToSelected = true
-            )
-        }
+        WeeklyGoalPicker(daysPerWeek, onSelect = { daysPerWeek = it })
+    }
+}
 
-        GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                GlassIconBadge(painter = rememberVectorPainter(Icons.Filled.NotificationsActive), size = 44.dp)
-                Spacer(Modifier.width(14.dp))
-                Text(
-                    text = "We'll nudge you after $nudgeDays ${if (nudgeDays == 1) "day" else "days"} without a workout.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.contentMuted
-                )
-            }
+/** The days-per-week picker and the nudge it sets; also used by Settings, Weekly goal. */
+@Composable
+internal fun WeeklyGoalPicker(daysPerWeek: Int, onSelect: (Int) -> Unit) {
+    val palette = MaterialTheme.glass
+    val nudgeDays = nudgeDaysFor(daysPerWeek)
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        GlassChip(
+            text = intensityLabel(daysPerWeek),
+            highlighted = true,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+        AnimatedContent(
+            targetState = daysPerWeek,
+            transitionSpec = { (scaleIn(initialScale = 0.8f) + fadeIn()) togetherWith fadeOut() },
+            label = "daysPerWeek",
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        ) { days ->
+            Text(text = days.toString(), fontSize = 88.sp, fontWeight = FontWeight.Black, color = palette.content)
+        }
+        Text(
+            text = "days per week",
+            style = MaterialTheme.typography.titleMedium,
+            color = palette.contentMuted,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+        GlassNumberRow(
+            range = 1..DAYS_IN_WEEK,
+            selected = daysPerWeek,
+            onSelect = onSelect,
+            fillUpToSelected = true
+        )
+    }
+
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlassIconBadge(painter = rememberVectorPainter(Icons.Filled.NotificationsActive), size = 44.dp)
+            Spacer(Modifier.width(14.dp))
+            Text(
+                text = "We'll nudge you after $nudgeDays ${if (nudgeDays == 1) "day" else "days"} without a workout.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.contentMuted
+            )
         }
     }
 }

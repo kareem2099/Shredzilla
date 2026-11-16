@@ -101,7 +101,7 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3)
+        // No languageVersion pin: it follows the Kotlin plugin (2.4), which Firebase BoM 35 needs to read its libraries
     }
 }
 
@@ -120,11 +120,17 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.reorderable)
     implementation(libs.androidx.material.icons.extended)
-    implementation(libs.firebase.auth.ktx)      // Firebase Authentication
-    implementation(libs.firebase.firestore.ktx) // Firebase Firestore
-    implementation(libs.firebase.analytics.ktx) // Firebase Analytics
-    implementation(libs.firebase.fcm)           // Firebase Cloud Messaging
+    implementation(platform(libs.firebase.bom))  // Versions for every Firebase library below
+    implementation(libs.firebase.auth)          // Firebase Authentication
+    implementation(libs.firebase.firestore)     // Firebase Firestore
+    implementation(libs.firebase.analytics)     // Firebase Analytics
+    implementation(libs.firebase.messaging)     // Firebase Cloud Messaging
     implementation(libs.firebase.config)        // Remote Config: minimum supported version, update message
+    implementation(libs.firebase.functions)               // Calls Cloud Functions (recordTip)
+    implementation(libs.firebase.appcheck.playintegrity) // App Check: only the real app from Google Play reaches Firebase
+    // App Check debug tokens for test builds only (see src/*/AppCheckProvider.kt); never shipped in release
+    debugImplementation(libs.firebase.appcheck.debug)
+    "minifiedDebugImplementation"(libs.firebase.appcheck.debug)
     implementation(libs.play.app.update)        // Google Play in-app updates
     implementation(libs.play.billing)           // Pro lifetime purchase and supporter tips
     implementation(libs.play.services.auth)              // Google Play Services transport for Credential Manager

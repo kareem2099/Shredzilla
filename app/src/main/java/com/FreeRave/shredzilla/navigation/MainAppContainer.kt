@@ -20,6 +20,8 @@ import com.FreeRave.shredzilla.utils.recordsToBackfill
 import com.FreeRave.shredzilla.models.RecordSet
 import com.FreeRave.shredzilla.models.workingSetCount
 import com.FreeRave.shredzilla.models.completedSetCount
+import com.FreeRave.shredzilla.models.bodyWeightAfterDelete
+import com.FreeRave.shredzilla.models.bodyWeightAfterSave
 import com.FreeRave.shredzilla.screens.history.PersonalRecordsScreen
 import com.FreeRave.shredzilla.screens.history.WorkoutHistoryScreen
 import com.FreeRave.shredzilla.screens.history.WorkoutLogScreen
@@ -87,8 +89,8 @@ import com.FreeRave.shredzilla.screens.sets.SetGraphScreen
 import com.FreeRave.shredzilla.screens.today.TodayScreen
 import com.FreeRave.shredzilla.ui.theme.ThemeManager
 import com.google.firebase.Timestamp
-import com.google.firebase.firestore.ktx.firestore
-import com.google.firebase.ktx.Firebase
+import com.google.firebase.firestore.firestore
+import com.google.firebase.Firebase
 import kotlinx.coroutines.launch
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -138,6 +140,7 @@ fun MainAppContainer(
         ThemeManager.accentTheme = if (proAccess.isPro) AccentTheme.fromStored(userDataManager.accentThemeKey) else null
     }
 
+    val tipReporter = remember { com.FreeRave.shredzilla.pro.TipReporter(context.applicationContext) }
     // Purchases can finish while the user is elsewhere (pending payments, restores), so listen app-wide
     var billingMessage by remember { mutableStateOf<Pair<String, String>?>(null) }
     LaunchedEffect(billing) {
@@ -145,7 +148,10 @@ fun MainAppContainer(
             billingMessage = when (event) {
                 BillingEvent.ProUnlocked -> "Welcome to Pro" to "Every Pro feature is unlocked for life. Thank you for backing DotShredzilla!"
                 is BillingEvent.TipReceived -> {
-                    userDataManager.recordSupporterTip(firebaseEmailAuthManager.getCurrentUser())
+                    userDataManager.noteSupporterTip()
+                    firebaseEmailAuthManager.getCurrentUser()?.uid?.let { uid ->
+                        tipReporter.report(uid, event.tip.productId, event.purchaseToken)
+                    }
                     "Thank you!" to "Your ${event.tip.title.lowercase()} keeps DotShredzilla growing. You're now a Supporter."
                 }
                 BillingEvent.Pending -> "Payment pending" to "Google Play will finish this purchase when the payment clears. It unlocks automatically."
@@ -161,6 +167,7 @@ fun MainAppContainer(
         userDataManager.setupFirestoreListeners(currentUser)
         trainingHistory.start(currentUser?.uid)
         currentUser?.uid?.let { uid ->
+            launch { tipReporter.sendPending(uid) } // tips bought while the server couldn't be reached
             mainViewModel.loadHistoricalAnalytics(uid)
         }
     }
@@ -455,7 +462,14 @@ fun MainAppContainer(
                         onNavigateToSupport = { bottomBarNavController.navigate(AppRoutes.SUPPORT) },
                         badgeEmojis = earnedBadgeEmojis.take(6),
                         badgeCountLabel = "${earnedBadgeEmojis.size}/${badgeCount.size}",
-                        onNavigateToBadges = { bottomBarNavController.navigate(AppRoutes.BADGES) }
+                        onNavigateToBadges = { bottomBarNavController.navigate(AppRoutes.BADGES) },
+                        aboutYouSummary = aboutYouSummary(
+                            ThemeManager.currentGenderTheme, userDataManager.userAge, userDataManager.userHeightCm,
+                            userDataManager.userBodyWeightKg, userDataManager.userUnitSystem, userDataManager.userLengthUnit
+                        ),
+                        onNavigateToAboutYou = { bottomBarNavController.navigate(AppRoutes.ABOUT_YOU_SETTINGS) },
+                        weeklyGoalDays = userDataManager.userWeeklyGoalDays,
+                        onNavigateToWeeklyGoal = { bottomBarNavController.navigate(AppRoutes.WEEKLY_GOAL_SETTINGS) }
                     )
                 }
                 composable(AppRoutes.ACCOUNT_SETTINGS) {
@@ -533,6 +547,34 @@ fun MainAppContainer(
                         userDataManager.updateUserSetting(currentUser?.uid, "restTimePreference", newPreference)
                         bottomBarNavController.popBackStack()
                     }, { bottomBarNavController.popBackStack() })
+                }
+                composable(AppRoutes.ABOUT_YOU_SETTINGS) {
+                    AboutYouSettingsScreen(
+                        gender = ThemeManager.currentGenderTheme,
+                        age = userDataManager.userAge,
+                        heightCm = userDataManager.userHeightCm,
+                        weightKg = userDataManager.userBodyWeightKg,
+                        weightUnit = userDataManager.userUnitSystem,
+                        lengthUnit = userDataManager.userLengthUnit,
+                        onSave = { gender, age, heightCm, weightKg ->
+                            userDataManager.updateAboutYou(gender, age, heightCm, weightKg, currentUser)
+                            // The palette follows the gender, and the device copy used at startup must too
+                            ThemeManager.currentGenderTheme = gender
+                            currentUser?.uid?.let { mainViewModel.rememberOnboarded(it, gender) }
+                            bottomBarNavController.popBackStack()
+                        },
+                        onNavigateBack = { bottomBarNavController.popBackStack() }
+                    )
+                }
+                composable(AppRoutes.WEEKLY_GOAL_SETTINGS) {
+                    WeeklyGoalSettingsScreen(
+                        daysPerWeek = userDataManager.userWeeklyGoalDays,
+                        onSave = { days, nudgeDays ->
+                            userDataManager.updateWeeklyGoal(days, nudgeDays, currentUser)
+                            bottomBarNavController.popBackStack()
+                        },
+                        onNavigateBack = { bottomBarNavController.popBackStack() }
+                    )
                 }
                 composable(AppRoutes.THEME_SETTINGS) {
                     val currentGender = ThemeManager.currentGenderTheme ?: "Male"
@@ -730,11 +772,16 @@ fun MainAppContainer(
                         lengthUnit = userDataManager.userLengthUnit,
                         cadence = userDataManager.measurementCadence,
                         onSave = { measurement ->
+                            // About you's weight follows the newest body weight logged here
+                            bodyWeightAfterSave(trainingHistory.measurements, measurement)
+                                ?.let { userDataManager.updateBodyWeight(it, currentUser) }
                             trainingHistory.saveMeasurement(measurement)
                             bottomBarNavController.popBackStack()
                         },
                         onDelete = existing?.let { entry ->
                             {
+                                bodyWeightAfterDelete(trainingHistory.measurements, entry)
+                                    ?.let { userDataManager.updateBodyWeight(it, currentUser) }
                                 trainingHistory.deleteMeasurement(entry.id)
                                 bottomBarNavController.popBackStack()
                             }

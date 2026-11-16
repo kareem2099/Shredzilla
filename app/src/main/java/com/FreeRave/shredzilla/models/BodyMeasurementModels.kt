@@ -44,3 +44,25 @@ enum class MeasurementCadence(val label: String, val days: Int, private val stor
         fun fromStored(value: String?): MeasurementCadence = entries.find { it.stored == value } ?: WEEKLY
     }
 }
+
+/**
+ * The body weight About you should take after [saved] is stored: its weight when it is now the
+ * newest entry with one, otherwise null (an older entry was edited, so the newest still stands).
+ */
+fun bodyWeightAfterSave(measurements: List<BodyMeasurement>, saved: BodyMeasurement): Double? {
+    val weight = saved.bodyWeightKg ?: return null
+    val newerExists = measurements.any {
+        (saved.id.isEmpty() || it.id != saved.id) && it.bodyWeightKg != null && it.takenAtMillis > saved.takenAtMillis
+    }
+    return weight.takeUnless { newerExists }
+}
+
+/**
+ * The body weight About you should fall back to after [removed] is deleted: the next newest
+ * entry's weight when [removed] was the newest with one, otherwise null (nothing changes).
+ */
+fun bodyWeightAfterDelete(measurements: List<BodyMeasurement>, removed: BodyMeasurement): Double? {
+    val weighted = measurements.filter { it.bodyWeightKg != null }.sortedByDescending { it.takenAtMillis }
+    if (weighted.firstOrNull()?.id != removed.id) return null
+    return weighted.getOrNull(1)?.bodyWeightKg
+}

@@ -16,6 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.BrightnessAuto
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Straighten
@@ -76,7 +78,11 @@ fun SettingsScreen(
     onNavigateToSupport: () -> Unit = onNavigateToPro,
     badgeEmojis: List<String> = emptyList(),
     badgeCountLabel: String = "",
-    onNavigateToBadges: () -> Unit = {}
+    onNavigateToBadges: () -> Unit = {},
+    aboutYouSummary: String? = null,
+    onNavigateToAboutYou: () -> Unit = {},
+    weeklyGoalDays: Int? = null,
+    onNavigateToWeeklyGoal: () -> Unit = {}
 ) {
     val palette = MaterialTheme.glass
     Column(modifier = Modifier.fillMaxSize()) {
@@ -90,6 +96,15 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             ProfileCard(userName, userEmail, profileImagePath, isSupporter, badgeEmojis, onClick = onNavigateToAccount)
+
+            GlassSettingsGroup(title = "You") {
+                GlassSettingsRow(
+                    icon = Icons.Filled.Person,
+                    title = "About you",
+                    subtitle = aboutYouSummary ?: "Gender, age, height and weight",
+                    onClick = onNavigateToAboutYou
+                )
+            }
 
             GlassSettingsGroup(title = "Progress") {
                 GlassSettingsRow(
@@ -123,6 +138,12 @@ fun SettingsScreen(
             }
 
             GlassSettingsGroup(title = "Workout") {
+                GlassSettingsRow(
+                    icon = Icons.Filled.Flag,
+                    title = "Weekly goal",
+                    value = weeklyGoalDays?.let { if (it == 7) "Every day" else "$it days a week" } ?: "Not set",
+                    onClick = onNavigateToWeeklyGoal
+                )
                 GlassSettingsRow(
                     icon = Icons.Filled.NotificationsActive,
                     title = "Notifications",
