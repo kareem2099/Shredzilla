@@ -23,7 +23,7 @@ import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material.icons.filled.Blender
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Palette
@@ -81,7 +81,7 @@ private data class ProFeature(val icon: ImageVector, val title: String, val text
 
 private val proFeatures = listOf(
     ProFeature(Icons.Filled.Psychology, "Next-set coach", "Your next weight and reps from your last session, in the app and on the lock screen"),
-    ProFeature(Icons.Filled.CompareArrows, "Last-time comparison", "\"+2 reps\", \"+1 plate\" and last session's sets, in workout mode and its notification"),
+    ProFeature(Icons.AutoMirrored.Filled.CompareArrows, "Last-time comparison", "\"+2 reps\", \"+1 plate\" and last session's sets, in workout mode and its notification"),
     ProFeature(Icons.Filled.Straighten, "Body insights", "Trend charts and what your weight and waist changes mean"),
     ProFeature(Icons.Filled.AutoGraph, "Advanced stats", "Sets per muscle each week, estimated 1RM, volume and training time trends"),
     ProFeature(Icons.Filled.NotificationsActive, "Workout notification styles", "Rest focus and a progress bar across your workout, a live status-bar chip on Android 16"),

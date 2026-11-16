@@ -26,6 +26,9 @@ Planned as 1.7.2.
 - **Founding numbers go to accounts that finish onboarding** (`numberFounder`), not to every account created. Numbers #1–#16 are unchanged; the one-time backfill endpoint is gone.
 - Firebase moves to **BoM 35.2** (Auth 25, Firestore 27, Messaging 26, Analytics 24, Remote Config 24, App Check 20, Functions) without the removed `-ktx` libraries, and Kotlin compiles with the project's **2.4.0** plugin instead of AGP's bundled 2.2.10.
 - Cloud Functions use `firebase-functions` 7.4 and `firebase-admin` 14.5.
+- Libraries: AGP 9.5.1, Compose BoM 2026.09.00, Navigation 2.10.2, WorkManager 2.12.0, AdMob 25.5.0, AppCompat 1.8.0, core-ktx 1.19.1, googleid 1.2.1, google-services 4.6.0, and **Play Billing 9.1.0**.
+- Google Play billing connects once; calls made while it's connecting wait for it instead of starting another connection (Play refused those with code 5). Each purchase is acknowledged or consumed once, and only released for a retry when Play refuses it.
+- The FCM token is no longer written to Logcat (the unused `onNewToken` override is gone).
 
 ### Planned
 - Translations: Arabic (right-to-left), Russian, German, French and Spanish, with an in-app language choice

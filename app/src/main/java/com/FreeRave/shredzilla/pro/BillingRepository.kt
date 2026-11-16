@@ -67,15 +67,34 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
         .enableAutoServiceReconnection()
         .build()
 
-    /** Connects, loads prices and restores purchases. Safe to call repeatedly. */
+    /**
+     * Purchase tokens this session has acknowledged or consumed, or is about to. The same purchase
+     * can arrive twice (onPurchasesUpdated, then a restorePurchases answer sent before it was
+     * consumed); finishing it twice makes Play refuse the second call. A token is released only
+     * when Play refuses it, so the next restore can try again.
+     */
+    private val finishing = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    /** True from the first startConnection until its result arrives; calls made meanwhile wait for it. */
+    private var connecting = false
+    private var connectionStarted = false
+
+    /**
+     * Connects once, then loads prices and restores purchases. Safe to call repeatedly: after the
+     * first connection, enableAutoServiceReconnection reconnects on its own whenever a call needs
+     * it, and starting another connection meanwhile is refused ("already connecting", code 5).
+     */
     fun connect() {
-        if (client.isReady) {
+        if (connectionStarted) {
             loadProducts()
             restorePurchases()
             return
         }
+        connectionStarted = true
+        connecting = true
         client.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
+                connecting = false
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                     loadProducts()
                     restorePurchases()
@@ -92,7 +111,7 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
 
     fun buy(activity: Activity, productId: String) {
         val details = productDetails[productId]
-        if (!client.isReady || details == null) {
+        if (details == null) {
             eventChannel.trySend(BillingEvent.Failed("Google Play isn't available right now. Try again in a moment."))
             connect()
             return
@@ -105,7 +124,8 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
 
     /** Re-reads what this Google Play account owns; also finishes purchases that completed while away. */
     fun restorePurchases() {
-        if (!client.isReady) return connect()
+        if (!connectionStarted) return connect()
+        if (connecting) return // the connection restores purchases as soon as it's up
         val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
         client.queryPurchasesAsync(params) { result, purchases ->
             if (result.responseCode != BillingClient.BillingResponseCode.OK) return@queryPurchasesAsync
@@ -124,6 +144,7 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
     }
 
     private fun loadProducts() {
+        if (connecting) return // the connection loads them as soon as it's up
         val products = ProCatalog.allProductIds.map {
             QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(BillingClient.ProductType.INAPP).build()
         }
@@ -143,16 +164,20 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
                 if (ProCatalog.PRO_LIFETIME in purchase.products) {
                     setOwnsPro(true)
                     if (!purchase.isAcknowledged) {
+                        if (!finishing.add(purchase.purchaseToken)) return
                         client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()) {
                             if (it.responseCode == BillingClient.BillingResponseCode.OK) eventChannel.trySend(BillingEvent.ProUnlocked)
+                            else finishing.remove(purchase.purchaseToken)
                         }
                     } else if (announce) {
                         eventChannel.trySend(BillingEvent.ProUnlocked)
                     }
                 }
-                purchase.products.mapNotNull(SupportTip::forProduct).forEach { tip ->
+                purchase.products.mapNotNull(SupportTip::forProduct).firstOrNull()?.let { tip ->
+                    if (!finishing.add(purchase.purchaseToken)) return
                     client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()) { result, _ ->
                         if (result.responseCode == BillingClient.BillingResponseCode.OK) eventChannel.trySend(BillingEvent.TipReceived(tip, purchase.purchaseToken))
+                        else finishing.remove(purchase.purchaseToken)
                     }
                 }
             }
