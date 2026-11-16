@@ -15,7 +15,7 @@ materialIconsExtended = "1.7.8"
 # Every Firebase library takes its version from this BoM, so they always match each other
 firebaseBom = "35.2.0"
 googleServicesPlugin = "4.6.0"
-playServicesAuth = "21.6.0"
+playServicesAuth = "22.0.0"
 playServicesAds = "25.5.0"
 credentials = "1.6.0"
 googleid = "1.2.1"
