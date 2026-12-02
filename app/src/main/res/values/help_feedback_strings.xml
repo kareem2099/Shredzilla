@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Help & Feedback screen strings -->
+<resources>
+    <string name="help_feedback_eyebrow">Support</string>
+    <string name="help_send_title">Send feedback</string>
+    <string name="help_send_subtitle">Report a bug, suggest a feature, or ask a question.</string>
+    <string name="help_cat_bug">Bug</string>
+    <string name="help_cat_feature">Feature</string>
+    <string name="help_cat_question">Question</string>
+    <string name="help_message_hint">Tell us what happened or what you’d love to see…</string>
+    <string name="help_send_button">Send feedback</string>
+    <string name="help_sending">Sending…</string>
+    <string name="help_sent_thanks">Thanks! Your feedback was received.</string>
+    <string name="help_send_failed">Could not send right now. Try emailing us instead.</string>
+    <string name="help_email_support">Email support</string>
+    <string name="help_email_copied">Support email copied</string>
+
+    <string name="help_faq_title">Quick answers</string>
+    <string name="help_faq_rp_q">How does Rest-Pause counting work?</string>
+    <string name="help_faq_rp_a">Only your main set reps count toward volume, 1RM, and PRs. Bonus rest-pause reps are saved separately so your progression stays accurate and safe.</string>
+    <string name="help_faq_warmup_q">Do warm-up sets affect my stats?</string>
+    <string name="help_faq_warmup_a">No. Warm-up sets are saved in your history for reference, but they never count toward working sets, weekly volume, or personal records.</string>
+    <string name="help_faq_1rm_q">How are 1RM &amp; Strength Standards calculated?</string>
+    <string name="help_faq_1rm_a">Estimated 1RM uses the Epley formula: load × (1 + reps / 30). Strength Standards compare your best 1RM against your body weight and profile.</string>
+    <string name="help_faq_lock_q">How do I log sets from the lock screen?</string>
+    <string name="help_faq_lock_a">Turn on Notifications in Settings, then start a guided workout from any list. The live notification lets you adjust reps, log sets, and track rest without unlocking.</string>
+    <string name="help_faq_offline_q">Does the app work offline and how do I restore Pro?</string>
+    <string name="help_faq_offline_a">Yes — sets logged offline sync automatically once you reconnect. To restore a Pro purchase on a new phone, open Pro and tap Restore purchases.</string>
+
+    <string name="help_community_title">Spread the word</string>
+    <string name="help_rate_app">Rate on Google Play</string>
+    <string name="help_share_app">Share DotShredzilla</string>
+    <string name="help_share_message">Track your workouts with DotShredzilla: %1$s</string>
+
+    <string name="help_legal_title">Legal &amp; diagnostics</string>
+    <string name="help_copy_diagnostics">Copy device info</string>
+    <string name="help_diagnostics_copied">Device info copied</string>
+    <string name="help_app_version_value">Version %1$s</string>
+</resources>

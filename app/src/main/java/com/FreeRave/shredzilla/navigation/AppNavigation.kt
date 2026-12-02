@@ -8,13 +8,16 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import com.FreeRave.shredzilla.R
 import com.FreeRave.shredzilla.auth.*
+import com.FreeRave.shredzilla.localization.AppText
 import com.FreeRave.shredzilla.onboarding.*
 import com.FreeRave.shredzilla.ui.theme.ShredzillaTheme
 import com.FreeRave.shredzilla.ui.theme.ThemeManager
@@ -28,7 +31,6 @@ private val onboardingSteps = setOf(
     AppRoutes.GENDER_SELECTION,
     AppRoutes.PHYSICAL_DETAILS,
     AppRoutes.REST_TIME_SELECTION,
-    AppRoutes.INITIAL_EXERCISES_SELECTION,
     AppRoutes.WEEKLY_GOAL_SELECTION
 )
 
@@ -41,37 +43,54 @@ fun AppNavigationHost(
     mainViewModel: MainViewModel = viewModel()
 ) {
     var isLoading by rememberSaveable { mutableStateOf(false) }
+    var isGoogleLoading by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
 
     // Email and Google sign-in finish the same way: read the profile to find where the user
     // belongs, go there, then run afterRouting (Google saves its profile fields only after that
-    // read). The spinner stays up until routing is done.
+    // read). Each button keeps its own spinner until routing is done.
     fun signIn(
+        isGoogle: Boolean = false,
         silentFailure: (Throwable) -> Boolean = { false },
         afterRouting: (FirebaseUser) -> Unit = {},
         attempt: suspend () -> Result<FirebaseUser>,
     ) {
-        if (isLoading) return // double-tap guard
-        isLoading = true
+        if (isLoading || isGoogleLoading) return // double-tap guard
+        if (isGoogle) isGoogleLoading = true else isLoading = true
         mainViewModel.viewModelScope.launch {
-            attempt()
-                .onSuccess { user ->
-                    // Signed in: go in even if the profile can't be read yet. A brand-new account
-                    // starts onboarding; a returning one opens the app and syncs when it can.
-                    val isNew = user.metadata?.let { kotlin.math.abs(it.lastSignInTimestamp - it.creationTimestamp) < 10_000 } ?: false
-                    val dest = mainViewModel.resolveStartDestination(user.uid).getOrElse {
-                        if (isNew) AppRoutes.ONBOARDING else AppRoutes.FITNESS_MAIN
+            try {
+                attempt()
+                    .onSuccess { user ->
+                        // Signed in: go in even if the profile can't be read yet. A brand-new account
+                        // starts onboarding; a returning one opens the app and syncs when it can.
+                        val isNew = user.metadata?.let { kotlin.math.abs(it.lastSignInTimestamp - it.creationTimestamp) < 10_000 } ?: false
+                        val dest = mainViewModel.resolveStartDestination(user.uid).getOrElse {
+                            if (isNew) AppRoutes.ONBOARDING else AppRoutes.FITNESS_MAIN
+                        }
+                        afterRouting(user)
+                        navController.navigate(dest) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                            launchSingleTop = true
+                        }
                     }
-                    afterRouting(user)
-                    navController.navigate(dest) {
-                        popUpTo(AppRoutes.AUTH) { inclusive = true }
-                        launchSingleTop = true
+                    .onFailure { e ->
+                        if (!silentFailure(e)) Toast.makeText(context, AuthErrorMapper.getMessage(e), Toast.LENGTH_LONG).show()
                     }
-                }
-                .onFailure { e ->
-                    if (!silentFailure(e)) Toast.makeText(context, AuthErrorMapper.getMessage(e), Toast.LENGTH_LONG).show()
-                }
-            isLoading = false
+            } finally {
+                if (isGoogle) isGoogleLoading = false else isLoading = false
+            }
+        }
+    }
+
+    // Back navigation across onboarding steps — also works when resuming mid-way with an empty back stack
+    fun navigateBackOnboarding(currentStep: String, previousStep: String) {
+        if (navController.previousBackStackEntry != null) {
+            navController.popBackStack()
+        } else {
+            navController.navigate(previousStep) {
+                popUpTo(currentStep) { inclusive = true }
+                launchSingleTop = true
+            }
         }
     }
 
@@ -105,14 +124,16 @@ fun AppNavigationHost(
                             onLoginClick = { email, password ->
                                 signIn { firebaseEmailAuthManager.signInUser(email, password) }
                             },
-                            // Cancelling the Google sheet isn't an error worth a toast
+                            // Cancelling the Google sheet isn't an error worth a toast (locale-independent type check)
                             onGoogleSignInClick = { signIn(
-                                silentFailure = { it.message?.contains("cancelled", true) == true },
+                                isGoogle = true,
+                                silentFailure = { it is GetCredentialCancellationException },
                                 afterRouting = firebaseGoogleAuthManager::saveProfile,
                             ) { firebaseGoogleAuthManager.signInWithGoogle() } },
                             onNavigateToRegister = { navController.navigate(AppRoutes.REGISTER) },
                             onNavigateToForgotPassword = { navController.navigate(AppRoutes.FORGOT_PASSWORD) },
-                            isLoading = isLoading
+                            isLoading = isLoading,
+                            isGoogleLoading = isGoogleLoading
                         )
                     }
                     composable(AppRoutes.REGISTER) {
@@ -124,7 +145,10 @@ fun AppNavigationHost(
                                     val result = firebaseEmailAuthManager.createUser(name, email, password)
                                     if (result.isSuccess) {
                                         ThemeManager.currentGenderTheme = null
-                                        navController.navigate(AppRoutes.ONBOARDING) { popUpTo(AppRoutes.AUTH) { inclusive = true } }
+                                        navController.navigate(AppRoutes.ONBOARDING) {
+                                            popUpTo(navController.graph.id) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     } else {
                                         Toast.makeText(
                                             context,
@@ -145,10 +169,21 @@ fun AppNavigationHost(
                             onSendResetEmail = { email ->
                                 if (isLoading) return@ForgotPasswordScreen  // double-tap guard
                                 isLoading = true                             // set synchronously before launch
+                                val wasAlreadySent = isEmailSent
                                 mainViewModel.viewModelScope.launch {
                                     val result = firebaseEmailAuthManager.sendPasswordResetEmail(email)
                                     if (result.isSuccess) {
                                         isEmailSent = true
+                                        if (wasAlreadySent) {
+                                            Toast.makeText(
+                                                context,
+                                                AppText.text(
+                                                    R.string.text_we_sent_a_reset_link_to_value_follow_it_to_set_a_new_password,
+                                                    email
+                                                ),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
                                     } else {
                                         Toast.makeText(
                                             context,
@@ -170,6 +205,24 @@ fun AppNavigationHost(
                     composable(AppRoutes.GENDER_SELECTION) {
                         GenderSelectionScreen(
                             isLoading = isLoading,
+                            onSignOut = {
+                                if (isLoading) return@GenderSelectionScreen
+                                isLoading = true
+                                mainViewModel.viewModelScope.launch {
+                                    try {
+                                        firebaseEmailAuthManager.signOut()
+                                        firebaseGoogleAuthManager.signOut()
+                                        mainViewModel.clearSession()
+                                        mainViewModel.updateStartDestination(AppRoutes.AUTH)
+                                        navController.navigate(AppRoutes.AUTH) {
+                                            popUpTo(navController.graph.id) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
+                                    } finally {
+                                        isLoading = false
+                                    }
+                                }
+                            },
                             onGenderSelected = { gender ->
                                 ThemeManager.currentGenderTheme = gender
                                 saveOnboardingStep(mapOf("gender" to gender)) {
@@ -181,7 +234,7 @@ fun AppNavigationHost(
                     composable(AppRoutes.PHYSICAL_DETAILS) {
                         PhysicalDetailsScreen(
                             isLoading = isLoading,
-                            onBack = { navController.popBackStack() },
+                            onBack = { navigateBackOnboarding(AppRoutes.PHYSICAL_DETAILS, AppRoutes.GENDER_SELECTION) },
                             onDetailsSubmitted = { age, heightCm, weightKg, weightUnit, lengthUnit ->
                                 // Height/weight have always been stored as doubles, in cm and kg; the
                                 // units picked here become the account's units
@@ -196,20 +249,10 @@ fun AppNavigationHost(
                     composable(AppRoutes.REST_TIME_SELECTION) {
                         RestTimeScreen(
                             isLoading = isLoading,
-                            onBack = { navController.popBackStack() },
+                            onBack = { navigateBackOnboarding(AppRoutes.REST_TIME_SELECTION, AppRoutes.PHYSICAL_DETAILS) },
                             onRestTimeSelected = { restTime ->
+                                // No exercise picking here: My exercises fill themselves from the first workout on
                                 saveOnboardingStep(mapOf("restTimePreference" to restTime)) {
-                                    navController.navigate(AppRoutes.INITIAL_EXERCISES_SELECTION)
-                                }
-                            }
-                        )
-                    }
-                    composable(AppRoutes.INITIAL_EXERCISES_SELECTION) {
-                        InitialExercisesScreen(
-                            isLoading = isLoading,
-                            onBack = { navController.popBackStack() },
-                            onExercisesSelected = { exerciseIds ->
-                                saveOnboardingStep(mapOf("initialExercises" to exerciseIds)) {
                                     navController.navigate(AppRoutes.WEEKLY_GOAL_SELECTION)
                                 }
                             }
@@ -218,11 +261,15 @@ fun AppNavigationHost(
                     composable(AppRoutes.WEEKLY_GOAL_SELECTION) {
                         WeeklyGoalScreen(
                             isLoading = isLoading,
-                            onBack = { navController.popBackStack() },
+                            onBack = { navigateBackOnboarding(AppRoutes.WEEKLY_GOAL_SELECTION, AppRoutes.REST_TIME_SELECTION) },
                             onWeeklyGoalSelected = { frequency, nudgeDays ->
                                 saveOnboardingStep(mapOf("weeklyGoalFrequency" to frequency, "nudgeDays" to nudgeDays)) {
+                                    firebaseEmailAuthManager.getCurrentUser()?.uid?.let { uid ->
+                                        mainViewModel.rememberOnboarded(uid, ThemeManager.currentGenderTheme)
+                                    }
                                     navController.navigate(AppRoutes.FITNESS_MAIN) {
-                                        popUpTo(AppRoutes.ONBOARDING) { inclusive = true }
+                                        popUpTo(navController.graph.id) { inclusive = true }
+                                        launchSingleTop = true
                                     }
                                 }
                             }

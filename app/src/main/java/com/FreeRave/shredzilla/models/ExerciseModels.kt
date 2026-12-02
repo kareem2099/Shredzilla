@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.models
 
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 
@@ -26,29 +28,61 @@ data class LoggedSet(
     val setType: SetType = SetType.NORMAL,
     val tempo: Tempo = Tempo(),
     /** Plate-loaded machine loaded on both sides; [weightKg] is the total of both. */
-    val perSide: Boolean = false
+    val perSide: Boolean = false,
+    /** Kilograms put on top of a maxed-out stack, on top of [plates]. */
+    val stackAddedKg: Double = 0.0,
+    /** A drop set's lighter rounds after the first, in [DropStep.load] kg (plates on a stack). */
+    val drops: List<DropStep> = emptyList(),
+    /** Rest-pause mini-sets after short pauses. Kept separate from [reps], volume and PRs. */
+    val restPauses: List<RestPauseStep> = emptyList(),
+    /** The last set of an exercise taken to failure. */
+    val peak: Boolean = false
 ) {
     /** What the chart sums: kg for free weights, plates for stack machines, reps for bodyweight work. Warm-ups add nothing. */
     val volume: Double get() = when {
         setType == SetType.WARMUP -> 0.0
-        bodyweight -> reps.toDouble()
-        else -> reps * (plates?.toDouble() ?: movedKg)
+        bodyweight -> (reps + drops.sumOf { it.reps }).toDouble()
+        else -> reps * (plates?.toDouble() ?: movedKg) + drops.sumOf { it.reps * if (plates != null) it.load else movedKgOf(it.load, perSide, side) }
     }
 
     /** Kilograms moved, for "Volume" labels; warm-ups don't count. */
-    val volumeKg: Double get() = if (setType == SetType.WARMUP) 0.0 else reps * movedKg
+    val volumeKg: Double get() = when {
+        setType == SetType.WARMUP -> 0.0
+        plates != null -> 0.0
+        else -> reps * movedKg + drops.sumOf { it.reps * movedKgOf(it.load, perSide, side) }
+    }
 
     /** Load one rep moves: one arm or leg on a per-side machine only moves its own side's plates. */
     private val movedKg: Double get() = movedKgOf(weightKg, perSide, side)
 }
 
+/**
+ * One drop after a drop set's first round: the lighter load and the reps done with it. [load] is
+ * a plate count when the set is logged in plates, otherwise a weight (the user's unit while typing,
+ * kilograms once stored).
+ */
+data class DropStep(val load: Double, val reps: Int)
+
+/**
+ * One mini-set after a short rest-pause break: the pause duration in seconds and the extra reps
+ * done with the same load. Never merged into the main set's reps so progression and PRs stay safe.
+ */
+data class RestPauseStep(val pauseSeconds: Int, val reps: Int)
+
 /** What kind of set it was. Warm-ups are logged but left out of set counts, volume and records. */
-enum class SetType(val label: String, private val stored: String) {
+enum class SetType(private val labelText: String, private val stored: String) {
     NORMAL("Normal", "normal"),
     WARMUP("Warm-up", "warmup"),
     REST_PAUSE("Rest-pause", "rest_pause"),
     DROP("Drop set", "drop"),
-    FAILURE("To failure", "failure");
+    FAILURE("To failure", "failure"),
+    /** Down all the way, up halfway, down again, then all the way up: one rep. */
+    ONE_AND_HALF("1½ reps", "one_and_half");
+
+    val label: String get() =
+        if (this == ONE_AND_HALF) com.FreeRave.shredzilla.localization.AppText.text(com.FreeRave.shredzilla.R.string.set_type_one_and_half)
+        else catalogText(labelText)
+
 
     val storedValue: String get() = stored
 
@@ -77,13 +111,24 @@ data class SetEntry(
     val setType: SetType = SetType.NORMAL,
     val tempo: Tempo = Tempo(),
     /** Plate-loaded on both sides: [weight] is still the total, the sheet shows half of it per side. */
-    val perSide: Boolean = false
+    val perSide: Boolean = false,
+    /** Weight on top of a maxed-out stack, in the user's unit; only with [plates]. */
+    val stackAdded: Double = 0.0,
+    /** A drop set's lighter rounds; plates when [plates] is set, otherwise weight in the user's unit. */
+    val drops: List<DropStep> = emptyList(),
+    /** Rest-pause mini-sets kept separate from the main [reps]. */
+    val restPauses: List<RestPauseStep> = emptyList(),
+    /** Last set of the exercise, taken to failure. */
+    val peak: Boolean = false
 )
 
 /** For exercises trained one leg or arm at a time. Stored as "left" / "right" on the set. */
-enum class Side(val label: String, private val stored: String) {
+enum class Side(private val labelText: String, private val stored: String) {
     LEFT("Left", "left"),
     RIGHT("Right", "right");
+
+    val label: String get() = catalogText(labelText)
+
 
     val opposite: Side get() = if (this == LEFT) RIGHT else LEFT
     val storedValue: String get() = stored
@@ -221,7 +266,11 @@ data class RecordedSet(
     val bodyweight: Boolean = false,
     val setType: SetType = SetType.NORMAL,
     val tempo: Tempo = Tempo(),
-    val perSide: Boolean = false
+    val perSide: Boolean = false,
+    val stackAddedKg: Double = 0.0,
+    val drops: List<DropStep> = emptyList(),
+    val restPauses: List<RestPauseStep> = emptyList(),
+    val peak: Boolean = false
 )
 
 /** Firestore document id / analytics key for an exercise name, e.g. "Bench Press" -> "bench_press". */

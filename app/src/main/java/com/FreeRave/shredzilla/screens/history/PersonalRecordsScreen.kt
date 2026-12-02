@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.screens.history
 
+import com.FreeRave.shredzilla.localization.catalogText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
@@ -44,7 +49,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private fun recordDate(millis: Long): String = SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(Date(millis))
+private fun recordDate(millis: Long): String = SimpleDateFormat("MMM d, yyyy", AppText.locale).format(Date(millis))
 
 /** All-time bests per exercise, most recently beaten first. */
 @Composable
@@ -59,7 +64,7 @@ fun PersonalRecordsScreen(
     val sorted = remember(records) { records.sortedByDescending { it.latestMillis } }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        GlassTopBar(title = "Records", eyebrow = "Your all-time bests", onBack = onBack)
+        GlassTopBar(title = AppText.text(R.string.text_records), eyebrow = AppText.text(R.string.text_your_all_time_bests), onBack = onBack)
         LazyColumn(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -69,8 +74,8 @@ fun PersonalRecordsScreen(
                     GlassSettingsGroup {
                         GlassSettingsRow(
                             icon = Icons.Filled.EmojiEvents,
-                            title = "No records yet",
-                            subtitle = "Log weighted sets and your best for each exercise shows up here",
+                            title = AppText.text(R.string.text_no_records_yet),
+                            subtitle = AppText.text(R.string.text_log_weighted_sets_and_your_best_for_each_exercise_shows_up_here),
                             onClick = onBack,
                             showChevron = false
                         )
@@ -90,9 +95,9 @@ fun PersonalRecordsScreen(
 
     recordToDelete?.let { record ->
         GlassDialog(
-            title = "Reset ${record.exerciseName}?",
-            message = "For a set logged by mistake. The record is rebuilt from the sets still in your recent history.",
-            confirmText = "Reset",
+            title = AppText.text(R.string.text_reset_value, catalogText(record.exerciseName)),
+            message = AppText.text(R.string.text_for_a_set_logged_by_mistake_the_record_is_rebuilt_from_the_sets_s),
+            confirmText = AppText.text(R.string.text_reset),
             destructive = true,
             icon = rememberVectorPainter(Icons.Filled.DeleteOutline),
             onConfirm = {
@@ -118,18 +123,18 @@ private fun RecordCard(record: PersonalRecord, unitSystem: UnitSystem, onClick: 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = palette.accent)
             Text(
-                record.exerciseName,
+                catalogText(record.exerciseName),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = palette.content,
                 modifier = Modifier.weight(1f).padding(start = 10.dp)
             )
             IconButton(onClick = onDelete) {
-                Icon(Icons.Filled.DeleteOutline, contentDescription = "Reset record", tint = palette.contentMuted)
+                Icon(Icons.Filled.DeleteOutline, contentDescription = AppText.text(R.string.text_reset_record), tint = palette.contentMuted)
             }
         }
-        record.heaviest?.let { RecordLine("Heaviest", "${formatStoredWeight(it.load, unitSystem)} × ${it.reps}", it) }
-        record.mostPlates?.let { RecordLine("Most plates", "${platesLabel(it.load.toInt())} × ${it.reps}", it) }
+        record.heaviest?.let { RecordLine(AppText.text(R.string.text_heaviest), "${formatStoredWeight(it.load, unitSystem)} × ${it.reps}", it) }
+        record.mostPlates?.let { RecordLine(AppText.text(R.string.text_most_plates), "${platesLabel(it.load.toInt())} × ${it.reps}", it) }
     }
 }
 

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Editing a workout while it runs, drop sets, peak sets and weight on top of a stack. -->
+<resources>
+    <string name="set_type_one_and_half">Полторашки</string>
+    <string name="set_type_one_and_half_hint">Опусти до конца, подними наполовину, снова опусти, затем подними до конца: это одно повторение.</string>
+    <string name="plates_plus_weight">%1$s + %2$s</string>
+    <string name="peak_set">Пик</string>
+    <string name="peak_set_hint">Твой последний подход, до отказа.</string>
+    <string name="stack_add_weight">+ Вес поверх стека</string>
+    <string name="stack_on_top">Поверх стека</string>
+    <string name="drops_title">Сбросы</string>
+    <string name="drop_number">Сброс %1$d</string>
+    <string name="drop_remove">Убрать</string>
+    <string name="drop_add">+ Добавить сброс</string>
+    <string name="workout_swap_title">Заменить %1$s на…</string>
+    <string name="workout_add_title">Добавить упражнение</string>
+    <string name="workout_remove_title">Убрать %1$s?</string>
+    <string name="workout_remove_message">Только из этой тренировки. Твой список не изменится.</string>
+    <string name="workout_remove">Убрать</string>
+    <string name="workout_swap">Заменить упражнение</string>
+    <string name="workout_add_exercise">Добавить</string>
+    <string name="workout_tap_set_to_edit">Нажми на подход, чтобы исправить его.</string>
+    <string name="workout_search_exercises">Поиск упражнений</string>
+    <string name="workout_also_in_list">Изменить и список</string>
+    <string name="workout_add_new_exercise">Добавить «%1$s» как новое упражнение</string>
+    <string name="workout_in_this_workout">В этой тренировке</string>
+    <string name="peak_question_title">Пиковый подход?</string>
+    <string name="peak_question_message">Твой последний подход в %1$s: %2$s, меньше повторений, чем в предыдущем. Это был отказ?</string>
+    <string name="peak_question_yes">Да, пик 🔥</string>
+    <string name="peak_question_no">Нет</string>
+    <string name="rest_pause_title">Раунды отдых-паузы</string>
+    <string name="rest_pause_hint">Дополнительные повторения учитываются отдельно от основного подхода, чтобы прогрессия и рекорды оставались честными.</string>
+    <string name="rest_pause_round_number">Пауза %1$d</string>
+    <string name="rest_pause_pause_label">Пауза</string>
+    <string name="rest_pause_add">+ Добавить паузу</string>
+    <string name="rest_pause_bonus_summary">+%1$s отдых-пауза (%2$s)</string>
+    <string name="rest_pause_heavy_warning">Меньше 6 повторений — слишком тяжело для отдых-паузы. Снизь вес: твоё здоровье и суставы важнее эго-лифтинга.</string>
+    <string name="rest_pause_lower_weight">Снизить вес</string>
+    <string name="rest_pause_start_timer">Старт %1$d с</string>
+</resources>

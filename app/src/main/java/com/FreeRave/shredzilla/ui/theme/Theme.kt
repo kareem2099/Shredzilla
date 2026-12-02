@@ -171,6 +171,7 @@ fun ShredzillaTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
+    com.FreeRave.shredzilla.localization.AppText.initialize(LocalContext.current)
     val currentGender = ThemeManager.currentGenderTheme
     val useDarkTheme = isAppInDarkTheme()
 

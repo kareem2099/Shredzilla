@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.composables
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -79,9 +82,9 @@ fun RestTimerBar(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(timeFormatted, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = palette.content)
-                Text("Rest · next set soon", style = MaterialTheme.typography.labelMedium, color = palette.contentMuted)
+                Text(AppText.text(R.string.text_rest_next_set_soon), style = MaterialTheme.typography.labelMedium, color = palette.contentMuted)
             }
-            GlassIconButton(Icons.Filled.Close, contentDescription = "Stop rest timer", onClick = onClose)
+            GlassIconButton(Icons.Filled.Close, contentDescription = AppText.text(R.string.text_stop_rest_timer), onClick = onClose)
         }
         // Thin bar along the bottom edge mirrors the ring for at-a-glance progress
         Box(

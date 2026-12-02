@@ -1,5 +1,9 @@
 package com.FreeRave.shredzilla.navigation
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import com.FreeRave.shredzilla.utils.weeklyProgress
 import com.FreeRave.shredzilla.models.SetType
 import com.FreeRave.shredzilla.screens.body.BodyMeasurementsScreen
@@ -40,6 +44,7 @@ import com.FreeRave.shredzilla.utils.SetPrefill
 import com.FreeRave.shredzilla.utils.suggestNextSet
 import com.FreeRave.shredzilla.models.initialGlobalExerciseList
 import com.FreeRave.shredzilla.models.exerciseIdOf
+import com.FreeRave.shredzilla.models.catalogNameForId
 import android.util.Log
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,6 +60,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.FreeRave.shredzilla.viewmodels.MainViewModel
 import com.FreeRave.shredzilla.auth.FirebaseEmailPasswordAuth
@@ -64,10 +70,10 @@ import com.FreeRave.shredzilla.ui.glass.GlassBackground
 import com.FreeRave.shredzilla.models.ExerciseDisplayInfo
 import com.FreeRave.shredzilla.screens.account.AccountScreen
 import com.FreeRave.shredzilla.screens.account.UpdateUsernameScreen
-import com.FreeRave.shredzilla.screens.exercises.AddExerciseScreen
 import com.FreeRave.shredzilla.screens.exercises.ExerciseDetailScreen
 import com.FreeRave.shredzilla.screens.exercises.ExercisesScreen
 import com.FreeRave.shredzilla.screens.pro.ProScreen
+import com.FreeRave.shredzilla.screens.settings.HelpFeedbackScreen
 import com.FreeRave.shredzilla.screens.badges.BadgesScreen
 import com.FreeRave.shredzilla.notifications.PendingNavigation
 import com.FreeRave.shredzilla.notifications.ReminderScheduler
@@ -146,16 +152,16 @@ fun MainAppContainer(
     LaunchedEffect(billing) {
         billing.events.collect { event ->
             billingMessage = when (event) {
-                BillingEvent.ProUnlocked -> "Welcome to Pro" to "Every Pro feature is unlocked for life. Thank you for backing DotShredzilla!"
+                BillingEvent.ProUnlocked -> AppText.text(R.string.text_welcome_to_pro) to AppText.text(R.string.text_every_pro_feature_is_unlocked_for_life_thank_you_for_backing_dots)
                 is BillingEvent.TipReceived -> {
                     userDataManager.noteSupporterTip()
                     firebaseEmailAuthManager.getCurrentUser()?.uid?.let { uid ->
                         tipReporter.report(uid, event.tip.productId, event.purchaseToken)
                     }
-                    "Thank you!" to "Your ${event.tip.title.lowercase()} keeps DotShredzilla growing. You're now a Supporter."
+                    AppText.text(R.string.text_thank_you) to AppText.text(R.string.text_your_value_keeps_dotshredzilla_growing_you_re_now_a_supporter, catalogText(event.tip.title.lowercase()))
                 }
-                BillingEvent.Pending -> "Payment pending" to "Google Play will finish this purchase when the payment clears. It unlocks automatically."
-                is BillingEvent.Failed -> "Purchase didn't complete" to event.message
+                BillingEvent.Pending -> AppText.text(R.string.text_payment_pending) to AppText.text(R.string.text_google_play_will_finish_this_purchase_when_the_payment_clears_it)
+                is BillingEvent.Failed -> AppText.text(R.string.text_purchase_didn_t_complete) to event.message
             }
         }
     }
@@ -190,7 +196,6 @@ fun MainAppContainer(
     }
 
     val searchQuery by mainViewModel.searchQuery.collectAsState()
-    val debouncedSearchQuery by mainViewModel.debouncedSearchQuery.collectAsState()
 
     // Same shape everywhere an exercise is listed: library, list detail
     fun displayInfoFor(exerciseName: String): ExerciseDisplayInfo {
@@ -204,22 +209,16 @@ fun MainAppContainer(
         )
     }
 
-    val exerciseDisplayList by remember(debouncedSearchQuery) {
+    val exerciseDisplayList by remember {
         derivedStateOf {
-            val query = debouncedSearchQuery.trim()
-            val filteredList = if (query.isEmpty()) {
-                userDataManager.masterExerciseList
-            } else {
-                userDataManager.masterExerciseList.filter { it.contains(query, ignoreCase = true) }
-            }
-
-            filteredList.map(::displayInfoFor)
+            userDataManager.masterExerciseList.map(::displayInfoFor)
         }
     }
 
     fun exerciseNameFor(exerciseId: String): String =
         userDataManager.masterExerciseList.find { exerciseIdOf(it) == exerciseId }
             ?: initialGlobalExerciseList.find { it.id == exerciseId }?.name
+            ?: catalogNameForId(exerciseId)
             ?: exerciseId.split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
 
     // Records started with this feature, so older bests are filled in from the loaded history.
@@ -234,15 +233,32 @@ fun MainAppContainer(
     }
 
     // A list's exercises in its saved order; ids no longer in the library are skipped
+    // Every exercise in a list shows, even one hidden from "My exercises"
     fun exercisesOf(list: UserExerciseList?): List<ExerciseDisplayInfo> =
-        list?.exerciseIds.orEmpty().mapNotNull { exerciseId ->
-            userDataManager.masterExerciseList.find { exerciseIdOf(it) == exerciseId }?.let(::displayInfoFor)
-        }
+        list?.exerciseIds.orEmpty().distinct().map { exerciseId -> displayInfoFor(exerciseNameFor(exerciseId)) }
 
     fun targetSetsOf(list: UserExerciseList?): IntRange? = list?.targetSetsMin?.let { min -> min..(list.targetSetsMax ?: min) }
 
     fun openExercise(exerciseName: String) {
         bottomBarNavController.navigate(AppRoutes.EXERCISE_DETAIL.replace("{exerciseId}", exerciseIdOf(exerciseName)))
+    }
+
+    fun toggleExerciseInList(listId: String, exerciseName: String, currentlyInList: Boolean) {
+        val exId = exerciseIdOf(exerciseName)
+        if (currentlyInList) {
+            userDataManager.removeExerciseFromList(listId, exId, currentUser)
+        } else {
+            val list = userDataManager.userExerciseLists.find { it.id == listId } ?: return
+            if (exId !in list.exerciseIds) {
+                userDataManager.ensureInLibrary(listOf(exerciseName))
+                userDataManager.updateListOrder(listId, list.exerciseIds + exId, currentUser)
+            }
+        }
+    }
+
+    fun createNewListWithExercise(exerciseName: String) {
+        userDataManager.ensureInLibrary(listOf(exerciseName))
+        bottomBarNavController.navigate("${AppRoutes.CREATE_NEW_LIST}?exerciseId=${exerciseIdOf(exerciseName)}")
     }
 
     // Any set change makes the progress chart and exercise history stale, so reload them
@@ -310,6 +326,7 @@ fun MainAppContainer(
     fun logSet(exName: String, entry: SetEntry, startRest: Boolean = true) = afterRestStarted(workout.logSet(exName, entry, startRest))
 
     val recordSetAndStartTimerAction: (String, SetEntry) -> Unit = { exName, entry -> logSet(exName, entry) }
+    val logWarmUpAction: (String, SetEntry) -> Unit = { exName, entry -> logSet(exName, entry, startRest = false) }
 
     // A new set starts from the last one logged, so machine exercises stay in plates and the load is
     // ready; the suggestion is the progression step from the last session
@@ -372,6 +389,7 @@ fun MainAppContainer(
                 }
                 composable(BottomNavItem.Sets.route) {
                     val isAnalyticsLoading by mainViewModel.isAnalyticsLoading.collectAsState()
+                    val activeSession = workout.session?.takeIf { !it.isFinished }
 
                     SetGraphScreen(
                         analyticsGraphData = analyticsData,
@@ -387,7 +405,7 @@ fun MainAppContainer(
                         onOpenRecords = { bottomBarNavController.navigate(AppRoutes.PERSONAL_RECORDS) },
                         onOpenStats = { bottomBarNavController.navigate(AppRoutes.STATS) },
                         onOpenBadges = { bottomBarNavController.navigate(AppRoutes.BADGES) },
-                        badgeSummary = "${earnedBadgeEmojis.size} of ${badgeCount.size} earned" + earnedBadgeEmojis.take(4).joinToString("") { " $it" },
+                        badgeSummary = AppText.text(R.string.text_value_of_value_earned, earnedBadgeEmojis.size, badgeCount.size) + earnedBadgeEmojis.take(4).joinToString("") { " $it" },
                         measurementCount = trainingHistory.measurements.size,
                         onOpenBody = { bottomBarNavController.navigate(AppRoutes.BODY_MEASUREMENTS) },
                         recommendedProgramName = recommendedProgramId(userDataManager.userWeeklyGoalDays)
@@ -403,7 +421,17 @@ fun MainAppContainer(
                         isTimerRunning = timerManager.isTimerRunning,
                         timerRemainingSeconds = timerManager.timerRemainingSeconds,
                         timerTotalSeconds = timerManager.timerTotalSeconds,
-                        onCloseTimer = { timerManager.stopRestTimer() }
+                        onCloseTimer = { timerManager.stopRestTimer() },
+                        activeWorkoutName = activeSession?.listName,
+                        activeWorkoutStartedAt = activeSession?.startedAt,
+                        activeWorkoutCurrentExercise = activeSession?.current?.name,
+                        onResumeWorkout = {
+                            activeSession?.let { s ->
+                                bottomBarNavController.navigate(AppRoutes.WORKOUT.replace("{listId}", s.listId)) {
+                                    launchSingleTop = true
+                                }
+                            }
+                        }
                     )
                 }
                 composable(AppRoutes.EXERCISE_LIST_SCREEN) {
@@ -411,7 +439,7 @@ fun MainAppContainer(
                         exercisesDisplayInfo = exerciseDisplayList,
                         searchQuery = searchQuery,
                         onSearchQueryChange = { mainViewModel.updateSearchQuery(it) },
-                        onNavigateToAddExercise = { bottomBarNavController.navigate(AppRoutes.ADD_EXERCISE) },
+                        onCreateExercise = { name -> userDataManager.ensureInLibrary(listOf(name)) },
                         onNavigateBack = { bottomBarNavController.popBackStack() },
                         onDeleteExercise = { exerciseName -> userDataManager.deleteExerciseFromFirestore(exerciseName) },
                         onRecordExercise = recordSetAndStartTimerAction,
@@ -421,21 +449,11 @@ fun MainAppContainer(
                         timerTotalSeconds = timerManager.timerTotalSeconds,
                         onCloseTimer = { timerManager.stopRestTimer() },
                         unitSystem = userDataManager.userUnitSystem,
-                        onOpenExercise = ::openExercise
-                    )
-                }
-                composable(AppRoutes.ADD_EXERCISE) {
-                    AddExerciseScreen(
-                        libraryExercises = userDataManager.masterExerciseList.toList(),
-                        onCreateExercise = { name ->
-                            userDataManager.addExerciseToCommonExercises(name)
-                            bottomBarNavController.popBackStack()
-                        },
-                        onAddExercises = { names ->
-                            names.forEach(userDataManager::addExerciseToCommonExercises)
-                            bottomBarNavController.popBackStack()
-                        },
-                        onNavigateBack = { bottomBarNavController.popBackStack() }
+                        onOpenExercise = ::openExercise,
+                        userLists = userDataManager.userExerciseLists,
+                        onToggleExerciseInList = ::toggleExerciseInList,
+                        onCreateNewListWithExercise = ::createNewListWithExercise,
+                        onLogWarmUp = logWarmUpAction
                     )
                 }
                 composable(AppRoutes.SETTINGS) {
@@ -469,7 +487,15 @@ fun MainAppContainer(
                         ),
                         onNavigateToAboutYou = { bottomBarNavController.navigate(AppRoutes.ABOUT_YOU_SETTINGS) },
                         weeklyGoalDays = userDataManager.userWeeklyGoalDays,
-                        onNavigateToWeeklyGoal = { bottomBarNavController.navigate(AppRoutes.WEEKLY_GOAL_SETTINGS) }
+                        onNavigateToWeeklyGoal = { bottomBarNavController.navigate(AppRoutes.WEEKLY_GOAL_SETTINGS) },
+                        onNavigateToHelpFeedback = { bottomBarNavController.navigate(AppRoutes.HELP_FEEDBACK) }
+                    )
+                }
+                composable(AppRoutes.HELP_FEEDBACK) {
+                    HelpFeedbackScreen(
+                        userId = currentUser?.uid,
+                        userEmail = currentUser?.email,
+                        onBack = { bottomBarNavController.popBackStack() }
                     )
                 }
                 composable(AppRoutes.ACCOUNT_SETTINGS) {
@@ -477,14 +503,13 @@ fun MainAppContainer(
                     AccountScreen(
                         onNavigateBack = { bottomBarNavController.popBackStack() },
                         onSignOut = {
-                            val scope = kotlinx.coroutines.MainScope()
-                            scope.launch {
+                            mainViewModel.viewModelScope.launch {
                                 firebaseEmailAuthManager.signOut()
                                 firebaseGoogleAuthManager.signOut()
                                 mainViewModel.clearSession() // the next account must not see this one's data
                                 mainViewModel.updateStartDestination(AppRoutes.AUTH)
                                 mainNavController.navigate(AppRoutes.AUTH) {
-                                    popUpTo(mainNavController.graph.startDestinationId) { inclusive = true }
+                                    popUpTo(mainNavController.graph.id) { inclusive = true }
                                     launchSingleTop = true
                                 }
                             }
@@ -592,14 +617,25 @@ fun MainAppContainer(
                         onAccentThemeChange = { theme -> userDataManager.updateAccentTheme(theme?.storedValue, currentUser) }
                     )
                 }
-                composable(AppRoutes.CREATE_NEW_LIST) {
+                composable(
+                    route = "${AppRoutes.CREATE_NEW_LIST}?exerciseId={exerciseId}",
+                    arguments = listOf(
+                        androidx.navigation.navArgument("exerciseId") {
+                            type = androidx.navigation.NavType.StringType
+                            defaultValue = ""
+                        }
+                    )
+                ) { backStackEntry ->
+                    val preselectedId = backStackEntry.arguments?.getString("exerciseId").orEmpty()
                     CreateNewListScreen(
                         exerciseNames = userDataManager.masterExerciseList,
                         onNavigateBack = { bottomBarNavController.popBackStack() },
-                        onSave = { listName, exerciseIds ->
-                            userDataManager.createNewList(listName, exerciseIds, currentUser)
+                        onSave = { listName, names ->
+                            userDataManager.ensureInLibrary(names)
+                            userDataManager.createNewList(listName, names.map(::exerciseIdOf), currentUser)
                             bottomBarNavController.popBackStack()
-                        }
+                        },
+                        initialSelectedIds = if (preselectedId.isNotEmpty()) listOf(preselectedId) else emptyList()
                     )
                 }
                 composable(
@@ -610,7 +646,7 @@ fun MainAppContainer(
                     )
                 ) { backStackEntry ->
                     val listId = backStackEntry.arguments?.getString("listId") ?: ""
-                    val listName = backStackEntry.arguments?.getString("listName") ?: "Workout List"
+                    val listName = backStackEntry.arguments?.getString("listName") ?: AppText.text(R.string.text_workout_list)
 
                     val selectedList = userDataManager.userExerciseLists.find { it.id == listId }
 
@@ -636,7 +672,17 @@ fun MainAppContainer(
                         prefillFor = ::prefillFor,
                         onRemoveExercise = { name -> userDataManager.removeExerciseFromList(listId, exerciseIdOf(name), currentUser) },
                         onReorderExercises = { ids -> userDataManager.updateListOrder(listId, ids, currentUser) },
-                        onStartWorkout = { bottomBarNavController.navigate(AppRoutes.WORKOUT.replace("{listId}", listId)) }
+                        onStartWorkout = { bottomBarNavController.navigate(AppRoutes.WORKOUT.replace("{listId}", listId)) },
+                        myExercises = userDataManager.masterExerciseList,
+                        onAddExercises = { names ->
+                            val ids = selectedList?.exerciseIds.orEmpty()
+                            val newNames = names.distinctBy(::exerciseIdOf).filter { exerciseIdOf(it) !in ids }
+                            if (selectedList != null && newNames.isNotEmpty()) {
+                                userDataManager.ensureInLibrary(newNames)
+                                userDataManager.updateListOrder(listId, ids + newNames.map(::exerciseIdOf), currentUser)
+                            }
+                        },
+                        onLogWarmUp = logWarmUpAction
                     )
                 }
                 composable(
@@ -651,8 +697,9 @@ fun MainAppContainer(
                         CreateNewListScreen(
                             exerciseNames = userDataManager.masterExerciseList,
                             onNavigateBack = { bottomBarNavController.popBackStack() },
-                            onSave = { listName, exerciseIds ->
-                                userDataManager.updateList(listToEdit.id, listName, exerciseIds, currentUser)
+                            onSave = { listName, names ->
+                                userDataManager.ensureInLibrary(names)
+                                userDataManager.updateList(listToEdit.id, listName, names.map(::exerciseIdOf), currentUser)
                                 bottomBarNavController.popBackStack()
                             },
                             isEditing = true,
@@ -673,7 +720,7 @@ fun MainAppContainer(
                         }.map { it.id }.toSet(),
                         onAddProgram = { program, level ->
                             userDataManager.addProgram(program, level, currentUser)
-                            Toast.makeText(context, "${program.name} added to your lists", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, AppText.text(R.string.text_value_added_to_your_lists, catalogText(program.name)), Toast.LENGTH_SHORT).show()
                             bottomBarNavController.popBackStack()
                         },
                         onNavigateBack = { bottomBarNavController.popBackStack() }
@@ -685,17 +732,38 @@ fun MainAppContainer(
                 ) { backStackEntry ->
                     val listId = backStackEntry.arguments?.getString("listId").orEmpty()
                     val workoutList = userDataManager.userExerciseLists.find { it.id == listId }
-                    val listName = workoutList?.name ?: "Workout"
+                    val listName = workoutList?.name ?: AppText.text(R.string.text_workout)
                     val listExercises = exercisesOf(workoutList)
                     val session = remember(listId) { workout.start(listId, listName, listExercises, targetSetsOf(workoutList)) }
+                    // The list's exercises, unless this workout added, swapped or removed some of its own
+                    val sessionExercises = session.exerciseIds?.map { id -> displayInfoFor(exerciseNameFor(id)) } ?: listExercises
                     // Keep the running session in step with edits to the list, after composition
                     SideEffect {
                         session.listName = listName
-                        session.exercises = listExercises
+                        session.exercises = sessionExercises
                         session.targetSets = targetSetsOf(workoutList)
+                    }
+                    /** Optionally the list follows too, in the workout's new order. */
+                    fun saveToList(alsoInList: Boolean) {
+                        val ids = session.exerciseIds ?: return
+                        if (alsoInList && workoutList != null) userDataManager.updateListOrder(listId, ids, currentUser)
                     }
                     WorkoutScreen(
                         session = session,
+                        exerciseLibrary = userDataManager.masterExerciseList,
+                        onAddExercise = { name, alsoInList ->
+                            userDataManager.ensureInLibrary(listOf(name))
+                            session.addExercise(exerciseIdOf(name))
+                            saveToList(alsoInList)
+                        },
+                        onSwapExercise = { name, keepCurrent, alsoInList ->
+                            userDataManager.ensureInLibrary(listOf(name))
+                            session.swapCurrent(exerciseIdOf(name), keepCurrent)
+                            saveToList(alsoInList)
+                        },
+                        onRemoveExercise = { index -> session.removeExercise(index) },
+                        onUpdateSet = { set, entry -> userDataManager.updateSet(set.dateKey, set.docId, entry, currentUser, onDone = ::refreshHistory) },
+                        onDeleteSet = { set -> userDataManager.deleteSet(set.dateKey, set.docId, currentUser, onDone = ::refreshHistory) },
                         history = exerciseHistory,
                         unitSystem = userDataManager.userUnitSystem,
                         isTimerRunning = timerManager.isTimerRunning,
@@ -708,7 +776,8 @@ fun MainAppContainer(
                         onLeave = {
                             workout.end()
                             bottomBarNavController.popBackStack()
-                        }
+                        },
+                        onLogWarmUp = logWarmUpAction
                     )
                 }
                 composable(AppRoutes.WORKOUT_HISTORY) {
@@ -808,7 +877,7 @@ fun MainAppContainer(
                         onBuy = ::buy,
                         onRestore = {
                             billing.restorePurchases()
-                            Toast.makeText(context, "Checking Google Play for your purchases…", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, AppText.text(R.string.text_checking_google_play_for_your_purchases), Toast.LENGTH_SHORT).show()
                         },
                         userId = currentUser?.uid,
                         onBack = { bottomBarNavController.popBackStack() },
@@ -837,10 +906,8 @@ fun MainAppContainer(
                 ) { backStackEntry ->
                     val exerciseId = backStackEntry.arguments?.getString("exerciseId").orEmpty()
                     val builtIn = initialGlobalExerciseList.find { it.id == exerciseId }
-                    // Library name first; fall back to the built-in name or a readable version of the id
-                    val exerciseName = userDataManager.masterExerciseList.find { exerciseIdOf(it) == exerciseId }
-                        ?: builtIn?.name
-                        ?: exerciseId.split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
+                    // Library name first, then built-in, catalog spelling ("Pull-Up"), or a readable version of the id
+                    val exerciseName = exerciseNameFor(exerciseId)
                     val isHistoryLoading by mainViewModel.isAnalyticsLoading.collectAsState()
 
                     ExerciseDetailScreen(
@@ -855,7 +922,15 @@ fun MainAppContainer(
                         onUpdateSet = { set, entry ->
                             userDataManager.updateSet(set.dateKey, set.docId, entry, currentUser, onDone = ::refreshHistory)
                         },
-                        onDeleteSet = { set -> userDataManager.deleteSet(set.dateKey, set.docId, currentUser, onDone = ::refreshHistory) }
+                        onDeleteSet = { set -> userDataManager.deleteSet(set.dateKey, set.docId, currentUser, onDone = ::refreshHistory) },
+                        userLists = userDataManager.userExerciseLists,
+                        onToggleExerciseInList = ::toggleExerciseInList,
+                        onCreateNewListWithExercise = ::createNewListWithExercise,
+                        customRestSeconds = userDataManager.exerciseRestTimes[exerciseId],
+                        onSetCustomRestSeconds = { secs -> userDataManager.setExerciseRestTime(exerciseId, secs, currentUser) },
+                        bodyWeightKg = userDataManager.userBodyWeightKg,
+                        gender = ThemeManager.currentGenderTheme,
+                        onLogWarmUp = { entry -> logSet(exerciseName, entry, startRest = false) }
                     )
                 }
             }
@@ -869,10 +944,10 @@ fun MainAppContainer(
     }
     if (showNotificationExplainer) {
         GlassDialog(
-            title = "Turn on notifications?",
-            message = "Then the rest timer shows on your lock screen and buzzes when it's time for your next set. You can also get the reminders you choose in Settings, Notifications.",
-            confirmText = "Turn on",
-            dismissText = "Not now",
+            title = AppText.text(R.string.text_turn_on_notifications),
+            message = AppText.text(R.string.text_then_the_rest_timer_shows_on_your_lock_screen_and_buzzes_when_it),
+            confirmText = AppText.text(R.string.text_turn_on),
+            dismissText = AppText.text(R.string.text_not_now),
             onConfirm = {
                 showNotificationExplainer = false
                 notificationPermission.request()
@@ -887,10 +962,10 @@ fun MainAppContainer(
         GlassDialog(
             title = title,
             message = message,
-            confirmText = "Nice",
+            confirmText = AppText.text(R.string.text_nice),
             onConfirm = { billingMessage = null },
             onDismiss = { billingMessage = null },
-            dismissText = "Close"
+            dismissText = AppText.text(R.string.text_close)
         )
     }
     }
@@ -903,7 +978,7 @@ internal fun formatLastPerformedTimestamp(timestamp: Timestamp?): String? {
     today.set(Calendar.HOUR_OF_DAY, 0); today.set(Calendar.MINUTE, 0); today.set(Calendar.SECOND, 0); today.set(Calendar.MILLISECOND, 0)
     lastPerformedDate.set(Calendar.HOUR_OF_DAY, 0); lastPerformedDate.set(Calendar.MINUTE, 0); lastPerformedDate.set(Calendar.SECOND, 0); lastPerformedDate.set(Calendar.MILLISECOND, 0)
     val diffInDays = TimeUnit.MILLISECONDS.toDays(today.timeInMillis - lastPerformedDate.timeInMillis).toInt()
-    return when (diffInDays) { 0 -> "Today"; 1 -> "Yesterday"; else -> "$diffInDays days ago" }
+    return when (diffInDays) { 0 -> AppText.text(R.string.text_today); 1 -> AppText.text(R.string.text_yesterday); else -> AppText.text(R.string.text_value_days_ago, diffInDays) }
 }
 
 /**

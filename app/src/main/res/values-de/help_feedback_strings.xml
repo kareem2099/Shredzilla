@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hilfe & Feedback -->
+<resources>
+    <string name="help_feedback_eyebrow">Support</string>
+    <string name="help_send_title">Feedback senden</string>
+    <string name="help_send_subtitle">Melde einen Fehler, schlage eine Funktion vor oder stelle eine Frage.</string>
+    <string name="help_cat_bug">Fehler</string>
+    <string name="help_cat_feature">Idee</string>
+    <string name="help_cat_question">Frage</string>
+    <string name="help_message_hint">Erzähl uns, was passiert ist oder was du dir wünschst…</string>
+    <string name="help_send_button">Feedback senden</string>
+    <string name="help_sending">Wird gesendet…</string>
+    <string name="help_sent_thanks">Danke! Dein Feedback ist eingegangen.</string>
+    <string name="help_send_failed">Senden fehlgeschlagen. Schreib uns stattdessen eine E-Mail.</string>
+    <string name="help_email_support">Support per E-Mail</string>
+    <string name="help_email_copied">Support-E-Mail kopiert</string>
+
+    <string name="help_faq_title">Häufige Fragen</string>
+    <string name="help_faq_rp_q">Wie zählt Rest-Pause?</string>
+    <string name="help_faq_rp_a">Nur die Wiederholungen deines Hauptsatzes zählen für Volumen, 1RM und Bestleistungen. Zusätzliche Rest-Pause-Wiederholungen werden separat gespeichert, damit dein Fortschritt sicher und genau bleibt.</string>
+    <string name="help_faq_warmup_q">Zählen Aufwärmsätze in die Statistik?</string>
+    <string name="help_faq_warmup_a">Nein. Aufwärmsätze werden zur Orientierung gespeichert, zählen aber nicht für Arbeitssätze, Wochenvolumen oder Rekorde.</string>
+    <string name="help_faq_1rm_q">Wie werden 1RM &amp; Kraftstandards berechnet?</string>
+    <string name="help_faq_1rm_a">Der geschätzte 1RM nutzt die Epley-Formel: Gewicht × (1 + Wdh. / 30). Kraftstandards vergleichen deinen besten 1RM mit deinem Körpergewicht und Profil.</string>
+    <string name="help_faq_lock_q">Wie logge ich Sätze vom Sperrbildschirm?</string>
+    <string name="help_faq_lock_a">Aktiviere Benachrichtigungen in den Einstellungen und starte ein Workout aus einer Liste. Über die Live-Benachrichtigung kannst du Wiederholungen anpassen, Sätze loggen und Pausen verfolgen.</string>
+    <string name="help_faq_offline_q">Funktioniert die App offline und wie stelle ich Pro wieder her?</string>
+    <string name="help_faq_offline_a">Ja — offline geloggte Sätze werden automatisch synchronisiert, sobald du wieder online bist. Auf einem neuen Gerät tippe auf der Pro-Seite auf Käufe wiederherstellen.</string>
+
+    <string name="help_community_title">Weitersagen</string>
+    <string name="help_rate_app">Auf Google Play bewerten</string>
+    <string name="help_share_app">DotShredzilla teilen</string>
+    <string name="help_share_message">Tracke dein Training mit DotShredzilla: %1$s</string>
+
+    <string name="help_legal_title">Rechtliches &amp; Diagnose</string>
+    <string name="help_copy_diagnostics">Geräteinfo kopieren</string>
+    <string name="help_diagnostics_copied">Geräteinfo kopiert</string>
+    <string name="help_app_version_value">Version %1$s</string>
+</resources>

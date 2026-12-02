@@ -1,5 +1,9 @@
 package com.FreeRave.shredzilla.screens.programs
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -59,21 +63,21 @@ fun ProgramsScreen(
     // Recommended split first, the rest in their usual order
     val programs = remember(recommendedProgramId) { workoutPrograms.sortedByDescending { it.id == recommendedProgramId } }
 
-    GlassSubpageScaffold(title = "Programs", eyebrow = "Ready-made splits", onBack = onNavigateBack) {
+    GlassSubpageScaffold(title = AppText.text(R.string.text_programs), eyebrow = AppText.text(R.string.text_ready_made_splits), onBack = onNavigateBack) {
         GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Your level", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+            Text(AppText.text(R.string.text_your_level), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TrainingLevel.entries.forEach { option ->
                     GlassFilterChip(text = option.label, selected = level == option, onClick = { level = option })
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                GlassChip(text = "${level.setsLabel} per exercise", highlighted = true)
+                GlassChip(text = AppText.text(R.string.text_value_per_exercise, level.setsLabel), highlighted = true)
                 Spacer(Modifier.width(10.dp))
                 Text(level.description, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
             }
         }
-        GlassFootnote("Sets are a suggestion. Log as many or as few as you like, and edit any list after adding it.")
+        GlassFootnote(AppText.text(R.string.text_sets_are_a_suggestion_log_as_many_or_as_few_as_you_like_and_edit))
 
         programs.forEach { program ->
             ProgramCard(
@@ -111,23 +115,23 @@ private fun ProgramCard(program: WorkoutProgram, isRecommended: Boolean, isAdded
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                program.name,
+                catalogText(program.name),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = palette.content,
                 modifier = Modifier.weight(1f)
             )
-            GlassChip(text = program.daysPerWeek)
+            GlassChip(text = catalogText(program.daysPerWeek))
         }
         if (isRecommended || isAdded) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (isRecommended) GlassChip(text = "Recommended for you", highlighted = true)
-                if (isAdded) GlassChip(text = "In your lists")
+                if (isRecommended) GlassChip(text = AppText.text(R.string.text_recommended_for_you), highlighted = true)
+                if (isAdded) GlassChip(text = AppText.text(R.string.text_in_your_lists))
             }
         }
-        Text(program.tagline, style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
+        Text(catalogText(program.tagline), style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            program.days.forEach { GlassChip(text = it.name) }
+            program.days.forEach { GlassChip(text = catalogText(it.name)) }
         }
     }
 }
@@ -136,23 +140,23 @@ private fun ProgramCard(program: WorkoutProgram, isRecommended: Boolean, isAdded
 @Composable
 private fun ProgramPreviewSheet(program: WorkoutProgram, level: TrainingLevel, onAdd: () -> Unit, onDismiss: () -> Unit) {
     val palette = MaterialTheme.glass
-    GlassBottomSheet(title = program.name, onDismiss = onDismiss) {
+    GlassBottomSheet(title = catalogText(program.name), onDismiss = onDismiss) {
         Column(
             modifier = Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                "${program.daysPerWeek} · ${level.label} · ${level.setsLabel} per exercise",
+                AppText.text(R.string.program_level_summary, catalogText(program.daysPerWeek), level.label, level.setsLabel),
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.contentMuted,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
             program.days.forEach { day ->
                 GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${program.shortName} · ${day.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+                    Text("${catalogText(program.shortName)} · ${catalogText(day.name)}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
                     day.exercises.forEach { exercise ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(exercise, style = MaterialTheme.typography.bodyLarge, color = palette.content, modifier = Modifier.weight(1f))
+                            Text(catalogText(exercise), style = MaterialTheme.typography.bodyLarge, color = palette.content, modifier = Modifier.weight(1f))
                             Text(level.setsLabel, style = MaterialTheme.typography.labelLarge, color = palette.accent)
                         }
                     }
@@ -160,7 +164,7 @@ private fun ProgramPreviewSheet(program: WorkoutProgram, level: TrainingLevel, o
             }
             Spacer(Modifier.height(4.dp))
             GlassPrimaryButton(
-                text = "Add ${program.days.size} ${if (program.days.size == 1) "list" else "lists"}",
+                text = AppText.text(R.string.add_count, AppText.quantity(R.plurals.count_lists, program.days.size)),
                 onClick = onAdd
             )
         }

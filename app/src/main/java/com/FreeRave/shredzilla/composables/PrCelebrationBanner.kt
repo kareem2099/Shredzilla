@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.composables
 
+import com.FreeRave.shredzilla.localization.catalogText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,7 +54,7 @@ data class PrCelebration(
     val setLabel: String,
     val id: Long = System.nanoTime(),
     /** Badges reuse the banner with their own headline and emoji. */
-    val headline: String = "New personal record!",
+    val headline: String = AppText.text(R.string.text_new_personal_record),
     val emoji: String? = null,
 )
 
@@ -102,7 +107,7 @@ fun PrCelebrationBanner(celebration: PrCelebration?, onDismiss: () -> Unit, modi
             Column(modifier = Modifier.weight(1f)) {
                 Text(record.headline, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
                 Text(
-                    listOf(record.exerciseName, record.setLabel).filter { it.isNotBlank() }.joinToString(" · "),
+                    listOf(catalogText(record.exerciseName), record.setLabel).filter { it.isNotBlank() }.joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.contentMuted,
                     maxLines = 1,

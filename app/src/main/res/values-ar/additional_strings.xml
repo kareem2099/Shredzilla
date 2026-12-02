@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extra_bronze">"برونزي"</string>
+    <string name="extra_silver">"فضي"</string>
+    <string name="extra_gold">"ذهبي"</string>
+    <string name="extra_special">"مميّز"</string>
+    <string name="extra_your_progress">"تقدّمك"</string>
+    <string name="extra_value_of_value">"%1$s من %2$s"</string>
+    <string name="extra_badges_earned">"شارة مكتسبة"</string>
+    <string name="extra_badges_are_free_for_everyone_events_come_and_go_so_watch_this_pag">"الشارات مجانية للجميع. الفعاليات مؤقتة، فتابع هذه الصفحة للشارات محدودة الوقت."</string>
+    <string name="extra_locked">"مقفل"</string>
+    <string name="extra_earned">"مكتسب"</string>
+    <string name="extra_best_value">"الأفضل %1$s"</string>
+    <string name="extra_event">"فعالية"</string>
+    <string name="extra_earned_it_s_yours_to_keep">"حصلت عليها. تبقى لك دائمًا."</string>
+    <string name="extra_starts_in_value_days">"تبدأ خلال %1$s يوم"</string>
+    <string name="extra_ends_in_value_days_value_value">"تنتهي خلال %1$s يوم · %2$s / %3$s"</string>
+    <string name="extra_earned_value">"اكتسبتها في %1$s"</string>
+    <string name="extra_your_best_value">"أفضل أداء لك: %1$s"</string>
+    <string name="extra_badge_unlocked">"شارة جديدة!"</string>
+    <string name="extra_username_cannot_be_empty">"اسم المستخدم لا يمكن أن يكون فارغًا."</string>
+    <string name="extra_not_logged_in">"لم تسجّل الدخول."</string>
+    <string name="extra_please_sign_out_and_sign_back_in_then_delete_your_account">"سجّل خروجك ثم ادخل مجددًا، وبعدها احذف حسابك."</string>
+    <string name="extra_unnamed_list">"قائمة بدون اسم"</string>
+    <string name="program_level_summary">"%1$s · %2$s · %3$s لكل تمرين"</string>
+    <string name="program_three_days">"3 أيام"</string>
+    <string name="program_four_days">"4 أيام"</string>
+    <string name="program_five_days">"5 أيام"</string>
+    <string name="program_three_six_days">"3 أو 6 أيام"</string>
+    <string name="reminder_after_count">"سنذكّرك بعد %1$s دون تمرين."</string>
+    <string name="after_count_without_training">"بعد %1$s دون تمرين"</string>
+    <string name="workouts_month">"%1$s هذا الشهر"</string>
+    <string name="add_count">"إضافة %1$s"</string>
+    <string name="logged_sets_time">"تم تسجيل %1$s خلال %2$s."</string>
+    <string name="records_suffix">" · %1$s 🏆"</string>
+    <string name="pro_time_hms">"%1$d س %2$02d د %3$02d ث"</string>
+    <string name="pro_time_ms">"%1$d د %2$02d ث"</string>
+    <string name="live_workout_channel_description">"تمرينك الحالي والوقت المتبقي للراحة والتسجيل السريع أثناء التمرين"</string>
+    <string name="title_activity_auth">"تسجيل الدخول"</string>
+    <string name="title_activity_onboarding">"اختر الجنس"</string>
+    <string name="unit_kg">"كجم"</string>
+    <string name="unit_lb">"رطل"</string>
+    <string name="unit_cm">"سم"</string>
+    <string name="unit_in">"بوصة"</string>
+    <string name="unit_feet_inches">"قدم/بوصة"</string>
+</resources>

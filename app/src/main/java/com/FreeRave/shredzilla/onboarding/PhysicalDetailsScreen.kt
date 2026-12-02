@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.onboarding
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.mutableStateOf
 import com.FreeRave.shredzilla.screens.settings.LengthUnit
@@ -75,37 +78,37 @@ fun PhysicalDetailsScreen(
 
     OnboardingScaffold(
         step = 2,
-        title = "Tell us about you",
-        subtitle = "Swipe the rulers. We use this to personalise your progress and targets.",
-        ctaText = "Continue",
+        title = AppText.text(R.string.text_tell_us_about_you),
+        subtitle = AppText.text(R.string.text_swipe_the_rulers_we_use_this_to_personalise_your_progress_and_tar),
+        ctaText = AppText.text(R.string.text_continue),
         ctaLoading = isLoading,
         onBack = onBack,
         onCta = { onDetailsSubmitted(age, heightCm, weightKg, weightUnit, lengthUnit) }
     ) {
-        MetricCard(Icons.Filled.Cake, "Age", age, "years", AgeRange) { age = it }
+        MetricCard(Icons.Filled.Cake, AppText.text(R.string.text_age), age, AppText.text(R.string.text_years), AgeRange) { age = it }
         MetricCard(
             icon = Icons.Filled.Height,
-            label = "Height",
+            label = AppText.text(R.string.text_height),
             value = if (inches) Math.round(heightCm / CM_PER_INCH).toInt() else heightCm,
-            unit = if (inches) "" else "cm",
+            unit = if (inches) "" else LengthUnit.CENTIMETRES.symbol,
             range = if (inches) HeightRangeIn else HeightRangeCm,
             display = { if (inches) formatHeight(Math.round(it * CM_PER_INCH).toInt(), LengthUnit.INCHES) else it.toString() },
-            units = listOf("cm", "ft/in"),
+            units = listOf(LengthUnit.CENTIMETRES.symbol, AppText.text(R.string.unit_feet_inches)),
             selectedUnit = if (inches) 1 else 0,
             onUnitChange = { lengthUnit = if (it == 1) LengthUnit.INCHES else LengthUnit.CENTIMETRES },
         ) { heightCm = if (inches) Math.round(it * CM_PER_INCH).toInt() else it }
         MetricCard(
             icon = Icons.Filled.MonitorWeight,
-            label = "Weight",
+            label = AppText.text(R.string.text_weight),
             value = if (pounds) Math.round(weightKg * LB_PER_KG).toInt() else weightKg,
-            unit = if (pounds) "lb" else "kg",
+            unit = weightUnit.symbol,
             range = if (pounds) WeightRangeLb else WeightRangeKg,
-            units = listOf("kg", "lb"),
+            units = listOf(UnitSystem.METRIC.symbol, UnitSystem.IMPERIAL.symbol),
             selectedUnit = if (pounds) 1 else 0,
             onUnitChange = { weightUnit = if (it == 1) UnitSystem.IMPERIAL else UnitSystem.METRIC },
         ) { weightKg = if (pounds) Math.round(it / LB_PER_KG).toInt() else it }
         Text(
-            "You can change units any time in Settings, Units.",
+            AppText.text(R.string.text_you_can_change_units_any_time_in_settings_units),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.glass.contentMuted,
             modifier = Modifier.padding(horizontal = 8.dp)

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aide et commentaires -->
+<resources>
+    <string name="help_feedback_eyebrow">Assistance</string>
+    <string name="help_send_title">Envoyer un avis</string>
+    <string name="help_send_subtitle">Signalez un bug, proposez une idée ou posez une question.</string>
+    <string name="help_cat_bug">Bug</string>
+    <string name="help_cat_feature">Idée</string>
+    <string name="help_cat_question">Question</string>
+    <string name="help_message_hint">Dites-nous ce qui s’est passé ou ce que vous aimeriez voir…</string>
+    <string name="help_send_button">Envoyer</string>
+    <string name="help_sending">Envoi en cours…</string>
+    <string name="help_sent_thanks">Merci ! Votre message a bien été reçu.</string>
+    <string name="help_send_failed">Impossible d’envoyer pour le moment. Essayez par e-mail.</string>
+    <string name="help_email_support">Contacter par e-mail</string>
+    <string name="help_email_copied">E-mail d’assistance copié</string>
+
+    <string name="help_faq_title">Réponses rapides</string>
+    <string name="help_faq_rp_q">Comment fonctionne le Rest-Pause ?</string>
+    <string name="help_faq_rp_a">Seules les répétitions de votre série principale comptent pour le volume, le 1RM et les records. Les répétitions bonus sont enregistrées séparément pour garder une progression fiable et sûre.</string>
+    <string name="help_faq_warmup_q">Les séries d’échauffement comptent-elles dans les stats ?</string>
+    <string name="help_faq_warmup_a">Non. Les échauffements sont conservés comme référence mais ne comptent pas dans les séries de travail, le volume ou les records.</string>
+    <string name="help_faq_1rm_q">Comment sont calculés le 1RM et les niveaux de force ?</string>
+    <string name="help_faq_1rm_a">Le 1RM estimé utilise la formule d’Epley : charge × (1 + reps / 30). Les niveaux de force comparent votre meilleur 1RM à votre poids de corps et profil.</string>
+    <string name="help_faq_lock_q">Comment enregistrer depuis l’écran verrouillé ?</string>
+    <string name="help_faq_lock_a">Activez les notifications dans les paramètres puis lancez une séance depuis une liste. La notification active permet d’ajuster les reps, valider vos séries et suivre le repos.</string>
+    <string name="help_faq_offline_q">L’app fonctionne-t-elle hors ligne et comment restaurer Pro ?</string>
+    <string name="help_faq_offline_a">Oui — vos séries hors ligne se synchronisent dès le retour du réseau. Sur un nouvel appareil, ouvrez Pro et appuyez sur Restaurer les achats.</string>
+
+    <string name="help_community_title">Soutenir l’application</string>
+    <string name="help_rate_app">Noter sur Google Play</string>
+    <string name="help_share_app">Partager DotShredzilla</string>
+    <string name="help_share_message">Suivez vos séances avec DotShredzilla : %1$s</string>
+
+    <string name="help_legal_title">Mentions légales et diagnostic</string>
+    <string name="help_copy_diagnostics">Copier les infos appareil</string>
+    <string name="help_diagnostics_copied">Infos appareil copiées</string>
+    <string name="help_app_version_value">Version %1$s</string>
+</resources>

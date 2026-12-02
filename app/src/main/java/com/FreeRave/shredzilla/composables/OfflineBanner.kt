@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.composables
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,7 +39,7 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
     ) {
         Icon(Icons.Filled.CloudOff, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
         Text(
-            "Offline · sets are saved and sync when you're back online",
+            AppText.text(R.string.text_offline_sets_are_saved_and_sync_when_you_re_back_online),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = palette.content

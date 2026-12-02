@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.utils
 
+import com.FreeRave.shredzilla.localization.catalogText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import com.FreeRave.shredzilla.models.BodyMeasurement
 import com.FreeRave.shredzilla.models.MeasurementSite
 import com.FreeRave.shredzilla.models.MeasurementSlot
@@ -41,7 +46,7 @@ private fun changes(from: BodyMeasurement, to: BodyMeasurement, unitSystem: Unit
     val toKg = to.bodyWeightKg
     if (fromKg != null && toKg != null && abs(toKg - fromKg) >= WEIGHT_NOISE_KG) {
         val diff = kgToDisplay(toKg - fromKg, unitSystem)
-        add(BodyChange("Weight", "${if (diff > 0) "+" else "−"}${formatWeight(abs(diff), unitSystem)}", InsightTone.NEUTRAL))
+        add(BodyChange(AppText.text(R.string.text_weight), "${if (diff > 0) "+" else "−"}${formatWeight(abs(diff), unitSystem)}", InsightTone.NEUTRAL))
     }
     TrackedSites.forEach { site ->
         val before = siteAverage(from, site) ?: return@forEach
@@ -71,11 +76,11 @@ private fun verdictOf(from: BodyMeasurement, to: BodyMeasurement): String? {
     val armsUp = arms != null && arms >= LENGTH_NOISE_CM
     val armsDown = arms != null && arms <= -LENGTH_NOISE_CM
     return when {
-        weightUp && waist != null && !waistUp -> "Lean gain: weight went up while the waist held or shrank. That's mostly muscle."
-        weightUp && waistUp -> "Weight and waist both went up, so part of the gain is fat. If that's not the plan, trim calories a little."
-        weightDown && waistDown -> "Fat loss: weight and waist are both down."
-        weightDown && armsDown -> "Weight dropped along with arm size. Keep protein high and keep training heavy to hold on to muscle."
-        !weightUp && !weightDown && waistDown && armsUp -> "Recomposition: about the same weight, a smaller waist and bigger arms."
+        weightUp && waist != null && !waistUp -> AppText.text(R.string.text_lean_gain_weight_went_up_while_the_waist_held_or_shrank_that_s_mo)
+        weightUp && waistUp -> AppText.text(R.string.text_weight_and_waist_both_went_up_so_part_of_the_gain_is_fat_if_that)
+        weightDown && waistDown -> AppText.text(R.string.text_fat_loss_weight_and_waist_are_both_down)
+        weightDown && armsDown -> AppText.text(R.string.text_weight_dropped_along_with_arm_size_keep_protein_high_and_keep_tra)
+        !weightUp && !weightDown && waistDown && armsUp -> AppText.text(R.string.text_recomposition_about_the_same_weight_a_smaller_waist_and_bigger_ar)
         else -> null
     }
 }
@@ -87,10 +92,10 @@ private fun imbalanceOf(latest: BodyMeasurement, lengthUnit: LengthUnit): String
         val left = latest.valueOf(MeasurementSlot(site, Side.LEFT)) ?: return@mapNotNull null
         Triple(site, right - left, abs(right - left))
     }.filter { it.third >= IMBALANCE_WORTH_MENTIONING_CM }.maxByOrNull { it.third }?.let { (site, diff, gap) ->
-        val bigger = if (diff > 0) "Right" else "Left"
-        val smaller = if (diff > 0) "left" else "right"
-        "$bigger ${site.label.lowercase()} is ${formatLength(gap, lengthUnit)} bigger than the $smaller. " +
-            "Train it one side at a time, start with the $smaller side and match its reps on the other."
+        val bigger = catalogText(if (diff > 0) "Right" else "Left")
+        val smaller = catalogText(if (diff > 0) "Left" else "Right")
+        AppText.text(R.string.text_value_value_is_value_bigger_than_the_value, bigger, site.label.lowercase(AppText.locale), formatLength(gap, lengthUnit), smaller) +
+            AppText.text(R.string.text_train_it_one_side_at_a_time_start_with_the_value_side_and_match_i, smaller)
     }
 
 /** [measurements] newest first. Needs two sessions for changes; the imbalance works from one. */

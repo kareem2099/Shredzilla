@@ -49,9 +49,9 @@ class TimerManager(
         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Shredzilla:RestTimer")
         .apply { setReferenceCounted(false) }
 
-    fun startRestTimer() {
+    fun startRestTimer(durationSecondsOverride: Int? = null) {
         timerJob?.cancel()
-        val duration = parseRestPreference(userRestTimePreferenceProvider())
+        val duration = durationSecondsOverride?.takeIf { it > 0 } ?: parseRestPreference(userRestTimePreferenceProvider())
         val endsAt = System.currentTimeMillis() + duration * 1000L
         timerTotalSeconds = duration
         timerRemainingSeconds = duration

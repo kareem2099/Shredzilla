@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.pro
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import android.app.Activity
 import android.content.Context
 import android.util.Log
@@ -112,7 +115,7 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
     fun buy(activity: Activity, productId: String) {
         val details = productDetails[productId]
         if (details == null) {
-            eventChannel.trySend(BillingEvent.Failed("Google Play isn't available right now. Try again in a moment."))
+            eventChannel.trySend(BillingEvent.Failed(AppText.text(R.string.text_google_play_isn_t_available_right_now_try_again_in_a_moment)))
             connect()
             return
         }
@@ -139,7 +142,7 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
             BillingClient.BillingResponseCode.OK -> purchases.orEmpty().forEach { handlePurchase(it, announce = true) }
             BillingClient.BillingResponseCode.USER_CANCELED -> Unit
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> restorePurchases()
-            else -> eventChannel.trySend(BillingEvent.Failed("The purchase didn't go through (${result.debugMessage.ifBlank { "code ${result.responseCode}" }})."))
+            else -> eventChannel.trySend(BillingEvent.Failed(AppText.text(R.string.text_the_purchase_didn_t_go_through_value, result.debugMessage.ifBlank { "code ${result.responseCode}" })))
         }
     }
 

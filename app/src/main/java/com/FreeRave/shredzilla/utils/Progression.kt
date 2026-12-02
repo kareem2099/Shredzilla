@@ -1,5 +1,9 @@
 package com.FreeRave.shredzilla.utils
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import kotlin.math.abs
 import com.FreeRave.shredzilla.models.LoggedSet
 import com.FreeRave.shredzilla.models.PersonalRecord
@@ -122,7 +126,7 @@ fun changeSinceLast(set: LoggedSet, previous: LoggedSet?, unitSystem: UnitSystem
             val label = if (set.isPlates) platesLabel(amount.toInt()) else formatWeight(kgToDisplay(amount, unitSystem), unitSystem)
             signed(label, loadChange > 0)
         }
-        repChange != 0 -> signed("${kotlin.math.abs(repChange)} ${if (kotlin.math.abs(repChange) == 1) "rep" else "reps"}", repChange > 0)
-        else -> "Same"
+        repChange != 0 -> signed(AppText.quantity(R.plurals.count_reps, kotlin.math.abs(repChange)), repChange > 0)
+        else -> AppText.text(R.string.text_same)
     }
 }

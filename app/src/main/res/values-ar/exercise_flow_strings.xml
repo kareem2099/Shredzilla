@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exercises without a hand-managed library: My exercises fills itself, everything else is one tap away. -->
+<resources>
+    <string name="exercises_tab_mine">تماريني</string>
+    <string name="exercises_tab_all">كل التمارين</string>
+    <string name="exercises_custom">تمارينك الخاصة</string>
+    <string name="exercises_mine_empty_title">لا شيء هنا بعد</string>
+    <string name="exercises_mine_empty">سجّل مجموعة أو أضف تمرينًا إلى قائمة وسيظهر هنا.</string>
+    <string name="exercise_hide_title">إخفاء %1$s؟</string>
+    <string name="exercise_hide_message">سيختفي من تماريني، وتبقى مجموعاته وأرقامه، ويعود عندما تسجّله أو تضيفه إلى قائمة.</string>
+    <string name="exercise_hide">إخفاء</string>
+    <string name="list_add_exercise">إضافة تمرين</string>
+    <string name="list_add_exercise_hint">من تمارينك أو من كل التمارين</string>
+    <string name="list_add_to_value">إضافة إلى %1$s</string>
+    <string name="list_in_this_list">في هذه القائمة</string>
+    <string name="list_your_exercises">تمارينك</string>
+    <string name="exercise_add_to_list">إضافة إلى قائمة</string>
+    <string name="exercise_add_to_list_title">إضافة %1$s إلى قائمة</string>
+</resources>

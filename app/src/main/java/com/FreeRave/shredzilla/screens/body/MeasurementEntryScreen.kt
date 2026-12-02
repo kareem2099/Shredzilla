@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.screens.body
 
+import com.FreeRave.shredzilla.localization.catalogText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import com.FreeRave.shredzilla.models.MeasurementCadence
 import com.FreeRave.shredzilla.ui.glass.GlassFootnote
 import java.util.concurrent.TimeUnit
@@ -115,7 +120,7 @@ fun MeasurementEntryScreen(
     val bodyWeightKg = texts[BODY_WEIGHT_KEY]?.let(::parseDecimalInput)?.let { displayToKg(it, unitSystem) }
     val canSave = values.isNotEmpty() || bodyWeightKg != null
 
-    fun lastLabel(cm: Double?) = cm?.let { " · last ${formatWeightNumber(cmToDisplay(it, lengthUnit))}" }.orEmpty()
+    fun lastLabel(cm: Double?) = cm?.let { AppText.text(R.string.text_last_value, formatWeightNumber(cmToDisplay(it, lengthUnit))) }.orEmpty()
 
     @Composable
     fun NumberField(key: String, label: String, modifier: Modifier = Modifier) {
@@ -129,12 +134,12 @@ fun MeasurementEntryScreen(
     }
 
     GlassSubpageScaffold(
-        title = if (existing == null) "New measurement" else "Edit measurement",
-        eyebrow = "Body",
+        title = if (existing == null) AppText.text(R.string.text_new_measurement) else AppText.text(R.string.text_edit_measurement),
+        eyebrow = AppText.text(R.string.text_body),
         onBack = onBack,
         bottomBar = {
             GlassPrimaryButton(
-                text = if (canSave) "Save" else "Enter at least one value",
+                text = if (canSave) AppText.text(R.string.text_save) else AppText.text(R.string.text_enter_at_least_one_value),
                 enabled = canSave,
                 onClick = {
                     onSave(BodyMeasurement(existing?.id.orEmpty(), takenAt, values, bodyWeightKg, note.trim()))
@@ -146,14 +151,14 @@ fun MeasurementEntryScreen(
         val daysSincePrevious = previous?.let { TimeUnit.MILLISECONDS.toDays(takenAt - it.takenAtMillis).toInt() }
         if (existing == null && daysSincePrevious != null && daysSincePrevious < cadence.days - cadence.days / 7) {
             GlassFootnote(
-                "Your last measurement was ${if (daysSincePrevious <= 0) "today" else "$daysSincePrevious days ago"}. " +
-                    "You planned to measure ${cadence.label.lowercase()}; numbers taken closer together mostly show water and food, not progress."
+                AppText.text(R.string.text_your_last_measurement_was_value, if (daysSincePrevious <= 0) catalogText("today") else AppText.text(R.string.days_ago, daysSincePrevious)) +
+                    AppText.text(R.string.text_you_planned_to_measure_value_numbers_taken_closer_together_mostly, cadence.label.lowercase())
             )
         }
         GlassSettingsGroup {
             GlassSettingsRow(
                 icon = Icons.Filled.CalendarMonth,
-                title = "Date",
+                title = AppText.text(R.string.text_date),
                 value = measurementDateLabel(takenAt),
                 onClick = { showDatePicker = true }
             )
@@ -162,11 +167,11 @@ fun MeasurementEntryScreen(
         GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Filled.MonitorWeight, contentDescription = null, tint = palette.accent)
-                Text("Body weight", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+                Text(AppText.text(R.string.text_body_weight), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
             }
             NumberField(
                 BODY_WEIGHT_KEY,
-                unitSystem.weightUnit() + previous?.bodyWeightKg?.let { " · last ${formatWeightNumber(kgToDisplay(it, unitSystem))}" }.orEmpty()
+                unitSystem.weightUnit() + previous?.bodyWeightKg?.let { AppText.text(R.string.text_last_value_404, formatWeightNumber(kgToDisplay(it, unitSystem))) }.orEmpty()
             )
         }
 
@@ -188,7 +193,7 @@ fun MeasurementEntryScreen(
         OutlinedTextField(
             value = note,
             onValueChange = { note = it },
-            label = { Text("Note, e.g. after deload week") },
+            label = { Text(AppText.text(R.string.text_note_e_g_after_deload_week)) },
             leadingIcon = { Icon(Icons.AutoMirrored.Filled.Notes, contentDescription = null) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             colors = glassTextFieldColors(),
@@ -199,7 +204,7 @@ fun MeasurementEntryScreen(
             GlassSettingsGroup {
                 GlassSettingsRow(
                     icon = Icons.Filled.DeleteOutline,
-                    title = "Delete this measurement",
+                    title = AppText.text(R.string.text_delete_this_measurement),
                     onClick = { confirmDelete = true },
                     tint = palette.error,
                     showChevron = false
@@ -221,9 +226,9 @@ fun MeasurementEntryScreen(
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { takenAt = utcMidnightToLocalNoon(it) }
                     showDatePicker = false
-                }) { Text("OK") }
+                }) { Text(AppText.text(R.string.text_ok)) }
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(AppText.text(R.string.text_cancel)) } }
         ) {
             DatePicker(state = pickerState)
         }
@@ -231,9 +236,9 @@ fun MeasurementEntryScreen(
 
     if (confirmDelete && onDelete != null) {
         GlassDialog(
-            title = "Delete this measurement?",
-            message = "Measurements from ${measurementDateLabel(takenAt)} are removed. This can't be undone.",
-            confirmText = "Delete",
+            title = AppText.text(R.string.text_delete_this_measurement_410),
+            message = AppText.text(R.string.text_measurements_from_value_are_removed_this_can_t_be_undone, measurementDateLabel(takenAt)),
+            confirmText = AppText.text(R.string.text_delete),
             destructive = true,
             icon = rememberVectorPainter(Icons.Filled.DeleteOutline),
             onConfirm = {

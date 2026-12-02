@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.auth.composables
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -26,15 +29,17 @@ import com.FreeRave.shredzilla.ui.theme.glass
 // ── Password strength levels ──────────────────────────────────────────────────
 
 enum class PasswordStrength(
-    val label: String,
+    private val labelResource: Int,
     val segments: Int,       // how many of the 4 bars to fill
     val color: Color
 ) {
-    EMPTY   ("",           0, Color.Transparent),
-    WEAK    ("Weak",       1, Color(0xFFEF5350)), // red-400
-    FAIR    ("Fair",       2, Color(0xFFFFA726)), // orange-400
-    STRONG  ("Strong",    3, Color(0xFF66BB6A)), // green-400
-    VERY_STRONG("Very Strong", 4, Color(0xFF26C6DA)) // cyan-400
+    EMPTY   (0,           0, Color.Transparent),
+    WEAK    (R.string.text_weak,       1, Color(0xFFEF5350)), // red-400
+    FAIR    (R.string.text_fair,       2, Color(0xFFFFA726)), // orange-400
+    STRONG  (R.string.text_strong,    3, Color(0xFF66BB6A)), // green-400
+    VERY_STRONG(R.string.text_very_strong, 4, Color(0xFF26C6DA)); // cyan-400
+
+    val label: String get() = if (labelResource == 0) "" else AppText.text(labelResource)
 }
 
 /**

@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.screens.settings
 
+import com.FreeRave.shredzilla.localization.catalogText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.FreeRave.shredzilla.pro.LocalProAccess
 import com.FreeRave.shredzilla.pro.ProPill
@@ -46,10 +53,16 @@ import com.FreeRave.shredzilla.ui.glass.GlassSubpageScaffold
 import com.FreeRave.shredzilla.ui.theme.ShredzillaTheme
 
 /** Stored by [name] in Firestore ("themePreferenceMale"/"themePreferenceFemale"), so keep names stable. */
-enum class ThemeSetting(val displayName: String, val description: String, val icon: ImageVector) {
+enum class ThemeSetting(private val displayNameText: String, private val descriptionText: String, val icon: ImageVector) {
     LIGHT("Light", "Bright glass, easy in daylight", Icons.Filled.LightMode),
     DARK("Dark", "Deep glass, easy on the eyes", Icons.Filled.DarkMode),
-    SYSTEM("System default", "Follow your phone's setting", Icons.Filled.BrightnessAuto)
+    SYSTEM("System default", "Follow your phone's setting", Icons.Filled.BrightnessAuto);
+
+    val displayName: String get() = catalogText(displayNameText)
+
+    val description: String get() = catalogText(descriptionText)
+
+
 }
 
 /** Theme picker; applies instantly so the user sees the result while choosing. */
@@ -64,7 +77,7 @@ fun ThemeSettingsScreen(
     var selected by remember { mutableStateOf(currentThemeSetting) }
     val pro = LocalProAccess.current
 
-    GlassSubpageScaffold(title = "Theme", eyebrow = "Settings", onBack = onNavigateBack) {
+    GlassSubpageScaffold(title = AppText.text(R.string.text_theme), eyebrow = AppText.text(R.string.text_settings), onBack = onNavigateBack) {
         ThemeSetting.entries.forEach { setting ->
             GlassOptionCard(
                 icon = setting.icon,
@@ -77,20 +90,21 @@ fun ThemeSettingsScreen(
                 }
             )
         }
-        GlassFootnote("Light and dark follow the profile you picked during setup.")
+        GlassFootnote(AppText.text(R.string.text_light_and_dark_follow_the_profile_you_picked_during_setup))
 
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Accent", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.glass.content)
+                Text(AppText.text(R.string.text_accent), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.glass.content)
                 ProPill()
             }
-            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
                 AccentSwatch(
-                    label = "Profile",
+                    label = AppText.text(R.string.text_profile),
                     colors = listOf(MaterialTheme.glass.accent, MaterialTheme.glass.accent),
                     selected = accentTheme == null || !pro.isPro,
                     locked = false,
-                    onClick = { onAccentThemeChange(null) }
+                    onClick = { onAccentThemeChange(null) },
+                    modifier = Modifier.weight(1f)
                 )
                 AccentTheme.entries.forEach { theme ->
                     AccentSwatch(
@@ -98,13 +112,14 @@ fun ThemeSettingsScreen(
                         colors = theme.gradient,
                         selected = pro.isPro && accentTheme == theme,
                         locked = !pro.isPro,
-                        onClick = { if (pro.isPro) onAccentThemeChange(theme) else pro.openPro() }
+                        onClick = { if (pro.isPro) onAccentThemeChange(theme) else pro.openPro() },
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
             Text(
-                if (pro.isPro) "Recolors buttons, highlights and the background glow across the app."
-                else "Pro recolors buttons, highlights and the background glow. Your pick is kept if Pro time runs out.",
+                if (pro.isPro) AppText.text(R.string.text_recolors_buttons_highlights_and_the_background_glow_across_the_ap)
+                else AppText.text(R.string.text_pro_recolors_buttons_highlights_and_the_background_glow_your_pick),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.glass.contentMuted
             )
@@ -113,31 +128,45 @@ fun ThemeSettingsScreen(
 }
 
 @Composable
-private fun AccentSwatch(label: String, colors: List<Color>, selected: Boolean, locked: Boolean, onClick: () -> Unit) {
+private fun AccentSwatch(
+    label: String,
+    colors: List<Color>,
+    selected: Boolean,
+    locked: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val palette = MaterialTheme.glass
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
-            .padding(4.dp)
+            .padding(vertical = 4.dp, horizontal = 2.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(48.dp)
+                .size(44.dp)
                 .border(2.dp, if (selected) palette.content else Color.Transparent, CircleShape)
                 .padding(4.dp)
                 .clip(CircleShape)
                 .background(Brush.linearGradient(colors))
         ) {
             when {
-                selected -> Icon(Icons.Filled.Check, contentDescription = "Selected", tint = Color.White, modifier = Modifier.size(20.dp))
-                locked -> Icon(Icons.Filled.Lock, contentDescription = "Pro", tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(16.dp))
+                selected -> Icon(Icons.Filled.Check, contentDescription = AppText.text(R.string.text_selected), tint = Color.White, modifier = Modifier.size(18.dp))
+                locked -> Icon(Icons.Filled.Lock, contentDescription = AppText.text(R.string.text_pro), tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(15.dp))
             }
         }
-        Text(label, style = MaterialTheme.typography.labelSmall, color = if (selected) palette.content else palette.contentMuted)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (selected) palette.content else palette.contentMuted,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

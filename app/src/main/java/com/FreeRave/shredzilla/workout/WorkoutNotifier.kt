@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.workout
 
+import com.FreeRave.shredzilla.localization.AppText
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -30,8 +32,8 @@ object WorkoutNotifier {
 
     private fun ensureChannel(context: Context) {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Workout in progress", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Your current exercise, rest countdown and quick logging during a workout"
+            NotificationChannel(CHANNEL_ID, AppText.text(R.string.text_workout_in_progress), NotificationManager.IMPORTANCE_LOW).apply {
+                description = AppText.text(R.string.live_workout_channel_description)
                 setShowBadge(false)
                 lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             }
@@ -74,21 +76,21 @@ object WorkoutNotifier {
     }
 
     private fun statusLine(notice: WorkoutNotice, resting: Boolean): String = when {
-        notice.targetMet && notice.isLastBlock -> "Target done. Finish the workout or log another set."
-        notice.targetMet -> "Target done. Next: ${notice.nextExerciseName}"
-        resting -> "Resting${notice.quickSet?.let { " · next $it" }.orEmpty()}"
-        notice.quickSet != null -> "Ready: ${notice.quickSet}"
-        else -> "Type your first set, e.g. 60 10"
+        notice.targetMet && notice.isLastBlock -> AppText.text(R.string.text_target_done_finish_the_workout_or_log_another_set)
+        notice.targetMet -> AppText.text(R.string.text_target_done_next_value, notice.nextExerciseName)
+        resting -> AppText.text(R.string.text_restingvalue, notice.quickSet?.let { AppText.text(R.string.next_suffix, it) }.orEmpty())
+        notice.quickSet != null -> AppText.text(R.string.text_ready_value, notice.quickSet)
+        else -> AppText.text(R.string.text_type_your_first_set_e_g_60_10)
     }
 
     /** Everything: next set, today's sets, Pro lines, what's next and totals; three buttons. */
     private fun detailed(context: Context, builder: NotificationCompat.Builder, notice: WorkoutNotice, resting: Boolean) {
         val lines = buildList {
-            notice.quickSet?.let { add("Next set: $it") }
-            notice.doneToday?.let { add("Today: $it") }
-            notice.lastTime?.let { add("Last time: $it") }
-            notice.coach?.let { add("Coach: $it") }
-            if (notice.proLocked) add("Last time and coach: Pro")
+            notice.quickSet?.let { add(AppText.text(R.string.text_next_set_value, it)) }
+            notice.doneToday?.let { add(AppText.text(R.string.text_today_value, it)) }
+            notice.lastTime?.let { add(AppText.text(R.string.text_last_time_value_982, it)) }
+            notice.coach?.let { add(AppText.text(R.string.text_coach_value, it)) }
+            if (notice.proLocked) add(AppText.text(R.string.text_last_time_and_coach_pro))
             add(notice.upNext)
             add(notice.totals)
         }
@@ -110,15 +112,15 @@ object WorkoutNotifier {
 
     /** The rest comes first: "Rest" with the countdown, then "Go" with the set to do. */
     private fun focus(context: Context, builder: NotificationCompat.Builder, notice: WorkoutNotice, resting: Boolean) {
-        builder.setContentTitle(if (resting) "Rest · ${notice.exerciseName}" else "Go · ${notice.setLabel}")
+        builder.setContentTitle(if (resting) AppText.text(R.string.text_rest_value, notice.exerciseName) else AppText.text(R.string.text_go_value, notice.setLabel))
             .setContentText(
-                if (resting) "Next: ${notice.quickSet ?: notice.exerciseName}"
+                if (resting) AppText.text(R.string.text_next_value_989, notice.quickSet ?: notice.exerciseName)
                 else "${notice.exerciseName}${notice.quickSet?.let { " · $it" }.orEmpty()}"
             )
         if (resting) {
-            notice.quickSet?.let { builder.addAction(0, "Log $it", action(context, WorkoutActionReceiver.LOG)) }
-            builder.addAction(0, "+1 rep", action(context, WorkoutActionReceiver.PLUS_REP))
-            builder.addAction(0, "Skip rest", action(context, WorkoutActionReceiver.SKIP_REST))
+            notice.quickSet?.let { builder.addAction(0, AppText.text(R.string.text_log_value, it), action(context, WorkoutActionReceiver.LOG)) }
+            builder.addAction(0, AppText.text(R.string.text_1_rep), action(context, WorkoutActionReceiver.PLUS_REP))
+            builder.addAction(0, AppText.text(R.string.text_skip_rest), action(context, WorkoutActionReceiver.SKIP_REST))
         } else {
             addMainAction(context, builder, notice)
             addSecondAction(context, builder, notice)
@@ -137,10 +139,10 @@ object WorkoutNotifier {
             .setProgress(notice.progress)
         notice.segments.forEach { length -> style.addProgressSegment(NotificationCompat.ProgressStyle.Segment(length.coerceAtLeast(1)).setColor(BRAND_COLOR)) }
         builder.setContentTitle("${notice.exerciseName} · ${notice.setLabel}")
-            .setContentText("${notice.progress} of ${notice.totalSets} sets · ${statusLine(notice, resting)}")
+            .setContentText(AppText.text(R.string.text_value_of_value_sets_value, notice.progress, notice.totalSets, statusLine(notice, resting)))
             .setStyle(style)
             .setRequestPromotedOngoing(true)
-            .setShortCriticalText(if (resting) "Rest" else "${notice.progress}/${notice.totalSets}")
+            .setShortCriticalText(if (resting) AppText.text(R.string.text_rest) else "${notice.progress}/${notice.totalSets}")
         addMainAction(context, builder, notice)
         addSecondAction(context, builder, notice)
         addEditAction(context, builder, notice)
@@ -150,28 +152,28 @@ object WorkoutNotifier {
     private fun addMainAction(context: Context, builder: NotificationCompat.Builder, notice: WorkoutNotice) {
         when {
             // Finishing opens the app on the summary; a receiver isn't allowed to open screens
-            notice.targetMet && notice.isLastBlock -> builder.addAction(0, "Finish", openWorkout(context, notice.listId, finish = true))
-            notice.targetMet -> builder.addAction(0, "Next: ${notice.nextExerciseName}", action(context, WorkoutActionReceiver.NEXT))
-            notice.quickSet != null -> builder.addAction(0, "Log ${notice.quickSet}", action(context, WorkoutActionReceiver.LOG))
+            notice.targetMet && notice.isLastBlock -> builder.addAction(0, AppText.text(R.string.text_finish), openWorkout(context, notice.listId, finish = true))
+            notice.targetMet -> builder.addAction(0, AppText.text(R.string.text_next_value_995, notice.nextExerciseName), action(context, WorkoutActionReceiver.NEXT))
+            notice.quickSet != null -> builder.addAction(0, AppText.text(R.string.text_log_value_996, notice.quickSet), action(context, WorkoutActionReceiver.LOG))
         }
     }
 
     private fun addSecondAction(context: Context, builder: NotificationCompat.Builder, notice: WorkoutNotice) {
         if (notice.quickSet != null) {
-            if (notice.targetMet) builder.addAction(0, "Log another", action(context, WorkoutActionReceiver.LOG))
-            else builder.addAction(0, "+1 rep", action(context, WorkoutActionReceiver.PLUS_REP))
+            if (notice.targetMet) builder.addAction(0, AppText.text(R.string.text_log_another), action(context, WorkoutActionReceiver.LOG))
+            else builder.addAction(0, AppText.text(R.string.text_1_rep), action(context, WorkoutActionReceiver.PLUS_REP))
         } else if (!notice.isLastBlock) {
-            builder.addAction(0, "Skip", action(context, WorkoutActionReceiver.NEXT))
+            builder.addAction(0, AppText.text(R.string.text_skip), action(context, WorkoutActionReceiver.NEXT))
         }
     }
 
     /** Typing a different set: "8" for reps, "9 8" for load and reps. */
     private fun addEditAction(context: Context, builder: NotificationCompat.Builder, notice: WorkoutNotice) {
         builder.addAction(
-            NotificationCompat.Action.Builder(0, if (notice.quickSet != null) "Edit" else "Enter set", action(context, WorkoutActionReceiver.REPLY, mutable = true))
+            NotificationCompat.Action.Builder(0, if (notice.quickSet != null) AppText.text(R.string.text_edit) else AppText.text(R.string.text_enter_set), action(context, WorkoutActionReceiver.REPLY, mutable = true))
                 .addRemoteInput(
                     RemoteInput.Builder(REPLY_KEY)
-                        .setLabel(if (notice.quickSet != null) "Reps, or load and reps (8 or 9 8)" else "Load and reps, e.g. 60 10")
+                        .setLabel(if (notice.quickSet != null) AppText.text(R.string.text_reps_or_load_and_reps_8_or_9_8) else AppText.text(R.string.text_load_and_reps_e_g_60_10))
                         .build()
                 )
                 .setAllowGeneratedReplies(false)

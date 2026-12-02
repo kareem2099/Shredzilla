@@ -1,0 +1,932 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_this_account_is_no_longer_available_please_sign_in_again" formatted="false">"هذا الحساب لم يعد متاحًا. يُرجى تسجيل الدخول مجددًا."</string>
+    <string name="text_an_unexpected_error_occurred" formatted="false">"حدث خطأ غير متوقع."</string>
+    <string name="text_that_doesn_t_look_like_a_valid_email_address" formatted="false">"عنوان البريد الإلكتروني غير صحيح."</string>
+    <string name="text_no_account_found_with_this_email" formatted="false">"لا يوجد حساب بهذا البريد الإلكتروني."</string>
+    <string name="text_incorrect_password_please_try_again" formatted="false">"كلمة المرور غير صحيحة. حاول مجددًا."</string>
+    <string name="text_incorrect_email_or_password" formatted="false">"البريد الإلكتروني أو كلمة المرور غير صحيحة."</string>
+    <string name="text_this_account_has_been_disabled_contact_support" formatted="false">"تم تعطيل هذا الحساب. تواصل مع الدعم."</string>
+    <string name="text_too_many_failed_attempts_please_wait_a_moment_and_try_again" formatted="false">"محاولات فاشلة كثيرة. انتظر قليلًا ثم حاول مجددًا."</string>
+    <string name="text_email_password_sign_in_is_not_enabled_contact_support" formatted="false">"تسجيل الدخول بالبريد وكلمة المرور غير مفعّل. تواصل مع الدعم."</string>
+    <string name="text_your_session_has_expired_please_log_in_again" formatted="false">"انتهت جلستك. يُرجى تسجيل الدخول مجددًا."</string>
+    <string name="text_network_error_check_your_connection_and_try_again" formatted="false">"خطأ في الشبكة. تحقّق من الاتصال وحاول مجددًا."</string>
+    <string name="text_an_account_with_this_email_already_exists_try_logging_in" formatted="false">"يوجد حساب بهذا البريد بالفعل. جرّب تسجيل الدخول."</string>
+    <string name="text_password_is_too_weak_use_at_least_6_characters" formatted="false">"كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل."</string>
+    <string name="text_an_account_already_exists_with_a_different_sign_in_method" formatted="false">"يوجد حساب بالفعل بطريقة تسجيل دخول مختلفة."</string>
+    <string name="text_please_enter_your_email_address" formatted="false">"أدخل بريدك الإلكتروني."</string>
+    <string name="text_something_went_wrong_value_please_try_again">"حدث خطأ (%1$s). حاول مجددًا."</string>
+    <string name="text_we_couldn_t_finish_creating_your_account_check_your_connection_an" formatted="false">"تعذّر إكمال إنشاء حسابك. تحقّق من الاتصال وحاول مجددًا."</string>
+    <string name="text_an_unexpected_error_occurred_please_try_again" formatted="false">"حدث خطأ غير متوقع. حاول مجددًا."</string>
+    <string name="text_sign_in_cancelled" formatted="false">"تم إلغاء تسجيل الدخول."</string>
+    <string name="text_an_account_already_exists_with_this_email_please_log_in_with_your" formatted="false">"يوجد حساب بهذا البريد بالفعل. سجّل الدخول بالبريد وكلمة المرور."</string>
+    <string name="text_google_sign_in_failed_please_try_again" formatted="false">"تعذّر تسجيل الدخول باستخدام Google. حاول مجددًا."</string>
+    <string name="text_email_is_required" formatted="false">"البريد الإلكتروني مطلوب"</string>
+    <string name="text_please_enter_a_valid_email_address" formatted="false">"أدخل بريدًا إلكترونيًا صحيحًا"</string>
+    <string name="text_check_your_inbox" formatted="false">"راجع بريدك الوارد"</string>
+    <string name="text_forgot_password" formatted="false">"نسيت كلمة المرور؟"</string>
+    <string name="text_we_sent_a_reset_link_to_value_follow_it_to_set_a_new_password">"أرسلنا رابط إعادة تعيين إلى %1$s. افتحه لاختيار كلمة مرور جديدة."</string>
+    <string name="text_enter_the_email_linked_to_your_account_and_we_ll_send_you_a_reset" formatted="false">"أدخل بريد حسابك وسنرسل لك رابط إعادة التعيين."</string>
+    <string name="text_back_to_login" formatted="false">"العودة لتسجيل الدخول"</string>
+    <string name="text_email" formatted="false">"البريد الإلكتروني"</string>
+    <string name="text_send_reset_link" formatted="false">"إرسال رابط إعادة التعيين"</string>
+    <string name="text_didn_t_get_the_email" formatted="false">"لم تصلك الرسالة؟"</string>
+    <string name="text_resend" formatted="false">"إعادة الإرسال"</string>
+    <string name="text_remembered_it" formatted="false">"تذكّرتها؟"</string>
+    <string name="text_please_enter_both_email_and_password" formatted="false">"أدخل البريد الإلكتروني وكلمة المرور."</string>
+    <string name="text_please_enter_a_valid_email_address_73" formatted="false">"أدخل بريدًا إلكترونيًا صحيحًا."</string>
+    <string name="text_welcome_back_let_s_get_to_work" formatted="false">"أهلًا بعودتك، لنبدأ التمرين"</string>
+    <string name="text_password" formatted="false">"كلمة المرور"</string>
+    <string name="text_forgot_password_77" formatted="false">"نسيت كلمة المرور؟"</string>
+    <string name="text_login" formatted="false">"تسجيل الدخول"</string>
+    <string name="text_or_continue_with" formatted="false">"أو المتابعة باستخدام"</string>
+    <string name="text_don_t_have_an_account" formatted="false">"ليس لديك حساب؟"</string>
+    <string name="text_register" formatted="false">"إنشاء حساب"</string>
+    <string name="text_sign_in_with_google" formatted="false">"تسجيل الدخول باستخدام Google"</string>
+    <string name="text_please_accept_the_terms_of_service_to_continue" formatted="false">"وافق على شروط الخدمة للمتابعة."</string>
+    <string name="text_please_fill_in_all_fields" formatted="false">"أكمل جميع الحقول."</string>
+    <string name="text_password_must_be_at_least_value_characters">"يجب أن تكون كلمة المرور %1$s أحرف على الأقل."</string>
+    <string name="text_passwords_do_not_match" formatted="false">"كلمتا المرور غير متطابقتين."</string>
+    <string name="text_create_account" formatted="false">"إنشاء حساب"</string>
+    <string name="text_start_your_transformation_today" formatted="false">"ابدأ رحلتك اليوم"</string>
+    <string name="text_name" formatted="false">"الاسم"</string>
+    <string name="text_confirm_password" formatted="false">"تأكيد كلمة المرور"</string>
+    <string name="text_passwords_do_not_match_92" formatted="false">"كلمتا المرور غير متطابقتين"</string>
+    <string name="text_already_have_an_account" formatted="false">"لديك حساب بالفعل؟"</string>
+    <string name="text_i_agree_to_the" formatted="false">"أوافق على "</string>
+    <string name="text_terms_of_service" formatted="false">"شروط الخدمة"</string>
+    <string name="text_and" formatted="false">" و"</string>
+    <string name="text_privacy_policy" formatted="false">"سياسة الخصوصية"</string>
+    <string name="text_hide_password" formatted="false">"إخفاء كلمة المرور"</string>
+    <string name="text_show_password" formatted="false">"إظهار كلمة المرور"</string>
+    <string name="text_weak" formatted="false">"ضعيفة"</string>
+    <string name="text_fair" formatted="false">"متوسطة"</string>
+    <string name="text_strong" formatted="false">"قوية"</string>
+    <string name="text_very_strong" formatted="false">"قوية جدًا"</string>
+    <string name="text_offline_sets_are_saved_and_sync_when_you_re_back_online" formatted="false">"غير متصل · تُحفظ المجموعات وتتزامن عند عودة الاتصال"</string>
+    <string name="text_new_personal_record" formatted="false">"رقم شخصي جديد!"</string>
+    <string name="text_rest_next_set_soon" formatted="false">"راحة · المجموعة التالية قريبًا"</string>
+    <string name="text_stop_rest_timer" formatted="false">"إيقاف مؤقّت الراحة"</string>
+    <string name="text_sets" formatted="false">"المجموعات"</string>
+    <string name="text_today" formatted="false">"اليوم"</string>
+    <string name="text_settings" formatted="false">"الإعدادات"</string>
+    <string name="text_welcome_to_pro" formatted="false">"أهلًا بك في Pro"</string>
+    <string name="text_every_pro_feature_is_unlocked_for_life_thank_you_for_backing_dots" formatted="false">"كل مزايا Pro مفتوحة مدى الحياة. شكرًا لدعم DotShredzilla!"</string>
+    <string name="text_thank_you" formatted="false">"شكرًا لك!"</string>
+    <string name="text_your_value_keeps_dotshredzilla_growing_you_re_now_a_supporter">"دعمك عبر %1$s يساعد DotShredzilla على التطوّر. حصلت الآن على شارة داعم."</string>
+    <string name="text_payment_pending" formatted="false">"الدفع قيد الانتظار"</string>
+    <string name="text_google_play_will_finish_this_purchase_when_the_payment_clears_it" formatted="false">"سيكمل Google Play الشراء بعد تأكيد الدفع، وستُفتح المزايا تلقائيًا."</string>
+    <string name="text_purchase_didn_t_complete" formatted="false">"لم يكتمل الشراء"</string>
+    <string name="text_notifications" formatted="false">"الإشعارات"</string>
+    <string name="text_value_of_value_earned">"تم الحصول على %1$s من %2$s"</string>
+    <string name="text_workout_list" formatted="false">"قائمة تمارين"</string>
+    <string name="text_value_added_to_your_lists">"تمت إضافة %1$s إلى قوائمك"</string>
+    <string name="text_workout" formatted="false">"التمرين"</string>
+    <string name="text_checking_google_play_for_your_purchases" formatted="false">"جارٍ التحقّق من مشترياتك في Google Play…"</string>
+    <string name="text_turn_on_notifications" formatted="false">"تفعيل الإشعارات؟"</string>
+    <string name="text_then_the_rest_timer_shows_on_your_lock_screen_and_buzzes_when_it" formatted="false">"سيظهر مؤقّت الراحة على شاشة القفل وينبّهك عند بدء المجموعة التالية. ويمكنك اختيار تذكيرات أخرى من الإعدادات، الإشعارات."</string>
+    <string name="text_turn_on" formatted="false">"تفعيل"</string>
+    <string name="text_not_now" formatted="false">"ليس الآن"</string>
+    <string name="text_nice" formatted="false">"رائع"</string>
+    <string name="text_close" formatted="false">"إغلاق"</string>
+    <string name="text_yesterday" formatted="false">"أمس"</string>
+    <string name="text_value_days_ago">"منذ %1$s يوم"</string>
+    <string name="text_workout_reminders" formatted="false">"تذكيرات التمرين"</string>
+    <string name="text_a_nudge_after_the_days_without_training_you_chose" formatted="false">"تذكير بعد عدد أيام الانقطاع الذي اخترته"</string>
+    <string name="text_weekly_goal" formatted="false">"الهدف الأسبوعي"</string>
+    <string name="text_when_your_weekly_goal_needs_a_workout_every_day_that_s_left" formatted="false">"عندما يتطلّب هدفك الأسبوعي التمرين في كل الأيام المتبقية"</string>
+    <string name="text_body_measurements" formatted="false">"قياسات الجسم"</string>
+    <string name="text_when_it_s_time_to_measure_again_weekly_or_monthly" formatted="false">"عند موعد القياس القادم، أسبوعيًا أو شهريًا"</string>
+    <string name="text_pro_time" formatted="false">"وقت Pro"</string>
+    <string name="text_shortly_before_your_pro_hours_from_ads_run_out" formatted="false">"قبل انتهاء ساعات Pro من الإعلانات بقليل"</string>
+    <string name="text_value_days_since_your_last_workout">"مرّ %1$s يوم منذ آخر تمرين"</string>
+    <string name="text_next_up_value_tap_to_open_it">"التالي: %1$s. اضغط لفتحه."</string>
+    <string name="text_your_lists_are_ready_when_you_are_even_a_short_session_keeps_the" formatted="false">"قوائمك جاهزة عندما تكون مستعدًا. حتى التمرين القصير يحافظ على العادة."</string>
+    <string name="text_one_workout_left_for_your_weekly_goal" formatted="false">"باقي تمرين واحد لتحقيق هدفك الأسبوعي"</string>
+    <string name="text_value_workouts_left_this_week">"باقي %1$s تمرين هذا الأسبوع"</string>
+    <string name="text_today_is_the_last_day_of_the_week_train_today_to_hit_your_goal" formatted="false">"اليوم آخر يوم في الأسبوع. تمرّن اليوم لتحقيق هدفك."</string>
+    <string name="text_there_are_value_days_left_so_every_one_counts_to_hit_your_goal">"باقي %1$s يوم، وكل يوم مهم لتحقيق هدفك."</string>
+    <string name="text_time_to_measure" formatted="false">"حان وقت القياس"</string>
+    <string name="text_it_s_been_value_days_since_your_last_measurements_same_time_of_da">"مرّ %1$s يوم منذ آخر قياس. قِس في نفس الوقت ونفس الموضع لمقارنة دقيقة."</string>
+    <string name="text_pro_ends_in_value_minutes">"ينتهي Pro خلال %1$s دقيقة"</string>
+    <string name="text_watch_an_ad_for_another_hour_or_keep_pro_for_life" formatted="false">"شاهد إعلانًا لساعة إضافية، أو احصل على Pro مدى الحياة."</string>
+    <string name="text_detailed" formatted="false">"تفصيلي"</string>
+    <string name="text_next_set_today_s_sets_what_s_next_and_your_totals_with_three_butt" formatted="false">"المجموعة التالية ومجموعات اليوم والتالي وإجمالياتك، مع ثلاثة أزرار"</string>
+    <string name="text_compact" formatted="false">"مختصر"</string>
+    <string name="text_one_line_and_two_buttons_just_log_and_go" formatted="false">"سطر واحد وزرّان. سجّل وتابع"</string>
+    <string name="text_rest_focus" formatted="false">"تركيز على الراحة"</string>
+    <string name="text_the_rest_countdown_up_front_with_log_1_rep_and_skip_rest" formatted="false">"العد التنازلي للراحة أولًا، مع تسجيل وتكرار إضافي وتخطّي الراحة"</string>
+    <string name="text_progress_bar" formatted="false">"شريط التقدّم"</string>
+    <string name="text_a_bar_across_the_whole_workout_on_android_16_it_s_a_live_chip_in" formatted="false">"شريط لتقدّم التمرين كله. على Android 16 يظهر مؤشر مباشر في شريط الحالة"</string>
+    <string name="text_built_to_be_cute" formatted="false">"قوة وأناقة 💕"</string>
+    <string name="text_built_to_be_a_beast" formatted="false">"جاهز للقوة 💪"</string>
+    <string name="text_who_are_you" formatted="false">"من أنت؟"</string>
+    <string name="text_your_colours_theme_and_defaults_will_be_tailored_to_you" formatted="false">"سنخصّص الألوان والمظهر والإعدادات الافتراضية لك."</string>
+    <string name="text_continue_as_value">"المتابعة كـ %1$s"</string>
+    <string name="text_choose_one_to_continue" formatted="false">"اختر للمتابعة"</string>
+    <string name="text_pick_your_lifts" formatted="false">"اختر تمارينك"</string>
+    <string name="text_start_with_the_exercises_you_ll_actually_do_you_can_add_more_anyt" formatted="false">"ابدأ بالتمارين التي تمارسها. يمكنك إضافة المزيد في أي وقت."</string>
+    <string name="text_skip_for_now" formatted="false">"تخطّي الآن"</string>
+    <string name="text_continue_with_value">"المتابعة مع %1$s"</string>
+    <string name="text_value_of_value_selected">"تم اختيار %1$s من %2$s"</string>
+    <string name="text_clear_all" formatted="false">"إلغاء تحديد الكل"</string>
+    <string name="text_select_all" formatted="false">"تحديد الكل"</string>
+    <string name="text_tell_us_about_you" formatted="false">"أخبرنا عنك"</string>
+    <string name="text_swipe_the_rulers_we_use_this_to_personalise_your_progress_and_tar" formatted="false">"حرّك المقاييس لتحديد القيم. نستخدمها لتخصيص تقدّمك وأهدافك."</string>
+    <string name="text_continue" formatted="false">"متابعة"</string>
+    <string name="text_age" formatted="false">"العمر"</string>
+    <string name="text_years" formatted="false">"سنة"</string>
+    <string name="text_height" formatted="false">"الطول"</string>
+    <string name="text_weight" formatted="false">"الوزن"</string>
+    <string name="text_you_can_change_units_any_time_in_settings_units" formatted="false">"يمكنك تغيير الوحدات من الإعدادات، الوحدات في أي وقت."</string>
+    <string name="text_1_min" formatted="false">"1 دقيقة"</string>
+    <string name="text_quick_workouts" formatted="false">"تمارين سريعة"</string>
+    <string name="text_more_sets_less_joint_stress" formatted="false">"مجموعات أكثر وضغط أقل على المفاصل"</string>
+    <string name="text_2_min" formatted="false">"2 دقيقة"</string>
+    <string name="text_build_muscle" formatted="false">"بناء العضلات"</string>
+    <string name="text_get_toned_and_bigger" formatted="false">"عضلات أكبر وأكثر تحديدًا"</string>
+    <string name="text_5_min" formatted="false">"5 دقائق"</string>
+    <string name="text_increase_strength" formatted="false">"زيادة القوة"</string>
+    <string name="text_maximise_muscular_power" formatted="false">"تعزيز القوة العضلية"</string>
+    <string name="text_popular" formatted="false">"شائع"</string>
+    <string name="text_rest_between_sets" formatted="false">"الراحة بين المجموعات"</string>
+    <string name="text_we_ll_count_down_after_every_set_and_tell_you_when_it_s_time_to_g" formatted="false">"سنعدّ الوقت بعد كل مجموعة وننبّهك عند موعد التالية."</string>
+    <string name="text_the_right_rest_depends_on_your_goal" formatted="false">"الراحة المناسبة تعتمد على هدفك. "</string>
+    <string name="text_learn_more" formatted="false">"معرفة المزيد"</string>
+    <string name="text_once_a_week" formatted="false">"مرة أسبوعيًا"</string>
+    <string name="text_2_times_per_week" formatted="false">"مرتان أسبوعيًا"</string>
+    <string name="text_3_times_per_week" formatted="false">"3 مرات أسبوعيًا"</string>
+    <string name="text_4_times_per_week" formatted="false">"4 مرات أسبوعيًا"</string>
+    <string name="text_5_times_per_week" formatted="false">"5 مرات أسبوعيًا"</string>
+    <string name="text_6_times_per_week" formatted="false">"6 مرات أسبوعيًا"</string>
+    <string name="text_every_day" formatted="false">"كل يوم"</string>
+    <string name="text_easy_start" formatted="false">"بداية سهلة"</string>
+    <string name="text_balanced" formatted="false">"متوازن"</string>
+    <string name="text_dedicated" formatted="false">"ملتزم"</string>
+    <string name="text_all_in" formatted="false">"بكل قوة"</string>
+    <string name="text_set_your_weekly_goal" formatted="false">"حدّد هدفك الأسبوعي"</string>
+    <string name="text_consistency_beats_intensity_pick_a_pace_you_can_keep" formatted="false">"الاستمرارية أهم من الشدّة. اختر إيقاعًا يمكنك الالتزام به."</string>
+    <string name="text_start_training" formatted="false">"ابدأ التمرين"</string>
+    <string name="text_days_per_week" formatted="false">"يوم أسبوعيًا"</string>
+    <string name="text_back" formatted="false">"رجوع"</string>
+    <string name="text_google_play_isn_t_available_right_now_try_again_in_a_moment" formatted="false">"Google Play غير متاح الآن. حاول بعد قليل."</string>
+    <string name="text_the_purchase_didn_t_go_through_value">"لم يكتمل الشراء (%1$s)."</string>
+    <string name="text_pre_workout_shot" formatted="false">"جرعة ما قبل التمرين"</string>
+    <string name="text_a_quick_boost_for_the_next_update" formatted="false">"دفعة سريعة للتحديث القادم"</string>
+    <string name="text_protein_scoop" formatted="false">"مكيال بروتين"</string>
+    <string name="text_keeps_the_features_growing" formatted="false">"يساعد على تطوير المزايا"</string>
+    <string name="text_creatine_tub" formatted="false">"عبوة كرياتين"</string>
+    <string name="text_a_month_of_fuel_for_dotshredzilla" formatted="false">"وقود لشهر من تطوير DotShredzilla"</string>
+    <string name="text_couldn_t_save_that_photo" formatted="false">"تعذّر حفظ الصورة."</string>
+    <string name="text_profile_photo_updated" formatted="false">"تم تحديث صورة الملف الشخصي."</string>
+    <string name="text_couldn_t_create_a_file_for_the_photo" formatted="false">"تعذّر إنشاء ملف للصورة."</string>
+    <string name="text_no_camera_app_found" formatted="false">"لا يوجد تطبيق كاميرا."</string>
+    <string name="text_account" formatted="false">"الحساب"</string>
+    <string name="text_change_photo" formatted="false">"تغيير الصورة"</string>
+    <string name="text_set_your_name" formatted="false">"أضف اسمك"</string>
+    <string name="text_profile" formatted="false">"الملف الشخصي"</string>
+    <string name="text_not_set" formatted="false">"غير محدّد"</string>
+    <string name="text_profile_photo" formatted="false">"صورة الملف الشخصي"</string>
+    <string name="text_session" formatted="false">"الجلسة"</string>
+    <string name="text_sign_out" formatted="false">"تسجيل الخروج"</string>
+    <string name="text_danger_zone" formatted="false">"منطقة حسّاسة"</string>
+    <string name="text_delete_account" formatted="false">"حذف الحساب"</string>
+    <string name="text_permanently_removes_your_account_and_data" formatted="false">"يحذف حسابك وبياناتك نهائيًا"</string>
+    <string name="text_take_photo" formatted="false">"التقاط صورة"</string>
+    <string name="text_choose_from_gallery" formatted="false">"اختيار من المعرض"</string>
+    <string name="text_remove_photo" formatted="false">"إزالة الصورة"</string>
+    <string name="text_remove_photo_346" formatted="false">"إزالة الصورة؟"</string>
+    <string name="text_your_profile_will_show_your_initial_instead" formatted="false">"سيظهر الحرف الأول من اسمك بدلًا منها."</string>
+    <string name="text_remove" formatted="false">"إزالة"</string>
+    <string name="text_profile_photo_removed" formatted="false">"تمت إزالة الصورة."</string>
+    <string name="text_delete_account_350" formatted="false">"حذف الحساب؟"</string>
+    <string name="text_this_permanently_deletes_your_account_and_workout_history_it_can" formatted="false">"سيُحذف حسابك وسجل تمارينك نهائيًا. لا يمكن التراجع."</string>
+    <string name="text_delete_forever" formatted="false">"حذف نهائي"</string>
+    <string name="text_account_deleted" formatted="false">"تم حذف الحساب."</string>
+    <string name="text_for_security_sign_out_and_back_in_then_try_again" formatted="false">"للأمان، سجّل خروجك ثم ادخل مجددًا وحاول مرة أخرى."</string>
+    <string name="text_couldn_t_delete_account_value">"تعذّر حذف الحساب: %1$s"</string>
+    <string name="text_name_can_t_be_empty" formatted="false">"الاسم لا يمكن أن يكون فارغًا"</string>
+    <string name="text_name_updated" formatted="false">"تم تحديث الاسم."</string>
+    <string name="text_couldn_t_update_name_value">"تعذّر تحديث الاسم: %1$s"</string>
+    <string name="text_your_name" formatted="false">"اسمك"</string>
+    <string name="text_save" formatted="false">"حفظ"</string>
+    <string name="text_this_is_the_name_we_greet_you_with_on_the_sets_tab" formatted="false">"سنستخدم هذا الاسم لتحيتك في تبويب المجموعات."</string>
+    <string name="text_body" formatted="false">"الجسم"</string>
+    <string name="text_measurements" formatted="false">"القياسات"</string>
+    <string name="text_no_measurements_yet" formatted="false">"لا توجد قياسات بعد"</string>
+    <string name="text_track_arms_thighs_calves_chest_and_waist_right_and_left_over_time" formatted="false">"تابع قياسات الذراعين والفخذين والسمانتين والصدر والخصر، يمينًا ويسارًا، بمرور الوقت"</string>
+    <string name="text_insights_trends" formatted="false">"تحليلات واتجاهات"</string>
+    <string name="text_what_your_weight_and_waist_changes_mean_right_vs_left_balance_and" formatted="false">"تفسير تغيّر الوزن والخصر، وتوازن اليمين واليسار، ورسم بياني لكل موضع"</string>
+    <string name="text_history" formatted="false">"السجل"</string>
+    <string name="text_measure" formatted="false">"قياس"</string>
+    <string name="text_latest_value">"الأحدث · %1$s"</string>
+    <string name="text_body_weight" formatted="false">"وزن الجسم"</string>
+    <string name="text_right_value">"اليمين %1$s"</string>
+    <string name="text_trend" formatted="false">"الاتجاه"</string>
+    <string name="text_measure_this_side_twice_to_see_a_trend" formatted="false">"قِس هذا الجانب مرتين لعرض الاتجاه."</string>
+    <string name="text_once_a_week_or_once_a_month_is_plenty_day_to_day_numbers_mostly_m" formatted="false">"يكفي القياس أسبوعيًا أو شهريًا. التغيّرات اليومية غالبًا تتأثر بالماء والطعام."</string>
+    <string name="text_due_now_your_last_measurement_was_value_days_ago">"حان موعد القياس. مرّ %1$s يوم منذ آخر قياس."</string>
+    <string name="text_next_measurement_tomorrow" formatted="false">"القياس القادم غدًا."</string>
+    <string name="text_next_measurement_in_value_days">"القياس القادم خلال %1$s يوم."</string>
+    <string name="text_same_conditions_every_time_in_the_morning_before_eating_with_the" formatted="false">"نفس الظروف كل مرة: صباحًا قبل الأكل، وشريط القياس في نفس الموضع."</string>
+    <string name="text_insights" formatted="false">"التحليلات"</string>
+    <string name="text_since_last_time" formatted="false">"منذ المرة السابقة"</string>
+    <string name="text_since_value">"منذ %1$s"</string>
+    <string name="text_last_value">" · السابق %1$s"</string>
+    <string name="text_new_measurement" formatted="false">"قياس جديد"</string>
+    <string name="text_edit_measurement" formatted="false">"تعديل القياس"</string>
+    <string name="text_enter_at_least_one_value" formatted="false">"أدخل قيمة واحدة على الأقل"</string>
+    <string name="text_your_last_measurement_was_value">"آخر قياس لك كان %1$s. "</string>
+    <string name="text_you_planned_to_measure_value_numbers_taken_closer_together_mostly">"خطّطت للقياس %1$s؛ القياسات المتقاربة غالبًا تعكس الماء والطعام، وليس التقدّم."</string>
+    <string name="text_date" formatted="false">"التاريخ"</string>
+    <string name="text_last_value_404">" · السابق %1$s"</string>
+    <string name="text_note_e_g_after_deload_week" formatted="false">"ملاحظة، مثلًا بعد أسبوع تخفيف"</string>
+    <string name="text_delete_this_measurement" formatted="false">"حذف هذا القياس"</string>
+    <string name="text_ok" formatted="false">"موافق"</string>
+    <string name="text_cancel" formatted="false">"إلغاء"</string>
+    <string name="text_delete_this_measurement_410" formatted="false">"حذف هذا القياس؟"</string>
+    <string name="text_measurements_from_value_are_removed_this_can_t_be_undone">"ستُحذف قياسات %1$s. لا يمكن التراجع."</string>
+    <string name="text_delete" formatted="false">"حذف"</string>
+    <string name="text_previous_month" formatted="false">"الشهر السابق"</string>
+    <string name="text_next_month" formatted="false">"الشهر التالي"</string>
+    <string name="text_jump_to_today" formatted="false">"الانتقال لليوم"</string>
+    <string name="text_matches" formatted="false">"النتائج"</string>
+    <string name="text_add_exercise" formatted="false">"إضافة تمرين"</string>
+    <string name="text_library" formatted="false">"المكتبة"</string>
+    <string name="text_search_or_type_a_new_name" formatted="false">"ابحث أو اكتب اسمًا جديدًا"</string>
+    <string name="text_create_value">"إنشاء «%1$s»"</string>
+    <string name="text_add_it_to_your_library_as_a_new_exercise" formatted="false">"إضافته إلى مكتبتك كتمرين جديد"</string>
+    <string name="text_value_is_already_in_your_library">"«%1$s» موجود بالفعل في مكتبتك."</string>
+    <string name="text_all" formatted="false">"الكل"</string>
+    <string name="text_in_library" formatted="false">"في المكتبة"</string>
+    <string name="text_exercise" formatted="false">"التمرين"</string>
+    <string name="text_sessions" formatted="false">"الجلسات"</string>
+    <string name="text_most_reps" formatted="false">"أكثر تكرارات"</string>
+    <string name="text_heaviest" formatted="false">"أثقل وزن"</string>
+    <string name="text_est_1rm" formatted="false">"أقصى تكرار تقديري"</string>
+    <string name="text_value_plates">"%1$s صفيحة"</string>
+    <string name="text_volume_per_session" formatted="false">"حجم التدريب لكل جلسة"</string>
+    <string name="text_log_set" formatted="false">"تسجيل مجموعة"</string>
+    <string name="text_delete_this_set" formatted="false">"حذف هذه المجموعة؟"</string>
+    <string name="text_value_reps_value_on_value_this_can_t_be_undone">"%1$s تكرار × %2$s بتاريخ %3$s. لا يمكن التراجع."</string>
+    <string name="text_about" formatted="false">"عن التمرين"</string>
+    <string name="text_equipment_value">"الأدوات: %1$s"</string>
+    <string name="text_volume_value">"حجم التدريب %1$s"</string>
+    <string name="text_valuevalue_value_reps">"%1$s%2$s × %3$s تكرار"</string>
+    <string name="text_personal_record" formatted="false">"رقم شخصي"</string>
+    <string name="text_delete_set" formatted="false">"حذف المجموعة"</string>
+    <string name="text_no_sets_in_the_last_90_days_tap_log_set_to_record_your_first_one" formatted="false">"لا توجد مجموعات خلال آخر 90 يومًا. اضغط تسجيل مجموعة للبدء."</string>
+    <string name="text_recent" formatted="false">"الأحدث"</string>
+    <string name="text_a_z" formatted="false">"أبجديًا"</string>
+    <string name="text_exercise_library" formatted="false">"مكتبة التمارين"</string>
+    <string name="text_value_exercises">"%1$s تمرين"</string>
+    <string name="text_search_exercises" formatted="false">"البحث عن تمرين"</string>
+    <string name="text_delete_value">"حذف %1$s؟"</string>
+    <string name="text_it_s_removed_from_the_exercise_library_sets_you_ve_already_logged" formatted="false">"سيُزال من مكتبة التمارين. مجموعاتك السابقة تبقى في السجل."</string>
+    <string name="text_no_matches" formatted="false">"لا توجد نتائج"</string>
+    <string name="text_your_library_is_empty" formatted="false">"مكتبتك فارغة"</string>
+    <string name="text_try_another_name_or_add_it_as_a_new_exercise" formatted="false">"جرّب اسمًا آخر أو أضفه كتمرين جديد."</string>
+    <string name="text_add_the_exercises_you_train_to_start_logging_sets" formatted="false">"أضف تمارينك للبدء بتسجيل المجموعات."</string>
+    <string name="text_hide_plate_calculator" formatted="false">"إخفاء حاسبة الأوزان"</string>
+    <string name="text_plate_calculator" formatted="false">"حاسبة الأوزان"</string>
+    <string name="text_bar" formatted="false">"البار"</string>
+    <string name="text_lighter_than_the_bar" formatted="false">"أقل من وزن البار"</string>
+    <string name="text_just_the_empty_bar" formatted="false">"البار الفارغ فقط"</string>
+    <string name="text_each_side" formatted="false">"كل جانب"</string>
+    <string name="text_value_short_standard_plates_can_t_make_this_exact_weight">"ينقص %1$s: الأوزان القياسية لا تعطي هذا الوزن بدقة"</string>
+    <string name="text_edit_set" formatted="false">"تعديل المجموعة"</string>
+    <string name="text_log_a_set" formatted="false">"تسجيل مجموعة"</string>
+    <string name="text_next_set_coach" formatted="false">"اقتراح المجموعة التالية"</string>
+    <string name="text_see_the_weight_and_reps_to_aim_for_based_on_your_last_session" formatted="false">"الوزن والتكرارات المقترحة بناءً على جلستك السابقة"</string>
+    <string name="text_reps" formatted="false">"التكرارات"</string>
+    <string name="text_both" formatted="false">"كلاهما"</string>
+    <string name="text_load" formatted="false">"الحمل"</string>
+    <string name="text_value_side">"%1$s/جانب"</string>
+    <string name="text_plates" formatted="false">"الصفائح"</string>
+    <string name="text_bodyweight" formatted="false">"وزن الجسم"</string>
+    <string name="text_adds_weight_on_top_e_g_a_plate_held_during_back_extensions" formatted="false">"+ / − يضيف وزنًا، مثل صفيحة تحملها أثناء تمديد الظهر"</string>
+    <string name="text_per_side_total_value">"لكل جانب · الإجمالي %1$s"</string>
+    <string name="text_loaded_per_side" formatted="false">"تحميل الوزن على كل جانب؟"</string>
+    <string name="text_notes_optional" formatted="false">"ملاحظات (اختياري)"</string>
+    <string name="text_update_set" formatted="false">"تحديث المجموعة"</string>
+    <string name="text_record_set" formatted="false">"حفظ المجموعة"</string>
+    <string name="text_off" formatted="false">"متوقف"</string>
+    <string name="text_set_type" formatted="false">"نوع المجموعة"</string>
+    <string name="text_warm_ups_don_t_count_towards_sets_volume_or_records" formatted="false">"مجموعات الإحماء لا تدخل ضمن العدد أو حجم التدريب أو الأرقام الشخصية"</string>
+    <string name="text_tempo" formatted="false">"الإيقاع"</string>
+    <string name="text_down" formatted="false">"النزول"</string>
+    <string name="text_hold" formatted="false">"الثبات"</string>
+    <string name="text_try_value">"جرّب %1$s"</string>
+    <string name="text_last_session_value">"الجلسة السابقة %1$s"</string>
+    <string name="text_set" formatted="false">"مجموعة"</string>
+    <string name="text_use" formatted="false">"استخدام"</string>
+    <string name="text_less_value">"تقليل %1$s"</string>
+    <string name="text_more_value">"زيادة %1$s"</string>
+    <string name="text_last_done_value">"آخر أداء %1$s"</string>
+    <string name="text_not_done_yet" formatted="false">"لم يُؤدَّ بعد"</string>
+    <string name="text_record_a_set_of_value">"تسجيل مجموعة من %1$s"</string>
+    <string name="text_records" formatted="false">"الأرقام الشخصية"</string>
+    <string name="text_your_all_time_bests" formatted="false">"أفضل إنجازاتك على الإطلاق"</string>
+    <string name="text_no_records_yet" formatted="false">"لا توجد أرقام شخصية بعد"</string>
+    <string name="text_log_weighted_sets_and_your_best_for_each_exercise_shows_up_here" formatted="false">"سجّل مجموعات بأوزان ليظهر أفضل أداء لكل تمرين هنا"</string>
+    <string name="text_reset_value">"إعادة تعيين %1$s؟"</string>
+    <string name="text_for_a_set_logged_by_mistake_the_record_is_rebuilt_from_the_sets_s" formatted="false">"للمجموعات المسجّلة بالخطأ. يُعاد حساب الرقم من المجموعات المتبقية في سجلك الحديث."</string>
+    <string name="text_reset" formatted="false">"إعادة تعيين"</string>
+    <string name="text_reset_record" formatted="false">"إعادة تعيين الرقم الشخصي"</string>
+    <string name="text_most_plates" formatted="false">"أكثر صفائح"</string>
+    <string name="text_no_workouts_yet" formatted="false">"لا توجد تمارين مكتملة بعد"</string>
+    <string name="text_open_a_list_and_tap_start_workout_finished_workouts_land_here" formatted="false">"افتح قائمة واضغط بدء التمرين. ستظهر التمارين المكتملة هنا."</string>
+    <string name="text_delete_workout" formatted="false">"حذف التمرين"</string>
+    <string name="text_delete_this_workout" formatted="false">"حذف هذا التمرين؟"</string>
+    <string name="text_it_s_removed_from_your_history_the_sets_you_logged_stay_in_each_e" formatted="false">"سيُزال من السجل. تبقى مجموعاتك في سجل كل تمرين."</string>
+    <string name="text_share_workout" formatted="false">"مشاركة التمرين"</string>
+    <string name="text_share" formatted="false">"مشاركة"</string>
+    <string name="text_done" formatted="false">"تم"</string>
+    <string name="text_glass" formatted="false">"زجاجي"</string>
+    <string name="text_midnight" formatted="false">"منتصف الليل"</string>
+    <string name="text_accent" formatted="false">"اللون البارز"</string>
+    <string name="text_workout_complete" formatted="false">"اكتمل التمرين"</string>
+    <string name="text_time" formatted="false">"الوقت"</string>
+    <string name="text_volume" formatted="false">"حجم التدريب"</string>
+    <string name="text_your_next_weight_and_reps_from_your_last_session_in_the_app_and_o" formatted="false">"اقتراح الوزن والتكرارات من جلستك السابقة، في التطبيق وعلى شاشة القفل"</string>
+    <string name="text_last_time_comparison" formatted="false">"مقارنة بالمرة السابقة"</string>
+    <string name="text_2_reps_1_plate_and_last_session_s_sets_in_workout_mode_and_its_no" formatted="false">"«تكراران إضافيان» و«صفيحة إضافية» ومجموعات الجلسة السابقة، أثناء التمرين وفي الإشعار"</string>
+    <string name="text_body_insights" formatted="false">"تحليلات الجسم"</string>
+    <string name="text_trend_charts_and_what_your_weight_and_waist_changes_mean" formatted="false">"رسوم الاتجاه وتفسير تغيّر الوزن والخصر"</string>
+    <string name="text_advanced_stats" formatted="false">"إحصاءات متقدّمة"</string>
+    <string name="text_sets_per_muscle_each_week_estimated_1rm_volume_and_training_time" formatted="false">"المجموعات لكل عضلة أسبوعيًا، وأقصى تكرار تقديري، واتجاه حجم التدريب والوقت"</string>
+    <string name="text_workout_notification_styles" formatted="false">"أشكال إشعار التمرين"</string>
+    <string name="text_rest_focus_and_a_progress_bar_across_your_workout_a_live_status_b" formatted="false">"تركيز الراحة وشريط تقدّم للتمرين، ومؤشر مباشر في شريط الحالة على Android 16"</string>
+    <string name="text_accent_themes" formatted="false">"ألوان المظهر"</string>
+    <string name="text_inferno_ocean_gold_and_volt_on_top_of_your_profile_colors" formatted="false">"ألوان الجحيم والمحيط والذهب والفولت فوق ألوان ملفك"</string>
+    <string name="text_share_card_styles" formatted="false">"أشكال بطاقة المشاركة"</string>
+    <string name="text_midnight_and_accent_looks_for_your_workout_summaries" formatted="false">"مظهرا منتصف الليل واللون البارز لملخّصات التمارين"</string>
+    <string name="text_dotshredzilla_pro" formatted="false">"DotShredzilla Pro"</string>
+    <string name="text_what_pro_adds" formatted="false">"مزايا Pro الإضافية"</string>
+    <string name="text_logging_lists_programs_workout_mode_supersets_logging_from_the_lo" formatted="false">"تسجيل المجموعات والقوائم والبرامج ووضع التمرين والسوبرسِت والتسجيل من شاشة القفل ومؤقّت الراحة وحاسبة الأوزان والأرقام الشخصية والسلاسل والتذكيرات والوقت والسجل مجانية. الإعلانات اختيارية هنا فقط."</string>
+    <string name="text_restore_purchases" formatted="false">"استعادة المشتريات"</string>
+    <string name="text_payments_are_handled_by_google_play_pro_for_life_belongs_to_your" formatted="false">"تتم المدفوعات عبر Google Play. يرتبط Pro مدى الحياة بحساب Google Play ويُستعاد على الأجهزة الجديدة. "</string>
+    <string name="text_ad_hours_are_confirmed_with_google_and_added_to_your_dotshredzill">"يؤكّد خادمنا ساعات الإعلانات مع Google ويضيفها لحساب DotShredzilla. تنقضي بالوقت الفعلي حتى والتطبيق مغلق، بحد %1$s إعلان خلال أي 24 ساعة."</string>
+    <string name="text_you_re_pro_for_life" formatted="false">"لديك Pro مدى الحياة"</string>
+    <string name="text_pro_is_on" formatted="false">"Pro مفعّل"</string>
+    <string name="text_train_smarter_with_pro" formatted="false">"تمرّن بذكاء مع Pro"</string>
+    <string name="text_value_left">"متبقٍ %1$s"</string>
+    <string name="text_every_pro_feature_now_and_in_future_updates" formatted="false">"كل مزايا Pro، الحالية والقادمة."</string>
+    <string name="text_a_coach_in_your_pocket_insights_from_your_body_data_and_stats_tha" formatted="false">"مدرّب في جيبك، وتحليلات لجسمك، وإحصاءات توضّح تقدّمك."</string>
+    <string name="text_supporter" formatted="false">"داعم"</string>
+    <string name="text_unlocked" formatted="false">"مفتوح"</string>
+    <string name="text_pro_for_life" formatted="false">"Pro مدى الحياة"</string>
+    <string name="text_best" formatted="false">"الأفضل"</string>
+    <string name="text_one_payment_no_subscription_no_renewals" formatted="false">"دفعة واحدة. بلا اشتراك أو تجديد."</string>
+    <string name="text_get_pro_for_value">"احصل على Pro مقابل %1$s"</string>
+    <string name="text_connecting_to_google_play" formatted="false">"جارٍ الاتصال بـ Google Play…"</string>
+    <string name="text_pro_for_life_is_yours" formatted="false">"Pro مدى الحياة ملكك"</string>
+    <string name="text_thank_you_for_backing_dotshredzilla_no_ads_nothing_to_renew" formatted="false">"شكرًا لدعم DotShredzilla. بلا إعلانات أو تجديد."</string>
+    <string name="text_value_hour_of_pro">"+%1$s ساعة Pro"</string>
+    <string name="text_watch_an_ad_get_an_hour" formatted="false">"شاهد إعلانًا واحصل على ساعة"</string>
+    <string name="text_each_ad_adds_value_hour_of_pro_bank_up_to_value_hours">"كل إعلان يضيف %1$s ساعة Pro. يمكنك جمع حتى %2$s ساعة."</string>
+    <string name="text_value_banked">"الرصيد %1$s"</string>
+    <string name="text_nothing_banked_yet" formatted="false">"لا يوجد رصيد بعد"</string>
+    <string name="text_value_value_in_24h">"%1$s/%2$s خلال 24 ساعة"</string>
+    <string name="text_adding_your_hour" formatted="false">"جارٍ إضافة ساعتك…"</string>
+    <string name="text_next_ad_at_value">"الإعلان التالي الساعة %1$s"</string>
+    <string name="text_daily_limit_reached" formatted="false">"وصلت للحد اليومي"</string>
+    <string name="text_bank_full_enjoy_your_pro_time" formatted="false">"الرصيد ممتلئ. استمتع بوقت Pro"</string>
+    <string name="text_no_ad_available_tap_to_retry" formatted="false">"لا يوجد إعلان متاح. اضغط للمحاولة"</string>
+    <string name="text_loading_ad" formatted="false">"جارٍ تحميل الإعلان…"</string>
+    <string name="text_watch_ad_value_hour">"شاهد إعلانًا · +%1$s ساعة"</string>
+    <string name="text_google_is_still_confirming_the_ad_your_hour_will_appear_here_as_s" formatted="false">"Google ما زال يؤكّد الإعلان. ستظهر ساعتك بمجرد التأكيد، حتى لو غادرت الصفحة."</string>
+    <string name="text_getting_an_ad_ready" formatted="false">"جارٍ تجهيز إعلان"</string>
+    <string name="text_support_the_developer" formatted="false">"دعم المطوّر"</string>
+    <string name="text_send_a_tip_and_get_a_supporter_badge" formatted="false">"أرسل إكرامية واحصل على شارة داعم"</string>
+    <string name="text_thank_you_for_the_fuel" formatted="false">"شكرًا على الدعم!"</string>
+    <string name="text_fuel_the_developer" formatted="false">"ادعم المطوّر"</string>
+    <string name="text_dotshredzilla_is_built_by_one_person_with_no_forced_ads_a_tip_kee" formatted="false">"DotShredzilla يطوّره شخص واحد بلا إعلانات إجبارية. دعمك يساعد على استمرار التحديثات."</string>
+    <string name="text_pick_a_tip" formatted="false">"اختر إكرامية"</string>
+    <string name="text_tips_can_be_sent_as_often_as_you_like_each_one_adds_to_your_suppo" formatted="false">"يمكنك الدعم كما تشاء. كل إكرامية تُضاف لشارة الداعم."</string>
+    <string name="text_looking_for_pro_features_see_dotshredzilla_pro" formatted="false">"تبحث عن المزايا؟ اكتشف DotShredzilla Pro"</string>
+    <string name="text_payments_are_handled_by_google_play_tips_are_optional_thank_yous" formatted="false">"تتم المدفوعات عبر Google Play. الإكراميات دعم اختياري ولا تفتح Pro أو أي مزايا أخرى."</string>
+    <string name="text_programs" formatted="false">"البرامج"</string>
+    <string name="text_ready_made_splits" formatted="false">"برامج تقسيم جاهزة"</string>
+    <string name="text_your_level" formatted="false">"مستواك"</string>
+    <string name="text_value_per_exercise">"%1$s لكل تمرين"</string>
+    <string name="text_sets_are_a_suggestion_log_as_many_or_as_few_as_you_like_and_edit" formatted="false">"عدد المجموعات اقتراح فقط. سجّل العدد المناسب لك وعدّل أي قائمة بعد إضافتها."</string>
+    <string name="text_recommended_for_you" formatted="false">"مقترح لك"</string>
+    <string name="text_in_your_lists" formatted="false">"في قوائمك"</string>
+    <string name="text_push_day" formatted="false">"يوم الدفع"</string>
+    <string name="text_pull_day" formatted="false">"يوم السحب"</string>
+    <string name="text_leg_day" formatted="false">"يوم الأرجل"</string>
+    <string name="text_upper_body" formatted="false">"الجزء العلوي"</string>
+    <string name="text_full_body" formatted="false">"الجسم بالكامل"</string>
+    <string name="text_give_your_list_a_name" formatted="false">"سمِّ قائمتك"</string>
+    <string name="text_pick_at_least_one_exercise" formatted="false">"اختر تمرينًا واحدًا على الأقل"</string>
+    <string name="text_edit_list" formatted="false">"تعديل القائمة"</string>
+    <string name="text_new_list" formatted="false">"قائمة جديدة"</string>
+    <string name="text_your_lists" formatted="false">"قوائمك"</string>
+    <string name="text_save_changes" formatted="false">"حفظ التغييرات"</string>
+    <string name="text_create_list" formatted="false">"إنشاء قائمة"</string>
+    <string name="text_list_name" formatted="false">"اسم القائمة"</string>
+    <string name="text_value_selected">"تم اختيار %1$s"</string>
+    <string name="text_search_your_library" formatted="false">"ابحث في مكتبتك"</string>
+    <string name="text_your_library_is_empty_add_exercises_from_the_sets_tab_first" formatted="false">"مكتبتك فارغة. أضف تمارين من تبويب المجموعات أولًا."</string>
+    <string name="text_delete_list" formatted="false">"حذف القائمة"</string>
+    <string name="text_this_list_is_empty" formatted="false">"هذه القائمة فارغة"</string>
+    <string name="text_add_exercises_to_start_logging_from_here" formatted="false">"أضف تمارين لبدء التسجيل من هنا"</string>
+    <string name="text_reorder_value">"إعادة ترتيب %1$s"</string>
+    <string name="text_start_workout" formatted="false">"بدء التمرين"</string>
+    <string name="text_remove_value">"إزالة %1$s؟"</string>
+    <string name="text_it_s_only_taken_out_of_value_it_stays_in_your_library_with_its_hi">"سيُزال من «%1$s» فقط. يبقى في مكتبتك بسجله."</string>
+    <string name="text_delete_value_646">"حذف «%1$s»؟"</string>
+    <string name="text_the_list_is_removed_your_exercises_and_logged_sets_aren_t_touched" formatted="false">"ستُحذف القائمة. تبقى التمارين والمجموعات المسجّلة."</string>
+    <string name="text_start_a_program" formatted="false">"ابدأ برنامجًا"</string>
+    <string name="text_recommended_for_you_value">"مقترح لك: %1$s"</string>
+    <string name="text_ready_made_splits_for_every_level" formatted="false">"برامج تقسيم جاهزة لكل المستويات"</string>
+    <string name="text_training_stats" formatted="false">"إحصاءات التدريب"</string>
+    <string name="text_sets_per_muscle_strength_trend_and_weekly_volume" formatted="false">"المجموعات لكل عضلة واتجاه القوة وحجم التدريب الأسبوعي"</string>
+    <string name="text_badges" formatted="false">"الشارات"</string>
+    <string name="text_milestones_strength_clubs_and_events" formatted="false">"إنجازات ونوادي القوة وفعاليات"</string>
+    <string name="text_create_your_first_list" formatted="false">"أنشئ قائمتك الأولى"</string>
+    <string name="text_group_exercises_into_a_workout_like_push_day" formatted="false">"اجمع التمارين في جلسة، مثل يوم الدفع"</string>
+    <string name="text_good_morning" formatted="false">"صباح الخير"</string>
+    <string name="text_good_afternoon" formatted="false">"نهارك سعيد"</string>
+    <string name="text_good_evening" formatted="false">"مساء الخير"</string>
+    <string name="text_progress" formatted="false">"التقدّم"</string>
+    <string name="text_value_volume_per_session">"%1$s · حجم التدريب لكل جلسة"</string>
+    <string name="text_your_training_volume_over_time" formatted="false">"حجم تدريبك بمرور الوقت"</string>
+    <string name="text_log_a_couple_of_workouts_and_your_progress_chart_shows_up_here" formatted="false">"سجّل بعض التمارين ليظهر رسم تقدّمك هنا."</string>
+    <string name="text_about_you" formatted="false">"بياناتك"</string>
+    <string name="text_gender" formatted="false">"الجنس"</string>
+    <string name="text_also_picks_the_app_s_colors" formatted="false">"يحدّد ألوان التطبيق أيضًا."</string>
+    <string name="text_units_are_in_settings_units_to_track_your_weight_over_time_log_it" formatted="false">"الوحدات في الإعدادات، الوحدات. لمتابعة تغيّر وزنك، سجّله في صفحة الجسم."</string>
+    <string name="text_15_seconds_less" formatted="false">"تقليل 15 ثانية"</string>
+    <string name="text_15_seconds_more" formatted="false">"زيادة 15 ثانية"</string>
+    <string name="text_the_timer_starts_after_every_set_you_record_and_resets_for_the_ne" formatted="false">"يبدأ المؤقّت بعد تسجيل كل مجموعة ويُعاد ضبطه للتالية."</string>
+    <string name="text_never" formatted="false">"أبدًا"</string>
+    <string name="text_notifications_are_off" formatted="false">"الإشعارات متوقفة"</string>
+    <string name="text_the_rest_timer_can_t_show_on_your_lock_screen_and_no_reminder_bel" formatted="false">"لن يظهر المؤقّت على شاشة القفل ولن تصلك التذكيرات أدناه."</string>
+    <string name="text_turn_on_notifications_695" formatted="false">"تفعيل الإشعارات"</string>
+    <string name="text_rest_timer" formatted="false">"مؤقّت الراحة"</string>
+    <string name="text_a_countdown_on_the_lock_screen_while_you_rest_and_an_alert_when_i" formatted="false">"عد تنازلي على شاشة القفل وتنبيه عند موعد المجموعة التالية."</string>
+    <string name="text_on" formatted="false">"مفعّل"</string>
+    <string name="text_workout_notification" formatted="false">"إشعار التمرين"</string>
+    <string name="text_log_sets_see_your_rest_and_move_on_from_the_lock_screen_during_a" formatted="false">"سجّل المجموعات وتابع الراحة وانتقل للتالي من شاشة القفل"</string>
+    <string name="text_look" formatted="false">"الشكل"</string>
+    <string name="text_workout_reminder" formatted="false">"تذكير التمرين"</string>
+    <string name="text_a_nudge_after_a_few_days_without_training_with_your_next_list_rea" formatted="false">"تذكير بعد أيام دون تمرين، مع قائمتك التالية جاهزة"</string>
+    <string name="text_when_your_goal_needs_a_workout_on_every_day_that_s_left_so_the_st" formatted="false">"عندما تحتاج للتمرين في كل الأيام المتبقية لتحقيق هدفك والحفاظ على السلسلة"</string>
+    <string name="text_set_a_weekly_goal_during_setup_to_use_this" formatted="false">"حدّد هدفًا أسبوعيًا أثناء الإعداد لتفعيل ذلك"</string>
+    <string name="text_when_it_s_time_to_measure_again_value_from_the_body_page">"عند موعد القياس (%1$s، من صفحة الجسم)"</string>
+    <string name="text_pro_time_ending" formatted="false">"اقتراب انتهاء Pro"</string>
+    <string name="text_ten_minutes_before_your_pro_hours_from_ads_run_out" formatted="false">"قبل انتهاء ساعات Pro بعشر دقائق"</string>
+    <string name="text_remind_me_at" formatted="false">"ذكّرني الساعة"</string>
+    <string name="text_workout_weekly_goal_and_measurement_reminders_arrive_around_this" formatted="false">"تصل تذكيرات التمرين والهدف والقياس قرب هذا الوقت. لا تُرسل بين 10 مساءً و8 صباحًا."</string>
+    <string name="text_reminders_are_checked_on_your_phone_also_without_internet_each_ki" formatted="false">"تُفحص التذكيرات على هاتفك حتى دون إنترنت. ويمكنك كتم كل نوع من إعدادات Android."</string>
+    <string name="text_selected" formatted="false">"محدّد"</string>
+    <string name="text_pro" formatted="false">"Pro"</string>
+    <string name="text_lat_pulldown_set_3_of_3" formatted="false">"سحب علوي · المجموعة 3 من 3"</string>
+    <string name="text_resting_next_9_plates_8" formatted="false">"راحة · التالي 9 صفائح × 8"</string>
+    <string name="text_today_8_plates_14_9_plates_7" formatted="false">"اليوم: 8 صفائح × 14 · 9 صفائح × 7"</string>
+    <string name="text_up_next_seated_row_12_sets_2_records" formatted="false">"التالي: سحب جالس · 12 مجموعة · رقمان شخصيان"</string>
+    <string name="text_log_9_8" formatted="false">"سجّل 9 × 8"</string>
+    <string name="text_1_rep" formatted="false">"+1 تكرار"</string>
+    <string name="text_edit" formatted="false">"تعديل"</string>
+    <string name="text_ready_9_plates_8" formatted="false">"جاهز: 9 صفائح × 8"</string>
+    <string name="text_rest_lat_pulldown" formatted="false">"راحة · سحب علوي"</string>
+    <string name="text_next_9_plates_8" formatted="false">"التالي: 9 صفائح × 8"</string>
+    <string name="text_skip_rest" formatted="false">"تخطّي الراحة"</string>
+    <string name="text_12_of_21_sets_ready_9_plates_8" formatted="false">"12 من 21 مجموعة · جاهز: 9 صفائح × 8"</string>
+    <string name="text_you" formatted="false">"أنت"</string>
+    <string name="text_gender_age_height_and_weight" formatted="false">"الجنس والعمر والطول والوزن"</string>
+    <string name="text_pro_for_life_thank_you" formatted="false">"Pro مدى الحياة. شكرًا لك!"</string>
+    <string name="text_pro_on_value_left">"Pro مفعّل · متبقٍ %1$s"</string>
+    <string name="text_coach_insights_stats_and_themes" formatted="false">"المدرّب والتحليلات والإحصاءات والألوان"</string>
+    <string name="text_get" formatted="false">"احصل عليه"</string>
+    <string name="text_pre_workout_shot_protein_scoop_or_a_creatine_tub" formatted="false">"جرعة ما قبل التمرين أو مكيال بروتين أو عبوة كرياتين"</string>
+    <string name="text_value_days_a_week">"%1$s يوم أسبوعيًا"</string>
+    <string name="text_preferences" formatted="false">"التفضيلات"</string>
+    <string name="text_units" formatted="false">"الوحدات"</string>
+    <string name="text_theme" formatted="false">"المظهر"</string>
+    <string name="text_help_feedback" formatted="false">"المساعدة والملاحظات"</string>
+    <string name="text_light" formatted="false">"فاتح"</string>
+    <string name="text_bright_glass_easy_in_daylight" formatted="false">"مظهر زجاجي مضيء ومريح نهارًا"</string>
+    <string name="text_dark" formatted="false">"داكن"</string>
+    <string name="text_deep_glass_easy_on_the_eyes" formatted="false">"مظهر زجاجي داكن ومريح للعين"</string>
+    <string name="text_system_default" formatted="false">"إعداد النظام"</string>
+    <string name="text_follow_your_phone_s_setting" formatted="false">"اتباع إعداد هاتفك"</string>
+    <string name="text_light_and_dark_follow_the_profile_you_picked_during_setup" formatted="false">"يتبع المظهر الفاتح والداكن الملف الذي اخترته أثناء الإعداد."</string>
+    <string name="text_recolors_buttons_highlights_and_the_background_glow_across_the_ap" formatted="false">"يغيّر ألوان الأزرار والعناصر البارزة وإضاءة الخلفية في التطبيق."</string>
+    <string name="text_pro_recolors_buttons_highlights_and_the_background_glow_your_pick" formatted="false">"Pro يغيّر ألوان الأزرار والعناصر البارزة والخلفية. يُحفظ اختيارك عند انتهاء وقت Pro."</string>
+    <string name="text_kilograms" formatted="false">"كيلوغرام"</string>
+    <string name="text_a_20_kg_plate_60_kg_10" formatted="false">"قرص 20 كغ · 60 كغ × 10"</string>
+    <string name="text_pounds" formatted="false">"رطل"</string>
+    <string name="text_a_45_lb_plate_135_lb_10" formatted="false">"قرص 45 رطل · 135 رطل × 10"</string>
+    <string name="text_centimetres" formatted="false">"سنتيمتر"</string>
+    <string name="text_arm_38_5_cm_waist_82_cm" formatted="false">"ذراع 38.5 سم · خصر 82 سم"</string>
+    <string name="text_inches" formatted="false">"بوصة"</string>
+    <string name="text_arm_15_2_in_waist_32_3_in" formatted="false">"ذراع 15.2 بوصة · خصر 32.3 بوصة"</string>
+    <string name="text_weights" formatted="false">"الأوزان"</string>
+    <string name="text_for_loads_volume_plate_math_and_body_weight_plate_counts_on_machi" formatted="false">"للأحمال وحجم التدريب وحساب الأقراص ووزن الجسم. أجهزة الصفائح تُسجّل بعدد الصفائح."</string>
+    <string name="text_everything_is_saved_in_kilograms_and_centimetres_so_switching_jus" formatted="false">"تُحفظ القيم بالكيلوغرام والسنتيمتر، وتغيير الوحدات يحوّل العرض فقط. "</string>
+    <string name="text_nothing_you_ve_logged_changes" formatted="false">"سجلاتك السابقة محفوظة كما هي."</string>
+    <string name="text_your_streak_and_the_weekly_goal_card_on_today_follow_this_goal" formatted="false">"سلسلتك وبطاقة الهدف في صفحة اليوم تتبعان هذا الهدف."</string>
+    <string name="text_your_stats_are_ready" formatted="false">"إحصاءاتك جاهزة"</string>
+    <string name="text_see_sets_per_muscle_your_strength_trend_and_weekly_volume_with_pr" formatted="false">"شاهد مجموعات كل عضلة واتجاه القوة والحجم الأسبوعي مع Pro. إعلان واحد يفتح ساعة."</string>
+    <string name="text_unlock_with_pro" formatted="false">"فتح مع Pro"</string>
+    <string name="text_sets_this_week" formatted="false">"مجموعات هذا الأسبوع"</string>
+    <string name="text_time_this_week" formatted="false">"وقت هذا الأسبوع"</string>
+    <string name="text_training_days" formatted="false">"أيام التدريب"</string>
+    <string name="text_volume_value_777">"حجم التدريب (%1$s)"</string>
+    <string name="text_sets_per_muscle_this_week" formatted="false">"مجموعات كل عضلة هذا الأسبوع"</string>
+    <string name="text_most_guidelines_aim_for_value_value_hard_sets_per_muscle_a_week_t">"توصي معظم الإرشادات بـ %1$s–%2$s مجموعة صعبة لكل عضلة أسبوعيًا. النطاق المظلّل يوضّح ذلك والعلامة للأسبوع السابق."</string>
+    <string name="text_log_a_few_sets_this_week_to_see_the_split" formatted="false">"سجّل بعض المجموعات هذا الأسبوع لعرض التوزيع."</string>
+    <string name="text_high" formatted="false">"مرتفع"</string>
+    <string name="text_on_target" formatted="false">"ضمن الهدف"</string>
+    <string name="text_value_to_go">"باقي %1$s"</string>
+    <string name="text_value_sets_value">"%1$s مجموعة · %2$s"</string>
+    <string name="text_strength_trend" formatted="false">"اتجاه القوة"</string>
+    <string name="text_train_an_exercise_with_weight_on_two_different_days_to_see_its_es" formatted="false">"تمرّن بأوزان في يومين مختلفين لعرض أقصى تكرار تقديري."</string>
+    <string name="text_value_plates_791">"%1$s صفيحة"</string>
+    <string name="text_estimated_1rm" formatted="false">"أقصى تكرار تقديري"</string>
+    <string name="text_holding_steady" formatted="false">"مستقر"</string>
+    <string name="text_best_value">"الأفضل %1$s"</string>
+    <string name="text_estimated_from_your_best_set_each_day_load_1_reps_30_a_guide_to_y" formatted="false">"تقدير من أفضل مجموعة يوميًا (الحمل × (1 + التكرارات ÷ 30)). مؤشر للاتجاه وليس وزنًا أقصى للتجربة."</string>
+    <string name="text_last_8_weeks" formatted="false">"آخر 8 أسابيع"</string>
+    <string name="text_now" formatted="false">"الآن"</string>
+    <string name="text_tomorrow" formatted="false">"غدًا"</string>
+    <string name="text_open_calendar" formatted="false">"فتح التقويم"</string>
+    <string name="text_training_time_value_sessions">"وقت التدريب · %1$s جلسة"</string>
+    <string name="text_training_time" formatted="false">"وقت التدريب"</string>
+    <string name="text_exercises" formatted="false">"التمارين"</string>
+    <string name="text_volume_value_813">"حجم التدريب %1$s"</string>
+    <string name="text_value_reps">"%1$s تكرار"</string>
+    <string name="text_value_reps_817">" × %1$s تكرار"</string>
+    <string name="text_nothing_logged_yet_today" formatted="false">"لا توجد مجموعات مسجّلة اليوم"</string>
+    <string name="text_rest_day" formatted="false">"يوم راحة"</string>
+    <string name="text_record_a_set_from_your_exercise_library_and_it_shows_up_here" formatted="false">"سجّل مجموعة من مكتبة تمارينك لتظهر هنا."</string>
+    <string name="text_no_sets_were_recorded_on_this_day" formatted="false">"لم تُسجّل مجموعات في هذا اليوم."</string>
+    <string name="text_deload_week" formatted="false">"أسبوع تخفيف"</string>
+    <string name="text_weekly_goal_done" formatted="false">"اكتمل الهدف الأسبوعي!"</string>
+    <string name="text_workouts_this_week" formatted="false">"تمارين هذا الأسبوع"</string>
+    <string name="text_lighter_loads_about_half_the_sets_your_streak_is_paused_not_broke" formatted="false">"أوزان أخف ونصف المجموعات تقريبًا. سلسلتك متوقفة مؤقتًا ومحفوظة."</string>
+    <string name="text_value_week_streak">"🔥 سلسلة %1$s أسبوع"</string>
+    <string name="text_hit_your_goal_to_start_a_streak" formatted="false">"حقّق هدفك لبدء سلسلة"</string>
+    <string name="text_week_value_value">"الأسبوع %1$s/%2$s"</string>
+    <string name="text_deload_week_831" formatted="false">"أسبوع تخفيف ✓"</string>
+    <string name="text_mark_as_deload" formatted="false">"تحديد كأسبوع تخفيف"</string>
+    <string name="text_time_for_a_deload_week" formatted="false">"حان وقت أسبوع تخفيف؟"</string>
+    <string name="text_you_ve_trained_hard_for_value_weeks_in_a_row_a_lighter_week_aroun">"تمرّنت بجد %1$s أسبوع متتالٍ. أسبوع أخف بنصف المجموعات وقرابة 60%% من "</string>
+    <string name="text_weight_lets_your_joints_muscles_and_nervous_system_recover_so_you" formatted="false">"وزنك المعتاد تتيح للمفاصل والعضلات والجهاز العصبي التعافي. القرار لك."</string>
+    <string name="text_make_this_a_deload_week" formatted="false">"اجعل هذا أسبوع تخفيف"</string>
+    <string name="text_workout_value">"التمرين · %1$s"</string>
+    <string name="text_finish" formatted="false">"إنهاء"</string>
+    <string name="text_exercise_value_of_value">"التمرين %1$s من %2$s"</string>
+    <string name="text_try_value_last_session_value">"جرّب %1$s · الجلسة السابقة %2$s"</string>
+    <string name="text_superset_with_value">"سوبرسِت مع %1$s ✕"</string>
+    <string name="text_superset_with_value_842">"سوبرسِت مع %1$s"</string>
+    <string name="text_finish_workout" formatted="false">"إنهاء التمرين"</string>
+    <string name="text_next_value">"التالي: %1$s"</string>
+    <string name="text_log_value_side">"تسجيل الجانب %1$s"</string>
+    <string name="text_log_set_value">"تسجيل المجموعة %1$s"</string>
+    <string name="text_log_another_set" formatted="false">"تسجيل مجموعة أخرى"</string>
+    <string name="text_skip_to_value">"الانتقال إلى %1$s"</string>
+    <string name="text_finish_workout_849" formatted="false">"إنهاء التمرين؟"</string>
+    <string name="text_keep_going" formatted="false">"استمرار"</string>
+    <string name="text_target_value">"الهدف %1$s"</string>
+    <string name="text_value_done">"اكتمل %1$s"</string>
+    <string name="text_coach_last_time" formatted="false">"المدرّب والمرة السابقة"</string>
+    <string name="text_your_suggested_next_set_last_session_s_sets_and_2_reps_on_every_s" formatted="false">"اقتراح مجموعتك التالية ومجموعات الجلسة السابقة وفرق التكرارات لكل مجموعة"</string>
+    <string name="text_last_time_value">"المرة السابقة · %1$s"</string>
+    <string name="text_no_sets_yet_log_your_first_one_when_you_re_ready" formatted="false">"لا توجد مجموعات بعد. سجّل الأولى عندما تستعد."</string>
+    <string name="text_warm_up" formatted="false">"إحماء"</string>
+    <string name="text_set_value">"المجموعة %1$s"</string>
+    <string name="text_nice_work" formatted="false">"أحسنت!"</string>
+    <string name="text_new_version_on_google_play" formatted="false">"إصدار جديد على Google Play"</string>
+    <string name="text_a_new_shredzilla_is_ready_with_fixes_and_new_features_it_download" formatted="false">"تحديث Shredzilla جاهز بإصلاحات ومزايا جديدة. يُحمّل في الخلفية أثناء تمرينك."</string>
+    <string name="text_update" formatted="false">"تحديث"</string>
+    <string name="text_later" formatted="false">"لاحقًا"</string>
+    <string name="text_update_required" formatted="false">"التحديث مطلوب"</string>
+    <string name="text_this_version_of_shredzilla_is_no_longer_supported_update_from_goo" formatted="false">"هذا الإصدار لم يعد مدعومًا. حدّث من Google Play لمتابعة تسجيل تمارينك ومزامنتها. بياناتك محفوظة."</string>
+    <string name="text_update_on_google_play" formatted="false">"التحديث عبر Google Play"</string>
+    <string name="text_update_ready_tap_to_restart" formatted="false">"التحديث جاهز · اضغط لإعادة التشغيل"</string>
+    <string name="text_downloading_update_value">"جارٍ تحميل التحديث… %1$s%%"</string>
+    <string name="text_lean_gain_weight_went_up_while_the_waist_held_or_shrank_that_s_mo" formatted="false">"زيادة صافية: ارتفع الوزن مع ثبات الخصر أو نقصانه، ما يرجّح زيادة العضلات."</string>
+    <string name="text_weight_and_waist_both_went_up_so_part_of_the_gain_is_fat_if_that" formatted="false">"زاد الوزن والخصر معًا، لذا قد يكون جزء من الزيادة دهونًا. قلّل السعرات قليلًا إن لم يكن ذلك هدفك."</string>
+    <string name="text_fat_loss_weight_and_waist_are_both_down" formatted="false">"خسارة دهون: انخفض الوزن والخصر معًا."</string>
+    <string name="text_weight_dropped_along_with_arm_size_keep_protein_high_and_keep_tra" formatted="false">"انخفض الوزن ومحيط الذراع. حافظ على البروتين والتدريب بأوزان للحفاظ على العضلات."</string>
+    <string name="text_recomposition_about_the_same_weight_a_smaller_waist_and_bigger_ar" formatted="false">"إعادة تركيب الجسم: وزن مستقر تقريبًا، وخصر أصغر وذراعان أكبر."</string>
+    <string name="text_value_value_is_value_bigger_than_the_value">"%1$s %2$s أكبر بمقدار %3$s من %4$s. "</string>
+    <string name="text_train_it_one_side_at_a_time_start_with_the_value_side_and_match_i">"تمرّن على كل جانب منفردًا، وابدأ بالجانب %1$s ثم طابق تكراراته بالآخر."</string>
+    <string name="text_value_cm">"%1$s سم"</string>
+    <string name="text_countdown_on_the_lock_screen_while_you_rest" formatted="false">"عد تنازلي على شاشة القفل أثناء الراحة"</string>
+    <string name="text_rest_over" formatted="false">"انتهت الراحة"</string>
+    <string name="text_alert_when_it_s_time_for_your_next_set" formatted="false">"تنبيه عند موعد مجموعتك التالية"</string>
+    <string name="text_resting" formatted="false">"راحة"</string>
+    <string name="text_next_set_when_the_timer_hits_zero" formatted="false">"المجموعة التالية عند انتهاء المؤقّت"</string>
+    <string name="text_time_for_your_next_set" formatted="false">"حان وقت مجموعتك التالية 💪"</string>
+    <string name="text_same" formatted="false">"كما هو"</string>
+    <string name="text_valueh_valuem">"%1$s س %2$s د"</string>
+    <string name="text_valueh">"%1$s س"</string>
+    <string name="text_valuem">"%1$s د"</string>
+    <string name="text_1_plate" formatted="false">"صفيحة واحدة"</string>
+    <string name="text_value_plates_938">"%1$s صفيحة"</string>
+    <string name="text_value_side_939">"%1$s/جانب"</string>
+    <string name="text_values_down">"نزول %1$s ث"</string>
+    <string name="text_values_hold">"ثبات %1$s ث"</string>
+    <string name="text_bw_value">"وزن الجسم + %1$s"</string>
+    <string name="text_bw_value_943">"وزن الجسم + %1$s"</string>
+    <string name="text_value_side_value">"%1$s/جانب × %2$s"</string>
+    <string name="text_value_reps_949">"%1$s تكرار"</string>
+    <string name="text_open_dotshredzilla_to_continue_your_workout" formatted="false">"افتح DotShredzilla لمتابعة تمرينك"</string>
+    <string name="text_couldn_t_read_that_try_8_or_9_8_for_load_and_reps" formatted="false">"تعذّرت قراءة الإدخال. جرّب 8، أو 9 8 للحمل والتكرارات."</string>
+    <string name="text_set_value_953">"المجموعة %1$s"</string>
+    <string name="text_of_value">" من %1$s"</string>
+    <string name="text_of_value_value">" من %1$s–%2$s"</string>
+    <string name="text_value_side_956">" · الجانب %1$s"</string>
+    <string name="text_exercise_value_of_value_957">"التمرين %1$s من %2$s"</string>
+    <string name="text_try_value_958">"جرّب %1$s"</string>
+    <string name="text_superset_with_value_959">"سوبرسِت مع %1$s"</string>
+    <string name="text_up_next_value">"التالي: %1$s"</string>
+    <string name="text_last_exercise" formatted="false">"آخر تمرين"</string>
+    <string name="text_value_of_value_exercises">" · %1$s من %2$s تمرين"</string>
+    <string name="text_workout_in_progress" formatted="false">"تمرين جارٍ"</string>
+    <string name="text_target_done_finish_the_workout_or_log_another_set" formatted="false">"اكتمل الهدف. أنهِ التمرين أو سجّل مجموعة أخرى."</string>
+    <string name="text_target_done_next_value">"اكتمل الهدف. التالي: %1$s"</string>
+    <string name="text_restingvalue">"راحة%1$s"</string>
+    <string name="text_ready_value">"جاهز: %1$s"</string>
+    <string name="text_type_your_first_set_e_g_60_10" formatted="false">"أدخل مجموعتك الأولى، مثل 60 10"</string>
+    <string name="text_next_set_value">"المجموعة التالية: %1$s"</string>
+    <string name="text_today_value">"اليوم: %1$s"</string>
+    <string name="text_last_time_value_982">"المرة السابقة: %1$s"</string>
+    <string name="text_coach_value">"المدرّب: %1$s"</string>
+    <string name="text_last_time_and_coach_pro" formatted="false">"المرة السابقة والمدرّب: Pro"</string>
+    <string name="text_rest_value">"راحة · %1$s"</string>
+    <string name="text_go_value">"ابدأ · %1$s"</string>
+    <string name="text_next_value_989">"التالي: %1$s"</string>
+    <string name="text_log_value">"سجّل %1$s"</string>
+    <string name="text_value_of_value_sets_value">"%1$s من %2$s مجموعة · %3$s"</string>
+    <string name="text_rest" formatted="false">"راحة"</string>
+    <string name="text_next_value_995">"التالي: %1$s"</string>
+    <string name="text_log_value_996">"سجّل %1$s"</string>
+    <string name="text_log_another" formatted="false">"تسجيل أخرى"</string>
+    <string name="text_skip" formatted="false">"تخطّي"</string>
+    <string name="text_enter_set" formatted="false">"أدخل المجموعة"</string>
+    <string name="text_reps_or_load_and_reps_8_or_9_8" formatted="false">"التكرارات، أو الحمل والتكرارات (8 أو 9 8)"</string>
+    <string name="text_load_and_reps_e_g_60_10" formatted="false">"الحمل والتكرارات، مثل 60 10"</string>
+    <string name="catalog_legs" formatted="false">"الأرجل"</string>
+    <string name="catalog_squat" formatted="false">"سكوات"</string>
+    <string name="catalog_leg_press" formatted="false">"ضغط الأرجل"</string>
+    <string name="catalog_hack_squat" formatted="false">"هاك سكوات"</string>
+    <string name="catalog_leg_extension" formatted="false">"تمديد الأرجل"</string>
+    <string name="catalog_leg_curl" formatted="false">"ثني الأرجل"</string>
+    <string name="catalog_seated_leg_curl" formatted="false">"ثني الأرجل جالسًا"</string>
+    <string name="catalog_romanian_deadlift" formatted="false">"الرفعة الرومانية"</string>
+    <string name="catalog_bulgarian_split_squat" formatted="false">"سكوات بلغاري"</string>
+    <string name="catalog_lunge" formatted="false">"اندفاع"</string>
+    <string name="catalog_hip_thrust" formatted="false">"دفع الحوض"</string>
+    <string name="catalog_glute_bridge" formatted="false">"جسر الأرداف"</string>
+    <string name="catalog_glute_kickback" formatted="false">"ركل خلفي للأرداف"</string>
+    <string name="catalog_hip_abduction" formatted="false">"إبعاد الفخذين"</string>
+    <string name="catalog_hip_adduction" formatted="false">"ضمّ الفخذين"</string>
+    <string name="catalog_calf_raise" formatted="false">"رفع السمانة"</string>
+    <string name="catalog_seated_calf_raise" formatted="false">"رفع السمانة جالسًا"</string>
+    <string name="catalog_single_leg_press" formatted="false">"ضغط رجل واحدة"</string>
+    <string name="catalog_single_leg_extension" formatted="false">"تمديد رجل واحدة"</string>
+    <string name="catalog_single_leg_curl" formatted="false">"ثني رجل واحدة"</string>
+    <string name="catalog_chest" formatted="false">"الصدر"</string>
+    <string name="catalog_bench_press" formatted="false">"ضغط الصدر بالبار"</string>
+    <string name="catalog_incline_bench_press" formatted="false">"ضغط صدر مائل بالبار"</string>
+    <string name="catalog_dumbbell_bench_press" formatted="false">"ضغط صدر بالدمبل"</string>
+    <string name="catalog_incline_dumbbell_press" formatted="false">"ضغط صدر مائل بالدمبل"</string>
+    <string name="catalog_machine_chest_press" formatted="false">"ضغط صدر بالجهاز"</string>
+    <string name="catalog_incline_machine_press" formatted="false">"ضغط صدر مائل بالجهاز"</string>
+    <string name="catalog_chest_fly" formatted="false">"تفتيح الصدر"</string>
+    <string name="catalog_cable_crossover" formatted="false">"تجميع بالكابل"</string>
+    <string name="catalog_dips" formatted="false">"متوازي"</string>
+    <string name="catalog_push_up" formatted="false">"ضغط أرضي"</string>
+    <string name="catalog_lat_pulldown" formatted="false">"سحب علوي"</string>
+    <string name="catalog_close_grip_lat_pulldown" formatted="false">"سحب علوي بقبضة ضيقة"</string>
+    <string name="catalog_pull_up" formatted="false">"عقلة"</string>
+    <string name="catalog_seated_row" formatted="false">"سحب جالس"</string>
+    <string name="catalog_close_grip_row" formatted="false">"تجديف بقبضة ضيقة"</string>
+    <string name="catalog_wide_grip_row" formatted="false">"تجديف بقبضة واسعة"</string>
+    <string name="catalog_t_bar_row" formatted="false">"تجديف تي بار"</string>
+    <string name="catalog_barbell_row" formatted="false">"تجديف بالبار"</string>
+    <string name="catalog_one_arm_dumbbell_row" formatted="false">"تجديف دمبل بذراع واحدة"</string>
+    <string name="catalog_straight_arm_pulldown" formatted="false">"سحب بذراعين مستقيمتين"</string>
+    <string name="catalog_deadlift" formatted="false">"رفعة ميتة"</string>
+    <string name="catalog_back_extension" formatted="false">"تمديد الظهر"</string>
+    <string name="catalog_shoulders" formatted="false">"الأكتاف"</string>
+    <string name="catalog_overhead_press" formatted="false">"ضغط فوق الرأس"</string>
+    <string name="catalog_machine_shoulder_press" formatted="false">"ضغط أكتاف بالجهاز"</string>
+    <string name="catalog_dumbbell_shoulder_press" formatted="false">"ضغط أكتاف بالدمبل"</string>
+    <string name="catalog_lateral_raise" formatted="false">"رفرفة جانبية"</string>
+    <string name="catalog_seated_lateral_raise" formatted="false">"رفرفة جانبية جالسًا"</string>
+    <string name="catalog_cable_lateral_raise" formatted="false">"رفرفة جانبية بالكابل"</string>
+    <string name="catalog_rear_delt_fly" formatted="false">"رفرفة خلفية"</string>
+    <string name="catalog_face_pull" formatted="false">"سحب للوجه"</string>
+    <string name="catalog_front_raise" formatted="false">"رفرفة أمامية"</string>
+    <string name="catalog_shrug" formatted="false">"هزّ الأكتاف"</string>
+    <string name="catalog_dumbbell_shrug" formatted="false">"هزّ الأكتاف بالدمبل"</string>
+    <string name="catalog_biceps" formatted="false">"البايسبس"</string>
+    <string name="catalog_bicep_curl" formatted="false">"ثني البايسبس"</string>
+    <string name="catalog_preacher_curl" formatted="false">"بايسبس على مسند"</string>
+    <string name="catalog_incline_dumbbell_curl" formatted="false">"بايسبس دمبل مائل"</string>
+    <string name="catalog_hammer_curl" formatted="false">"بايسبس مطرقة"</string>
+    <string name="catalog_cable_curl" formatted="false">"بايسبس بالكابل"</string>
+    <string name="catalog_concentration_curl" formatted="false">"بايسبس تركيز"</string>
+    <string name="catalog_triceps" formatted="false">"الترايسبس"</string>
+    <string name="catalog_tricep_pushdown" formatted="false">"دفع الترايسبس لأسفل"</string>
+    <string name="catalog_overhead_tricep_extension" formatted="false">"تمديد الترايسبس فوق الرأس"</string>
+    <string name="catalog_skull_crusher" formatted="false">"ترايسبس فرنسي مستلقيًا"</string>
+    <string name="catalog_close_grip_bench_press" formatted="false">"ضغط صدر بقبضة ضيقة"</string>
+    <string name="catalog_single_arm_pushdown" formatted="false">"دفع ترايسبس بذراع واحدة"</string>
+    <string name="catalog_forearms" formatted="false">"السواعد"</string>
+    <string name="catalog_wrist_curl" formatted="false">"ثني الرسغ"</string>
+    <string name="catalog_reverse_wrist_curl" formatted="false">"تمديد الرسغ"</string>
+    <string name="catalog_farmer_s_walk" formatted="false">"مشية المزارع"</string>
+    <string name="catalog_core" formatted="false">"الجذع"</string>
+    <string name="catalog_cable_crunch" formatted="false">"كرنش بالكابل"</string>
+    <string name="catalog_pallof_press" formatted="false">"ضغط بالوف"</string>
+    <string name="catalog_plank" formatted="false">"بلانك"</string>
+    <string name="catalog_hanging_leg_raise" formatted="false">"رفع الأرجل معلّقًا"</string>
+    <string name="catalog_crunch" formatted="false">"كرنش"</string>
+    <string name="catalog_ab_wheel_rollout" formatted="false">"عجلة البطن"</string>
+    <string name="catalog_russian_twist" formatted="false">"لفّ روسي"</string>
+    <string name="catalog_normal" formatted="false">"عادية"</string>
+    <string name="catalog_rest_pause" formatted="false">"راحة قصيرة واستكمال"</string>
+    <string name="catalog_drop_set" formatted="false">"مجموعة تنازلية"</string>
+    <string name="catalog_to_failure" formatted="false">"حتى العجز"</string>
+    <string name="catalog_left" formatted="false">"اليسار"</string>
+    <string name="catalog_right" formatted="false">"اليمين"</string>
+    <string name="catalog_a_compound_exercise_that_targets_the_pectoralis_major_anterior_deltoid" formatted="false">"تمرين مركّب للصدر والكتف الأمامي والترايسبس. استلقِ على المقعد وقدماك على الأرض. أمسك البار أوسع قليلًا من الكتفين، وأنزله إلى منتصف الصدر ثم ادفعه لأعلى."</string>
+    <string name="catalog_barbell" formatted="false">"بار"</string>
+    <string name="catalog_bench" formatted="false">"مقعد"</string>
+    <string name="catalog_intermediate" formatted="false">"متوسط"</string>
+    <string name="catalog_a_compound_exercise_that_primarily_targets_the_quadriceps_hamstrings_a" formatted="false">"تمرين مركّب للفخذ الأمامي والخلفي والأرداف. قف بعرض الكتفين والبار على أعلى الظهر. اخفض الحوض كأنك تجلس مع استقامة الظهر ورفع الصدر. انزل لعمق مريح ثم عد للبداية."</string>
+    <string name="catalog_quadriceps" formatted="false">"الفخذ الأمامي"</string>
+    <string name="catalog_hamstrings" formatted="false">"الفخذ الخلفي"</string>
+    <string name="catalog_glutes" formatted="false">"الأرداف"</string>
+    <string name="catalog_squat_rack_optional" formatted="false">"حامل سكوات (اختياري)"</string>
+    <string name="catalog_a_compound_exercise_that_works_multiple_muscle_groups_including_the_ba" formatted="false">"تمرين مركّب للظهر والأرجل والجذع. قف والبار فوق منتصف القدم. اثنِ الوركين والركبتين للإمساك به مع استقامة الظهر. ارفعه بمدّ الوركين والركبتين مع إبقائه قريبًا من جسمك."</string>
+    <string name="catalog_traps" formatted="false">"الترابيس"</string>
+    <string name="catalog_advanced" formatted="false">"متقدّم"</string>
+    <string name="catalog_an_upper_body_compound_exercise_that_targets_the_latissimus_dorsi_bice" formatted="false">"تمرين مركّب للظهر العريض والبايسبس والسواعد. تعلّق بقبضة علوية أوسع قليلًا من الكتفين. اسحب جسمك حتى يتجاوز الذقن البار ثم انزل ببطء."</string>
+    <string name="catalog_lats" formatted="false">"الظهر العريض"</string>
+    <string name="catalog_upper_back" formatted="false">"أعلى الظهر"</string>
+    <string name="catalog_pull_up_bar" formatted="false">"بار عقلة"</string>
+    <string name="catalog_a_bodyweight_exercise_that_targets_the_chest_shoulders_and_triceps_sta" formatted="false">"تمرين بوزن الجسم للصدر والأكتاف والترايسبس. ابدأ بوضع البلانك واليدان بعرض الكتفين. اخفض جسمك حتى يقترب الصدر من الأرض ثم ادفع لأعلى."</string>
+    <string name="catalog_none" formatted="false">"بدون"</string>
+    <string name="catalog_beginner" formatted="false">"مبتدئ"</string>
+    <string name="catalog_more_practice_sets_while_you_learn_the_movements" formatted="false">"مجموعات تدريبية أكثر أثناء تعلّم الحركات"</string>
+    <string name="catalog_solid_volume_with_room_to_push_harder" formatted="false">"حجم تدريب مناسب مع مجال لزيادة الشدّة"</string>
+    <string name="catalog_fewer_sets_every_one_taken_close_to_failure" formatted="false">"مجموعات أقل، كل منها قريب من العجز"</string>
+    <string name="catalog_full_body" formatted="false">"الجسم بالكامل"</string>
+    <string name="catalog_two_alternating_whole_body_sessions_great_for_starting_out_or_busy_wee" formatted="false">"جلستان متبادلتان للجسم بالكامل. مناسبة للبداية أو الأسابيع المزدحمة."</string>
+    <string name="catalog_upper_lower" formatted="false">"علوي / سفلي"</string>
+    <string name="catalog_upper_lower_1211" formatted="false">"علوي/سفلي"</string>
+    <string name="catalog_each_muscle_twice_a_week_with_a_simple_upper_and_lower_day" formatted="false">"كل عضلة مرتين أسبوعيًا بيوم علوي وآخر سفلي."</string>
+    <string name="catalog_upper" formatted="false">"علوي"</string>
+    <string name="catalog_lower" formatted="false">"سفلي"</string>
+    <string name="catalog_push_pull_legs" formatted="false">"دفع / سحب / أرجل"</string>
+    <string name="catalog_run_it_once_3_days_or_twice_6_days_a_week" formatted="false">"نفّذه مرة (3 أيام) أو مرتين (6 أيام) أسبوعيًا."</string>
+    <string name="catalog_push" formatted="false">"دفع"</string>
+    <string name="catalog_pull" formatted="false">"سحب"</string>
+    <string name="catalog_body_part_split" formatted="false">"تقسيم حسب العضلة"</string>
+    <string name="catalog_split" formatted="false">"تقسيم"</string>
+    <string name="catalog_one_focus_per_day_for_maximum_attention_on_each_muscle" formatted="false">"تركيز واحد يوميًا لمنح كل عضلة الاهتمام الكامل."</string>
+    <string name="catalog_arms" formatted="false">"الذراعان"</string>
+    <string name="catalog_glutes_lower_focus" formatted="false">"تركيز الأرداف والجزء السفلي"</string>
+    <string name="catalog_two_lower_body_days_built_around_the_glutes_plus_two_upper_days" formatted="false">"يومان للجزء السفلي بتركيز على الأرداف، ويومان للجزء العلوي."</string>
+    <string name="catalog_lower_a" formatted="false">"سفلي أ"</string>
+    <string name="catalog_upper_a" formatted="false">"علوي أ"</string>
+    <string name="catalog_lower_b" formatted="false">"سفلي ب"</string>
+    <string name="catalog_upper_b" formatted="false">"علوي ب"</string>
+    <string name="catalog_home_no_equipment" formatted="false">"منزلي بلا أدوات"</string>
+    <string name="catalog_home" formatted="false">"المنزل"</string>
+    <string name="catalog_bodyweight_full_body_sessions_you_can_do_anywhere" formatted="false">"تمارين جسم كامل بوزن الجسم يمكنك أداؤها في أي مكان."</string>
+    <string name="catalog_bodyweight_squat" formatted="false">"سكوات بوزن الجسم"</string>
+    <string name="catalog_pike_push_up" formatted="false">"ضغط بايك"</string>
+    <string name="catalog_arm_flexed" formatted="false">"الذراع (مشدود)"</string>
+    <string name="catalog_arm_relaxed" formatted="false">"الذراع (مرتاح)"</string>
+    <string name="catalog_forearm" formatted="false">"الساعد"</string>
+    <string name="catalog_forearm_flexed" formatted="false">"الساعد (مشدود)"</string>
+    <string name="catalog_thigh" formatted="false">"الفخذ"</string>
+    <string name="catalog_calf" formatted="false">"السمانة"</string>
+    <string name="catalog_waist" formatted="false">"الخصر"</string>
+    <string name="catalog_waist_vacuum" formatted="false">"الخصر (فاكيوم)"</string>
+    <string name="catalog_weekly" formatted="false">"أسبوعيًا"</string>
+    <string name="catalog_monthly" formatted="false">"شهريًا"</string>
+    <string name="catalog_events" formatted="false">"الفعاليات"</string>
+    <string name="catalog_milestones" formatted="false">"الإنجازات"</string>
+    <string name="catalog_training" formatted="false">"التدريب"</string>
+    <string name="catalog_strength" formatted="false">"القوة"</string>
+    <string name="catalog_consistency" formatted="false">"الاستمرارية"</string>
+    <string name="catalog_community" formatted="false">"المجتمع"</string>
+    <string name="catalog_first_rep" formatted="false">"أول تكرار"</string>
+    <string name="catalog_log_your_first_set" formatted="false">"سجّل مجموعتك الأولى"</string>
+    <string name="catalog_first_workout" formatted="false">"أول تمرين"</string>
+    <string name="catalog_finish_a_workout_in_workout_mode" formatted="false">"أكمل تمرينًا في وضع التمرين"</string>
+    <string name="catalog_ten_strong" formatted="false">"عشرة بقوة"</string>
+    <string name="catalog_train_on_10_different_days" formatted="false">"تمرّن في 10 أيام مختلفة"</string>
+    <string name="catalog_fifty" formatted="false">"خمسون"</string>
+    <string name="catalog_train_on_50_different_days" formatted="false">"تمرّن في 50 يومًا مختلفًا"</string>
+    <string name="catalog_centurion" formatted="false">"المئوية"</string>
+    <string name="catalog_train_on_100_different_days" formatted="false">"تمرّن في 100 يوم مختلف"</string>
+    <string name="catalog_brick_by_brick" formatted="false">"خطوة بخطوة"</string>
+    <string name="catalog_log_500_working_sets" formatted="false">"سجّل 500 مجموعة عمل"</string>
+    <string name="catalog_built_different" formatted="false">"قوة مختلفة"</string>
+    <string name="catalog_log_2_500_working_sets" formatted="false">"سجّل 2500 مجموعة عمل"</string>
+    <string name="catalog_split_starter" formatted="false">"بداية التقسيم"</string>
+    <string name="catalog_add_a_ready_made_split_from_programs" formatted="false">"أضف تقسيمًا جاهزًا من البرامج"</string>
+    <string name="catalog_full_split" formatted="false">"تقسيم كامل"</string>
+    <string name="catalog_finish_every_day_of_a_split_in_workout_mode_within_a_week" formatted="false">"أكمل كل أيام التقسيم في وضع التمرين خلال أسبوع"</string>
+    <string name="catalog_superset" formatted="false">"سوبرسِت"</string>
+    <string name="catalog_link_two_exercises_into_a_superset" formatted="false">"اربط تمرينين في سوبرسِت"</string>
+    <string name="catalog_left_right" formatted="false">"يسار ويمين"</string>
+    <string name="catalog_log_a_set_one_side_at_a_time" formatted="false">"سجّل مجموعة لكل جانب منفردًا"</string>
+    <string name="catalog_slow_and_controlled" formatted="false">"ببطء وتحكّم"</string>
+    <string name="catalog_log_a_set_with_a_tempo" formatted="false">"سجّل مجموعة بإيقاع محدّد"</string>
+    <string name="catalog_weighted" formatted="false">"وزن إضافي"</string>
+    <string name="catalog_add_weight_to_a_bodyweight_exercise" formatted="false">"أضف وزنًا لتمرين بوزن الجسم"</string>
+    <string name="catalog_pocket_logger" formatted="false">"تسجيل من الجيب"</string>
+    <string name="catalog_log_a_set_from_the_workout_notification" formatted="false">"سجّل مجموعة من إشعار التمرين"</string>
+    <string name="catalog_early_bird" formatted="false">"طائر مبكر"</string>
+    <string name="catalog_log_a_set_before_7_am" formatted="false">"سجّل مجموعة قبل 7 صباحًا"</string>
+    <string name="catalog_night_owl" formatted="false">"بومة الليل"</string>
+    <string name="catalog_log_a_set_after_10_pm" formatted="false">"سجّل مجموعة بعد 10 مساءً"</string>
+    <string name="catalog_new_best" formatted="false">"أفضل جديد"</string>
+    <string name="catalog_beat_a_personal_record" formatted="false">"حطّم رقمًا شخصيًا"</string>
+    <string name="catalog_record_breaker" formatted="false">"محطّم الأرقام"</string>
+    <string name="catalog_beat_25_personal_records" formatted="false">"حطّم 25 رقمًا شخصيًا"</string>
+    <string name="catalog_ten_tonnes" formatted="false">"عشرة أطنان"</string>
+    <string name="catalog_move_10_000_kg_in_one_day" formatted="false">"حرّك 10000 كغ في يوم واحد"</string>
+    <string name="catalog_goal_getter" formatted="false">"محقّق الأهداف"</string>
+    <string name="catalog_hit_your_weekly_goal" formatted="false">"حقّق هدفك الأسبوعي"</string>
+    <string name="catalog_on_a_roll" formatted="false">"على الطريق"</string>
+    <string name="catalog_hit_your_weekly_goal_4_weeks_in_a_row" formatted="false">"حقّق هدفك الأسبوعي 4 أسابيع متتالية"</string>
+    <string name="catalog_unstoppable" formatted="false">"لا يمكن إيقافك"</string>
+    <string name="catalog_hit_your_weekly_goal_12_weeks_in_a_row" formatted="false">"حقّق هدفك الأسبوعي 12 أسبوعًا متتاليًا"</string>
+    <string name="catalog_half_a_year" formatted="false">"نصف عام"</string>
+    <string name="catalog_hit_your_weekly_goal_26_weeks_in_a_row" formatted="false">"حقّق هدفك الأسبوعي 26 أسبوعًا متتاليًا"</string>
+    <string name="catalog_smart_recovery" formatted="false">"تعافٍ ذكي"</string>
+    <string name="catalog_take_a_deload_week" formatted="false">"خذ أسبوع تخفيف"</string>
+    <string name="catalog_measured" formatted="false">"تم القياس"</string>
+    <string name="catalog_log_your_first_body_measurements" formatted="false">"سجّل أول قياسات لجسمك"</string>
+    <string name="catalog_tracker" formatted="false">"متابع منتظم"</string>
+    <string name="catalog_log_10_measurement_sessions" formatted="false">"سجّل 10 جلسات قياس"</string>
+    <string name="catalog_three_months_on_record" formatted="false">"ثلاثة أشهر مسجّلة"</string>
+    <string name="catalog_keep_measuring_for_90_days" formatted="false">"واصل القياس لمدة 90 يومًا"</string>
+    <string name="catalog_founding_member" formatted="false">"عضو مؤسّس"</string>
+    <string name="catalog_one_of_the_first_100_people_to_join_dotshredzilla" formatted="false">"من أول 100 شخص انضموا إلى DotShredzilla"</string>
+    <string name="catalog_own_dotshredzilla_pro_for_life" formatted="false">"امتلك DotShredzilla Pro مدى الحياة"</string>
+    <string name="catalog_send_a_tip" formatted="false">"أرسل إكرامية"</string>
+    <string name="catalog_big_supporter" formatted="false">"داعم كبير"</string>
+    <string name="catalog_send_3_tips" formatted="false">"أرسل 3 إكراميات"</string>
+    <string name="catalog_patron" formatted="false">"راعي التطبيق"</string>
+    <string name="catalog_send_10_tips" formatted="false">"أرسل 10 إكراميات"</string>
+    <string name="catalog_inferno" formatted="false">"الجحيم"</string>
+    <string name="catalog_ocean" formatted="false">"المحيط"</string>
+    <string name="catalog_gold" formatted="false">"الذهب"</string>
+    <string name="catalog_volt" formatted="false">"فولت"</string>
+    <string name="muscle_back" formatted="false">"الظهر"</string>
+    <string name="male" formatted="false">"ذكر"</string>
+    <string name="female" formatted="false">"أنثى"</string>
+    <string name="language" formatted="false">"اللغة"</string>
+    <string name="system_language" formatted="false">"لغة الجهاز"</string>
+    <string name="language_description" formatted="false">"اختر لغة التطبيق"</string>
+    <string name="day_one" formatted="false">"يوم"</string>
+    <string name="day_many" formatted="false">"أيام"</string>
+    <string name="set_one" formatted="false">"مجموعة"</string>
+    <string name="set_many" formatted="false">"مجموعات"</string>
+    <string name="exercise_one" formatted="false">"تمرين"</string>
+    <string name="exercise_many" formatted="false">"تمارين"</string>
+    <string name="workout_one" formatted="false">"تمرين"</string>
+    <string name="workout_many" formatted="false">"تمارين"</string>
+    <string name="value_one" formatted="false">"قيمة"</string>
+    <string name="value_many" formatted="false">"قيم"</string>
+    <string name="record_one" formatted="false">"رقم شخصي"</string>
+    <string name="record_many" formatted="false">"أرقام شخصية"</string>
+    <string name="entry_one" formatted="false">"إدخال"</string>
+    <string name="entry_many" formatted="false">"إدخالات"</string>
+    <string name="list_one" formatted="false">"قائمة"</string>
+    <string name="list_many" formatted="false">"قوائم"</string>
+    <string name="rep_one" formatted="false">"تكرار"</string>
+    <string name="rep_many" formatted="false">"تكرارات"</string>
+    <string name="today_lower" formatted="false">"اليوم"</string>
+    <string name="days_ago">"منذ %1$s يوم"</string>
+    <string name="seconds_short">"%1$s ث"</string>
+    <string name="warmup_short" formatted="false">"إ"</string>
+    <string name="left_short" formatted="false">"ي"</string>
+    <string name="right_short" formatted="false">"م"</string>
+    <string name="founding_number">"عضو مؤسّس رقم %1$s"</string>
+    <string name="strength_club">"نادي %1$s %2$s"</string>
+    <string name="strength_club_description">"ارفع %1$s %2$s في مجموعة واحدة"</string>
+    <string name="sets_range">"%1$s–%2$s مجموعة"</string>
+    <string name="next_suffix">" · التالي %1$s"</string>
+    <string name="language_settings" formatted="false">"إعدادات اللغة"</string>
+    <string name="tips_sent">"عدد الإكراميات: %1$s. كل دعم يساعد في التحديث القادم."</string>
+    <string name="record_count_new">"أرقام شخصية جديدة: %1$s"</string>
+    <string name="after_days">"بعد %1$s يوم"</string>
+    <string name="terms_intro" formatted="false">"أوافق على شروط الخدمة وسياسة الخصوصية"</string>
+    <string name="common_clear_search" formatted="false">"مسح البحث"</string>
+</resources>

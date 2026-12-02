@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="count_sets">
+        <item quantity="zero">"%1$d مجموعة"</item>
+        <item quantity="one">"مجموعة واحدة"</item>
+        <item quantity="two">"مجموعتان"</item>
+        <item quantity="few">"%1$d مجموعات"</item>
+        <item quantity="many">"%1$d مجموعة"</item>
+        <item quantity="other">"%1$d مجموعة"</item>
+    </plurals>
+    <plurals name="count_exercises">
+        <item quantity="zero">"%1$d تمرين"</item>
+        <item quantity="one">"تمرين واحد"</item>
+        <item quantity="two">"تمرينان"</item>
+        <item quantity="few">"%1$d تمارين"</item>
+        <item quantity="many">"%1$d تمرين"</item>
+        <item quantity="other">"%1$d تمرين"</item>
+    </plurals>
+    <plurals name="count_workouts">
+        <item quantity="zero">"%1$d تمرين"</item>
+        <item quantity="one">"تمرين واحد"</item>
+        <item quantity="two">"تمرينان"</item>
+        <item quantity="few">"%1$d تمارين"</item>
+        <item quantity="many">"%1$d تمرين"</item>
+        <item quantity="other">"%1$d تمرين"</item>
+    </plurals>
+    <plurals name="count_days">
+        <item quantity="zero">"%1$d يومًا"</item>
+        <item quantity="one">"يوم واحد"</item>
+        <item quantity="two">"يومان"</item>
+        <item quantity="few">"%1$d أيام"</item>
+        <item quantity="many">"%1$d يومًا"</item>
+        <item quantity="other">"%1$d يومًا"</item>
+    </plurals>
+    <plurals name="count_values">
+        <item quantity="zero">"%1$d قيمة"</item>
+        <item quantity="one">"قيمة واحدة"</item>
+        <item quantity="two">"قيمتان"</item>
+        <item quantity="few">"%1$d قيم"</item>
+        <item quantity="many">"%1$d قيمة"</item>
+        <item quantity="other">"%1$d قيمة"</item>
+    </plurals>
+    <plurals name="count_lists">
+        <item quantity="zero">"%1$d قائمة"</item>
+        <item quantity="one">"قائمة واحدة"</item>
+        <item quantity="two">"قائمتان"</item>
+        <item quantity="few">"%1$d قوائم"</item>
+        <item quantity="many">"%1$d قائمة"</item>
+        <item quantity="other">"%1$d قائمة"</item>
+    </plurals>
+    <plurals name="count_entries">
+        <item quantity="zero">"%1$d إدخال"</item>
+        <item quantity="one">"إدخال واحد"</item>
+        <item quantity="two">"إدخالان"</item>
+        <item quantity="few">"%1$d إدخالات"</item>
+        <item quantity="many">"%1$d إدخال"</item>
+        <item quantity="other">"%1$d إدخال"</item>
+    </plurals>
+    <plurals name="count_records">
+        <item quantity="zero">"%1$d رقمًا شخصيًا"</item>
+        <item quantity="one">"رقم شخصي واحد"</item>
+        <item quantity="two">"رقمان شخصيان"</item>
+        <item quantity="few">"%1$d أرقام شخصية"</item>
+        <item quantity="many">"%1$d رقمًا شخصيًا"</item>
+        <item quantity="other">"%1$d رقمًا شخصيًا"</item>
+    </plurals>
+    <plurals name="count_reps">
+        <item quantity="zero">"%1$d تكرارًا"</item>
+        <item quantity="one">"تكرار واحد"</item>
+        <item quantity="two">"تكراران"</item>
+        <item quantity="few">"%1$d تكرارات"</item>
+        <item quantity="many">"%1$d تكرارًا"</item>
+        <item quantity="other">"%1$d تكرارًا"</item>
+    </plurals>
+    <plurals name="count_plates">
+        <item quantity="zero">"%1$d قرص"</item>
+        <item quantity="one">"قرص واحد"</item>
+        <item quantity="two">"قرصان"</item>
+        <item quantity="few">"%1$d أقراص"</item>
+        <item quantity="many">"%1$d قرصًا"</item>
+        <item quantity="other">"%1$d قرص"</item>
+    </plurals>
+</resources>

@@ -1,5 +1,9 @@
 package com.FreeRave.shredzilla.workout
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import com.FreeRave.shredzilla.models.ExerciseDisplayInfo
 import com.FreeRave.shredzilla.models.LoggedSet
 import com.FreeRave.shredzilla.models.SetEntry
@@ -65,9 +69,9 @@ data class WorkoutNotice(
             val side = quickEntry?.side
             val setNumber = done.completedSetCount() + 1
             val setLabel = buildString {
-                append("Set $setNumber")
-                target?.let { append(if (it.first == it.last) " of ${it.first}" else " of ${it.first}–${it.last}") }
-                side?.let { append(" · ${it.label} side") }
+                append(AppText.text(R.string.text_set_value_953, setNumber))
+                target?.let { append(if (it.first == it.last) AppText.text(R.string.text_of_value, it.first) else AppText.text(R.string.text_of_value_value, it.first, it.last)) }
+                side?.let { append(AppText.text(R.string.text_value_side_956, it.label)) }
             }
             val lastSession = history[exercise.id].orEmpty()
                 .filter { it.timestampMillis < session.startedAt && it.setType != SetType.WARMUP }
@@ -86,30 +90,30 @@ data class WorkoutNotice(
 
             return WorkoutNotice(
                 listId = session.listId,
-                listName = session.listName,
+                listName = com.FreeRave.shredzilla.localization.workoutListText(session.listName),
                 startedAt = session.startedAt,
-                exerciseName = exercise.name,
-                position = "Exercise ${session.currentIndex + 1} of ${session.exercises.size}",
+                exerciseName = catalogText(exercise.name),
+                position = AppText.text(R.string.text_exercise_value_of_value_957, session.currentIndex + 1, session.exercises.size),
                 setLabel = setLabel,
                 quickSet = quickEntry?.let { formatEntry(it, unitSystem) },
                 restEndsAt = restEndsAt,
                 doneToday = done.takeIf { it.isNotEmpty() }?.takeLast(MAX_SETS_SHOWN)?.joinToString(" · ") { describe(it, unitSystem) },
                 lastTime = lastSession.takeIf { isPro && it.isNotEmpty() }?.takeLast(MAX_SETS_SHOWN)?.joinToString(" · ") { describe(it, unitSystem) },
-                coach = suggestion?.takeIf { isPro }?.let { "Try ${formatEntry(it.next, unitSystem)}" },
+                coach = suggestion?.takeIf { isPro }?.let { AppText.text(R.string.text_try_value_958, formatEntry(it.next, unitSystem)) },
                 proLocked = !isPro && (lastSession.isNotEmpty() || suggestion != null),
                 upNext = when {
-                    partner != null -> "Superset with ${partner.name}"
-                    session.nextExercise != null -> "Up next: ${session.nextExercise!!.name}"
-                    else -> "Last exercise"
+                    partner != null -> AppText.text(R.string.text_superset_with_value_959, catalogText(partner.name))
+                    session.nextExercise != null -> AppText.text(R.string.text_up_next_value, catalogText(session.nextExercise!!.name))
+                    else -> AppText.text(R.string.text_last_exercise)
                 },
                 totals = buildString {
-                    append("$totalSets ${if (totalSets == 1) "set" else "sets"}")
-                    append(" · $exercisesStarted of ${session.exercises.size} exercises")
-                    if (records > 0) append(" · $records ${if (records == 1) "record" else "records"} 🏆")
+                    append(AppText.quantity(R.plurals.count_sets, totalSets))
+                    append(AppText.text(R.string.text_value_of_value_exercises, exercisesStarted, session.exercises.size))
+                    if (records > 0) append(AppText.text(R.string.records_suffix, AppText.quantity(R.plurals.count_records, records)))
                 },
                 targetMet = session.targetMet(sessionSets),
                 isLastBlock = session.isLastBlock,
-                nextExerciseName = session.nextExercise?.name,
+                nextExerciseName = session.nextExercise?.name?.let(::catalogText),
                 style = if (style.isPro && !isPro) WorkoutNotificationStyle.DETAILED else style,
                 segments = segments,
                 progress = progress,
@@ -120,10 +124,10 @@ data class WorkoutNotice(
         private const val DEFAULT_SEGMENT = 3
 
         private fun describe(set: LoggedSet, unitSystem: UnitSystem): String = buildString {
-            if (set.setType == SetType.WARMUP) append("W ")
+            if (set.setType == SetType.WARMUP) append(AppText.text(R.string.warmup_short)).append(" ")
             when (set.side) {
-                Side.LEFT -> append("L ")
-                Side.RIGHT -> append("R ")
+                Side.LEFT -> append(AppText.text(R.string.left_short)).append(" ")
+                Side.RIGHT -> append(AppText.text(R.string.right_short)).append(" ")
                 null -> Unit
             }
             append(formatLoad(set.setLoad, unitSystem))

@@ -1,5 +1,9 @@
 package com.FreeRave.shredzilla.onboarding
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -50,13 +54,13 @@ private const val DAYS_IN_WEEK = 7
 internal fun nudgeDaysFor(daysPerWeek: Int) = DAYS_IN_WEEK + 1 - daysPerWeek
 
 private fun intensityLabel(daysPerWeek: Int) = when (daysPerWeek) {
-    1, 2 -> "Easy start"
-    3, 4 -> "Balanced"
-    5, 6 -> "Dedicated"
-    else -> "All in"
+    1, 2 -> AppText.text(R.string.text_easy_start)
+    3, 4 -> AppText.text(R.string.text_balanced)
+    5, 6 -> AppText.text(R.string.text_dedicated)
+    else -> AppText.text(R.string.text_all_in)
 }
 
-/** Step 5 — weekly workout target; drives the inactivity nudges. */
+/** Step 4 — weekly workout target; drives the inactivity nudges. */
 @Composable
 fun WeeklyGoalScreen(
     onWeeklyGoalSelected: (frequency: String, nudgeDays: Int) -> Unit,
@@ -66,10 +70,10 @@ fun WeeklyGoalScreen(
     var daysPerWeek by rememberSaveable { mutableIntStateOf(3) }
 
     OnboardingScaffold(
-        step = 5,
-        title = "Set your weekly goal",
-        subtitle = "Consistency beats intensity. Pick a pace you can keep.",
-        ctaText = "Start training",
+        step = 4,
+        title = AppText.text(R.string.text_set_your_weekly_goal),
+        subtitle = AppText.text(R.string.text_consistency_beats_intensity_pick_a_pace_you_can_keep),
+        ctaText = AppText.text(R.string.text_start_training),
         ctaLoading = isLoading,
         onBack = onBack,
         onCta = { onWeeklyGoalSelected(workoutFrequencyOptions[daysPerWeek - 1], nudgeDaysFor(daysPerWeek)) }
@@ -98,7 +102,7 @@ internal fun WeeklyGoalPicker(daysPerWeek: Int, onSelect: (Int) -> Unit) {
             Text(text = days.toString(), fontSize = 88.sp, fontWeight = FontWeight.Black, color = palette.content)
         }
         Text(
-            text = "days per week",
+            text = AppText.text(R.string.text_days_per_week),
             style = MaterialTheme.typography.titleMedium,
             color = palette.contentMuted,
             modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -116,7 +120,7 @@ internal fun WeeklyGoalPicker(daysPerWeek: Int, onSelect: (Int) -> Unit) {
             GlassIconBadge(painter = rememberVectorPainter(Icons.Filled.NotificationsActive), size = 44.dp)
             Spacer(Modifier.width(14.dp))
             Text(
-                text = "We'll nudge you after $nudgeDays ${if (nudgeDays == 1) "day" else "days"} without a workout.",
+                text = AppText.text(R.string.reminder_after_count, AppText.quantity(R.plurals.count_days, nudgeDays)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.contentMuted
             )

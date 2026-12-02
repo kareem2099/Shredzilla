@@ -1,5 +1,9 @@
 package com.FreeRave.shredzilla.screens.calendar
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -77,7 +81,7 @@ fun CalendarSheet(
 
     GlassBottomSheet(onDismiss = onDismiss) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlassIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous month", onClick = { shownMonth = shiftMonth(shownMonth, -1) })
+            GlassIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, AppText.text(R.string.text_previous_month), onClick = { shownMonth = shiftMonth(shownMonth, -1) })
             AnimatedContent(
                 targetState = shownMonth,
                 transitionSpec = {
@@ -89,7 +93,7 @@ fun CalendarSheet(
                 contentAlignment = Alignment.Center
             ) { month ->
                 Text(
-                    SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(month)),
+                    SimpleDateFormat("MMMM yyyy", AppText.locale).format(Date(month)),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
@@ -97,19 +101,19 @@ fun CalendarSheet(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            GlassIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next month", onClick = { shownMonth = shiftMonth(shownMonth, 1) })
+            GlassIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, AppText.text(R.string.text_next_month), onClick = { shownMonth = shiftMonth(shownMonth, 1) })
         }
         Spacer(Modifier.size(16.dp))
         MonthGrid(days = days, selectedDay = selectedDay, today = today, activeDays = activeDays, onSelect = onSelect)
         Row(modifier = Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "$workoutsThisMonth ${if (workoutsThisMonth == 1) "workout" else "workouts"} this month",
+                AppText.text(R.string.workouts_month, AppText.quantity(R.plurals.count_workouts, workoutsThisMonth)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.contentMuted,
                 modifier = Modifier.weight(1f).padding(start = 8.dp)
             )
             TextButton(onClick = { onSelect(today) }) {
-                Text("Jump to today", color = palette.accent, fontWeight = FontWeight.SemiBold)
+                Text(AppText.text(R.string.text_jump_to_today), color = palette.accent, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -130,7 +134,7 @@ private fun MonthGrid(
         val cal = Calendar.getInstance()
         (0 until 7).map { offset ->
             cal.set(Calendar.DAY_OF_WEEK, (firstDayOfWeek - 1 + offset) % 7 + 1)
-            SimpleDateFormat("EEEEE", Locale.getDefault()).format(cal.time)
+            SimpleDateFormat("EEEEE", AppText.locale).format(cal.time)
         }
     }
     val leadingBlanks = remember(days) {

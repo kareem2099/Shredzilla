@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نصوص صفحة المساعدة والملاحظات -->
+<resources>
+    <string name="help_feedback_eyebrow">الدعم</string>
+    <string name="help_send_title">إرسال ملاحظة</string>
+    <string name="help_send_subtitle">بلّغ عن مشكلة، اقترح ميزة جديدة، أو اسألنا أي سؤال.</string>
+    <string name="help_cat_bug">مشكلة</string>
+    <string name="help_cat_feature">اقتراح ميزة</string>
+    <string name="help_cat_question">سؤال</string>
+    <string name="help_message_hint">احكيلنا إيه اللي حصل أو إيه اللي تحب نضيفه…</string>
+    <string name="help_send_button">إرسال الملاحظة</string>
+    <string name="help_sending">جارٍ الإرسال…</string>
+    <string name="help_sent_thanks">شكراً لك! تم استلام رسالتك بنجاح.</string>
+    <string name="help_send_failed">تعذر الإرسال حالياً. جرّب مراسلتنا عبر البريد الإلكتروني.</string>
+    <string name="help_email_support">مراسلة الدعم بالبريد</string>
+    <string name="help_email_copied">تم نسخ بريد الدعم</string>
+
+    <string name="help_faq_title">أسئلة سريعة</string>
+    <string name="help_faq_rp_q">كيف يعمل حساب مجموعات الراحة المؤقتة (Rest-Pause)؟</string>
+    <string name="help_faq_rp_a">عدّات مجموعتك الأساسية فقط تُحسب في الحجم والـ 1RM والأرقام القياسية. أما عدّات الـ Rest-Pause فتُسجل منفصلة للحفاظ على دقة تطورك وسلامتك.</string>
+    <string name="help_faq_warmup_q">هل تؤثر مجموعات التسخين على إحصائياتي؟</string>
+    <string name="help_faq_warmup_a">لا. تُحفظ مجموعات التسخين في سجلك كمرجع فقط، ولا تُحسب ضمن المجموعات الأساسية أو الحجم الأسبوعي أو الأرقام القياسية.</string>
+    <string name="help_faq_1rm_q">كيف يُحسب الـ 1RM ومعايير القوة؟</string>
+    <string name="help_faq_1rm_a">يعتمد تقدير 1RM على معادلة Epley: الوزن × (1 + العدّات ÷ 30)، وتقارن معايير القوة أفضل 1RM لديك بوزن جسمك وبيانات ملفك.</string>
+    <string name="help_faq_lock_q">كيف أسجل المجموعات من شاشة القفل؟</string>
+    <string name="help_faq_lock_a">فعّل الإشعارات من الإعدادات ثم ابدأ تمريناً موجهاً من أي قائمة. سيظهر إشعار حي يتيح لك تعديل العدّات وتسجيل المجموعات ومتابعة الراحة بدون فتح القفل.</string>
+    <string name="help_faq_offline_q">هل يعمل التطبيق بدون إنترنت وكيف أستعيد Pro؟</string>
+    <string name="help_faq_offline_a">نعم — أي مجموعات تسجلها بدون إنترنت تتزامن تلقائياً فور عودة الاتصال. ولاستعادة Pro على هاتف جديد افتح صفحة Pro واضغط استعادة المشتريات.</string>
+
+    <string name="help_community_title">ادعم التطبيق</string>
+    <string name="help_rate_app">قيّم على Google Play</string>
+    <string name="help_share_app">شارك DotShredzilla</string>
+    <string name="help_share_message">تابع تمارينك مع DotShredzilla: %1$s</string>
+
+    <string name="help_legal_title">المعلومات القانونية والتشخيص</string>
+    <string name="help_copy_diagnostics">نسخ معلومات الجهاز</string>
+    <string name="help_diagnostics_copied">تم نسخ معلومات الجهاز</string>
+    <string name="help_app_version_value">الإصدار %1$s</string>
+</resources>

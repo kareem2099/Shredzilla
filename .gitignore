@@ -50,3 +50,7 @@ Articles/
 functions/node_modules/
 firestore-debug.log
 firebase-debug.log
+
+# Raw screen recordings (may show personal data) and video build files
+marketing/videos/raw/
+marketing/videos/build/

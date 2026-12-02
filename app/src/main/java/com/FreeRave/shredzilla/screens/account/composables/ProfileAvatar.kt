@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.screens.account.composables
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,7 +44,7 @@ fun ProfileAvatar(imagePath: String?, name: String?, size: Dp, modifier: Modifie
             .border(2.dp, palette.border, CircleShape)
     ) {
         if (bitmap != null) {
-            Image(bitmap = bitmap, contentDescription = "Profile photo", contentScale = ContentScale.Crop, modifier = Modifier.size(size))
+            Image(bitmap = bitmap, contentDescription = AppText.text(R.string.text_profile_photo), contentScale = ContentScale.Crop, modifier = Modifier.size(size))
         } else {
             Text(
                 text = name?.trim()?.firstOrNull()?.uppercase() ?: "?",

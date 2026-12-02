@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.onboarding
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,9 +41,9 @@ fun RestTimeScreen(
 
     OnboardingScaffold(
         step = 3,
-        title = "Rest between sets",
-        subtitle = "We'll count down after every set and tell you when it's time to go again.",
-        ctaText = "Continue",
+        title = AppText.text(R.string.text_rest_between_sets),
+        subtitle = AppText.text(R.string.text_we_ll_count_down_after_every_set_and_tell_you_when_it_s_time_to_g),
+        ctaText = AppText.text(R.string.text_continue),
         ctaLoading = isLoading,
         onBack = onBack,
         onCta = { onRestTimeSelected(selectedId) }
@@ -55,13 +58,13 @@ fun RestTimeScreen(
         Spacer(Modifier.height(4.dp))
         Text(
             text = buildAnnotatedString {
-                append("The right rest depends on your goal. ")
+                append(AppText.text(R.string.text_the_right_rest_depends_on_your_goal))
                 withLink(
                     LinkAnnotation.Url(
                         REST_TIME_ARTICLE_URL,
                         TextLinkStyles(SpanStyle(color = palette.accent, fontWeight = FontWeight.SemiBold))
                     )
-                ) { append("Learn more") }
+                ) { append(AppText.text(R.string.text_learn_more)) }
             },
             style = MaterialTheme.typography.bodySmall,
             color = palette.contentMuted,

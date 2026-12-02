@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.utils
 
+import com.FreeRave.shredzilla.localization.AppText
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -25,14 +27,14 @@ object NotificationUtils {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
         manager.createNotificationChannel(
-            NotificationChannel(RUNNING_CHANNEL_ID, "Rest timer", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Countdown on the lock screen while you rest"
+            NotificationChannel(RUNNING_CHANNEL_ID, AppText.text(R.string.text_rest_timer), NotificationManager.IMPORTANCE_LOW).apply {
+                description = AppText.text(R.string.text_countdown_on_the_lock_screen_while_you_rest)
                 setShowBadge(false)
             }
         )
         manager.createNotificationChannel(
-            NotificationChannel(FINISHED_CHANNEL_ID, "Rest over", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Alert when it's time for your next set"
+            NotificationChannel(FINISHED_CHANNEL_ID, AppText.text(R.string.text_rest_over), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = AppText.text(R.string.text_alert_when_it_s_time_for_your_next_set)
                 enableVibration(false) // TimerManager vibrates itself, also when notifications are off
                 lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             }
@@ -52,8 +54,8 @@ object NotificationUtils {
         val notification = NotificationCompat.Builder(context, RUNNING_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_dumbbell)
             .setColor(BRAND_COLOR)
-            .setContentTitle("Resting")
-            .setContentText("Next set when the timer hits zero")
+            .setContentTitle(AppText.text(R.string.text_resting))
+            .setContentText(AppText.text(R.string.text_next_set_when_the_timer_hits_zero))
             .setWhen(endsAtMillis)
             .setShowWhen(true)
             .setUsesChronometer(true)
@@ -75,8 +77,8 @@ object NotificationUtils {
         val notification = NotificationCompat.Builder(context, FINISHED_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_dumbbell)
             .setColor(BRAND_COLOR)
-            .setContentTitle("Rest over")
-            .setContentText("Time for your next set 💪")
+            .setContentTitle(AppText.text(R.string.text_rest_over))
+            .setContentText(AppText.text(R.string.text_time_for_your_next_set))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

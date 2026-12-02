@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.screens.account
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
@@ -37,32 +40,32 @@ fun UpdateUsernameScreen(
     fun save() {
         val name = username.trim()
         if (name.isEmpty()) {
-            error = "Name can't be empty"
+            error = AppText.text(R.string.text_name_can_t_be_empty)
             return
         }
         onUpdateUsername(
             name,
             {
-                Toast.makeText(context, "Name updated.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, AppText.text(R.string.text_name_updated), Toast.LENGTH_SHORT).show()
                 onNavigateBack()
             },
-            { e -> Toast.makeText(context, "Couldn't update name: ${e.message}", Toast.LENGTH_LONG).show() }
+            { e -> Toast.makeText(context, AppText.text(R.string.text_couldn_t_update_name_value, e.message), Toast.LENGTH_LONG).show() }
         )
     }
 
     GlassSubpageScaffold(
-        title = "Your name",
-        eyebrow = "Account",
+        title = AppText.text(R.string.text_your_name),
+        eyebrow = AppText.text(R.string.text_account),
         onBack = onNavigateBack,
         bottomBar = {
-            GlassPrimaryButton(text = "Save", onClick = ::save, enabled = !unchanged, loading = isUpdatingUsername)
+            GlassPrimaryButton(text = AppText.text(R.string.text_save), onClick = ::save, enabled = !unchanged, loading = isUpdatingUsername)
         }
     ) {
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             TextFormField(
                 value = username,
                 onValueChange = { username = it; error = null },
-                label = "Name",
+                label = AppText.text(R.string.text_name),
                 enabled = !isUpdatingUsername,
                 imeAction = ImeAction.Done,
                 isError = error != null,
@@ -71,7 +74,7 @@ fun UpdateUsernameScreen(
                 keyboardActions = KeyboardActions(onDone = { if (!unchanged && !isUpdatingUsername) save() })
             )
         }
-        GlassFootnote("This is the name we greet you with on the Sets tab.")
+        GlassFootnote(AppText.text(R.string.text_this_is_the_name_we_greet_you_with_on_the_sets_tab))
     }
 }
 

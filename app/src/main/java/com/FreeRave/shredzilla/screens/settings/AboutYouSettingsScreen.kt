@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.screens.settings
 
+import com.FreeRave.shredzilla.localization.catalogText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -67,51 +72,51 @@ fun AboutYouSettingsScreen(
     val palette = MaterialTheme.glass
 
     GlassSubpageScaffold(
-        title = "About you",
-        eyebrow = "Settings",
+        title = AppText.text(R.string.text_about_you),
+        eyebrow = AppText.text(R.string.text_settings),
         onBack = onNavigateBack,
         bottomBar = {
-            GlassPrimaryButton(text = "Save", onClick = { onSave(chosenGender, chosenAge, chosenHeightCm, chosenWeightKg) })
+            GlassPrimaryButton(text = AppText.text(R.string.text_save), onClick = { onSave(chosenGender, chosenAge, chosenHeightCm, chosenWeightKg) })
         }
     ) {
         GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Text("Gender", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+            Text(AppText.text(R.string.text_gender), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
             Spacer(Modifier.height(4.dp))
-            Text("Also picks the app's colors.", style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+            Text(AppText.text(R.string.text_also_picks_the_app_s_colors), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Genders.forEach { option ->
-                    GlassFilterChip(text = option, selected = option == chosenGender, onClick = { chosenGender = option })
+                    GlassFilterChip(text = catalogText(option), selected = option == chosenGender, onClick = { chosenGender = option })
                 }
             }
         }
-        MetricCard(Icons.Filled.Cake, "Age", chosenAge, "years", AgeRange) { chosenAge = it }
+        MetricCard(Icons.Filled.Cake, AppText.text(R.string.text_age), chosenAge, AppText.text(R.string.text_years), AgeRange) { chosenAge = it }
         MetricCard(
             icon = Icons.Filled.Height,
-            label = "Height",
+            label = AppText.text(R.string.text_height),
             value = if (inches) Math.round(chosenHeightCm / CM_PER_INCH).toInt() else chosenHeightCm,
-            unit = if (inches) "" else "cm",
+            unit = if (inches) "" else LengthUnit.CENTIMETRES.symbol,
             range = if (inches) HeightRangeIn else HeightRangeCm,
             display = { if (inches) formatHeight(Math.round(it * CM_PER_INCH).toInt(), LengthUnit.INCHES) else it.toString() },
         ) { chosenHeightCm = if (inches) Math.round(it * CM_PER_INCH).toInt() else it }
         MetricCard(
             icon = Icons.Filled.MonitorWeight,
-            label = "Weight",
+            label = AppText.text(R.string.text_weight),
             value = if (pounds) Math.round(chosenWeightKg * LB_PER_KG).toInt() else chosenWeightKg,
-            unit = if (pounds) "lb" else "kg",
+            unit = weightUnit.symbol,
             range = if (pounds) WeightRangeLb else WeightRangeKg,
         ) { chosenWeightKg = if (pounds) Math.round(it / LB_PER_KG).toInt() else it }
-        GlassFootnote("Units are in Settings, Units. To track your weight over time, log it on the Body page.")
+        GlassFootnote(AppText.text(R.string.text_units_are_in_settings_units_to_track_your_weight_over_time_log_it))
     }
 }
 
 /** "Male · 25 · 176 cm · 75 kg" for the Settings row; null when nothing is known yet. */
 fun aboutYouSummary(gender: String?, age: Int?, heightCm: Int?, weightKg: Int?, weightUnit: UnitSystem, lengthUnit: LengthUnit): String? {
     val parts = listOfNotNull(
-        gender,
+        gender?.let(::catalogText),
         age?.let { "$it" },
         heightCm?.let { formatHeight(it, lengthUnit) },
-        weightKg?.let { if (weightUnit == UnitSystem.IMPERIAL) "${Math.round(it * LB_PER_KG)} lb" else "$it kg" },
+        weightKg?.let { if (weightUnit == UnitSystem.IMPERIAL) "${Math.round(it * LB_PER_KG)} ${UnitSystem.IMPERIAL.symbol}" else "$it ${UnitSystem.METRIC.symbol}" },
     )
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }

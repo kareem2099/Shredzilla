@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.notifications
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import android.content.Context
 import android.net.Uri
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -38,24 +41,24 @@ class DailyReminderWorker(context: Context, params: WorkerParameters) : Worker(c
     private fun post(context: Context, reminder: Reminder) = when (reminder) {
         is Reminder.Inactive -> AppNotifications.show(
             context, AppNotifications.Kind.INACTIVE,
-            title = "${reminder.daysSince} days since your last workout",
-            text = reminder.nextListName?.let { "Next up: $it. Tap to open it." }
-                ?: "Your lists are ready when you are. Even a short session keeps the habit.",
+            title = AppText.text(R.string.text_value_days_since_your_last_workout, reminder.daysSince),
+            text = reminder.nextListName?.let { AppText.text(R.string.text_next_up_value_tap_to_open_it, com.FreeRave.shredzilla.localization.workoutListText(it)) }
+                ?: AppText.text(R.string.text_your_lists_are_ready_when_you_are_even_a_short_session_keeps_the),
             route = reminder.nextListId?.let { id ->
                 AppRoutes.EXERCISE_LIST_DETAIL.replace("{listId}", id).replace("{listName}", Uri.encode(reminder.nextListName.orEmpty()))
             } ?: AppRoutes.SETS,
         )
         is Reminder.GoalAtRisk -> AppNotifications.show(
             context, AppNotifications.Kind.WEEKLY_GOAL,
-            title = if (reminder.missing == 1) "One workout left for your weekly goal" else "${reminder.missing} workouts left this week",
-            text = if (reminder.daysLeft == 1) "Today is the last day of the week. Train today to hit your goal."
-                else "There are ${reminder.daysLeft} days left, so every one counts to hit your goal.",
+            title = if (reminder.missing == 1) AppText.text(R.string.text_one_workout_left_for_your_weekly_goal) else AppText.text(R.string.text_value_workouts_left_this_week, reminder.missing),
+            text = if (reminder.daysLeft == 1) AppText.text(R.string.text_today_is_the_last_day_of_the_week_train_today_to_hit_your_goal)
+                else AppText.text(R.string.text_there_are_value_days_left_so_every_one_counts_to_hit_your_goal, reminder.daysLeft),
             route = AppRoutes.SETS,
         )
         is Reminder.MeasurementDue -> AppNotifications.show(
             context, AppNotifications.Kind.MEASUREMENTS,
-            title = "Time to measure",
-            text = "It's been ${reminder.daysSince} days since your last measurements. Same time of day, same spot, for a fair comparison.",
+            title = AppText.text(R.string.text_time_to_measure),
+            text = AppText.text(R.string.text_it_s_been_value_days_since_your_last_measurements_same_time_of_da, reminder.daysSince),
             route = AppRoutes.MEASUREMENT_ENTRY.replace("{measurementId}", "new"),
         )
     }
@@ -75,8 +78,8 @@ class ProEndingWorker(context: Context, params: WorkerParameters) : Worker(conte
         if (store.ownsLifetime || !store.choices().proEnding || left <= 0 || left > ReminderScheduler.PRO_WARNING_MS + 60_000) return Result.success()
         AppNotifications.show(
             applicationContext, AppNotifications.Kind.PRO_TIME,
-            title = "Pro ends in ${TimeUnit.MILLISECONDS.toMinutes(left).coerceAtLeast(1)} minutes",
-            text = "Watch an ad for another hour, or keep Pro for life.",
+            title = AppText.text(R.string.text_pro_ends_in_value_minutes, TimeUnit.MILLISECONDS.toMinutes(left).coerceAtLeast(1)),
+            text = AppText.text(R.string.text_watch_an_ad_for_another_hour_or_keep_pro_for_life),
             route = AppRoutes.PRO,
         )
         return Result.success()

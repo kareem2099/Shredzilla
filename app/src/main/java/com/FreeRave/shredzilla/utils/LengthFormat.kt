@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.utils
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import com.FreeRave.shredzilla.screens.settings.LengthUnit
 
 /** Measurements are stored in centimetres; like weights, the unit only affects input and display. */
@@ -14,7 +17,7 @@ fun formatLength(cm: Double, unit: LengthUnit): String = "${formatWeightNumber(c
 
 /** Height for onboarding: "176 cm", or feet and inches like "5′9″". */
 fun formatHeight(cm: Int, unit: LengthUnit): String {
-    if (unit == LengthUnit.CENTIMETRES) return "$cm cm"
+    if (unit == LengthUnit.CENTIMETRES) return AppText.text(R.string.text_value_cm, cm)
     val inches = Math.round(cm / CM_PER_INCH).toInt()
     return "${inches / 12}′${inches % 12}″"
 }

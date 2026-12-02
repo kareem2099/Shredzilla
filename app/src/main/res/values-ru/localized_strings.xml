@@ -1,0 +1,932 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_this_account_is_no_longer_available_please_sign_in_again" formatted="false">"Этот аккаунт больше недоступен. Войдите снова."</string>
+    <string name="text_an_unexpected_error_occurred" formatted="false">"Произошла непредвиденная ошибка."</string>
+    <string name="text_that_doesn_t_look_like_a_valid_email_address" formatted="false">"Похоже, адрес электронной почты указан неверно."</string>
+    <string name="text_no_account_found_with_this_email" formatted="false">"Аккаунт с таким адресом не найден."</string>
+    <string name="text_incorrect_password_please_try_again" formatted="false">"Неверный пароль. Попробуйте снова."</string>
+    <string name="text_incorrect_email_or_password" formatted="false">"Неверная почта или пароль."</string>
+    <string name="text_this_account_has_been_disabled_contact_support" formatted="false">"Этот аккаунт отключён. Обратитесь в поддержку."</string>
+    <string name="text_too_many_failed_attempts_please_wait_a_moment_and_try_again" formatted="false">"Слишком много неудачных попыток. Подождите и повторите."</string>
+    <string name="text_email_password_sign_in_is_not_enabled_contact_support" formatted="false">"Вход по почте и паролю отключён. Обратитесь в поддержку."</string>
+    <string name="text_your_session_has_expired_please_log_in_again" formatted="false">"Сеанс истёк. Войдите снова."</string>
+    <string name="text_network_error_check_your_connection_and_try_again" formatted="false">"Ошибка сети. Проверьте подключение и повторите."</string>
+    <string name="text_an_account_with_this_email_already_exists_try_logging_in" formatted="false">"Аккаунт с такой почтой уже существует. Попробуйте войти."</string>
+    <string name="text_password_is_too_weak_use_at_least_6_characters" formatted="false">"Слишком простой пароль. Используйте не менее 6 символов."</string>
+    <string name="text_an_account_already_exists_with_a_different_sign_in_method" formatted="false">"Аккаунт уже существует с другим способом входа."</string>
+    <string name="text_please_enter_your_email_address" formatted="false">"Введите адрес электронной почты."</string>
+    <string name="text_something_went_wrong_value_please_try_again">"Произошла ошибка (%1$s). Попробуйте снова."</string>
+    <string name="text_we_couldn_t_finish_creating_your_account_check_your_connection_an" formatted="false">"Не удалось создать аккаунт. Проверьте подключение и повторите."</string>
+    <string name="text_an_unexpected_error_occurred_please_try_again" formatted="false">"Произошла непредвиденная ошибка. Попробуйте снова."</string>
+    <string name="text_sign_in_cancelled" formatted="false">"Вход отменён."</string>
+    <string name="text_an_account_already_exists_with_this_email_please_log_in_with_your" formatted="false">"Аккаунт с этой почтой уже существует. Войдите по почте и паролю."</string>
+    <string name="text_google_sign_in_failed_please_try_again" formatted="false">"Не удалось войти через Google. Попробуйте снова."</string>
+    <string name="text_email_is_required" formatted="false">"Укажите электронную почту"</string>
+    <string name="text_please_enter_a_valid_email_address" formatted="false">"Введите корректный адрес почты"</string>
+    <string name="text_check_your_inbox" formatted="false">"Проверьте входящие"</string>
+    <string name="text_forgot_password" formatted="false">"Забыли пароль?"</string>
+    <string name="text_we_sent_a_reset_link_to_value_follow_it_to_set_a_new_password">"Мы отправили ссылку на %1$s. Откройте её, чтобы задать новый пароль."</string>
+    <string name="text_enter_the_email_linked_to_your_account_and_we_ll_send_you_a_reset" formatted="false">"Введите почту аккаунта, и мы отправим ссылку для сброса пароля."</string>
+    <string name="text_back_to_login" formatted="false">"Назад ко входу"</string>
+    <string name="text_email" formatted="false">"Электронная почта"</string>
+    <string name="text_send_reset_link" formatted="false">"Отправить ссылку для сброса"</string>
+    <string name="text_didn_t_get_the_email" formatted="false">"Письмо не пришло?"</string>
+    <string name="text_resend" formatted="false">"Отправить снова"</string>
+    <string name="text_remembered_it" formatted="false">"Вспомнили пароль?"</string>
+    <string name="text_please_enter_both_email_and_password" formatted="false">"Введите почту и пароль."</string>
+    <string name="text_please_enter_a_valid_email_address_73" formatted="false">"Введите корректный адрес почты."</string>
+    <string name="text_welcome_back_let_s_get_to_work" formatted="false">"С возвращением! Пора тренироваться"</string>
+    <string name="text_password" formatted="false">"Пароль"</string>
+    <string name="text_forgot_password_77" formatted="false">"Забыли пароль?"</string>
+    <string name="text_login" formatted="false">"Войти"</string>
+    <string name="text_or_continue_with" formatted="false">"или продолжить через"</string>
+    <string name="text_don_t_have_an_account" formatted="false">"Нет аккаунта?"</string>
+    <string name="text_register" formatted="false">"Зарегистрироваться"</string>
+    <string name="text_sign_in_with_google" formatted="false">"Войти через Google"</string>
+    <string name="text_please_accept_the_terms_of_service_to_continue" formatted="false">"Примите условия использования, чтобы продолжить."</string>
+    <string name="text_please_fill_in_all_fields" formatted="false">"Заполните все поля."</string>
+    <string name="text_password_must_be_at_least_value_characters">"Пароль должен содержать не менее %1$s символов."</string>
+    <string name="text_passwords_do_not_match" formatted="false">"Пароли не совпадают."</string>
+    <string name="text_create_account" formatted="false">"Создать аккаунт"</string>
+    <string name="text_start_your_transformation_today" formatted="false">"Начните меняться сегодня"</string>
+    <string name="text_name" formatted="false">"Имя"</string>
+    <string name="text_confirm_password" formatted="false">"Подтвердите пароль"</string>
+    <string name="text_passwords_do_not_match_92" formatted="false">"Пароли не совпадают"</string>
+    <string name="text_already_have_an_account" formatted="false">"Уже есть аккаунт?"</string>
+    <string name="text_i_agree_to_the" formatted="false">"Я принимаю "</string>
+    <string name="text_terms_of_service" formatted="false">"условия использования"</string>
+    <string name="text_and" formatted="false">" и "</string>
+    <string name="text_privacy_policy" formatted="false">"политику конфиденциальности"</string>
+    <string name="text_hide_password" formatted="false">"Скрыть пароль"</string>
+    <string name="text_show_password" formatted="false">"Показать пароль"</string>
+    <string name="text_weak" formatted="false">"Слабый"</string>
+    <string name="text_fair" formatted="false">"Средний"</string>
+    <string name="text_strong" formatted="false">"Надёжный"</string>
+    <string name="text_very_strong" formatted="false">"Очень надёжный"</string>
+    <string name="text_offline_sets_are_saved_and_sync_when_you_re_back_online" formatted="false">"Нет сети · Подходы сохраняются и синхронизируются после подключения"</string>
+    <string name="text_new_personal_record" formatted="false">"Новый личный рекорд!"</string>
+    <string name="text_rest_next_set_soon" formatted="false">"Отдых · скоро следующий подход"</string>
+    <string name="text_stop_rest_timer" formatted="false">"Остановить таймер отдыха"</string>
+    <string name="text_sets" formatted="false">"Подходы"</string>
+    <string name="text_today" formatted="false">"Сегодня"</string>
+    <string name="text_settings" formatted="false">"Настройки"</string>
+    <string name="text_welcome_to_pro" formatted="false">"Добро пожаловать в Pro"</string>
+    <string name="text_every_pro_feature_is_unlocked_for_life_thank_you_for_backing_dots" formatted="false">"Все функции Pro открыты навсегда. Спасибо за поддержку DotShredzilla!"</string>
+    <string name="text_thank_you" formatted="false">"Спасибо!"</string>
+    <string name="text_your_value_keeps_dotshredzilla_growing_you_re_now_a_supporter">"Ваш подарок «%1$s» помогает развитию DotShredzilla. Вы получили значок поддержки."</string>
+    <string name="text_payment_pending" formatted="false">"Ожидание оплаты"</string>
+    <string name="text_google_play_will_finish_this_purchase_when_the_payment_clears_it" formatted="false">"Google Play завершит покупку после подтверждения оплаты. Доступ откроется автоматически."</string>
+    <string name="text_purchase_didn_t_complete" formatted="false">"Покупка не завершена"</string>
+    <string name="text_notifications" formatted="false">"Уведомления"</string>
+    <string name="text_value_of_value_earned">"Получено %1$s из %2$s"</string>
+    <string name="text_workout_list" formatted="false">"Список упражнений"</string>
+    <string name="text_value_added_to_your_lists">"%1$s добавлено в ваши списки"</string>
+    <string name="text_workout" formatted="false">"Тренировка"</string>
+    <string name="text_checking_google_play_for_your_purchases" formatted="false">"Проверка покупок в Google Play…"</string>
+    <string name="text_turn_on_notifications" formatted="false">"Включить уведомления?"</string>
+    <string name="text_then_the_rest_timer_shows_on_your_lock_screen_and_buzzes_when_it" formatted="false">"Таймер отдыха появится на экране блокировки и сообщит о следующем подходе. Другие напоминания доступны в настройках уведомлений."</string>
+    <string name="text_turn_on" formatted="false">"Включить"</string>
+    <string name="text_not_now" formatted="false">"Не сейчас"</string>
+    <string name="text_nice" formatted="false">"Отлично"</string>
+    <string name="text_close" formatted="false">"Закрыть"</string>
+    <string name="text_yesterday" formatted="false">"Вчера"</string>
+    <string name="text_value_days_ago">"%1$s дн. назад"</string>
+    <string name="text_workout_reminders" formatted="false">"Напоминания о тренировках"</string>
+    <string name="text_a_nudge_after_the_days_without_training_you_chose" formatted="false">"Напоминание после выбранного числа дней без тренировок"</string>
+    <string name="text_weekly_goal" formatted="false">"Цель на неделю"</string>
+    <string name="text_when_your_weekly_goal_needs_a_workout_every_day_that_s_left" formatted="false">"Когда для цели нужно тренироваться каждый оставшийся день"</string>
+    <string name="text_body_measurements" formatted="false">"Замеры тела"</string>
+    <string name="text_when_it_s_time_to_measure_again_weekly_or_monthly" formatted="false">"Когда пора делать еженедельные или ежемесячные замеры"</string>
+    <string name="text_pro_time" formatted="false">"Время Pro"</string>
+    <string name="text_shortly_before_your_pro_hours_from_ads_run_out" formatted="false">"Незадолго до окончания часов Pro за рекламу"</string>
+    <string name="text_value_days_since_your_last_workout">"Дней с последней тренировки: %1$s"</string>
+    <string name="text_next_up_value_tap_to_open_it">"Далее: %1$s. Нажмите, чтобы открыть."</string>
+    <string name="text_your_lists_are_ready_when_you_are_even_a_short_session_keeps_the" formatted="false">"Ваши списки готовы. Даже короткая тренировка помогает сохранить привычку."</string>
+    <string name="text_one_workout_left_for_your_weekly_goal" formatted="false">"До недельной цели осталась одна тренировка"</string>
+    <string name="text_value_workouts_left_this_week">"Тренировок осталось на этой неделе: %1$s"</string>
+    <string name="text_today_is_the_last_day_of_the_week_train_today_to_hit_your_goal" formatted="false">"Сегодня последний день недели. Потренируйтесь, чтобы достичь цели."</string>
+    <string name="text_there_are_value_days_left_so_every_one_counts_to_hit_your_goal">"Осталось дней: %1$s. Каждый важен для достижения цели."</string>
+    <string name="text_time_to_measure" formatted="false">"Пора сделать замеры"</string>
+    <string name="text_it_s_been_value_days_since_your_last_measurements_same_time_of_da">"Дней с последнего замера: %1$s. Для сравнения измеряйте в то же время и в том же месте."</string>
+    <string name="text_pro_ends_in_value_minutes">"Pro закончится через %1$s мин."</string>
+    <string name="text_watch_an_ad_for_another_hour_or_keep_pro_for_life" formatted="false">"Посмотрите рекламу ради ещё одного часа или получите Pro навсегда."</string>
+    <string name="text_detailed" formatted="false">"Подробно"</string>
+    <string name="text_next_set_today_s_sets_what_s_next_and_your_totals_with_three_butt" formatted="false">"Следующий подход, подходы за день, дальнейшие упражнения и итоги с тремя кнопками"</string>
+    <string name="text_compact" formatted="false">"Компактно"</string>
+    <string name="text_one_line_and_two_buttons_just_log_and_go" formatted="false">"Одна строка и две кнопки. Запишите и продолжайте"</string>
+    <string name="text_rest_focus" formatted="false">"Акцент на отдыхе"</string>
+    <string name="text_the_rest_countdown_up_front_with_log_1_rep_and_skip_rest" formatted="false">"Таймер отдыха на первом плане, кнопки записи, +1 повтор и пропуска отдыха"</string>
+    <string name="text_progress_bar" formatted="false">"Индикатор прогресса"</string>
+    <string name="text_a_bar_across_the_whole_workout_on_android_16_it_s_a_live_chip_in" formatted="false">"Прогресс всей тренировки. На Android 16 — живой индикатор в строке состояния"</string>
+    <string name="text_built_to_be_cute" formatted="false">"Сила и красота 💕"</string>
+    <string name="text_built_to_be_a_beast" formatted="false">"Создан для силы 💪"</string>
+    <string name="text_who_are_you" formatted="false">"Кто вы?"</string>
+    <string name="text_your_colours_theme_and_defaults_will_be_tailored_to_you" formatted="false">"Цвета, тема и настройки будут подобраны для вас."</string>
+    <string name="text_continue_as_value">"Продолжить: %1$s"</string>
+    <string name="text_choose_one_to_continue" formatted="false">"Выберите вариант для продолжения"</string>
+    <string name="text_pick_your_lifts" formatted="false">"Выберите упражнения"</string>
+    <string name="text_start_with_the_exercises_you_ll_actually_do_you_can_add_more_anyt" formatted="false">"Начните с привычных упражнений. Позже можно добавить другие."</string>
+    <string name="text_skip_for_now" formatted="false">"Пропустить"</string>
+    <string name="text_continue_with_value">"Продолжить с %1$s"</string>
+    <string name="text_value_of_value_selected">"Выбрано %1$s из %2$s"</string>
+    <string name="text_clear_all" formatted="false">"Снять выделение"</string>
+    <string name="text_select_all" formatted="false">"Выбрать всё"</string>
+    <string name="text_tell_us_about_you" formatted="false">"Расскажите о себе"</string>
+    <string name="text_swipe_the_rulers_we_use_this_to_personalise_your_progress_and_tar" formatted="false">"Проведите по шкалам. Данные помогут настроить цели и отслеживание прогресса."</string>
+    <string name="text_continue" formatted="false">"Продолжить"</string>
+    <string name="text_age" formatted="false">"Возраст"</string>
+    <string name="text_years" formatted="false">"лет"</string>
+    <string name="text_height" formatted="false">"Рост"</string>
+    <string name="text_weight" formatted="false">"Вес"</string>
+    <string name="text_you_can_change_units_any_time_in_settings_units" formatted="false">"Единицы можно изменить в настройках в любое время."</string>
+    <string name="text_1_min" formatted="false">"1 мин"</string>
+    <string name="text_quick_workouts" formatted="false">"Быстрые тренировки"</string>
+    <string name="text_more_sets_less_joint_stress" formatted="false">"Больше подходов, меньше нагрузки на суставы"</string>
+    <string name="text_2_min" formatted="false">"2 мин"</string>
+    <string name="text_build_muscle" formatted="false">"Набор мышц"</string>
+    <string name="text_get_toned_and_bigger" formatted="false">"Больше мышц и рельефа"</string>
+    <string name="text_5_min" formatted="false">"5 мин"</string>
+    <string name="text_increase_strength" formatted="false">"Рост силы"</string>
+    <string name="text_maximise_muscular_power" formatted="false">"Максимальная мышечная сила"</string>
+    <string name="text_popular" formatted="false">"Популярно"</string>
+    <string name="text_rest_between_sets" formatted="false">"Отдых между подходами"</string>
+    <string name="text_we_ll_count_down_after_every_set_and_tell_you_when_it_s_time_to_g" formatted="false">"После подхода запустится таймер и напомнит о следующем."</string>
+    <string name="text_the_right_rest_depends_on_your_goal" formatted="false">"Время отдыха зависит от вашей цели. "</string>
+    <string name="text_learn_more" formatted="false">"Подробнее"</string>
+    <string name="text_once_a_week" formatted="false">"Раз в неделю"</string>
+    <string name="text_2_times_per_week" formatted="false">"2 раза в неделю"</string>
+    <string name="text_3_times_per_week" formatted="false">"3 раза в неделю"</string>
+    <string name="text_4_times_per_week" formatted="false">"4 раза в неделю"</string>
+    <string name="text_5_times_per_week" formatted="false">"5 раз в неделю"</string>
+    <string name="text_6_times_per_week" formatted="false">"6 раз в неделю"</string>
+    <string name="text_every_day" formatted="false">"Каждый день"</string>
+    <string name="text_easy_start" formatted="false">"Лёгкий старт"</string>
+    <string name="text_balanced" formatted="false">"Баланс"</string>
+    <string name="text_dedicated" formatted="false">"Серьёзный настрой"</string>
+    <string name="text_all_in" formatted="false">"Полная отдача"</string>
+    <string name="text_set_your_weekly_goal" formatted="false">"Задайте цель на неделю"</string>
+    <string name="text_consistency_beats_intensity_pick_a_pace_you_can_keep" formatted="false">"Регулярность важнее интенсивности. Выберите подходящий ритм."</string>
+    <string name="text_start_training" formatted="false">"Начать тренировку"</string>
+    <string name="text_days_per_week" formatted="false">"дней в неделю"</string>
+    <string name="text_back" formatted="false">"Назад"</string>
+    <string name="text_google_play_isn_t_available_right_now_try_again_in_a_moment" formatted="false">"Google Play сейчас недоступен. Попробуйте чуть позже."</string>
+    <string name="text_the_purchase_didn_t_go_through_value">"Покупка не прошла (%1$s)."</string>
+    <string name="text_pre_workout_shot" formatted="false">"Порция предтреника"</string>
+    <string name="text_a_quick_boost_for_the_next_update" formatted="false">"Заряд для следующего обновления"</string>
+    <string name="text_protein_scoop" formatted="false">"Порция протеина"</string>
+    <string name="text_keeps_the_features_growing" formatted="false">"Помогает развивать функции"</string>
+    <string name="text_creatine_tub" formatted="false">"Банка креатина"</string>
+    <string name="text_a_month_of_fuel_for_dotshredzilla" formatted="false">"Месяц энергии для DotShredzilla"</string>
+    <string name="text_couldn_t_save_that_photo" formatted="false">"Не удалось сохранить фото."</string>
+    <string name="text_profile_photo_updated" formatted="false">"Фото профиля обновлено."</string>
+    <string name="text_couldn_t_create_a_file_for_the_photo" formatted="false">"Не удалось создать файл для фото."</string>
+    <string name="text_no_camera_app_found" formatted="false">"Приложение камеры не найдено."</string>
+    <string name="text_account" formatted="false">"Аккаунт"</string>
+    <string name="text_change_photo" formatted="false">"Изменить фото"</string>
+    <string name="text_set_your_name" formatted="false">"Укажите имя"</string>
+    <string name="text_profile" formatted="false">"Профиль"</string>
+    <string name="text_not_set" formatted="false">"Не задано"</string>
+    <string name="text_profile_photo" formatted="false">"Фото профиля"</string>
+    <string name="text_session" formatted="false">"Сеанс"</string>
+    <string name="text_sign_out" formatted="false">"Выйти"</string>
+    <string name="text_danger_zone" formatted="false">"Опасная зона"</string>
+    <string name="text_delete_account" formatted="false">"Удалить аккаунт"</string>
+    <string name="text_permanently_removes_your_account_and_data" formatted="false">"Навсегда удаляет аккаунт и данные"</string>
+    <string name="text_take_photo" formatted="false">"Сделать фото"</string>
+    <string name="text_choose_from_gallery" formatted="false">"Выбрать из галереи"</string>
+    <string name="text_remove_photo" formatted="false">"Убрать фото"</string>
+    <string name="text_remove_photo_346" formatted="false">"Убрать фото?"</string>
+    <string name="text_your_profile_will_show_your_initial_instead" formatted="false">"Вместо фото будет показана первая буква имени."</string>
+    <string name="text_remove" formatted="false">"Убрать"</string>
+    <string name="text_profile_photo_removed" formatted="false">"Фото профиля удалено."</string>
+    <string name="text_delete_account_350" formatted="false">"Удалить аккаунт?"</string>
+    <string name="text_this_permanently_deletes_your_account_and_workout_history_it_can" formatted="false">"Аккаунт и история тренировок будут удалены навсегда. Отменить это нельзя."</string>
+    <string name="text_delete_forever" formatted="false">"Удалить навсегда"</string>
+    <string name="text_account_deleted" formatted="false">"Аккаунт удалён."</string>
+    <string name="text_for_security_sign_out_and_back_in_then_try_again" formatted="false">"Для безопасности выйдите и войдите снова, затем повторите попытку."</string>
+    <string name="text_couldn_t_delete_account_value">"Не удалось удалить аккаунт: %1$s"</string>
+    <string name="text_name_can_t_be_empty" formatted="false">"Имя не может быть пустым"</string>
+    <string name="text_name_updated" formatted="false">"Имя обновлено."</string>
+    <string name="text_couldn_t_update_name_value">"Не удалось изменить имя: %1$s"</string>
+    <string name="text_your_name" formatted="false">"Ваше имя"</string>
+    <string name="text_save" formatted="false">"Сохранить"</string>
+    <string name="text_this_is_the_name_we_greet_you_with_on_the_sets_tab" formatted="false">"Этим именем мы приветствуем вас во вкладке «Подходы»."</string>
+    <string name="text_body" formatted="false">"Тело"</string>
+    <string name="text_measurements" formatted="false">"Замеры"</string>
+    <string name="text_no_measurements_yet" formatted="false">"Замеров пока нет"</string>
+    <string name="text_track_arms_thighs_calves_chest_and_waist_right_and_left_over_time" formatted="false">"Следите за замерами рук, бёдер, икр, груди и талии с обеих сторон"</string>
+    <string name="text_insights_trends" formatted="false">"Анализ и динамика"</string>
+    <string name="text_what_your_weight_and_waist_changes_mean_right_vs_left_balance_and" formatted="false">"Изменения веса и талии, баланс сторон и графики для каждой зоны"</string>
+    <string name="text_history" formatted="false">"История"</string>
+    <string name="text_measure" formatted="false">"Измерить"</string>
+    <string name="text_latest_value">"Последний замер · %1$s"</string>
+    <string name="text_body_weight" formatted="false">"Вес тела"</string>
+    <string name="text_right_value">"Справа %1$s"</string>
+    <string name="text_trend" formatted="false">"Динамика"</string>
+    <string name="text_measure_this_side_twice_to_see_a_trend" formatted="false">"Сделайте два замера этой стороны, чтобы увидеть динамику."</string>
+    <string name="text_once_a_week_or_once_a_month_is_plenty_day_to_day_numbers_mostly_m" formatted="false">"Достаточно замеров раз в неделю или месяц. Суточные колебания часто связаны с водой и едой."</string>
+    <string name="text_due_now_your_last_measurement_was_value_days_ago">"Пора измеряться. Дней с прошлого замера: %1$s."</string>
+    <string name="text_next_measurement_tomorrow" formatted="false">"Следующий замер завтра."</string>
+    <string name="text_next_measurement_in_value_days">"До следующего замера: %1$s дн."</string>
+    <string name="text_same_conditions_every_time_in_the_morning_before_eating_with_the" formatted="false">"Измеряйтесь утром до еды, всегда в одинаковых условиях и в одном месте."</string>
+    <string name="text_insights" formatted="false">"Анализ"</string>
+    <string name="text_since_last_time" formatted="false">"С прошлого раза"</string>
+    <string name="text_since_value">"С %1$s"</string>
+    <string name="text_last_value">" · ранее %1$s"</string>
+    <string name="text_new_measurement" formatted="false">"Новый замер"</string>
+    <string name="text_edit_measurement" formatted="false">"Изменить замер"</string>
+    <string name="text_enter_at_least_one_value" formatted="false">"Введите хотя бы одно значение"</string>
+    <string name="text_your_last_measurement_was_value">"Последний замер: %1$s. "</string>
+    <string name="text_you_planned_to_measure_value_numbers_taken_closer_together_mostly">"Вы планировали замеры %1$s. Слишком частые замеры отражают прежде всего воду и еду."</string>
+    <string name="text_date" formatted="false">"Дата"</string>
+    <string name="text_last_value_404">" · ранее %1$s"</string>
+    <string name="text_note_e_g_after_deload_week" formatted="false">"Заметка, например после разгрузочной недели"</string>
+    <string name="text_delete_this_measurement" formatted="false">"Удалить этот замер"</string>
+    <string name="text_ok" formatted="false">"ОК"</string>
+    <string name="text_cancel" formatted="false">"Отмена"</string>
+    <string name="text_delete_this_measurement_410" formatted="false">"Удалить этот замер?"</string>
+    <string name="text_measurements_from_value_are_removed_this_can_t_be_undone">"Замеры от %1$s будут удалены без возможности восстановления."</string>
+    <string name="text_delete" formatted="false">"Удалить"</string>
+    <string name="text_previous_month" formatted="false">"Предыдущий месяц"</string>
+    <string name="text_next_month" formatted="false">"Следующий месяц"</string>
+    <string name="text_jump_to_today" formatted="false">"Перейти к сегодняшнему дню"</string>
+    <string name="text_matches" formatted="false">"Совпадения"</string>
+    <string name="text_add_exercise" formatted="false">"Добавить упражнение"</string>
+    <string name="text_library" formatted="false">"Библиотека"</string>
+    <string name="text_search_or_type_a_new_name" formatted="false">"Найдите упражнение или введите новое название"</string>
+    <string name="text_create_value">"Создать «%1$s»"</string>
+    <string name="text_add_it_to_your_library_as_a_new_exercise" formatted="false">"Добавить в библиотеку как новое упражнение"</string>
+    <string name="text_value_is_already_in_your_library">"«%1$s» уже есть в библиотеке."</string>
+    <string name="text_all" formatted="false">"Все"</string>
+    <string name="text_in_library" formatted="false">"В библиотеке"</string>
+    <string name="text_exercise" formatted="false">"Упражнение"</string>
+    <string name="text_sessions" formatted="false">"Сеансы"</string>
+    <string name="text_most_reps" formatted="false">"Больше всего повторений"</string>
+    <string name="text_heaviest" formatted="false">"Самый большой вес"</string>
+    <string name="text_est_1rm" formatted="false">"Расчётный 1ПМ"</string>
+    <string name="text_value_plates">"%1$s плит"</string>
+    <string name="text_volume_per_session" formatted="false">"Объём за тренировку"</string>
+    <string name="text_log_set" formatted="false">"Записать подход"</string>
+    <string name="text_delete_this_set" formatted="false">"Удалить этот подход?"</string>
+    <string name="text_value_reps_value_on_value_this_can_t_be_undone">"%1$s повт. × %2$s от %3$s. Удаление необратимо."</string>
+    <string name="text_about" formatted="false">"Об упражнении"</string>
+    <string name="text_equipment_value">"Оборудование: %1$s"</string>
+    <string name="text_volume_value">"Объём %1$s"</string>
+    <string name="text_valuevalue_value_reps">"%1$s%2$s × %3$s повт."</string>
+    <string name="text_personal_record" formatted="false">"Личный рекорд"</string>
+    <string name="text_delete_set" formatted="false">"Удалить подход"</string>
+    <string name="text_no_sets_in_the_last_90_days_tap_log_set_to_record_your_first_one" formatted="false">"Нет подходов за последние 90 дней. Запишите первый подход."</string>
+    <string name="text_recent" formatted="false">"Недавние"</string>
+    <string name="text_a_z" formatted="false">"А–Я"</string>
+    <string name="text_exercise_library" formatted="false">"Библиотека упражнений"</string>
+    <string name="text_value_exercises">"Упражнений: %1$s"</string>
+    <string name="text_search_exercises" formatted="false">"Поиск упражнений"</string>
+    <string name="text_delete_value">"Удалить %1$s?"</string>
+    <string name="text_it_s_removed_from_the_exercise_library_sets_you_ve_already_logged" formatted="false">"Упражнение удалится из библиотеки. Записанные подходы останутся в истории."</string>
+    <string name="text_no_matches" formatted="false">"Ничего не найдено"</string>
+    <string name="text_your_library_is_empty" formatted="false">"Библиотека пуста"</string>
+    <string name="text_try_another_name_or_add_it_as_a_new_exercise" formatted="false">"Попробуйте другое название или добавьте новое упражнение."</string>
+    <string name="text_add_the_exercises_you_train_to_start_logging_sets" formatted="false">"Добавьте упражнения, чтобы начать записывать подходы."</string>
+    <string name="text_hide_plate_calculator" formatted="false">"Скрыть калькулятор дисков"</string>
+    <string name="text_plate_calculator" formatted="false">"Калькулятор дисков"</string>
+    <string name="text_bar" formatted="false">"Гриф"</string>
+    <string name="text_lighter_than_the_bar" formatted="false">"Меньше веса грифа"</string>
+    <string name="text_just_the_empty_bar" formatted="false">"Только пустой гриф"</string>
+    <string name="text_each_side" formatted="false">"С каждой стороны"</string>
+    <string name="text_value_short_standard_plates_can_t_make_this_exact_weight">"Не хватает %1$s: стандартные диски не дают такой вес точно"</string>
+    <string name="text_edit_set" formatted="false">"Изменить подход"</string>
+    <string name="text_log_a_set" formatted="false">"Записать подход"</string>
+    <string name="text_next_set_coach" formatted="false">"Подсказка следующего подхода"</string>
+    <string name="text_see_the_weight_and_reps_to_aim_for_based_on_your_last_session" formatted="false">"Рекомендуемые вес и повторения по прошлой тренировке"</string>
+    <string name="text_reps" formatted="false">"Повторения"</string>
+    <string name="text_both" formatted="false">"Обе стороны"</string>
+    <string name="text_load" formatted="false">"Нагрузка"</string>
+    <string name="text_value_side">"%1$s/сторона"</string>
+    <string name="text_plates" formatted="false">"Плиты"</string>
+    <string name="text_bodyweight" formatted="false">"Собственный вес"</string>
+    <string name="text_adds_weight_on_top_e_g_a_plate_held_during_back_extensions" formatted="false">"+ / − добавляет вес, например диск при гиперэкстензии"</string>
+    <string name="text_per_side_total_value">"На сторону · всего %1$s"</string>
+    <string name="text_loaded_per_side" formatted="false">"Вес на каждой стороне?"</string>
+    <string name="text_notes_optional" formatted="false">"Заметки (необязательно)"</string>
+    <string name="text_update_set" formatted="false">"Обновить подход"</string>
+    <string name="text_record_set" formatted="false">"Сохранить подход"</string>
+    <string name="text_off" formatted="false">"Выкл."</string>
+    <string name="text_set_type" formatted="false">"Тип подхода"</string>
+    <string name="text_warm_ups_don_t_count_towards_sets_volume_or_records" formatted="false">"Разминочные подходы не учитываются в количестве, объёме и рекордах"</string>
+    <string name="text_tempo" formatted="false">"Темп"</string>
+    <string name="text_down" formatted="false">"Опускание"</string>
+    <string name="text_hold" formatted="false">"Удержание"</string>
+    <string name="text_try_value">"Попробуйте %1$s"</string>
+    <string name="text_last_session_value">"Прошлая тренировка: %1$s"</string>
+    <string name="text_set" formatted="false">"Подход"</string>
+    <string name="text_use" formatted="false">"Применить"</string>
+    <string name="text_less_value">"Уменьшить %1$s"</string>
+    <string name="text_more_value">"Увеличить %1$s"</string>
+    <string name="text_last_done_value">"Последний раз: %1$s"</string>
+    <string name="text_not_done_yet" formatted="false">"Ещё не выполнялось"</string>
+    <string name="text_record_a_set_of_value">"Записать подход: %1$s"</string>
+    <string name="text_records" formatted="false">"Рекорды"</string>
+    <string name="text_your_all_time_bests" formatted="false">"Ваши лучшие результаты"</string>
+    <string name="text_no_records_yet" formatted="false">"Рекордов пока нет"</string>
+    <string name="text_log_weighted_sets_and_your_best_for_each_exercise_shows_up_here" formatted="false">"Записывайте подходы с весом, чтобы увидеть рекорды по упражнениям"</string>
+    <string name="text_reset_value">"Сбросить %1$s?"</string>
+    <string name="text_for_a_set_logged_by_mistake_the_record_is_rebuilt_from_the_sets_s" formatted="false">"Для ошибочно записанных подходов. Рекорд будет пересчитан по оставшимся подходам в недавней истории."</string>
+    <string name="text_reset" formatted="false">"Сбросить"</string>
+    <string name="text_reset_record" formatted="false">"Сбросить рекорд"</string>
+    <string name="text_most_plates" formatted="false">"Больше всего плит"</string>
+    <string name="text_no_workouts_yet" formatted="false">"Завершённых тренировок пока нет"</string>
+    <string name="text_open_a_list_and_tap_start_workout_finished_workouts_land_here" formatted="false">"Откройте список и начните тренировку. Завершённые тренировки появятся здесь."</string>
+    <string name="text_delete_workout" formatted="false">"Удалить тренировку"</string>
+    <string name="text_delete_this_workout" formatted="false">"Удалить эту тренировку?"</string>
+    <string name="text_it_s_removed_from_your_history_the_sets_you_logged_stay_in_each_e" formatted="false">"Тренировка будет удалена. Подходы останутся в истории упражнений."</string>
+    <string name="text_share_workout" formatted="false">"Поделиться тренировкой"</string>
+    <string name="text_share" formatted="false">"Поделиться"</string>
+    <string name="text_done" formatted="false">"Готово"</string>
+    <string name="text_glass" formatted="false">"Стекло"</string>
+    <string name="text_midnight" formatted="false">"Полночь"</string>
+    <string name="text_accent" formatted="false">"Акцент"</string>
+    <string name="text_workout_complete" formatted="false">"Тренировка завершена"</string>
+    <string name="text_time" formatted="false">"Время"</string>
+    <string name="text_volume" formatted="false">"Объём"</string>
+    <string name="text_your_next_weight_and_reps_from_your_last_session_in_the_app_and_o" formatted="false">"Вес и повторения по прошлой тренировке в приложении и на экране блокировки"</string>
+    <string name="text_last_time_comparison" formatted="false">"Сравнение с прошлым разом"</string>
+    <string name="text_2_reps_1_plate_and_last_session_s_sets_in_workout_mode_and_its_no" formatted="false">"«+2 повтора», «+1 плита» и прошлые подходы в режиме тренировки и уведомлении"</string>
+    <string name="text_body_insights" formatted="false">"Анализ тела"</string>
+    <string name="text_trend_charts_and_what_your_weight_and_waist_changes_mean" formatted="false">"Графики и анализ изменений веса и талии"</string>
+    <string name="text_advanced_stats" formatted="false">"Расширенная статистика"</string>
+    <string name="text_sets_per_muscle_each_week_estimated_1rm_volume_and_training_time" formatted="false">"Подходы по мышцам за неделю, расчётный 1ПМ, объём и время тренировок"</string>
+    <string name="text_workout_notification_styles" formatted="false">"Стили уведомления тренировки"</string>
+    <string name="text_rest_focus_and_a_progress_bar_across_your_workout_a_live_status_b" formatted="false">"Акцент на отдыхе и прогресс тренировки с живым индикатором на Android 16"</string>
+    <string name="text_accent_themes" formatted="false">"Цветовые темы"</string>
+    <string name="text_inferno_ocean_gold_and_volt_on_top_of_your_profile_colors" formatted="false">"Инферно, Океан, Золото и Вольт поверх цветов профиля"</string>
+    <string name="text_share_card_styles" formatted="false">"Стили карточек для публикации"</string>
+    <string name="text_midnight_and_accent_looks_for_your_workout_summaries" formatted="false">"Стили «Полночь» и «Акцент» для итогов тренировок"</string>
+    <string name="text_dotshredzilla_pro" formatted="false">"DotShredzilla Pro"</string>
+    <string name="text_what_pro_adds" formatted="false">"Возможности Pro"</string>
+    <string name="text_logging_lists_programs_workout_mode_supersets_logging_from_the_lo" formatted="false">"Подходы, списки, программы, тренировки, суперсеты, запись с экрана блокировки, таймер отдыха, калькулятор дисков, рекорды, серии недель, напоминания, время и история бесплатны. Реклама здесь только по вашему выбору."</string>
+    <string name="text_restore_purchases" formatted="false">"Восстановить покупки"</string>
+    <string name="text_payments_are_handled_by_google_play_pro_for_life_belongs_to_your" formatted="false">"Платежи проходят через Google Play. Pro навсегда привязан к вашему аккаунту Google Play и восстанавливается на новых устройствах. "</string>
+    <string name="text_ad_hours_are_confirmed_with_google_and_added_to_your_dotshredzill">"Сервер подтверждает часы за рекламу через Google и добавляет их в аккаунт. Время идёт и при закрытом приложении. Лимит: %1$s реклам за любые 24 часа."</string>
+    <string name="text_you_re_pro_for_life" formatted="false">"У вас Pro навсегда"</string>
+    <string name="text_pro_is_on" formatted="false">"Pro включён"</string>
+    <string name="text_train_smarter_with_pro" formatted="false">"Тренируйтесь умнее с Pro"</string>
+    <string name="text_value_left">"Осталось %1$s"</string>
+    <string name="text_every_pro_feature_now_and_in_future_updates" formatted="false">"Все функции Pro, текущие и будущие."</string>
+    <string name="text_a_coach_in_your_pocket_insights_from_your_body_data_and_stats_tha" formatted="false">"Тренер в кармане, анализ тела и статистика прогресса."</string>
+    <string name="text_supporter" formatted="false">"Спонсор"</string>
+    <string name="text_unlocked" formatted="false">"Открыто"</string>
+    <string name="text_pro_for_life" formatted="false">"Pro навсегда"</string>
+    <string name="text_best" formatted="false">"ЛУЧШЕЕ"</string>
+    <string name="text_one_payment_no_subscription_no_renewals" formatted="false">"Один платёж. Без подписки и продлений."</string>
+    <string name="text_get_pro_for_value">"Получить Pro за %1$s"</string>
+    <string name="text_connecting_to_google_play" formatted="false">"Подключение к Google Play…"</string>
+    <string name="text_pro_for_life_is_yours" formatted="false">"Pro навсегда — ваш"</string>
+    <string name="text_thank_you_for_backing_dotshredzilla_no_ads_nothing_to_renew" formatted="false">"Спасибо за поддержку DotShredzilla. Без рекламы и продлений."</string>
+    <string name="text_value_hour_of_pro">"+%1$s ч. Pro"</string>
+    <string name="text_watch_an_ad_get_an_hour" formatted="false">"Реклама за час Pro"</string>
+    <string name="text_each_ad_adds_value_hour_of_pro_bank_up_to_value_hours">"Каждая реклама добавляет %1$s ч. Pro. Можно накопить до %2$s ч."</string>
+    <string name="text_value_banked">"В запасе %1$s"</string>
+    <string name="text_nothing_banked_yet" formatted="false">"Запаса пока нет"</string>
+    <string name="text_value_value_in_24h">"%1$s/%2$s за 24 ч."</string>
+    <string name="text_adding_your_hour" formatted="false">"Добавляем ваш час…"</string>
+    <string name="text_next_ad_at_value">"Следующая реклама в %1$s"</string>
+    <string name="text_daily_limit_reached" formatted="false">"Дневной лимит достигнут"</string>
+    <string name="text_bank_full_enjoy_your_pro_time" formatted="false">"Запас полон. Пользуйтесь Pro"</string>
+    <string name="text_no_ad_available_tap_to_retry" formatted="false">"Нет доступной рекламы. Нажмите, чтобы повторить"</string>
+    <string name="text_loading_ad" formatted="false">"Загрузка рекламы…"</string>
+    <string name="text_watch_ad_value_hour">"Смотреть рекламу · +%1$s ч."</string>
+    <string name="text_google_is_still_confirming_the_ad_your_hour_will_appear_here_as_s" formatted="false">"Google ещё проверяет просмотр. Час появится после подтверждения, даже если вы уйдёте с этой страницы."</string>
+    <string name="text_getting_an_ad_ready" formatted="false">"Подготовка рекламы"</string>
+    <string name="text_support_the_developer" formatted="false">"Поддержать разработчика"</string>
+    <string name="text_send_a_tip_and_get_a_supporter_badge" formatted="false">"Отправьте чаевые и получите значок поддержки"</string>
+    <string name="text_thank_you_for_the_fuel" formatted="false">"Спасибо за поддержку!"</string>
+    <string name="text_fuel_the_developer" formatted="false">"Зарядить разработчика"</string>
+    <string name="text_dotshredzilla_is_built_by_one_person_with_no_forced_ads_a_tip_kee" formatted="false">"DotShredzilla создаёт один человек, без обязательной рекламы. Поддержка помогает выпускать обновления."</string>
+    <string name="text_pick_a_tip" formatted="false">"Выберите подарок"</string>
+    <string name="text_tips_can_be_sent_as_often_as_you_like_each_one_adds_to_your_suppo" formatted="false">"Можно поддерживать сколько угодно раз. Каждый подарок учитывается в значке."</string>
+    <string name="text_looking_for_pro_features_see_dotshredzilla_pro" formatted="false">"Нужны функции Pro? Откройте DotShredzilla Pro"</string>
+    <string name="text_payments_are_handled_by_google_play_tips_are_optional_thank_yous" formatted="false">"Платежи через Google Play. Подарки добровольны и не открывают Pro или другие функции."</string>
+    <string name="text_programs" formatted="false">"Программы"</string>
+    <string name="text_ready_made_splits" formatted="false">"Готовые сплиты"</string>
+    <string name="text_your_level" formatted="false">"Ваш уровень"</string>
+    <string name="text_value_per_exercise">"%1$s на упражнение"</string>
+    <string name="text_sets_are_a_suggestion_log_as_many_or_as_few_as_you_like_and_edit" formatted="false">"Число подходов рекомендательное. Выбирайте своё количество и редактируйте списки после добавления."</string>
+    <string name="text_recommended_for_you" formatted="false">"Рекомендуем вам"</string>
+    <string name="text_in_your_lists" formatted="false">"В ваших списках"</string>
+    <string name="text_push_day" formatted="false">"День жимов"</string>
+    <string name="text_pull_day" formatted="false">"День тяг"</string>
+    <string name="text_leg_day" formatted="false">"День ног"</string>
+    <string name="text_upper_body" formatted="false">"Верх тела"</string>
+    <string name="text_full_body" formatted="false">"Всё тело"</string>
+    <string name="text_give_your_list_a_name" formatted="false">"Назовите список"</string>
+    <string name="text_pick_at_least_one_exercise" formatted="false">"Выберите хотя бы одно упражнение"</string>
+    <string name="text_edit_list" formatted="false">"Изменить список"</string>
+    <string name="text_new_list" formatted="false">"Новый список"</string>
+    <string name="text_your_lists" formatted="false">"Ваши списки"</string>
+    <string name="text_save_changes" formatted="false">"Сохранить изменения"</string>
+    <string name="text_create_list" formatted="false">"Создать список"</string>
+    <string name="text_list_name" formatted="false">"Название списка"</string>
+    <string name="text_value_selected">"Выбрано: %1$s"</string>
+    <string name="text_search_your_library" formatted="false">"Поиск по библиотеке"</string>
+    <string name="text_your_library_is_empty_add_exercises_from_the_sets_tab_first" formatted="false">"Библиотека пуста. Сначала добавьте упражнения во вкладке «Подходы»."</string>
+    <string name="text_delete_list" formatted="false">"Удалить список"</string>
+    <string name="text_this_list_is_empty" formatted="false">"Этот список пуст"</string>
+    <string name="text_add_exercises_to_start_logging_from_here" formatted="false">"Добавьте упражнения для записи подходов"</string>
+    <string name="text_reorder_value">"Изменить порядок: %1$s"</string>
+    <string name="text_start_workout" formatted="false">"Начать тренировку"</string>
+    <string name="text_remove_value">"Убрать %1$s?"</string>
+    <string name="text_it_s_only_taken_out_of_value_it_stays_in_your_library_with_its_hi">"Удалится только из «%1$s». Упражнение и история останутся в библиотеке."</string>
+    <string name="text_delete_value_646">"Удалить «%1$s»?"</string>
+    <string name="text_the_list_is_removed_your_exercises_and_logged_sets_aren_t_touched" formatted="false">"Список будет удалён. Упражнения и подходы сохранятся."</string>
+    <string name="text_start_a_program" formatted="false">"Начать программу"</string>
+    <string name="text_recommended_for_you_value">"Рекомендуем: %1$s"</string>
+    <string name="text_ready_made_splits_for_every_level" formatted="false">"Готовые сплиты для любого уровня"</string>
+    <string name="text_training_stats" formatted="false">"Статистика тренировок"</string>
+    <string name="text_sets_per_muscle_strength_trend_and_weekly_volume" formatted="false">"Подходы по мышцам, динамика силы и недельный объём"</string>
+    <string name="text_badges" formatted="false">"Значки"</string>
+    <string name="text_milestones_strength_clubs_and_events" formatted="false">"Достижения, силовые клубы и события"</string>
+    <string name="text_create_your_first_list" formatted="false">"Создайте первый список"</string>
+    <string name="text_group_exercises_into_a_workout_like_push_day" formatted="false">"Объедините упражнения, например в день жимов"</string>
+    <string name="text_good_morning" formatted="false">"Доброе утро"</string>
+    <string name="text_good_afternoon" formatted="false">"Добрый день"</string>
+    <string name="text_good_evening" formatted="false">"Добрый вечер"</string>
+    <string name="text_progress" formatted="false">"Прогресс"</string>
+    <string name="text_value_volume_per_session">"%1$s · объём за тренировку"</string>
+    <string name="text_your_training_volume_over_time" formatted="false">"Объём тренировок во времени"</string>
+    <string name="text_log_a_couple_of_workouts_and_your_progress_chart_shows_up_here" formatted="false">"Запишите несколько тренировок, чтобы увидеть график прогресса."</string>
+    <string name="text_about_you" formatted="false">"О вас"</string>
+    <string name="text_gender" formatted="false">"Пол"</string>
+    <string name="text_also_picks_the_app_s_colors" formatted="false">"Также определяет цвета приложения."</string>
+    <string name="text_units_are_in_settings_units_to_track_your_weight_over_time_log_it" formatted="false">"Единицы доступны в настройках. Для отслеживания веса записывайте его на странице «Тело»."</string>
+    <string name="text_15_seconds_less" formatted="false">"На 15 секунд меньше"</string>
+    <string name="text_15_seconds_more" formatted="false">"На 15 секунд больше"</string>
+    <string name="text_the_timer_starts_after_every_set_you_record_and_resets_for_the_ne" formatted="false">"Таймер запускается после записи подхода и сбрасывается для следующего."</string>
+    <string name="text_never" formatted="false">"Никогда"</string>
+    <string name="text_notifications_are_off" formatted="false">"Уведомления отключены"</string>
+    <string name="text_the_rest_timer_can_t_show_on_your_lock_screen_and_no_reminder_bel" formatted="false">"Таймер не появится на экране блокировки, а напоминания не придут."</string>
+    <string name="text_turn_on_notifications_695" formatted="false">"Включить уведомления"</string>
+    <string name="text_rest_timer" formatted="false">"Таймер отдыха"</string>
+    <string name="text_a_countdown_on_the_lock_screen_while_you_rest_and_an_alert_when_i" formatted="false">"Обратный отсчёт на экране блокировки и сигнал к следующему подходу."</string>
+    <string name="text_on" formatted="false">"Вкл."</string>
+    <string name="text_workout_notification" formatted="false">"Уведомление тренировки"</string>
+    <string name="text_log_sets_see_your_rest_and_move_on_from_the_lock_screen_during_a" formatted="false">"Записывайте подходы, следите за отдыхом и продолжайте с экрана блокировки"</string>
+    <string name="text_look" formatted="false">"Вид"</string>
+    <string name="text_workout_reminder" formatted="false">"Напоминание о тренировке"</string>
+    <string name="text_a_nudge_after_a_few_days_without_training_with_your_next_list_rea" formatted="false">"Напоминание после перерыва с готовым следующим списком"</string>
+    <string name="text_when_your_goal_needs_a_workout_on_every_day_that_s_left_so_the_st" formatted="false">"Когда для цели и сохранения серии нужно тренироваться все оставшиеся дни"</string>
+    <string name="text_set_a_weekly_goal_during_setup_to_use_this" formatted="false">"Задайте недельную цель при настройке"</string>
+    <string name="text_when_it_s_time_to_measure_again_value_from_the_body_page">"Когда пора измеряться (%1$s, со страницы «Тело»)"</string>
+    <string name="text_pro_time_ending" formatted="false">"Окончание времени Pro"</string>
+    <string name="text_ten_minutes_before_your_pro_hours_from_ads_run_out" formatted="false">"За десять минут до окончания часов Pro"</string>
+    <string name="text_remind_me_at" formatted="false">"Напомнить в"</string>
+    <string name="text_workout_weekly_goal_and_measurement_reminders_arrive_around_this" formatted="false">"Напоминания приходят примерно в это время. С 22:00 до 8:00 они не отправляются."</string>
+    <string name="text_reminders_are_checked_on_your_phone_also_without_internet_each_ki" formatted="false">"Напоминания проверяются на телефоне и без интернета. Каждый тип можно отключить в настройках Android."</string>
+    <string name="text_selected" formatted="false">"Выбрано"</string>
+    <string name="text_pro" formatted="false">"Pro"</string>
+    <string name="text_lat_pulldown_set_3_of_3" formatted="false">"Тяга верхнего блока · подход 3 из 3"</string>
+    <string name="text_resting_next_9_plates_8" formatted="false">"Отдых · далее 9 плит × 8"</string>
+    <string name="text_today_8_plates_14_9_plates_7" formatted="false">"Сегодня: 8 плит × 14 · 9 плит × 7"</string>
+    <string name="text_up_next_seated_row_12_sets_2_records" formatted="false">"Далее: горизонтальная тяга · 12 подходов · 2 рекорда"</string>
+    <string name="text_log_9_8" formatted="false">"Записать 9 × 8"</string>
+    <string name="text_1_rep" formatted="false">"+1 повтор"</string>
+    <string name="text_edit" formatted="false">"Изменить"</string>
+    <string name="text_ready_9_plates_8" formatted="false">"Готово: 9 плит × 8"</string>
+    <string name="text_rest_lat_pulldown" formatted="false">"Отдых · тяга верхнего блока"</string>
+    <string name="text_next_9_plates_8" formatted="false">"Далее: 9 плит × 8"</string>
+    <string name="text_skip_rest" formatted="false">"Пропустить отдых"</string>
+    <string name="text_12_of_21_sets_ready_9_plates_8" formatted="false">"12 из 21 подхода · готово: 9 плит × 8"</string>
+    <string name="text_you" formatted="false">"Вы"</string>
+    <string name="text_gender_age_height_and_weight" formatted="false">"Пол, возраст, рост и вес"</string>
+    <string name="text_pro_for_life_thank_you" formatted="false">"Pro навсегда. Спасибо!"</string>
+    <string name="text_pro_on_value_left">"Pro включён · осталось %1$s"</string>
+    <string name="text_coach_insights_stats_and_themes" formatted="false">"Тренер, анализ, статистика и темы"</string>
+    <string name="text_get" formatted="false">"ПОЛУЧИТЬ"</string>
+    <string name="text_pre_workout_shot_protein_scoop_or_a_creatine_tub" formatted="false">"Предтреник, порция протеина или банка креатина"</string>
+    <string name="text_value_days_a_week">"%1$s дн. в неделю"</string>
+    <string name="text_preferences" formatted="false">"Предпочтения"</string>
+    <string name="text_units" formatted="false">"Единицы"</string>
+    <string name="text_theme" formatted="false">"Тема"</string>
+    <string name="text_help_feedback" formatted="false">"Помощь и отзывы"</string>
+    <string name="text_light" formatted="false">"Светлая"</string>
+    <string name="text_bright_glass_easy_in_daylight" formatted="false">"Светлое стекло для дневного освещения"</string>
+    <string name="text_dark" formatted="false">"Тёмная"</string>
+    <string name="text_deep_glass_easy_on_the_eyes" formatted="false">"Тёмное стекло, комфортное для глаз"</string>
+    <string name="text_system_default" formatted="false">"Как в системе"</string>
+    <string name="text_follow_your_phone_s_setting" formatted="false">"Использовать настройки телефона"</string>
+    <string name="text_light_and_dark_follow_the_profile_you_picked_during_setup" formatted="false">"Светлая и тёмная темы зависят от выбранного при настройке профиля."</string>
+    <string name="text_recolors_buttons_highlights_and_the_background_glow_across_the_ap" formatted="false">"Меняет цвета кнопок, выделений и свечения фона во всём приложении."</string>
+    <string name="text_pro_recolors_buttons_highlights_and_the_background_glow_your_pick" formatted="false">"Pro меняет кнопки, акценты и фон. Выбор сохраняется после окончания Pro."</string>
+    <string name="text_kilograms" formatted="false">"Килограммы"</string>
+    <string name="text_a_20_kg_plate_60_kg_10" formatted="false">"Диск 20 кг · 60 кг × 10"</string>
+    <string name="text_pounds" formatted="false">"Фунты"</string>
+    <string name="text_a_45_lb_plate_135_lb_10" formatted="false">"Диск 45 фунтов · 135 фунтов × 10"</string>
+    <string name="text_centimetres" formatted="false">"Сантиметры"</string>
+    <string name="text_arm_38_5_cm_waist_82_cm" formatted="false">"Рука 38,5 см · талия 82 см"</string>
+    <string name="text_inches" formatted="false">"Дюймы"</string>
+    <string name="text_arm_15_2_in_waist_32_3_in" formatted="false">"Рука 15,2 дюйма · талия 32,3 дюйма"</string>
+    <string name="text_weights" formatted="false">"Рабочие веса"</string>
+    <string name="text_for_loads_volume_plate_math_and_body_weight_plate_counts_on_machi" formatted="false">"Для нагрузки, объёма, дисков и веса тела. В тренажёрах с плитами сохраняется число плит."</string>
+    <string name="text_everything_is_saved_in_kilograms_and_centimetres_so_switching_jus" formatted="false">"Всё хранится в килограммах и сантиметрах. Смена единиц меняет отображение. "</string>
+    <string name="text_nothing_you_ve_logged_changes" formatted="false">"Записанные данные сохраняются."</string>
+    <string name="text_your_streak_and_the_weekly_goal_card_on_today_follow_this_goal" formatted="false">"Серия недель и карточка цели на странице «Сегодня» следуют этой цели."</string>
+    <string name="text_your_stats_are_ready" formatted="false">"Статистика готова"</string>
+    <string name="text_see_sets_per_muscle_your_strength_trend_and_weekly_volume_with_pr" formatted="false">"Подходы по мышцам, динамика силы и недельный объём с Pro. Одна реклама открывает час."</string>
+    <string name="text_unlock_with_pro" formatted="false">"Открыть с Pro"</string>
+    <string name="text_sets_this_week" formatted="false">"Подходы за неделю"</string>
+    <string name="text_time_this_week" formatted="false">"Время за неделю"</string>
+    <string name="text_training_days" formatted="false">"Дни тренировок"</string>
+    <string name="text_volume_value_777">"Объём (%1$s)"</string>
+    <string name="text_sets_per_muscle_this_week" formatted="false">"Подходы по мышцам за неделю"</string>
+    <string name="text_most_guidelines_aim_for_value_value_hard_sets_per_muscle_a_week_t">"Обычно рекомендуют %1$s–%2$s тяжёлых подходов на мышцу в неделю. Полоса — этот диапазон, отметка — прошлая неделя."</string>
+    <string name="text_log_a_few_sets_this_week_to_see_the_split" formatted="false">"Запишите несколько подходов за неделю, чтобы увидеть распределение."</string>
+    <string name="text_high" formatted="false">"Высоко"</string>
+    <string name="text_on_target" formatted="false">"В целевом диапазоне"</string>
+    <string name="text_value_to_go">"Осталось %1$s"</string>
+    <string name="text_value_sets_value">"Подходов: %1$s · %2$s"</string>
+    <string name="text_strength_trend" formatted="false">"Динамика силы"</string>
+    <string name="text_train_an_exercise_with_weight_on_two_different_days_to_see_its_es" formatted="false">"Выполните упражнение с весом в два разных дня для расчётного 1ПМ."</string>
+    <string name="text_value_plates_791">"%1$s плит"</string>
+    <string name="text_estimated_1rm" formatted="false">"Расчётный 1ПМ"</string>
+    <string name="text_holding_steady" formatted="false">"Без изменений"</string>
+    <string name="text_best_value">"Лучшее %1$s"</string>
+    <string name="text_estimated_from_your_best_set_each_day_load_1_reps_30_a_guide_to_y" formatted="false">"Расчёт по лучшему подходу за день (нагрузка × (1 + повторы ÷ 30)). Ориентир динамики, а не максимум для проверки."</string>
+    <string name="text_last_8_weeks" formatted="false">"Последние 8 недель"</string>
+    <string name="text_now" formatted="false">"Сейчас"</string>
+    <string name="text_tomorrow" formatted="false">"Завтра"</string>
+    <string name="text_open_calendar" formatted="false">"Открыть календарь"</string>
+    <string name="text_training_time_value_sessions">"Время тренировок · сеансов: %1$s"</string>
+    <string name="text_training_time" formatted="false">"Время тренировок"</string>
+    <string name="text_exercises" formatted="false">"Упражнения"</string>
+    <string name="text_volume_value_813">"Объём %1$s"</string>
+    <string name="text_value_reps">"%1$s повт."</string>
+    <string name="text_value_reps_817">" × %1$s повт."</string>
+    <string name="text_nothing_logged_yet_today" formatted="false">"Сегодня пока нет записей"</string>
+    <string name="text_rest_day" formatted="false">"День отдыха"</string>
+    <string name="text_record_a_set_from_your_exercise_library_and_it_shows_up_here" formatted="false">"Запишите подход из библиотеки, и он появится здесь."</string>
+    <string name="text_no_sets_were_recorded_on_this_day" formatted="false">"В этот день подходы не записывались."</string>
+    <string name="text_deload_week" formatted="false">"Разгрузочная неделя"</string>
+    <string name="text_weekly_goal_done" formatted="false">"Недельная цель достигнута!"</string>
+    <string name="text_workouts_this_week" formatted="false">"Тренировки за неделю"</string>
+    <string name="text_lighter_loads_about_half_the_sets_your_streak_is_paused_not_broke" formatted="false">"Меньше вес, примерно половина подходов. Серия недель приостановлена и сохранена."</string>
+    <string name="text_value_week_streak">"🔥 Серия: %1$s нед."</string>
+    <string name="text_hit_your_goal_to_start_a_streak" formatted="false">"Достигните цели, чтобы начать серию"</string>
+    <string name="text_week_value_value">"Неделя %1$s/%2$s"</string>
+    <string name="text_deload_week_831" formatted="false">"Разгрузочная неделя ✓"</string>
+    <string name="text_mark_as_deload" formatted="false">"Отметить разгрузку"</string>
+    <string name="text_time_for_a_deload_week" formatted="false">"Пора сделать разгрузку?"</string>
+    <string name="text_you_ve_trained_hard_for_value_weeks_in_a_row_a_lighter_week_aroun">"Вы тяжело тренировались %1$s нед. Неделя с половиной подходов и примерно 60%% обычного "</string>
+    <string name="text_weight_lets_your_joints_muscles_and_nervous_system_recover_so_you" formatted="false">"веса поможет суставам, мышцам и нервной системе восстановиться. Решать вам."</string>
+    <string name="text_make_this_a_deload_week" formatted="false">"Сделать неделю разгрузочной"</string>
+    <string name="text_workout_value">"Тренировка · %1$s"</string>
+    <string name="text_finish" formatted="false">"Завершить"</string>
+    <string name="text_exercise_value_of_value">"Упражнение %1$s из %2$s"</string>
+    <string name="text_try_value_last_session_value">"Попробуйте %1$s · в прошлый раз %2$s"</string>
+    <string name="text_superset_with_value">"Суперсет с %1$s ✕"</string>
+    <string name="text_superset_with_value_842">"Суперсет с %1$s"</string>
+    <string name="text_finish_workout" formatted="false">"Завершить тренировку"</string>
+    <string name="text_next_value">"Далее: %1$s"</string>
+    <string name="text_log_value_side">"Записать сторону: %1$s"</string>
+    <string name="text_log_set_value">"Записать подход %1$s"</string>
+    <string name="text_log_another_set" formatted="false">"Записать ещё подход"</string>
+    <string name="text_skip_to_value">"Перейти к %1$s"</string>
+    <string name="text_finish_workout_849" formatted="false">"Завершить тренировку?"</string>
+    <string name="text_keep_going" formatted="false">"Продолжить"</string>
+    <string name="text_target_value">"Цель: %1$s"</string>
+    <string name="text_value_done">"Выполнено: %1$s"</string>
+    <string name="text_coach_last_time" formatted="false">"Тренер и прошлый раз"</string>
+    <string name="text_your_suggested_next_set_last_session_s_sets_and_2_reps_on_every_s" formatted="false">"Подсказка следующего подхода, прошлые подходы и «+2 повтора» для каждого"</string>
+    <string name="text_last_time_value">"В прошлый раз · %1$s"</string>
+    <string name="text_no_sets_yet_log_your_first_one_when_you_re_ready" formatted="false">"Подходов пока нет. Запишите первый, когда будете готовы."</string>
+    <string name="text_warm_up" formatted="false">"Разминка"</string>
+    <string name="text_set_value">"Подход %1$s"</string>
+    <string name="text_nice_work" formatted="false">"Отличная работа!"</string>
+    <string name="text_new_version_on_google_play" formatted="false">"Новая версия в Google Play"</string>
+    <string name="text_a_new_shredzilla_is_ready_with_fixes_and_new_features_it_download" formatted="false">"Готова новая версия Shredzilla с исправлениями и функциями. Она загрузится в фоне во время тренировки."</string>
+    <string name="text_update" formatted="false">"Обновить"</string>
+    <string name="text_later" formatted="false">"Позже"</string>
+    <string name="text_update_required" formatted="false">"Требуется обновление"</string>
+    <string name="text_this_version_of_shredzilla_is_no_longer_supported_update_from_goo" formatted="false">"Эта версия больше не поддерживается. Обновитесь через Google Play для записи и синхронизации тренировок. Данные сохранены."</string>
+    <string name="text_update_on_google_play" formatted="false">"Обновить через Google Play"</string>
+    <string name="text_update_ready_tap_to_restart" formatted="false">"Обновление готово · нажмите для перезапуска"</string>
+    <string name="text_downloading_update_value">"Загрузка обновления… %1$s%%"</string>
+    <string name="text_lean_gain_weight_went_up_while_the_waist_held_or_shrank_that_s_mo" formatted="false">"Сухой набор: вес вырос, талия стабильна или уменьшилась. Вероятно, большая часть прироста — мышцы."</string>
+    <string name="text_weight_and_waist_both_went_up_so_part_of_the_gain_is_fat_if_that" formatted="false">"Вес и талия выросли. Часть прироста может быть жиром. Если это нежелательно, немного сократите калории."</string>
+    <string name="text_fat_loss_weight_and_waist_are_both_down" formatted="false">"Снижение жира: вес и талия уменьшились."</string>
+    <string name="text_weight_dropped_along_with_arm_size_keep_protein_high_and_keep_tra" formatted="false">"Вес и объём руки уменьшились. Поддерживайте белок и силовые тренировки для сохранения мышц."</string>
+    <string name="text_recomposition_about_the_same_weight_a_smaller_waist_and_bigger_ar" formatted="false">"Рекомпозиция: вес почти прежний, талия меньше, руки больше."</string>
+    <string name="text_value_value_is_value_bigger_than_the_value">"%1$s %2$s больше на %3$s, чем %4$s. "</string>
+    <string name="text_train_it_one_side_at_a_time_start_with_the_value_side_and_match_i">"Тренируйте стороны отдельно. Начните с %1$s и повторите столько же другой стороной."</string>
+    <string name="text_value_cm">"%1$s см"</string>
+    <string name="text_countdown_on_the_lock_screen_while_you_rest" formatted="false">"Отсчёт отдыха на экране блокировки"</string>
+    <string name="text_rest_over" formatted="false">"Отдых окончен"</string>
+    <string name="text_alert_when_it_s_time_for_your_next_set" formatted="false">"Сигнал к следующему подходу"</string>
+    <string name="text_resting" formatted="false">"Отдых"</string>
+    <string name="text_next_set_when_the_timer_hits_zero" formatted="false">"Следующий подход после таймера"</string>
+    <string name="text_time_for_your_next_set" formatted="false">"Пора делать следующий подход 💪"</string>
+    <string name="text_same" formatted="false">"Без изменений"</string>
+    <string name="text_valueh_valuem">"%1$s ч %2$s мин"</string>
+    <string name="text_valueh">"%1$s ч"</string>
+    <string name="text_valuem">"%1$s мин"</string>
+    <string name="text_1_plate" formatted="false">"1 плита"</string>
+    <string name="text_value_plates_938">"Плит: %1$s"</string>
+    <string name="text_value_side_939">"%1$s/сторона"</string>
+    <string name="text_values_down">"Опускание %1$s с"</string>
+    <string name="text_values_hold">"Удержание %1$s с"</string>
+    <string name="text_bw_value">"Свой вес + %1$s"</string>
+    <string name="text_bw_value_943">"Свой вес + %1$s"</string>
+    <string name="text_value_side_value">"%1$s/сторона × %2$s"</string>
+    <string name="text_value_reps_949">"%1$s повт."</string>
+    <string name="text_open_dotshredzilla_to_continue_your_workout" formatted="false">"Откройте DotShredzilla, чтобы продолжить тренировку"</string>
+    <string name="text_couldn_t_read_that_try_8_or_9_8_for_load_and_reps" formatted="false">"Не удалось разобрать ввод. Введите 8 или 9 8 для нагрузки и повторений."</string>
+    <string name="text_set_value_953">"Подход %1$s"</string>
+    <string name="text_of_value">" из %1$s"</string>
+    <string name="text_of_value_value">" из %1$s–%2$s"</string>
+    <string name="text_value_side_956">" · сторона %1$s"</string>
+    <string name="text_exercise_value_of_value_957">"Упражнение %1$s из %2$s"</string>
+    <string name="text_try_value_958">"Попробуйте %1$s"</string>
+    <string name="text_superset_with_value_959">"Суперсет с %1$s"</string>
+    <string name="text_up_next_value">"Далее: %1$s"</string>
+    <string name="text_last_exercise" formatted="false">"Последнее упражнение"</string>
+    <string name="text_value_of_value_exercises">" · упражнений: %1$s из %2$s"</string>
+    <string name="text_workout_in_progress" formatted="false">"Идёт тренировка"</string>
+    <string name="text_target_done_finish_the_workout_or_log_another_set" formatted="false">"Цель достигнута. Завершите тренировку или запишите ещё подход."</string>
+    <string name="text_target_done_next_value">"Цель достигнута. Далее: %1$s"</string>
+    <string name="text_restingvalue">"Отдых%1$s"</string>
+    <string name="text_ready_value">"Готово: %1$s"</string>
+    <string name="text_type_your_first_set_e_g_60_10" formatted="false">"Введите первый подход, например 60 10"</string>
+    <string name="text_next_set_value">"Следующий подход: %1$s"</string>
+    <string name="text_today_value">"Сегодня: %1$s"</string>
+    <string name="text_last_time_value_982">"В прошлый раз: %1$s"</string>
+    <string name="text_coach_value">"Тренер: %1$s"</string>
+    <string name="text_last_time_and_coach_pro" formatted="false">"Прошлая тренировка и тренер: Pro"</string>
+    <string name="text_rest_value">"Отдых · %1$s"</string>
+    <string name="text_go_value">"Старт · %1$s"</string>
+    <string name="text_next_value_989">"Далее: %1$s"</string>
+    <string name="text_log_value">"Записать %1$s"</string>
+    <string name="text_value_of_value_sets_value">"Подходов %1$s из %2$s · %3$s"</string>
+    <string name="text_rest" formatted="false">"Отдых"</string>
+    <string name="text_next_value_995">"Далее: %1$s"</string>
+    <string name="text_log_value_996">"Записать %1$s"</string>
+    <string name="text_log_another" formatted="false">"Записать ещё"</string>
+    <string name="text_skip" formatted="false">"Пропустить"</string>
+    <string name="text_enter_set" formatted="false">"Введите подход"</string>
+    <string name="text_reps_or_load_and_reps_8_or_9_8" formatted="false">"Повторы или нагрузка и повторы (8 или 9 8)"</string>
+    <string name="text_load_and_reps_e_g_60_10" formatted="false">"Нагрузка и повторы, например 60 10"</string>
+    <string name="catalog_legs" formatted="false">"Ноги"</string>
+    <string name="catalog_squat" formatted="false">"Приседания"</string>
+    <string name="catalog_leg_press" formatted="false">"Жим ногами"</string>
+    <string name="catalog_hack_squat" formatted="false">"Гакк-приседания"</string>
+    <string name="catalog_leg_extension" formatted="false">"Разгибание ног"</string>
+    <string name="catalog_leg_curl" formatted="false">"Сгибание ног"</string>
+    <string name="catalog_seated_leg_curl" formatted="false">"Сгибание ног сидя"</string>
+    <string name="catalog_romanian_deadlift" formatted="false">"Румынская тяга"</string>
+    <string name="catalog_bulgarian_split_squat" formatted="false">"Болгарские приседания"</string>
+    <string name="catalog_lunge" formatted="false">"Выпады"</string>
+    <string name="catalog_hip_thrust" formatted="false">"Ягодичный мост со штангой"</string>
+    <string name="catalog_glute_bridge" formatted="false">"Ягодичный мост"</string>
+    <string name="catalog_glute_kickback" formatted="false">"Отведение ноги назад"</string>
+    <string name="catalog_hip_abduction" formatted="false">"Разведение бёдер"</string>
+    <string name="catalog_hip_adduction" formatted="false">"Сведение бёдер"</string>
+    <string name="catalog_calf_raise" formatted="false">"Подъёмы на носки"</string>
+    <string name="catalog_seated_calf_raise" formatted="false">"Подъёмы на носки сидя"</string>
+    <string name="catalog_single_leg_press" formatted="false">"Жим одной ногой"</string>
+    <string name="catalog_single_leg_extension" formatted="false">"Разгибание одной ноги"</string>
+    <string name="catalog_single_leg_curl" formatted="false">"Сгибание одной ноги"</string>
+    <string name="catalog_chest" formatted="false">"Грудь"</string>
+    <string name="catalog_bench_press" formatted="false">"Жим лёжа"</string>
+    <string name="catalog_incline_bench_press" formatted="false">"Жим на наклонной скамье"</string>
+    <string name="catalog_dumbbell_bench_press" formatted="false">"Жим гантелей лёжа"</string>
+    <string name="catalog_incline_dumbbell_press" formatted="false">"Жим гантелей на наклонной скамье"</string>
+    <string name="catalog_machine_chest_press" formatted="false">"Жим от груди в тренажёре"</string>
+    <string name="catalog_incline_machine_press" formatted="false">"Наклонный жим в тренажёре"</string>
+    <string name="catalog_chest_fly" formatted="false">"Разведения на грудь"</string>
+    <string name="catalog_cable_crossover" formatted="false">"Сведение рук в кроссовере"</string>
+    <string name="catalog_dips" formatted="false">"Отжимания на брусьях"</string>
+    <string name="catalog_push_up" formatted="false">"Отжимания"</string>
+    <string name="catalog_lat_pulldown" formatted="false">"Тяга верхнего блока"</string>
+    <string name="catalog_close_grip_lat_pulldown" formatted="false">"Тяга верхнего блока узким хватом"</string>
+    <string name="catalog_pull_up" formatted="false">"Подтягивания"</string>
+    <string name="catalog_seated_row" formatted="false">"Горизонтальная тяга сидя"</string>
+    <string name="catalog_close_grip_row" formatted="false">"Тяга узким хватом"</string>
+    <string name="catalog_wide_grip_row" formatted="false">"Тяга широким хватом"</string>
+    <string name="catalog_t_bar_row" formatted="false">"Тяга Т-грифа"</string>
+    <string name="catalog_barbell_row" formatted="false">"Тяга штанги в наклоне"</string>
+    <string name="catalog_one_arm_dumbbell_row" formatted="false">"Тяга гантели одной рукой"</string>
+    <string name="catalog_straight_arm_pulldown" formatted="false">"Тяга прямыми руками"</string>
+    <string name="catalog_deadlift" formatted="false">"Становая тяга"</string>
+    <string name="catalog_back_extension" formatted="false">"Гиперэкстензия"</string>
+    <string name="catalog_shoulders" formatted="false">"Плечи"</string>
+    <string name="catalog_overhead_press" formatted="false">"Жим над головой"</string>
+    <string name="catalog_machine_shoulder_press" formatted="false">"Жим плечами в тренажёре"</string>
+    <string name="catalog_dumbbell_shoulder_press" formatted="false">"Жим гантелей над головой"</string>
+    <string name="catalog_lateral_raise" formatted="false">"Махи в стороны"</string>
+    <string name="catalog_seated_lateral_raise" formatted="false">"Махи в стороны сидя"</string>
+    <string name="catalog_cable_lateral_raise" formatted="false">"Махи в стороны в кроссовере"</string>
+    <string name="catalog_rear_delt_fly" formatted="false">"Разведения на заднюю дельту"</string>
+    <string name="catalog_face_pull" formatted="false">"Тяга к лицу"</string>
+    <string name="catalog_front_raise" formatted="false">"Подъёмы перед собой"</string>
+    <string name="catalog_shrug" formatted="false">"Шраги"</string>
+    <string name="catalog_dumbbell_shrug" formatted="false">"Шраги с гантелями"</string>
+    <string name="catalog_biceps" formatted="false">"Бицепс"</string>
+    <string name="catalog_bicep_curl" formatted="false">"Сгибание на бицепс"</string>
+    <string name="catalog_preacher_curl" formatted="false">"Сгибания на скамье Скотта"</string>
+    <string name="catalog_incline_dumbbell_curl" formatted="false">"Сгибания с гантелями на наклонной скамье"</string>
+    <string name="catalog_hammer_curl" formatted="false">"Молотковые сгибания"</string>
+    <string name="catalog_cable_curl" formatted="false">"Сгибания в кроссовере"</string>
+    <string name="catalog_concentration_curl" formatted="false">"Концентрированные сгибания"</string>
+    <string name="catalog_triceps" formatted="false">"Трицепс"</string>
+    <string name="catalog_tricep_pushdown" formatted="false">"Разгибания рук на блоке"</string>
+    <string name="catalog_overhead_tricep_extension" formatted="false">"Разгибание рук над головой"</string>
+    <string name="catalog_skull_crusher" formatted="false">"Французский жим лёжа"</string>
+    <string name="catalog_close_grip_bench_press" formatted="false">"Жим лёжа узким хватом"</string>
+    <string name="catalog_single_arm_pushdown" formatted="false">"Разгибание одной руки на блоке"</string>
+    <string name="catalog_forearms" formatted="false">"Предплечья"</string>
+    <string name="catalog_wrist_curl" formatted="false">"Сгибания кистей"</string>
+    <string name="catalog_reverse_wrist_curl" formatted="false">"Разгибания кистей"</string>
+    <string name="catalog_farmer_s_walk" formatted="false">"Прогулка фермера"</string>
+    <string name="catalog_core" formatted="false">"Кор"</string>
+    <string name="catalog_cable_crunch" formatted="false">"Скручивания на блоке"</string>
+    <string name="catalog_pallof_press" formatted="false">"Жим Паллофа"</string>
+    <string name="catalog_plank" formatted="false">"Планка"</string>
+    <string name="catalog_hanging_leg_raise" formatted="false">"Подъём ног в висе"</string>
+    <string name="catalog_crunch" formatted="false">"Скручивания"</string>
+    <string name="catalog_ab_wheel_rollout" formatted="false">"Выкаты с роликом"</string>
+    <string name="catalog_russian_twist" formatted="false">"Русские скручивания"</string>
+    <string name="catalog_normal" formatted="false">"Обычный"</string>
+    <string name="catalog_rest_pause" formatted="false">"Отдых-пауза"</string>
+    <string name="catalog_drop_set" formatted="false">"Дроп-сет"</string>
+    <string name="catalog_to_failure" formatted="false">"До отказа"</string>
+    <string name="catalog_left" formatted="false">"Левая"</string>
+    <string name="catalog_right" formatted="false">"Правая"</string>
+    <string name="catalog_a_compound_exercise_that_targets_the_pectoralis_major_anterior_deltoid" formatted="false">"Базовое упражнение для груди, передних дельт и трицепса. Лягте на скамью, поставьте стопы на пол. Возьмитесь чуть шире плеч. Опустите штангу к середине груди и выжмите вверх."</string>
+    <string name="catalog_barbell" formatted="false">"Штанга"</string>
+    <string name="catalog_bench" formatted="false">"Скамья"</string>
+    <string name="catalog_intermediate" formatted="false">"Средний"</string>
+    <string name="catalog_a_compound_exercise_that_primarily_targets_the_quadriceps_hamstrings_a" formatted="false">"Базовое упражнение для квадрицепсов, задней поверхности бедра и ягодиц. Ноги на ширине плеч, штанга на верхней части спины. Отведите таз вниз как при приседании на стул, держите спину ровно. Опуститесь до комфортной глубины и встаньте."</string>
+    <string name="catalog_quadriceps" formatted="false">"Квадрицепсы"</string>
+    <string name="catalog_hamstrings" formatted="false">"Задняя поверхность бедра"</string>
+    <string name="catalog_glutes" formatted="false">"Ягодицы"</string>
+    <string name="catalog_squat_rack_optional" formatted="false">"Стойка для приседаний (необязательно)"</string>
+    <string name="catalog_a_compound_exercise_that_works_multiple_muscle_groups_including_the_ba" formatted="false">"Базовое упражнение для спины, ног и кора. Гриф над серединой стопы. Согните тазобедренные суставы и колени, возьмитесь за штангу с ровной спиной. Поднимите её, разгибая ноги и таз и держа гриф близко к телу."</string>
+    <string name="catalog_traps" formatted="false">"Трапеции"</string>
+    <string name="catalog_advanced" formatted="false">"Продвинутый"</string>
+    <string name="catalog_an_upper_body_compound_exercise_that_targets_the_latissimus_dorsi_bice" formatted="false">"Базовое упражнение для широчайших, бицепса и предплечий. Повисните прямым хватом чуть шире плеч. Подтянитесь до положения подбородка над перекладиной, затем медленно опуститесь."</string>
+    <string name="catalog_lats" formatted="false">"Широчайшие"</string>
+    <string name="catalog_upper_back" formatted="false">"Верх спины"</string>
+    <string name="catalog_pull_up_bar" formatted="false">"Турник"</string>
+    <string name="catalog_a_bodyweight_exercise_that_targets_the_chest_shoulders_and_triceps_sta" formatted="false">"Упражнение с собственным весом для груди, плеч и трицепса. Примите упор лёжа, ладони на ширине плеч. Опуститесь почти до касания грудью пола, затем отожмитесь."</string>
+    <string name="catalog_none" formatted="false">"Нет"</string>
+    <string name="catalog_beginner" formatted="false">"Начальный"</string>
+    <string name="catalog_more_practice_sets_while_you_learn_the_movements" formatted="false">"Больше подходов для освоения движений"</string>
+    <string name="catalog_solid_volume_with_room_to_push_harder" formatted="false">"Достаточный объём с запасом для роста интенсивности"</string>
+    <string name="catalog_fewer_sets_every_one_taken_close_to_failure" formatted="false">"Меньше подходов, каждый близко к отказу"</string>
+    <string name="catalog_full_body" formatted="false">"Всё тело"</string>
+    <string name="catalog_two_alternating_whole_body_sessions_great_for_starting_out_or_busy_wee" formatted="false">"Две чередующиеся тренировки на всё тело. Для новичков и занятых недель."</string>
+    <string name="catalog_upper_lower" formatted="false">"Верх / Низ"</string>
+    <string name="catalog_upper_lower_1211" formatted="false">"Верх/Низ"</string>
+    <string name="catalog_each_muscle_twice_a_week_with_a_simple_upper_and_lower_day" formatted="false">"Каждая мышца дважды в неделю с разделением на верх и низ."</string>
+    <string name="catalog_upper" formatted="false">"Верх"</string>
+    <string name="catalog_lower" formatted="false">"Низ"</string>
+    <string name="catalog_push_pull_legs" formatted="false">"Жимы / Тяги / Ноги"</string>
+    <string name="catalog_run_it_once_3_days_or_twice_6_days_a_week" formatted="false">"Один раз (3 дня) или дважды (6 дней) в неделю."</string>
+    <string name="catalog_push" formatted="false">"Жимы"</string>
+    <string name="catalog_pull" formatted="false">"Тяги"</string>
+    <string name="catalog_body_part_split" formatted="false">"Сплит по мышцам"</string>
+    <string name="catalog_split" formatted="false">"Сплит"</string>
+    <string name="catalog_one_focus_per_day_for_maximum_attention_on_each_muscle" formatted="false">"Один акцент в день для полной проработки каждой мышцы."</string>
+    <string name="catalog_arms" formatted="false">"Руки"</string>
+    <string name="catalog_glutes_lower_focus" formatted="false">"Акцент на ягодицы и низ"</string>
+    <string name="catalog_two_lower_body_days_built_around_the_glutes_plus_two_upper_days" formatted="false">"Два дня на низ с акцентом на ягодицы и два дня на верх."</string>
+    <string name="catalog_lower_a" formatted="false">"Низ А"</string>
+    <string name="catalog_upper_a" formatted="false">"Верх А"</string>
+    <string name="catalog_lower_b" formatted="false">"Низ Б"</string>
+    <string name="catalog_upper_b" formatted="false">"Верх Б"</string>
+    <string name="catalog_home_no_equipment" formatted="false">"Дома без оборудования"</string>
+    <string name="catalog_home" formatted="false">"Дома"</string>
+    <string name="catalog_bodyweight_full_body_sessions_you_can_do_anywhere" formatted="false">"Тренировки на всё тело с собственным весом в любом месте."</string>
+    <string name="catalog_bodyweight_squat" formatted="false">"Приседания без веса"</string>
+    <string name="catalog_pike_push_up" formatted="false">"Отжимания уголком"</string>
+    <string name="catalog_arm_flexed" formatted="false">"Рука (в напряжении)"</string>
+    <string name="catalog_arm_relaxed" formatted="false">"Рука (расслабленная)"</string>
+    <string name="catalog_forearm" formatted="false">"Предплечье"</string>
+    <string name="catalog_forearm_flexed" formatted="false">"Предплечье (в напряжении)"</string>
+    <string name="catalog_thigh" formatted="false">"Бедро"</string>
+    <string name="catalog_calf" formatted="false">"Икра"</string>
+    <string name="catalog_waist" formatted="false">"Талия"</string>
+    <string name="catalog_waist_vacuum" formatted="false">"Талия (вакуум)"</string>
+    <string name="catalog_weekly" formatted="false">"Еженедельно"</string>
+    <string name="catalog_monthly" formatted="false">"Ежемесячно"</string>
+    <string name="catalog_events" formatted="false">"События"</string>
+    <string name="catalog_milestones" formatted="false">"Достижения"</string>
+    <string name="catalog_training" formatted="false">"Тренировки"</string>
+    <string name="catalog_strength" formatted="false">"Сила"</string>
+    <string name="catalog_consistency" formatted="false">"Регулярность"</string>
+    <string name="catalog_community" formatted="false">"Сообщество"</string>
+    <string name="catalog_first_rep" formatted="false">"Первый повтор"</string>
+    <string name="catalog_log_your_first_set" formatted="false">"Запишите первый подход"</string>
+    <string name="catalog_first_workout" formatted="false">"Первая тренировка"</string>
+    <string name="catalog_finish_a_workout_in_workout_mode" formatted="false">"Завершите тренировку в режиме тренировки"</string>
+    <string name="catalog_ten_strong" formatted="false">"Сильная десятка"</string>
+    <string name="catalog_train_on_10_different_days" formatted="false">"Тренируйтесь в 10 разных дней"</string>
+    <string name="catalog_fifty" formatted="false">"Пятьдесят"</string>
+    <string name="catalog_train_on_50_different_days" formatted="false">"Тренируйтесь в 50 разных дней"</string>
+    <string name="catalog_centurion" formatted="false">"Сотня"</string>
+    <string name="catalog_train_on_100_different_days" formatted="false">"Тренируйтесь в 100 разных дней"</string>
+    <string name="catalog_brick_by_brick" formatted="false">"Кирпич за кирпичом"</string>
+    <string name="catalog_log_500_working_sets" formatted="false">"Запишите 500 рабочих подходов"</string>
+    <string name="catalog_built_different" formatted="false">"Особая закалка"</string>
+    <string name="catalog_log_2_500_working_sets" formatted="false">"Запишите 2500 рабочих подходов"</string>
+    <string name="catalog_split_starter" formatted="false">"Первый сплит"</string>
+    <string name="catalog_add_a_ready_made_split_from_programs" formatted="false">"Добавьте готовый сплит из программ"</string>
+    <string name="catalog_full_split" formatted="false">"Полный сплит"</string>
+    <string name="catalog_finish_every_day_of_a_split_in_workout_mode_within_a_week" formatted="false">"Завершите все дни сплита в режиме тренировки за неделю"</string>
+    <string name="catalog_superset" formatted="false">"Суперсет"</string>
+    <string name="catalog_link_two_exercises_into_a_superset" formatted="false">"Объедините два упражнения в суперсет"</string>
+    <string name="catalog_left_right" formatted="false">"Лево, право"</string>
+    <string name="catalog_log_a_set_one_side_at_a_time" formatted="false">"Запишите подход по одной стороне"</string>
+    <string name="catalog_slow_and_controlled" formatted="false">"Медленно и подконтрольно"</string>
+    <string name="catalog_log_a_set_with_a_tempo" formatted="false">"Запишите подход с темпом"</string>
+    <string name="catalog_weighted" formatted="false">"С отягощением"</string>
+    <string name="catalog_add_weight_to_a_bodyweight_exercise" formatted="false">"Добавьте вес в упражнении с собственным весом"</string>
+    <string name="catalog_pocket_logger" formatted="false">"Запись из кармана"</string>
+    <string name="catalog_log_a_set_from_the_workout_notification" formatted="false">"Запишите подход из уведомления тренировки"</string>
+    <string name="catalog_early_bird" formatted="false">"Ранняя пташка"</string>
+    <string name="catalog_log_a_set_before_7_am" formatted="false">"Запишите подход до 7 утра"</string>
+    <string name="catalog_night_owl" formatted="false">"Сова"</string>
+    <string name="catalog_log_a_set_after_10_pm" formatted="false">"Запишите подход после 22:00"</string>
+    <string name="catalog_new_best" formatted="false">"Новый лучший результат"</string>
+    <string name="catalog_beat_a_personal_record" formatted="false">"Побейте личный рекорд"</string>
+    <string name="catalog_record_breaker" formatted="false">"Рекордсмен"</string>
+    <string name="catalog_beat_25_personal_records" formatted="false">"Побейте 25 личных рекордов"</string>
+    <string name="catalog_ten_tonnes" formatted="false">"Десять тонн"</string>
+    <string name="catalog_move_10_000_kg_in_one_day" formatted="false">"Поднимите суммарно 10 000 кг за день"</string>
+    <string name="catalog_goal_getter" formatted="false">"Достигатор"</string>
+    <string name="catalog_hit_your_weekly_goal" formatted="false">"Выполните недельную цель"</string>
+    <string name="catalog_on_a_roll" formatted="false">"В ударе"</string>
+    <string name="catalog_hit_your_weekly_goal_4_weeks_in_a_row" formatted="false">"Выполните цель 4 недели подряд"</string>
+    <string name="catalog_unstoppable" formatted="false">"Неудержимый"</string>
+    <string name="catalog_hit_your_weekly_goal_12_weeks_in_a_row" formatted="false">"Выполните цель 12 недель подряд"</string>
+    <string name="catalog_half_a_year" formatted="false">"Полгода"</string>
+    <string name="catalog_hit_your_weekly_goal_26_weeks_in_a_row" formatted="false">"Выполните цель 26 недель подряд"</string>
+    <string name="catalog_smart_recovery" formatted="false">"Умное восстановление"</string>
+    <string name="catalog_take_a_deload_week" formatted="false">"Проведите разгрузочную неделю"</string>
+    <string name="catalog_measured" formatted="false">"Измерено"</string>
+    <string name="catalog_log_your_first_body_measurements" formatted="false">"Запишите первые замеры тела"</string>
+    <string name="catalog_tracker" formatted="false">"Наблюдатель"</string>
+    <string name="catalog_log_10_measurement_sessions" formatted="false">"Запишите 10 сеансов замеров"</string>
+    <string name="catalog_three_months_on_record" formatted="false">"Три месяца наблюдений"</string>
+    <string name="catalog_keep_measuring_for_90_days" formatted="false">"Продолжайте замеры 90 дней"</string>
+    <string name="catalog_founding_member" formatted="false">"Участник-основатель"</string>
+    <string name="catalog_one_of_the_first_100_people_to_join_dotshredzilla" formatted="false">"Один из первых 100 участников DotShredzilla"</string>
+    <string name="catalog_own_dotshredzilla_pro_for_life" formatted="false">"Получите DotShredzilla Pro навсегда"</string>
+    <string name="catalog_send_a_tip" formatted="false">"Отправьте подарок"</string>
+    <string name="catalog_big_supporter" formatted="false">"Щедрый спонсор"</string>
+    <string name="catalog_send_3_tips" formatted="false">"Отправьте 3 подарка"</string>
+    <string name="catalog_patron" formatted="false">"Меценат"</string>
+    <string name="catalog_send_10_tips" formatted="false">"Отправьте 10 подарков"</string>
+    <string name="catalog_inferno" formatted="false">"Инферно"</string>
+    <string name="catalog_ocean" formatted="false">"Океан"</string>
+    <string name="catalog_gold" formatted="false">"Золото"</string>
+    <string name="catalog_volt" formatted="false">"Вольт"</string>
+    <string name="muscle_back" formatted="false">"Спина"</string>
+    <string name="male" formatted="false">"Мужской"</string>
+    <string name="female" formatted="false">"Женский"</string>
+    <string name="language" formatted="false">"Язык"</string>
+    <string name="system_language" formatted="false">"Язык системы"</string>
+    <string name="language_description" formatted="false">"Выберите язык приложения"</string>
+    <string name="day_one" formatted="false">"день"</string>
+    <string name="day_many" formatted="false">"дней"</string>
+    <string name="set_one" formatted="false">"подход"</string>
+    <string name="set_many" formatted="false">"подходов"</string>
+    <string name="exercise_one" formatted="false">"упражнение"</string>
+    <string name="exercise_many" formatted="false">"упражнений"</string>
+    <string name="workout_one" formatted="false">"тренировка"</string>
+    <string name="workout_many" formatted="false">"тренировок"</string>
+    <string name="value_one" formatted="false">"значение"</string>
+    <string name="value_many" formatted="false">"значений"</string>
+    <string name="record_one" formatted="false">"рекорд"</string>
+    <string name="record_many" formatted="false">"рекордов"</string>
+    <string name="entry_one" formatted="false">"запись"</string>
+    <string name="entry_many" formatted="false">"записей"</string>
+    <string name="list_one" formatted="false">"список"</string>
+    <string name="list_many" formatted="false">"списков"</string>
+    <string name="rep_one" formatted="false">"повтор"</string>
+    <string name="rep_many" formatted="false">"повторов"</string>
+    <string name="today_lower" formatted="false">"сегодня"</string>
+    <string name="days_ago">"%1$s дн. назад"</string>
+    <string name="seconds_short">"%1$s с"</string>
+    <string name="warmup_short" formatted="false">"Р"</string>
+    <string name="left_short" formatted="false">"Л"</string>
+    <string name="right_short" formatted="false">"П"</string>
+    <string name="founding_number">"Участник-основатель №%1$s"</string>
+    <string name="strength_club">"Клуб %1$s %2$s"</string>
+    <string name="strength_club_description">"Поднимите %1$s %2$s в одном подходе"</string>
+    <string name="sets_range">"%1$s–%2$s подхода"</string>
+    <string name="next_suffix">" · далее %1$s"</string>
+    <string name="language_settings" formatted="false">"Настройки языка"</string>
+    <string name="tips_sent">"Подарков отправлено: %1$s. Каждый помогает следующему обновлению."</string>
+    <string name="record_count_new">"Новых личных рекордов: %1$s"</string>
+    <string name="after_days">"Через %1$s дн."</string>
+    <string name="terms_intro" formatted="false">"Я принимаю условия использования и политику конфиденциальности"</string>
+    <string name="common_clear_search" formatted="false">"Очистить поиск"</string>
+</resources>

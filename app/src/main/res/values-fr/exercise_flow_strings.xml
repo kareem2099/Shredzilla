@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exercises without a hand-managed library: My exercises fills itself, everything else is one tap away. -->
+<resources>
+    <string name="exercises_tab_mine">Mes exercices</string>
+    <string name="exercises_tab_all">Tous les exercices</string>
+    <string name="exercises_custom">Les tiens</string>
+    <string name="exercises_mine_empty_title">Rien ici pour l\'instant</string>
+    <string name="exercises_mine_empty">Enregistre une série ou ajoute un exercice à une liste et il apparaîtra ici.</string>
+    <string name="exercise_hide_title">Masquer %1$s ?</string>
+    <string name="exercise_hide_message">Il quitte Mes exercices. Ses séries et records restent, et il revient dès que tu l\'enregistres ou l\'ajoutes à une liste.</string>
+    <string name="exercise_hide">Masquer</string>
+    <string name="list_add_exercise">Ajouter un exercice</string>
+    <string name="list_add_exercise_hint">Depuis tes exercices ou tout le catalogue</string>
+    <string name="list_add_to_value">Ajouter à %1$s</string>
+    <string name="list_in_this_list">Dans cette liste</string>
+    <string name="list_your_exercises">Tes exercices</string>
+    <string name="exercise_add_to_list">Ajouter à une liste</string>
+    <string name="exercise_add_to_list_title">Ajouter %1$s à une liste</string>
+</resources>

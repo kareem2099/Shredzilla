@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.auth
 
+import com.FreeRave.shredzilla.localization.AppText
+
 import android.app.Activity
 import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
@@ -95,17 +97,19 @@ class FirebaseGoogleAuth(private val activity: Activity) {
             Result.success(firebaseUser)
 
         } catch (e: GetCredentialCancellationException) {
-            // User dismissed the bottom sheet — not an error
-            Result.failure(Exception("Sign-in cancelled."))
+            // User dismissed the bottom sheet — keep typed exception so callers don't match translated text
+            Result.failure(e)
+        } catch (e: com.google.firebase.auth.FirebaseAuthUserCollisionException) {
+            Result.failure(
+                Exception(AppText.text(R.string.text_an_account_already_exists_with_this_email_please_log_in_with_your), e)
+            )
+        } catch (e: com.google.firebase.FirebaseException) {
+            // Preserve typed Firebase Auth / Network / TooManyRequests errors (e.g. saved PasswordCredential)
+            Log.e("GoogleAuth", "Firebase sign-in failed", e)
+            Result.failure(e)
         } catch (e: Exception) {
-            if (e is com.google.firebase.auth.FirebaseAuthUserCollisionException) {
-                Result.failure(
-                    Exception("An account already exists with this email. Please log in with your email and password.")
-                )
-            } else {
-                Log.e("GoogleAuth", "signInWithGoogle failed", e)
-                Result.failure(Exception("Google Sign-In failed. Please try again."))
-            }
+            Log.e("GoogleAuth", "signInWithGoogle failed", e)
+            Result.failure(Exception(AppText.text(R.string.text_google_sign_in_failed_please_try_again), e))
         }
     }
 

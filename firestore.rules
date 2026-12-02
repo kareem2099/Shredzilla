@@ -34,6 +34,17 @@ service cloud.firestore {
       allow read: if isOwner(uid);
     }
 
+    // In-app help & feedback submissions: signed-in users can create validated entries in one
+    // central collection; only the server/console can read or manage them.
+    match /feedback/{feedbackId} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.category in ['bug', 'feature', 'question']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 1
+        && request.resource.data.message.size() <= 4000;
+    }
+
     // tipPurchases/{sha256(token)}: which Google Play tip purchases recordTip already counted.
     // Server only; no rule here, so the app can't read or write it.
   }

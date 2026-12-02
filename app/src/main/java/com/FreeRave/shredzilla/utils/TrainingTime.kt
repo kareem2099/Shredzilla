@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.utils
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import java.util.concurrent.TimeUnit
 
 /** A pause this long between sets starts a new session (morning and evening training stay apart). */
@@ -49,8 +52,8 @@ fun formatTrainingTime(millis: Long): String {
     val h = minutes / 60
     val m = minutes % 60
     return when {
-        h > 0 && m > 0 -> "${h}h ${m}m"
-        h > 0 -> "${h}h"
-        else -> "${m}m"
+        h > 0 && m > 0 -> AppText.text(R.string.text_valueh_valuem, h, m)
+        h > 0 -> AppText.text(R.string.text_valueh, h)
+        else -> AppText.text(R.string.text_valuem, m)
     }
 }

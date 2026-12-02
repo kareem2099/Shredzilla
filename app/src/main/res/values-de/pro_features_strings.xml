@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pro features: muscle heatmap, smart warm-up, per-exercise rest, strength standards, monthly wrapped & CSV export. -->
+<resources>
+    <!-- Pro screen feature rows -->
+    <string name="pro_feature_heatmap_title">Muskel-Heatmap &amp; Erholung</string>
+    <string name="pro_feature_heatmap_text">Vorder- und Rückansicht deines 7-Tage-Volumens und welche Muskeln erholt sind.</string>
+    <string name="pro_feature_warmup_title">Smarter Aufwärm-Generator</string>
+    <string name="pro_feature_warmup_text">Automatisch berechnete Aufwärmsätze für dein Arbeitsgewicht zum Schutz deiner Gelenke.</string>
+    <string name="pro_feature_custom_rest_title">Pausentimer pro Übung</string>
+    <string name="pro_feature_custom_rest_text">Eigene Pausenzeit pro Übung festlegen (z. B. 3 Min. für Kniebeugen, 60 s für Curls).</string>
+    <string name="pro_feature_standards_title">Kraftstandards</string>
+    <string name="pro_feature_standards_text">Einstufung von Anfänger bis Elite anhand deines 1RM und Körpergewichts.</string>
+    <string name="pro_feature_wrapped_export_title">Monatsrückblick &amp; CSV-Export</string>
+    <string name="pro_feature_wrapped_export_text">Teilbare Monatskarten plus vollständiger CSV-Export deiner Sätze.</string>
+
+    <!-- Per-exercise custom rest timer -->
+    <string name="custom_rest_title">Übungs-Pausentimer</string>
+    <string name="custom_rest_default">Standard</string>
+    <string name="custom_rest_hint">Überschreibt deine Standardpause immer, wenn du diese Übung loggst.</string>
+
+    <!-- Smart warm-up generator -->
+    <string name="warmup_plan_title">Smarter Aufwärmplan</string>
+    <string name="warmup_plan_desc">Automatische Aufwärmsätze passend zu deinem Arbeitsgewicht.</string>
+    <string name="warmup_plan_log">Loggen</string>
+    <string name="warmup_plan_logged">Geloggt</string>
+    <string name="warmup_plan_bar">Leere Stange</string>
+
+    <!-- Strength standards -->
+    <string name="strength_standard_title">Kraftstandard</string>
+    <string name="strength_standard_desc">Sieh dein Level von Anfänger bis Elite relativ zum Körpergewicht.</string>
+    <string name="strength_tier_beginner">Anfänger</string>
+    <string name="strength_tier_novice">Einsteiger</string>
+    <string name="strength_tier_intermediate">Fortgeschritten</string>
+    <string name="strength_tier_advanced">Erfahren</string>
+    <string name="strength_tier_elite">Elite</string>
+    <string name="strength_ratio_bw">%1$s× KG</string>
+    <string name="strength_next_target">Nächstes Ziel: %1$s bei %2$s</string>
+    <string name="strength_top_tier">Höchste Stufe erreicht 🏆</string>
+
+    <!-- Muscle heatmap -->
+    <string name="heatmap_title">Muskel-Heatmap (7 Tage)</string>
+    <string name="heatmap_subtitle">Zeigt Wochenbelastung und Erholung vorne und hinten.</string>
+    <string name="heatmap_front">Vorne</string>
+    <string name="heatmap_back">Hinten</string>
+    <string name="heatmap_status_fresh">Erholt</string>
+    <string name="heatmap_status_active">Trainiert</string>
+    <string name="heatmap_status_fatigued">Hohe Last</string>
+
+    <!-- Monthly wrapped & CSV export -->
+    <string name="wrapped_title">Monatsrückblick</string>
+    <string name="wrapped_top_muscle">Top-Muskel: %1$s</string>
+    <string name="wrapped_share">Rückblick teilen</string>
+    <string name="wrapped_share_chooser">Monatsrückblick teilen</string>
+    <string name="wrapped_empty">Logge diesen Monat ein Training für deinen Monatsrückblick.</string>
+    <string name="export_csv_title">Trainingsdaten exportieren</string>
+    <string name="export_csv_subtitle">Lade alle geloggten Sätze als CSV-Tabelle herunter oder teile sie.</string>
+    <string name="export_csv_button">CSV exportieren</string>
+    <string name="export_csv_chooser">DotShredzilla CSV exportieren</string>
+</resources>

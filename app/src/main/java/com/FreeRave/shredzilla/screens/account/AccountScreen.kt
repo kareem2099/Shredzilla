@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.screens.account
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
@@ -86,13 +89,13 @@ fun AccountScreen(
     fun usePhoto(uri: Uri, filePrefix: String) {
         val savedPath = ImageStorageUtils.saveImageToInternalStorage(context, uri, filePrefix)
         if (savedPath == null) {
-            toast("Couldn't save that photo.")
+            toast(AppText.text(R.string.text_couldn_t_save_that_photo))
             return
         }
         imagePath?.let(ImageStorageUtils::deleteImageFromInternalStorage)
         imagePath = savedPath
         onUpdateProfileImagePathInFirestore(savedPath)
-        toast("Profile photo updated.")
+        toast(AppText.text(R.string.text_profile_photo_updated))
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -107,14 +110,14 @@ fun AccountScreen(
     // needed (and none is declared: declaring it would make TakePicture require it)
     fun takePhoto() {
         val photoFile = ImageStorageUtils.createImageFile(context, "user_profile_camera_")
-            ?: return toast("Couldn't create a file for the photo.")
+            ?: return toast(AppText.text(R.string.text_couldn_t_create_a_file_for_the_photo))
         ImageStorageUtils.getUriForFile(context, photoFile).also {
             pendingCameraUri = it
-            runCatching { cameraLauncher.launch(it) }.onFailure { toast("No camera app found.") }
+            runCatching { cameraLauncher.launch(it) }.onFailure { toast(AppText.text(R.string.text_no_camera_app_found)) }
         }
     }
 
-    GlassSubpageScaffold(title = "Account", eyebrow = "Settings", onBack = onNavigateBack) {
+    GlassSubpageScaffold(title = AppText.text(R.string.text_account), eyebrow = AppText.text(R.string.text_settings), onBack = onNavigateBack) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -130,11 +133,11 @@ fun AccountScreen(
                         .size(34.dp)
                         .background(palette.accent, CircleShape)
                 ) {
-                    Icon(Icons.Filled.CameraAlt, contentDescription = "Change photo", tint = palette.onAccent, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.CameraAlt, contentDescription = AppText.text(R.string.text_change_photo), tint = palette.onAccent, modifier = Modifier.size(18.dp))
                 }
             }
             Text(
-                text = userName?.takeIf { it.isNotBlank() } ?: "Set your name",
+                text = userName?.takeIf { it.isNotBlank() } ?: AppText.text(R.string.text_set_your_name),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = palette.content,
@@ -145,25 +148,25 @@ fun AccountScreen(
             }
         }
 
-        GlassSettingsGroup(title = "Profile") {
+        GlassSettingsGroup(title = AppText.text(R.string.text_profile)) {
             GlassSettingsRow(
                 icon = Icons.Filled.Person,
-                title = "Name",
-                value = userName?.takeIf { it.isNotBlank() } ?: "Not set",
+                title = AppText.text(R.string.text_name),
+                value = userName?.takeIf { it.isNotBlank() } ?: AppText.text(R.string.text_not_set),
                 onClick = onNavigateToUpdateUsername
             )
-            GlassSettingsRow(icon = Icons.Filled.PhotoCamera, title = "Profile photo", onClick = { showPhotoSheet = true })
+            GlassSettingsRow(icon = Icons.Filled.PhotoCamera, title = AppText.text(R.string.text_profile_photo), onClick = { showPhotoSheet = true })
         }
 
-        GlassSettingsGroup(title = "Session") {
-            GlassSettingsRow(icon = Icons.AutoMirrored.Filled.Logout, title = "Sign out", onClick = onSignOut, showChevron = false)
+        GlassSettingsGroup(title = AppText.text(R.string.text_session)) {
+            GlassSettingsRow(icon = Icons.AutoMirrored.Filled.Logout, title = AppText.text(R.string.text_sign_out), onClick = onSignOut, showChevron = false)
         }
 
-        GlassSettingsGroup(title = "Danger zone") {
+        GlassSettingsGroup(title = AppText.text(R.string.text_danger_zone)) {
             GlassSettingsRow(
                 icon = Icons.Filled.DeleteForever,
-                title = "Delete account",
-                subtitle = "Permanently removes your account and data",
+                title = AppText.text(R.string.text_delete_account),
+                subtitle = AppText.text(R.string.text_permanently_removes_your_account_and_data),
                 tint = palette.error,
                 onClick = { dialog = AccountDialog.DELETE_ACCOUNT },
                 showChevron = false
@@ -172,10 +175,10 @@ fun AccountScreen(
     }
 
     if (showPhotoSheet) {
-        GlassBottomSheet(title = "Profile photo", onDismiss = { showPhotoSheet = false }) {
+        GlassBottomSheet(title = AppText.text(R.string.text_profile_photo), onDismiss = { showPhotoSheet = false }) {
             GlassSettingsRow(
                 icon = Icons.Filled.PhotoCamera,
-                title = "Take photo",
+                title = AppText.text(R.string.text_take_photo),
                 showChevron = false,
                 onClick = {
                     showPhotoSheet = false
@@ -184,7 +187,7 @@ fun AccountScreen(
             )
             GlassSettingsRow(
                 icon = Icons.Filled.PhotoLibrary,
-                title = "Choose from gallery",
+                title = AppText.text(R.string.text_choose_from_gallery),
                 showChevron = false,
                 onClick = {
                     showPhotoSheet = false
@@ -194,7 +197,7 @@ fun AccountScreen(
             if (imagePath != null) {
                 GlassSettingsRow(
                     icon = Icons.Filled.DeleteOutline,
-                    title = "Remove photo",
+                    title = AppText.text(R.string.text_remove_photo),
                     tint = palette.error,
                     showChevron = false,
                     onClick = {
@@ -208,9 +211,9 @@ fun AccountScreen(
 
     when (dialog) {
         AccountDialog.REMOVE_PHOTO -> GlassDialog(
-            title = "Remove photo?",
-            message = "Your profile will show your initial instead.",
-            confirmText = "Remove",
+            title = AppText.text(R.string.text_remove_photo_346),
+            message = AppText.text(R.string.text_your_profile_will_show_your_initial_instead),
+            confirmText = AppText.text(R.string.text_remove),
             destructive = true,
             icon = rememberVectorPainter(Icons.Filled.DeleteOutline),
             onConfirm = {
@@ -218,29 +221,29 @@ fun AccountScreen(
                 imagePath = null
                 onUpdateProfileImagePathInFirestore(null)
                 dialog = AccountDialog.NONE
-                toast("Profile photo removed.")
+                toast(AppText.text(R.string.text_profile_photo_removed))
             },
             onDismiss = { dialog = AccountDialog.NONE }
         )
         AccountDialog.DELETE_ACCOUNT -> GlassDialog(
-            title = "Delete account?",
-            message = "This permanently deletes your account and workout history. It can't be undone.",
-            confirmText = "Delete forever",
+            title = AppText.text(R.string.text_delete_account_350),
+            message = AppText.text(R.string.text_this_permanently_deletes_your_account_and_workout_history_it_can),
+            confirmText = AppText.text(R.string.text_delete_forever),
             destructive = true,
             confirmLoading = isDeletingAccount,
             icon = rememberVectorPainter(Icons.Filled.DeleteForever),
             onConfirm = {
                 onDeleteAccount(
                     {
-                        toast("Account deleted.")
+                        toast(AppText.text(R.string.text_account_deleted))
                         dialog = AccountDialog.NONE
                         onSignOut()
                     },
                     { e ->
                         Log.e("AccountScreen", "Error deleting account", e)
                         toast(
-                            if (e is FirebaseAuthRecentLoginRequiredException) "For security, sign out and back in, then try again."
-                            else "Couldn't delete account: ${e.message}"
+                            if (e is FirebaseAuthRecentLoginRequiredException) AppText.text(R.string.text_for_security_sign_out_and_back_in_then_try_again)
+                            else AppText.text(R.string.text_couldn_t_delete_account_value, e.message)
                         )
                         dialog = AccountDialog.NONE
                     }

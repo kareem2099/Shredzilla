@@ -1,6 +1,6 @@
 # DotShredzilla-Nutzungsbedingungen
 
-**Zuletzt aktualisiert: 7. November 2026.**
+**Zuletzt aktualisiert: 2. Dezember 2026.**
 
 ## 1. Anbieter und Geltungsbereich
 
@@ -37,11 +37,13 @@ Pro, beschrieben in Abschnitt 6.
 ## 3. Training, Gesundheit und Sicherheit
 
 DotShredzilla ist ein allgemeines Fitness-Tracking-Werkzeug. Es ist kein
-Medizinprodukt und kein medizinischer Dienst und gibt keine medizinische
-Beratung. Vorschläge für den nächsten Satz, Programme, Deload-Erinnerungen,
-Plattenberechnungen und Auswertungen der Körpermaße sind allgemein und
-automatisiert; sie kennen Ihre Gesundheit, Verletzungen und Erfahrung nicht
-und passen möglicherweise nicht zu Ihnen.
+Medizinprodukt und kein medizinischer Dienst und gibt keine medizinische oder
+persönliche Trainingsberatung. Vorschläge für den nächsten Satz,
+Aufwärmpläne, Kraftstandards, Muskel-Heatmap- und Erholungsschätzungen,
+Rest-Pause-Hinweise, Programme, Deload-Erinnerungen, Plattenberechnungen und
+Auswertungen der Körpermaße sind allgemein und automatisiert; sie kennen Ihre
+Gesundheit, Verletzungen und Erfahrung nicht und passen möglicherweise nicht zu
+Ihnen.
 
 Sprechen Sie mit einer Ärztin, einem Arzt oder einer anderen qualifizierten
 Fachkraft, bevor Sie ein Trainingsprogramm beginnen oder ändern, besonders bei
@@ -60,8 +62,9 @@ Senden Sie dem Support keine Passwörter oder Bestätigungscodes.
 
 Nutzen Sie den Dienst nicht für rechtswidrige Zwecke, zur Verletzung von
 Rechten anderer, für unbefugten Zugriff oder zur Störung des Dienstes. Sie
-bleiben für die Inhalte verantwortlich, die Sie eingeben, etwa Notizen und
-Übungsnamen, sowie für Trainingszusammenfassungen, die Sie teilen.
+bleiben für die Inhalte verantwortlich, die Sie eingeben, etwa Notizen,
+Übungsnamen und Feedback-Nachrichten, sowie für Trainingszusammenfassungen oder
+CSV-Exporte, die Sie teilen.
 
 ## 5. Pausentimer und Benachrichtigungen
 
@@ -74,11 +77,13 @@ ankommt.
 ## 6. DotShredzilla Pro, Käufe und Trinkgelder
 
 DotShredzilla Pro ergänzt Funktionen wie Vorschläge für den nächsten Satz, den
-Vergleich mit dem letzten Training, Auswertungen und Verlaufsdiagramme der
-Körpermaße, erweiterte Trainingsstatistiken, Akzentfarben und Stile für
-Teilen-Karten. Wir können Pro-Funktionen im Lauf der Zeit ergänzen, verbessern
-oder ändern; solche Änderungen schmälern keine Rechte, die Ihnen nach
-geltendem Verbraucherrecht zustehen.
+Vergleich mit dem letzten Training, Muskel-Heatmap und Erholungsschätzungen,
+smarte Aufwärmpläne, übungsspezifische Pausentimer, Kraftstandards,
+Auswertungen und Verlaufsdiagramme der Körpermaße, erweiterte
+Trainingsstatistiken, monatliche Rückblickkarten, CSV-Datenexport, Akzentfarben
+und Stile für Teilen-Karten. Wir können Pro-Funktionen im Lauf der Zeit
+ergänzen, verbessern oder ändern; solche Änderungen schmälern keine Rechte, die
+Ihnen nach geltendem Verbraucherrecht zustehen.
 
 **Pro auf Lebenszeit** ist ein einmaliger Kauf über Google Play, kein Abo. Er
 ist mit dem Google-Play-Konto verknüpft, mit dem er gekauft wurde, und lässt
@@ -110,9 +115,9 @@ Zahlungen, der Werbeprüfung oder der Grenzen zu erhalten.
 
 Die App zeigt keine Werbung, außer Sie entscheiden sich auf der Pro-Seite für
 eine Werbung mit Belohnung. Sie nutzt externe Dienste für Funktionen wie
-Anmeldung, Synchronisierung, Analyse, App-Updates, Zahlungen (Google Play
-Billing) und Werbung mit Belohnung (Google AdMob). Deren Verfügbarkeit und
-Bedingungen können diese Funktionen beeinflussen.
+Anmeldung, Synchronisierung, Analyse, App-Updates, Support-E-Mail-Zustellung
+(Resend), Zahlungen (Google Play Billing) und Werbung mit Belohnung (Google
+AdMob). Deren Verfügbarkeit und Bedingungen können diese Funktionen beeinflussen.
 
 Lesen Sie die [Datenschutzhinweise zu DotShredzilla](https://dotsuite.dev/de/privacy#dotshredzilla)
 zu Datenverarbeitung einschließlich Gesundheits- und Fitnessdaten,

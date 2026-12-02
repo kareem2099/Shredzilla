@@ -1,7 +1,9 @@
 package com.FreeRave.shredzilla.models
 
+import com.FreeRave.shredzilla.localization.catalogText
+
 /** A body site the user can measure; [sided] sites take a right and a left value. */
-enum class MeasurementSite(val key: String, val label: String, val sided: Boolean) {
+enum class MeasurementSite(val key: String, private val labelText: String, val sided: Boolean) {
     ARM_FLEXED("arm_flexed", "Arm (flexed)", true),
     ARM_RELAXED("arm_relaxed", "Arm (relaxed)", true),
     FOREARM("forearm", "Forearm", true),
@@ -11,6 +13,9 @@ enum class MeasurementSite(val key: String, val label: String, val sided: Boolea
     CHEST("chest", "Chest", false),
     WAIST("waist", "Waist", false),
     WAIST_VACUUM("waist_vacuum", "Waist (vacuum)", false);
+
+    val label: String get() = catalogText(labelText)
+
 
     /** Right then left for sided sites, a single slot otherwise. */
     val slots: List<MeasurementSlot>
@@ -34,9 +39,12 @@ data class BodyMeasurement(
 }
 
 /** How often the user plans to measure; daily numbers mostly show water and food, not progress. */
-enum class MeasurementCadence(val label: String, val days: Int, private val stored: String) {
+enum class MeasurementCadence(private val labelText: String, val days: Int, private val stored: String) {
     WEEKLY("Weekly", 7, "weekly"),
     MONTHLY("Monthly", 30, "monthly");
+
+    val label: String get() = catalogText(labelText)
+
 
     val storedValue: String get() = stored
 

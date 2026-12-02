@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.workout
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -13,7 +16,7 @@ class WorkoutActionReceiver : BroadcastReceiver() {
         val session = controller?.session
         if (controller == null || session == null || session.isFinished) {
             // The app was closed by the system; a tap on the notification itself reopens the workout
-            Toast.makeText(context, "Open DotShredzilla to continue your workout", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, AppText.text(R.string.text_open_dotshredzilla_to_continue_your_workout), Toast.LENGTH_SHORT).show()
             return
         }
         when (intent.action) {
@@ -31,7 +34,7 @@ class WorkoutActionReceiver : BroadcastReceiver() {
                     controller.logInWorkout(entry)
                     com.FreeRave.shredzilla.badges.BadgeTracker.active.get()?.award(com.FreeRave.shredzilla.badges.BadgeIds.POCKET_LOGGER)
                 }
-                else Toast.makeText(context, "Couldn't read that. Try 8, or 9 8 for load and reps.", Toast.LENGTH_LONG).show()
+                else Toast.makeText(context, AppText.text(R.string.text_couldn_t_read_that_try_8_or_9_8_for_load_and_reps), Toast.LENGTH_LONG).show()
                 WorkoutNotifier.repost(context) // clears the reply spinner right away
             }
         }

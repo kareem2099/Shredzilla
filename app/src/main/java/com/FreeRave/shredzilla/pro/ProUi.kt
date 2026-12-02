@@ -59,6 +59,8 @@ fun Context.findActivity(): Activity? = when (this) {
 fun ProPill(modifier: Modifier = Modifier, text: String = "PRO") {
     Text(
         text = text,
+        maxLines = 1,
+        softWrap = false,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Black,
         color = OnGold,
@@ -130,7 +132,7 @@ fun ProLockedCard(title: String, description: String, modifier: Modifier = Modif
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = palette.content)
+                Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = palette.content)
                 ProPill()
             }
             Text(description, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)

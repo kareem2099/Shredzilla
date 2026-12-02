@@ -9,10 +9,12 @@ data class SetLoad(
     val plates: Int?,
     val reps: Int,
     val bodyweight: Boolean = false,
-    val perSide: Boolean = false
+    val perSide: Boolean = false,
+    /** Kilograms on top of a maxed-out stack. */
+    val stackAddedKg: Double = 0.0
 )
 
-val LoggedSet.setLoad: SetLoad get() = SetLoad(weightKg, plates, reps, bodyweight, perSide)
+val LoggedSet.setLoad: SetLoad get() = SetLoad(weightKg, plates, reps, bodyweight, perSide, stackAddedKg)
 
 /** One exercise's part of a finished workout. */
 data class WorkoutExerciseSummary(val exerciseId: String, val name: String, val sets: Int, val best: SetLoad?)

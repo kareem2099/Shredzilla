@@ -1,11 +1,13 @@
 package com.FreeRave.shredzilla
 
+import com.FreeRave.shredzilla.localization.AppText
+
 import android.content.Context
 import android.os.Bundle
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -32,7 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     private val firebaseEmailAuthManager = FirebaseEmailPasswordAuth()
     private lateinit var firebaseGoogleAuthManager: FirebaseGoogleAuth
@@ -169,8 +171,9 @@ class MainActivity : ComponentActivity() {
         } catch (e: FirebaseAuthInvalidUserException) {
             Log.w(TAG, "Account was deleted or disabled; signing out", e)
             firebaseEmailAuthManager.signOut()
+            firebaseGoogleAuthManager.signOut()
             mainViewModel.clearSession()
-            Toast.makeText(this, "This account is no longer available. Please sign in again.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, AppText.text(R.string.text_this_account_is_no_longer_available_please_sign_in_again), Toast.LENGTH_LONG).show()
             mainViewModel.updateStartDestination(AppRoutes.AUTH)
         } catch (e: Exception) {
             Log.d(TAG, "Couldn't refresh the sign-in right now (offline?): ${e.message}")

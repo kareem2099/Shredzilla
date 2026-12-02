@@ -4,12 +4,16 @@ import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.auth.userProfileChangeRequest
 
 /** Sign-up couldn't finish, so the half-created account was removed again. AuthErrorMapper keys off this text. */
 internal const val ACCOUNT_SETUP_FAILED = "Account setup failed"
+private const val ONBOARDING_WRITE_TIMEOUT_MS = 2_500L
 
 class FirebaseEmailPasswordAuth {
 
@@ -35,11 +39,14 @@ class FirebaseEmailPasswordAuth {
                         .addOnFailureListener { e -> Log.e("Auth", "Profile write failed", e) }
                     Result.success(firebaseUser)
                 } catch (e: Exception) {
-                    // If Firestore fails, rollback the Firebase Auth creation
+                    // If profile setup fails, rollback the Firebase Auth creation
                     try {
                         firebaseUser.delete().await()
                     } catch (deleteException: Exception) {
                         Log.e("Auth", "Rollback failed: ${deleteException.message}")
+                    } finally {
+                        // Ensure the device isn't left signed in if rollback delete also failed (e.g. offline)
+                        auth.signOut()
                     }
                     Result.failure(Exception(ACCOUNT_SETUP_FAILED, e))
                 }
@@ -54,7 +61,8 @@ class FirebaseEmailPasswordAuth {
     suspend fun signInUser(email: String, pass: String): Result<FirebaseUser> {
         return try {
             val result = auth.signInWithEmailAndPassword(email, pass).await()
-            Result.success(result.user!!)
+            val user = result.user ?: return Result.failure(Exception("Firebase user was null after sign-in."))
+            Result.success(user)
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -79,10 +87,18 @@ class FirebaseEmailPasswordAuth {
 
     suspend fun updateUserOnboardingData(userId: String, data: Map<String, Any>): Result<Unit> {
         return try {
-            db.collection("users").document(userId)
-                .set(data, com.google.firebase.firestore.SetOptions.merge())
-                .await()
+            val task = db.collection("users").document(userId)
+                .set(data, SetOptions.merge())
+                .addOnFailureListener { e -> Log.e("Auth", "Onboarding write failed", e) }
+            try {
+                withTimeout(ONBOARDING_WRITE_TIMEOUT_MS) { task.await() }
+            } catch (e: TimeoutCancellationException) {
+                // Firestore already queued the write in its local persistent cache; don't trap the user offline
+                Log.w("Auth", "Onboarding write timed out waiting for server; continuing with local cache", e)
+            }
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

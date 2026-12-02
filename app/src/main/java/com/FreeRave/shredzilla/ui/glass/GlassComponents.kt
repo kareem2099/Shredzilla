@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.ui.glass
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -287,7 +290,7 @@ fun GlassDialog(
     confirmText: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    dismissText: String = "Cancel",
+    dismissText: String = AppText.text(R.string.text_cancel),
     icon: Painter? = null,
     destructive: Boolean = false,
     confirmLoading: Boolean = false
@@ -406,7 +409,7 @@ fun GlassSearchField(
         placeholder = { Text(placeholder, color = palette.contentMuted) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         trailingIcon = if (query.isNotEmpty()) {
-            { IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Filled.Close, contentDescription = "Clear search") } }
+            { IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Filled.Close, contentDescription = AppText.text(R.string.common_clear_search)) } }
         } else null,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         colors = glassTextFieldColors()

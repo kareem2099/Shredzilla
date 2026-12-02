@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Помощь и отзывы -->
+<resources>
+    <string name="help_feedback_eyebrow">Поддержка</string>
+    <string name="help_send_title">Отправить отзыв</string>
+    <string name="help_send_subtitle">Сообщите об ошибке, предложите идею или задайте вопрос.</string>
+    <string name="help_cat_bug">Ошибка</string>
+    <string name="help_cat_feature">Идея</string>
+    <string name="help_cat_question">Вопрос</string>
+    <string name="help_message_hint">Расскажите, что случилось или что вы хотели бы видеть…</string>
+    <string name="help_send_button">Отправить</string>
+    <string name="help_sending">Отправка…</string>
+    <string name="help_sent_thanks">Спасибо! Ваш отзыв получен.</string>
+    <string name="help_send_failed">Не удалось отправить сейчас. Попробуйте написать на почту.</string>
+    <string name="help_email_support">Написать в поддержку</string>
+    <string name="help_email_copied">Почта поддержки скопирована</string>
+
+    <string name="help_faq_title">Частые вопросы</string>
+    <string name="help_faq_rp_q">Как считается Rest-Pause?</string>
+    <string name="help_faq_rp_a">В объём, 1RM и рекорды идут только повторы основного подхода. Дополнительные повторы после микропаузы сохраняются отдельно, чтобы прогрессия оставалась точной и безопасной.</string>
+    <string name="help_faq_warmup_q">Влияют ли разминочные подходы на статистику?</string>
+    <string name="help_faq_warmup_a">Нет. Разминочные подходы сохраняются в истории для справки, но не учитываются в рабочих подходах, объёме и личных рекордах.</string>
+    <string name="help_faq_1rm_q">Как рассчитываются 1RM и стандарты силы?</string>
+    <string name="help_faq_1rm_a">Расчётный 1RM использует формулу Эпли: вес × (1 + повторы / 30). Стандарты силы сравнивают ваш лучший 1RM с весом тела и профилем.</string>
+    <string name="help_faq_lock_q">Как записывать подходы с экрана блокировки?</string>
+    <string name="help_faq_lock_a">Включите уведомления в настройках и запустите тренировку из любого списка. Живое уведомление позволит менять повторы, записывать подходы и следить за отдыхом.</string>
+    <string name="help_faq_offline_q">Работает ли приложение офлайн и как восстановить Pro?</string>
+    <string name="help_faq_offline_a">Да — подходы, записанные без сети, синхронизируются автоматически при подключении. На новом телефоне откройте Pro и нажмите Восстановить покупки.</string>
+
+    <string name="help_community_title">Поделиться</string>
+    <string name="help_rate_app">Оценить в Google Play</string>
+    <string name="help_share_app">Поделиться DotShredzilla</string>
+    <string name="help_share_message">Отслеживай тренировки с DotShredzilla: %1$s</string>
+
+    <string name="help_legal_title">Правовая информация и диагностика</string>
+    <string name="help_copy_diagnostics">Скопировать данные устройства</string>
+    <string name="help_diagnostics_copied">Данные устройства скопированы</string>
+    <string name="help_app_version_value">Версия %1$s</string>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="count_sets">
+        <item quantity="one">"%1$d série"</item>
+        <item quantity="many">"%1$d séries"</item>
+        <item quantity="other">"%1$d séries"</item>
+    </plurals>
+    <plurals name="count_exercises">
+        <item quantity="one">"%1$d exercice"</item>
+        <item quantity="many">"%1$d exercices"</item>
+        <item quantity="other">"%1$d exercices"</item>
+    </plurals>
+    <plurals name="count_workouts">
+        <item quantity="one">"%1$d séance"</item>
+        <item quantity="many">"%1$d séances"</item>
+        <item quantity="other">"%1$d séances"</item>
+    </plurals>
+    <plurals name="count_days">
+        <item quantity="one">"%1$d jour"</item>
+        <item quantity="many">"%1$d jours"</item>
+        <item quantity="other">"%1$d jours"</item>
+    </plurals>
+    <plurals name="count_values">
+        <item quantity="one">"%1$d valeur"</item>
+        <item quantity="many">"%1$d valeurs"</item>
+        <item quantity="other">"%1$d valeurs"</item>
+    </plurals>
+    <plurals name="count_lists">
+        <item quantity="one">"%1$d liste"</item>
+        <item quantity="many">"%1$d listes"</item>
+        <item quantity="other">"%1$d listes"</item>
+    </plurals>
+    <plurals name="count_entries">
+        <item quantity="one">"%1$d entrée"</item>
+        <item quantity="many">"%1$d entrées"</item>
+        <item quantity="other">"%1$d entrées"</item>
+    </plurals>
+    <plurals name="count_records">
+        <item quantity="one">"%1$d record"</item>
+        <item quantity="many">"%1$d records"</item>
+        <item quantity="other">"%1$d records"</item>
+    </plurals>
+    <plurals name="count_reps">
+        <item quantity="one">"%1$d rép."</item>
+        <item quantity="many">"%1$d rép."</item>
+        <item quantity="other">"%1$d rép."</item>
+    </plurals>
+    <plurals name="count_plates">
+        <item quantity="one">"%1$d disque"</item>
+        <item quantity="many">"%1$d disques"</item>
+        <item quantity="other">"%1$d disques"</item>
+    </plurals>
+</resources>

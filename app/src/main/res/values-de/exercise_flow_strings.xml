@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exercises without a hand-managed library: My exercises fills itself, everything else is one tap away. -->
+<resources>
+    <string name="exercises_tab_mine">Meine Übungen</string>
+    <string name="exercises_tab_all">Alle Übungen</string>
+    <string name="exercises_custom">Eigene</string>
+    <string name="exercises_mine_empty_title">Noch nichts hier</string>
+    <string name="exercises_mine_empty">Logge einen Satz oder nimm eine Übung in eine Liste auf, dann erscheint sie hier.</string>
+    <string name="exercise_hide_title">%1$s ausblenden?</string>
+    <string name="exercise_hide_message">Sie verschwindet aus Meine Übungen. Sätze und Rekorde bleiben, und sie kommt zurück, sobald du sie loggst oder zu einer Liste hinzufügst.</string>
+    <string name="exercise_hide">Ausblenden</string>
+    <string name="list_add_exercise">Übung hinzufügen</string>
+    <string name="list_add_exercise_hint">Aus deinen Übungen oder dem ganzen Katalog</string>
+    <string name="list_add_to_value">Zu %1$s hinzufügen</string>
+    <string name="list_in_this_list">In dieser Liste</string>
+    <string name="list_your_exercises">Deine Übungen</string>
+    <string name="exercise_add_to_list">Zur Liste hinzufügen</string>
+    <string name="exercise_add_to_list_title">%1$s zu einer Liste hinzufügen</string>
+</resources>

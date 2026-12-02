@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.badges
 
+import com.FreeRave.shredzilla.localization.localizedTitle
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -152,9 +157,9 @@ class BadgeTracker(
     }
 
     private fun bannerFor(status: BadgeStatus) = PrCelebration(
-        exerciseName = status.badge.title,
+        exerciseName = status.badge.localizedTitle,
         setLabel = status.badge.description,
-        headline = "Badge unlocked!",
+        headline = AppText.text(R.string.extra_badge_unlocked),
         emoji = status.badge.emoji,
     )
 

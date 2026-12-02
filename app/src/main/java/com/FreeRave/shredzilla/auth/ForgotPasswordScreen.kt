@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.auth
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import android.util.Patterns
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -48,19 +51,19 @@ fun ForgotPasswordScreen(
     fun attemptReset() {
         focusManager.clearFocus()
         emailError = when {
-            email.isBlank() -> "Email is required"
-            !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> "Please enter a valid email address"
+            email.isBlank() -> AppText.text(R.string.text_email_is_required)
+            !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> AppText.text(R.string.text_please_enter_a_valid_email_address)
             else -> null
         }
         if (emailError == null) onSendResetEmail(email.trim())
     }
 
     AuthScaffold(
-        title = if (isEmailSent) "Check your inbox" else "Forgot Password?",
+        title = if (isEmailSent) AppText.text(R.string.text_check_your_inbox) else AppText.text(R.string.text_forgot_password),
         subtitle = if (isEmailSent) {
-            "We sent a reset link to ${email.trim()}. Follow it to set a new password."
+            AppText.text(R.string.text_we_sent_a_reset_link_to_value_follow_it_to_set_a_new_password, email.trim())
         } else {
-            "Enter the email linked to your account and we'll send you a reset link."
+            AppText.text(R.string.text_enter_the_email_linked_to_your_account_and_we_ll_send_you_a_reset)
         },
         icon = rememberVectorPainter(if (isEmailSent) Icons.Filled.MarkEmailRead else Icons.Filled.LockReset)
     ) {
@@ -71,12 +74,12 @@ fun ForgotPasswordScreen(
         ) { sent ->
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 if (sent) {
-                    GlassPrimaryButton(text = "Back to Login", onClick = onNavigateBack)
+                    GlassPrimaryButton(text = AppText.text(R.string.text_back_to_login), onClick = onNavigateBack)
                 } else {
                     TextFormField(
                         value = email,
                         onValueChange = { email = it; emailError = null },
-                        label = "Email",
+                        label = AppText.text(R.string.text_email),
                         enabled = !isLoading,
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Done,
@@ -85,7 +88,7 @@ fun ForgotPasswordScreen(
                         leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null) },
                         keyboardActions = KeyboardActions(onDone = { if (!isLoading) attemptReset() })
                     )
-                    GlassPrimaryButton(text = "Send Reset Link", onClick = ::attemptReset, loading = isLoading)
+                    GlassPrimaryButton(text = AppText.text(R.string.text_send_reset_link), onClick = ::attemptReset, loading = isLoading)
                 }
             }
         }
@@ -94,15 +97,15 @@ fun ForgotPasswordScreen(
 
         if (isEmailSent) {
             AuthSwitchPrompt(
-                prompt = "Didn't get the email?",
-                action = "Resend",
+                prompt = AppText.text(R.string.text_didn_t_get_the_email),
+                action = AppText.text(R.string.text_resend),
                 onClick = { onSendResetEmail(email.trim()) },
                 enabled = !isLoading
             )
         } else {
             AuthSwitchPrompt(
-                prompt = "Remembered it?",
-                action = "Back to Login",
+                prompt = AppText.text(R.string.text_remembered_it),
+                action = AppText.text(R.string.text_back_to_login),
                 onClick = onNavigateBack,
                 enabled = !isLoading
             )

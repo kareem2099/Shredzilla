@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.screens.settings
 
+import com.FreeRave.shredzilla.localization.catalogText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,9 +32,16 @@ import java.util.Locale
  * Weight unit for every load, volume and body weight. Stored by name in Firestore ("unitSystem"),
  * so the names stay METRIC/IMPERIAL even though they now only mean kilograms or pounds.
  */
-enum class UnitSystem(val title: String, val symbol: String, val example: String, val icon: ImageVector) {
+enum class UnitSystem(private val titleText: String, private val symbolText: String, private val exampleText: String, val icon: ImageVector) {
     METRIC("Kilograms", "kg", "A 20 kg plate · 60 kg × 10", Icons.Filled.FitnessCenter),
     IMPERIAL("Pounds", "lb", "A 45 lb plate · 135 lb × 10", Icons.Filled.Public);
+
+    val symbol: String get() = AppText.catalog(
+        if (this == METRIC) R.string.unit_kg else R.string.unit_lb, symbolText)
+    val title: String get() = catalogText(titleText)
+
+    val example: String get() = catalogText(exampleText)
+
 
     companion object {
         /** Pounds where people weigh in pounds; kilograms everywhere else. */
@@ -39,9 +51,16 @@ enum class UnitSystem(val title: String, val symbol: String, val example: String
 }
 
 /** Length unit for body measurements and height; measurements are stored in centimetres. */
-enum class LengthUnit(val title: String, val symbol: String, val storedValue: String, val example: String, val icon: ImageVector) {
+enum class LengthUnit(private val titleText: String, private val symbolText: String, val storedValue: String, private val exampleText: String, val icon: ImageVector) {
     CENTIMETRES("Centimetres", "cm", "cm", "Arm 38.5 cm · waist 82 cm", Icons.Filled.Straighten),
     INCHES("Inches", "in", "in", "Arm 15.2 in · waist 32.3 in", Icons.Filled.SquareFoot);
+
+    val symbol: String get() = AppText.catalog(
+        if (this == CENTIMETRES) R.string.unit_cm else R.string.unit_in, symbolText)
+    val title: String get() = catalogText(titleText)
+
+    val example: String get() = catalogText(exampleText)
+
 
     companion object {
         /** Older accounts had one unit setting for everything, so they keep matching it. */
@@ -66,8 +85,8 @@ fun UnitSettingsScreen(
     onLengthUnitChange: (LengthUnit) -> Unit,
 ) {
     val palette = MaterialTheme.glass
-    GlassSubpageScaffold(title = "Units", eyebrow = "Settings", onBack = onNavigateBack) {
-        SectionTitle("Weights")
+    GlassSubpageScaffold(title = AppText.text(R.string.text_units), eyebrow = AppText.text(R.string.text_settings), onBack = onNavigateBack) {
+        SectionTitle(AppText.text(R.string.text_weights))
         UnitSystem.entries.forEach { unit ->
             GlassOptionCard(
                 icon = unit.icon,
@@ -77,10 +96,10 @@ fun UnitSettingsScreen(
                 onClick = { onWeightUnitChange(unit) }
             )
         }
-        GlassFootnote("For loads, volume, plate math and body weight. Plate counts on machines stay plates.")
+        GlassFootnote(AppText.text(R.string.text_for_loads_volume_plate_math_and_body_weight_plate_counts_on_machi))
 
         Spacer(Modifier.height(8.dp))
-        SectionTitle("Body measurements")
+        SectionTitle(AppText.text(R.string.text_body_measurements))
         LengthUnit.entries.forEach { unit ->
             GlassOptionCard(
                 icon = unit.icon,
@@ -91,8 +110,8 @@ fun UnitSettingsScreen(
             )
         }
         GlassFootnote(
-            "Everything is saved in kilograms and centimetres, so switching just converts what you see. " +
-                "Nothing you've logged changes."
+            AppText.text(R.string.text_everything_is_saved_in_kilograms_and_centimetres_so_switching_jus) +
+                AppText.text(R.string.text_nothing_you_ve_logged_changes)
         )
     }
 }

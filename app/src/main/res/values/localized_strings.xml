@@ -1,0 +1,932 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_this_account_is_no_longer_available_please_sign_in_again" formatted="false">"This account is no longer available. Please sign in again."</string>
+    <string name="text_an_unexpected_error_occurred" formatted="false">"An unexpected error occurred."</string>
+    <string name="text_that_doesn_t_look_like_a_valid_email_address" formatted="false">"That doesn\'t look like a valid email address."</string>
+    <string name="text_no_account_found_with_this_email" formatted="false">"No account found with this email."</string>
+    <string name="text_incorrect_password_please_try_again" formatted="false">"Incorrect password. Please try again."</string>
+    <string name="text_incorrect_email_or_password" formatted="false">"Incorrect email or password."</string>
+    <string name="text_this_account_has_been_disabled_contact_support" formatted="false">"This account has been disabled. Contact support."</string>
+    <string name="text_too_many_failed_attempts_please_wait_a_moment_and_try_again" formatted="false">"Too many failed attempts. Please wait a moment and try again."</string>
+    <string name="text_email_password_sign_in_is_not_enabled_contact_support" formatted="false">"Email/password sign-in is not enabled. Contact support."</string>
+    <string name="text_your_session_has_expired_please_log_in_again" formatted="false">"Your session has expired. Please log in again."</string>
+    <string name="text_network_error_check_your_connection_and_try_again" formatted="false">"Network error. Check your connection and try again."</string>
+    <string name="text_an_account_with_this_email_already_exists_try_logging_in" formatted="false">"An account with this email already exists. Try logging in."</string>
+    <string name="text_password_is_too_weak_use_at_least_6_characters" formatted="false">"Password is too weak. Use at least 6 characters."</string>
+    <string name="text_an_account_already_exists_with_a_different_sign_in_method" formatted="false">"An account already exists with a different sign-in method."</string>
+    <string name="text_please_enter_your_email_address" formatted="false">"Please enter your email address."</string>
+    <string name="text_something_went_wrong_value_please_try_again">"Something went wrong (%1$s). Please try again."</string>
+    <string name="text_we_couldn_t_finish_creating_your_account_check_your_connection_an" formatted="false">"We couldn\'t finish creating your account. Check your connection and try again."</string>
+    <string name="text_an_unexpected_error_occurred_please_try_again" formatted="false">"An unexpected error occurred. Please try again."</string>
+    <string name="text_sign_in_cancelled" formatted="false">"Sign-in cancelled."</string>
+    <string name="text_an_account_already_exists_with_this_email_please_log_in_with_your" formatted="false">"An account already exists with this email. Please log in with your email and password."</string>
+    <string name="text_google_sign_in_failed_please_try_again" formatted="false">"Google Sign-In failed. Please try again."</string>
+    <string name="text_email_is_required" formatted="false">"Email is required"</string>
+    <string name="text_please_enter_a_valid_email_address" formatted="false">"Please enter a valid email address"</string>
+    <string name="text_check_your_inbox" formatted="false">"Check your inbox"</string>
+    <string name="text_forgot_password" formatted="false">"Forgot Password?"</string>
+    <string name="text_we_sent_a_reset_link_to_value_follow_it_to_set_a_new_password">"We sent a reset link to %1$s. Follow it to set a new password."</string>
+    <string name="text_enter_the_email_linked_to_your_account_and_we_ll_send_you_a_reset" formatted="false">"Enter the email linked to your account and we\'ll send you a reset link."</string>
+    <string name="text_back_to_login" formatted="false">"Back to Login"</string>
+    <string name="text_email" formatted="false">"Email"</string>
+    <string name="text_send_reset_link" formatted="false">"Send Reset Link"</string>
+    <string name="text_didn_t_get_the_email" formatted="false">"Didn\'t get the email?"</string>
+    <string name="text_resend" formatted="false">"Resend"</string>
+    <string name="text_remembered_it" formatted="false">"Remembered it?"</string>
+    <string name="text_please_enter_both_email_and_password" formatted="false">"Please enter both email and password."</string>
+    <string name="text_please_enter_a_valid_email_address_73" formatted="false">"Please enter a valid email address."</string>
+    <string name="text_welcome_back_let_s_get_to_work" formatted="false">"Welcome back, let\'s get to work"</string>
+    <string name="text_password" formatted="false">"Password"</string>
+    <string name="text_forgot_password_77" formatted="false">"Forgot password?"</string>
+    <string name="text_login" formatted="false">"Login"</string>
+    <string name="text_or_continue_with" formatted="false">"or continue with"</string>
+    <string name="text_don_t_have_an_account" formatted="false">"Don\'t have an account?"</string>
+    <string name="text_register" formatted="false">"Register"</string>
+    <string name="text_sign_in_with_google" formatted="false">"Sign in with Google"</string>
+    <string name="text_please_accept_the_terms_of_service_to_continue" formatted="false">"Please accept the Terms of Service to continue."</string>
+    <string name="text_please_fill_in_all_fields" formatted="false">"Please fill in all fields."</string>
+    <string name="text_password_must_be_at_least_value_characters">"Password must be at least %1$s characters."</string>
+    <string name="text_passwords_do_not_match" formatted="false">"Passwords do not match."</string>
+    <string name="text_create_account" formatted="false">"Create Account"</string>
+    <string name="text_start_your_transformation_today" formatted="false">"Start your transformation today"</string>
+    <string name="text_name" formatted="false">"Name"</string>
+    <string name="text_confirm_password" formatted="false">"Confirm Password"</string>
+    <string name="text_passwords_do_not_match_92" formatted="false">"Passwords do not match"</string>
+    <string name="text_already_have_an_account" formatted="false">"Already have an account?"</string>
+    <string name="text_i_agree_to_the" formatted="false">"I agree to the "</string>
+    <string name="text_terms_of_service" formatted="false">"Terms of Service"</string>
+    <string name="text_and" formatted="false">" and "</string>
+    <string name="text_privacy_policy" formatted="false">"Privacy Policy"</string>
+    <string name="text_hide_password" formatted="false">"Hide password"</string>
+    <string name="text_show_password" formatted="false">"Show password"</string>
+    <string name="text_weak" formatted="false">"Weak"</string>
+    <string name="text_fair" formatted="false">"Fair"</string>
+    <string name="text_strong" formatted="false">"Strong"</string>
+    <string name="text_very_strong" formatted="false">"Very Strong"</string>
+    <string name="text_offline_sets_are_saved_and_sync_when_you_re_back_online" formatted="false">"Offline · sets are saved and sync when you\'re back online"</string>
+    <string name="text_new_personal_record" formatted="false">"New personal record!"</string>
+    <string name="text_rest_next_set_soon" formatted="false">"Rest · next set soon"</string>
+    <string name="text_stop_rest_timer" formatted="false">"Stop rest timer"</string>
+    <string name="text_sets" formatted="false">"Sets"</string>
+    <string name="text_today" formatted="false">"Today"</string>
+    <string name="text_settings" formatted="false">"Settings"</string>
+    <string name="text_welcome_to_pro" formatted="false">"Welcome to Pro"</string>
+    <string name="text_every_pro_feature_is_unlocked_for_life_thank_you_for_backing_dots" formatted="false">"Every Pro feature is unlocked for life. Thank you for backing DotShredzilla!"</string>
+    <string name="text_thank_you" formatted="false">"Thank you!"</string>
+    <string name="text_your_value_keeps_dotshredzilla_growing_you_re_now_a_supporter">"Your %1$s keeps DotShredzilla growing. You\'re now a Supporter."</string>
+    <string name="text_payment_pending" formatted="false">"Payment pending"</string>
+    <string name="text_google_play_will_finish_this_purchase_when_the_payment_clears_it" formatted="false">"Google Play will finish this purchase when the payment clears. It unlocks automatically."</string>
+    <string name="text_purchase_didn_t_complete" formatted="false">"Purchase didn\'t complete"</string>
+    <string name="text_notifications" formatted="false">"Notifications"</string>
+    <string name="text_value_of_value_earned">"%1$s of %2$s earned"</string>
+    <string name="text_workout_list" formatted="false">"Workout List"</string>
+    <string name="text_value_added_to_your_lists">"%1$s added to your lists"</string>
+    <string name="text_workout" formatted="false">"Workout"</string>
+    <string name="text_checking_google_play_for_your_purchases" formatted="false">"Checking Google Play for your purchases…"</string>
+    <string name="text_turn_on_notifications" formatted="false">"Turn on notifications?"</string>
+    <string name="text_then_the_rest_timer_shows_on_your_lock_screen_and_buzzes_when_it" formatted="false">"Then the rest timer shows on your lock screen and buzzes when it\'s time for your next set. You can also get the reminders you choose in Settings, Notifications."</string>
+    <string name="text_turn_on" formatted="false">"Turn on"</string>
+    <string name="text_not_now" formatted="false">"Not now"</string>
+    <string name="text_nice" formatted="false">"Nice"</string>
+    <string name="text_close" formatted="false">"Close"</string>
+    <string name="text_yesterday" formatted="false">"Yesterday"</string>
+    <string name="text_value_days_ago">"%1$s days ago"</string>
+    <string name="text_workout_reminders" formatted="false">"Workout reminders"</string>
+    <string name="text_a_nudge_after_the_days_without_training_you_chose" formatted="false">"A nudge after the days without training you chose"</string>
+    <string name="text_weekly_goal" formatted="false">"Weekly goal"</string>
+    <string name="text_when_your_weekly_goal_needs_a_workout_every_day_that_s_left" formatted="false">"When your weekly goal needs a workout every day that\'s left"</string>
+    <string name="text_body_measurements" formatted="false">"Body measurements"</string>
+    <string name="text_when_it_s_time_to_measure_again_weekly_or_monthly" formatted="false">"When it\'s time to measure again, weekly or monthly"</string>
+    <string name="text_pro_time" formatted="false">"Pro time"</string>
+    <string name="text_shortly_before_your_pro_hours_from_ads_run_out" formatted="false">"Shortly before your Pro hours from ads run out"</string>
+    <string name="text_value_days_since_your_last_workout">"%1$s days since your last workout"</string>
+    <string name="text_next_up_value_tap_to_open_it">"Next up: %1$s. Tap to open it."</string>
+    <string name="text_your_lists_are_ready_when_you_are_even_a_short_session_keeps_the" formatted="false">"Your lists are ready when you are. Even a short session keeps the habit."</string>
+    <string name="text_one_workout_left_for_your_weekly_goal" formatted="false">"One workout left for your weekly goal"</string>
+    <string name="text_value_workouts_left_this_week">"%1$s workouts left this week"</string>
+    <string name="text_today_is_the_last_day_of_the_week_train_today_to_hit_your_goal" formatted="false">"Today is the last day of the week. Train today to hit your goal."</string>
+    <string name="text_there_are_value_days_left_so_every_one_counts_to_hit_your_goal">"There are %1$s days left, so every one counts to hit your goal."</string>
+    <string name="text_time_to_measure" formatted="false">"Time to measure"</string>
+    <string name="text_it_s_been_value_days_since_your_last_measurements_same_time_of_da">"It\'s been %1$s days since your last measurements. Same time of day, same spot, for a fair comparison."</string>
+    <string name="text_pro_ends_in_value_minutes">"Pro ends in %1$s minutes"</string>
+    <string name="text_watch_an_ad_for_another_hour_or_keep_pro_for_life" formatted="false">"Watch an ad for another hour, or keep Pro for life."</string>
+    <string name="text_detailed" formatted="false">"Detailed"</string>
+    <string name="text_next_set_today_s_sets_what_s_next_and_your_totals_with_three_butt" formatted="false">"Next set, today\'s sets, what\'s next and your totals, with three buttons"</string>
+    <string name="text_compact" formatted="false">"Compact"</string>
+    <string name="text_one_line_and_two_buttons_just_log_and_go" formatted="false">"One line and two buttons. Just log and go"</string>
+    <string name="text_rest_focus" formatted="false">"Rest focus"</string>
+    <string name="text_the_rest_countdown_up_front_with_log_1_rep_and_skip_rest" formatted="false">"The rest countdown up front, with Log, +1 rep and Skip rest"</string>
+    <string name="text_progress_bar" formatted="false">"Progress bar"</string>
+    <string name="text_a_bar_across_the_whole_workout_on_android_16_it_s_a_live_chip_in" formatted="false">"A bar across the whole workout. On Android 16 it\'s a live chip in the status bar"</string>
+    <string name="text_built_to_be_cute" formatted="false">"Built to be cute 💕"</string>
+    <string name="text_built_to_be_a_beast" formatted="false">"Built to be a beast 💪"</string>
+    <string name="text_who_are_you" formatted="false">"Who are you?"</string>
+    <string name="text_your_colours_theme_and_defaults_will_be_tailored_to_you" formatted="false">"Your colours, theme and defaults will be tailored to you."</string>
+    <string name="text_continue_as_value">"Continue as %1$s"</string>
+    <string name="text_choose_one_to_continue" formatted="false">"Choose one to continue"</string>
+    <string name="text_pick_your_lifts" formatted="false">"Pick your lifts"</string>
+    <string name="text_start_with_the_exercises_you_ll_actually_do_you_can_add_more_anyt" formatted="false">"Start with the exercises you\'ll actually do. You can add more anytime."</string>
+    <string name="text_skip_for_now" formatted="false">"Skip for now"</string>
+    <string name="text_continue_with_value">"Continue with %1$s"</string>
+    <string name="text_value_of_value_selected">"%1$s of %2$s selected"</string>
+    <string name="text_clear_all" formatted="false">"Clear all"</string>
+    <string name="text_select_all" formatted="false">"Select all"</string>
+    <string name="text_tell_us_about_you" formatted="false">"Tell us about you"</string>
+    <string name="text_swipe_the_rulers_we_use_this_to_personalise_your_progress_and_tar" formatted="false">"Swipe the rulers. We use this to personalise your progress and targets."</string>
+    <string name="text_continue" formatted="false">"Continue"</string>
+    <string name="text_age" formatted="false">"Age"</string>
+    <string name="text_years" formatted="false">"years"</string>
+    <string name="text_height" formatted="false">"Height"</string>
+    <string name="text_weight" formatted="false">"Weight"</string>
+    <string name="text_you_can_change_units_any_time_in_settings_units" formatted="false">"You can change units any time in Settings, Units."</string>
+    <string name="text_1_min" formatted="false">"1 min"</string>
+    <string name="text_quick_workouts" formatted="false">"Quick workouts"</string>
+    <string name="text_more_sets_less_joint_stress" formatted="false">"More sets, less joint stress"</string>
+    <string name="text_2_min" formatted="false">"2 min"</string>
+    <string name="text_build_muscle" formatted="false">"Build muscle"</string>
+    <string name="text_get_toned_and_bigger" formatted="false">"Get toned and bigger"</string>
+    <string name="text_5_min" formatted="false">"5 min"</string>
+    <string name="text_increase_strength" formatted="false">"Increase strength"</string>
+    <string name="text_maximise_muscular_power" formatted="false">"Maximise muscular power"</string>
+    <string name="text_popular" formatted="false">"Popular"</string>
+    <string name="text_rest_between_sets" formatted="false">"Rest between sets"</string>
+    <string name="text_we_ll_count_down_after_every_set_and_tell_you_when_it_s_time_to_g" formatted="false">"We\'ll count down after every set and tell you when it\'s time to go again."</string>
+    <string name="text_the_right_rest_depends_on_your_goal" formatted="false">"The right rest depends on your goal. "</string>
+    <string name="text_learn_more" formatted="false">"Learn more"</string>
+    <string name="text_once_a_week" formatted="false">"Once a week"</string>
+    <string name="text_2_times_per_week" formatted="false">"2 times per week"</string>
+    <string name="text_3_times_per_week" formatted="false">"3 times per week"</string>
+    <string name="text_4_times_per_week" formatted="false">"4 times per week"</string>
+    <string name="text_5_times_per_week" formatted="false">"5 times per week"</string>
+    <string name="text_6_times_per_week" formatted="false">"6 times per week"</string>
+    <string name="text_every_day" formatted="false">"Every day"</string>
+    <string name="text_easy_start" formatted="false">"Easy start"</string>
+    <string name="text_balanced" formatted="false">"Balanced"</string>
+    <string name="text_dedicated" formatted="false">"Dedicated"</string>
+    <string name="text_all_in" formatted="false">"All in"</string>
+    <string name="text_set_your_weekly_goal" formatted="false">"Set your weekly goal"</string>
+    <string name="text_consistency_beats_intensity_pick_a_pace_you_can_keep" formatted="false">"Consistency beats intensity. Pick a pace you can keep."</string>
+    <string name="text_start_training" formatted="false">"Start training"</string>
+    <string name="text_days_per_week" formatted="false">"days per week"</string>
+    <string name="text_back" formatted="false">"Back"</string>
+    <string name="text_google_play_isn_t_available_right_now_try_again_in_a_moment" formatted="false">"Google Play isn\'t available right now. Try again in a moment."</string>
+    <string name="text_the_purchase_didn_t_go_through_value">"The purchase didn\'t go through (%1$s)."</string>
+    <string name="text_pre_workout_shot" formatted="false">"Pre-workout shot"</string>
+    <string name="text_a_quick_boost_for_the_next_update" formatted="false">"A quick boost for the next update"</string>
+    <string name="text_protein_scoop" formatted="false">"Protein scoop"</string>
+    <string name="text_keeps_the_features_growing" formatted="false">"Keeps the features growing"</string>
+    <string name="text_creatine_tub" formatted="false">"Creatine tub"</string>
+    <string name="text_a_month_of_fuel_for_dotshredzilla" formatted="false">"A month of fuel for DotShredzilla"</string>
+    <string name="text_couldn_t_save_that_photo" formatted="false">"Couldn\'t save that photo."</string>
+    <string name="text_profile_photo_updated" formatted="false">"Profile photo updated."</string>
+    <string name="text_couldn_t_create_a_file_for_the_photo" formatted="false">"Couldn\'t create a file for the photo."</string>
+    <string name="text_no_camera_app_found" formatted="false">"No camera app found."</string>
+    <string name="text_account" formatted="false">"Account"</string>
+    <string name="text_change_photo" formatted="false">"Change photo"</string>
+    <string name="text_set_your_name" formatted="false">"Set your name"</string>
+    <string name="text_profile" formatted="false">"Profile"</string>
+    <string name="text_not_set" formatted="false">"Not set"</string>
+    <string name="text_profile_photo" formatted="false">"Profile photo"</string>
+    <string name="text_session" formatted="false">"Session"</string>
+    <string name="text_sign_out" formatted="false">"Sign out"</string>
+    <string name="text_danger_zone" formatted="false">"Danger zone"</string>
+    <string name="text_delete_account" formatted="false">"Delete account"</string>
+    <string name="text_permanently_removes_your_account_and_data" formatted="false">"Permanently removes your account and data"</string>
+    <string name="text_take_photo" formatted="false">"Take photo"</string>
+    <string name="text_choose_from_gallery" formatted="false">"Choose from gallery"</string>
+    <string name="text_remove_photo" formatted="false">"Remove photo"</string>
+    <string name="text_remove_photo_346" formatted="false">"Remove photo?"</string>
+    <string name="text_your_profile_will_show_your_initial_instead" formatted="false">"Your profile will show your initial instead."</string>
+    <string name="text_remove" formatted="false">"Remove"</string>
+    <string name="text_profile_photo_removed" formatted="false">"Profile photo removed."</string>
+    <string name="text_delete_account_350" formatted="false">"Delete account?"</string>
+    <string name="text_this_permanently_deletes_your_account_and_workout_history_it_can" formatted="false">"This permanently deletes your account and workout history. It can\'t be undone."</string>
+    <string name="text_delete_forever" formatted="false">"Delete forever"</string>
+    <string name="text_account_deleted" formatted="false">"Account deleted."</string>
+    <string name="text_for_security_sign_out_and_back_in_then_try_again" formatted="false">"For security, sign out and back in, then try again."</string>
+    <string name="text_couldn_t_delete_account_value">"Couldn\'t delete account: %1$s"</string>
+    <string name="text_name_can_t_be_empty" formatted="false">"Name can\'t be empty"</string>
+    <string name="text_name_updated" formatted="false">"Name updated."</string>
+    <string name="text_couldn_t_update_name_value">"Couldn\'t update name: %1$s"</string>
+    <string name="text_your_name" formatted="false">"Your name"</string>
+    <string name="text_save" formatted="false">"Save"</string>
+    <string name="text_this_is_the_name_we_greet_you_with_on_the_sets_tab" formatted="false">"This is the name we greet you with on the Sets tab."</string>
+    <string name="text_body" formatted="false">"Body"</string>
+    <string name="text_measurements" formatted="false">"Measurements"</string>
+    <string name="text_no_measurements_yet" formatted="false">"No measurements yet"</string>
+    <string name="text_track_arms_thighs_calves_chest_and_waist_right_and_left_over_time" formatted="false">"Track arms, thighs, calves, chest and waist, right and left, over time"</string>
+    <string name="text_insights_trends" formatted="false">"Insights &amp; trends"</string>
+    <string name="text_what_your_weight_and_waist_changes_mean_right_vs_left_balance_and" formatted="false">"What your weight and waist changes mean, right vs left balance and a chart for every site"</string>
+    <string name="text_history" formatted="false">"History"</string>
+    <string name="text_measure" formatted="false">"Measure"</string>
+    <string name="text_latest_value">"Latest · %1$s"</string>
+    <string name="text_body_weight" formatted="false">"Body weight"</string>
+    <string name="text_right_value">"Right %1$s"</string>
+    <string name="text_trend" formatted="false">"Trend"</string>
+    <string name="text_measure_this_side_twice_to_see_a_trend" formatted="false">"Measure this side twice to see a trend."</string>
+    <string name="text_once_a_week_or_once_a_month_is_plenty_day_to_day_numbers_mostly_m" formatted="false">"Once a week or once a month is plenty. Day-to-day numbers mostly move with water and food."</string>
+    <string name="text_due_now_your_last_measurement_was_value_days_ago">"Due now. Your last measurement was %1$s days ago."</string>
+    <string name="text_next_measurement_tomorrow" formatted="false">"Next measurement tomorrow."</string>
+    <string name="text_next_measurement_in_value_days">"Next measurement in %1$s days."</string>
+    <string name="text_same_conditions_every_time_in_the_morning_before_eating_with_the" formatted="false">"Same conditions every time: in the morning, before eating, with the tape on the same spot."</string>
+    <string name="text_insights" formatted="false">"Insights"</string>
+    <string name="text_since_last_time" formatted="false">"Since last time"</string>
+    <string name="text_since_value">"Since %1$s"</string>
+    <string name="text_last_value">" · last %1$s"</string>
+    <string name="text_new_measurement" formatted="false">"New measurement"</string>
+    <string name="text_edit_measurement" formatted="false">"Edit measurement"</string>
+    <string name="text_enter_at_least_one_value" formatted="false">"Enter at least one value"</string>
+    <string name="text_your_last_measurement_was_value">"Your last measurement was %1$s. "</string>
+    <string name="text_you_planned_to_measure_value_numbers_taken_closer_together_mostly">"You planned to measure %1$s; numbers taken closer together mostly show water and food, not progress."</string>
+    <string name="text_date" formatted="false">"Date"</string>
+    <string name="text_last_value_404">" · last %1$s"</string>
+    <string name="text_note_e_g_after_deload_week" formatted="false">"Note, e.g. after deload week"</string>
+    <string name="text_delete_this_measurement" formatted="false">"Delete this measurement"</string>
+    <string name="text_ok" formatted="false">"OK"</string>
+    <string name="text_cancel" formatted="false">"Cancel"</string>
+    <string name="text_delete_this_measurement_410" formatted="false">"Delete this measurement?"</string>
+    <string name="text_measurements_from_value_are_removed_this_can_t_be_undone">"Measurements from %1$s are removed. This can\'t be undone."</string>
+    <string name="text_delete" formatted="false">"Delete"</string>
+    <string name="text_previous_month" formatted="false">"Previous month"</string>
+    <string name="text_next_month" formatted="false">"Next month"</string>
+    <string name="text_jump_to_today" formatted="false">"Jump to today"</string>
+    <string name="text_matches" formatted="false">"Matches"</string>
+    <string name="text_add_exercise" formatted="false">"Add exercise"</string>
+    <string name="text_library" formatted="false">"Library"</string>
+    <string name="text_search_or_type_a_new_name" formatted="false">"Search or type a new name"</string>
+    <string name="text_create_value">"Create \"%1$s\""</string>
+    <string name="text_add_it_to_your_library_as_a_new_exercise" formatted="false">"Add it to your library as a new exercise"</string>
+    <string name="text_value_is_already_in_your_library">"\"%1$s\" is already in your library."</string>
+    <string name="text_all" formatted="false">"All"</string>
+    <string name="text_in_library" formatted="false">"In library"</string>
+    <string name="text_exercise" formatted="false">"Exercise"</string>
+    <string name="text_sessions" formatted="false">"Sessions"</string>
+    <string name="text_most_reps" formatted="false">"Most reps"</string>
+    <string name="text_heaviest" formatted="false">"Heaviest"</string>
+    <string name="text_est_1rm" formatted="false">"Est. 1RM"</string>
+    <string name="text_value_plates">"%1$s plates"</string>
+    <string name="text_volume_per_session" formatted="false">"Volume per session"</string>
+    <string name="text_log_set" formatted="false">"Log set"</string>
+    <string name="text_delete_this_set" formatted="false">"Delete this set?"</string>
+    <string name="text_value_reps_value_on_value_this_can_t_be_undone">"%1$s reps × %2$s on %3$s. This can\'t be undone."</string>
+    <string name="text_about" formatted="false">"About"</string>
+    <string name="text_equipment_value">"Equipment: %1$s"</string>
+    <string name="text_volume_value">"Volume %1$s"</string>
+    <string name="text_valuevalue_value_reps">"%1$s%2$s  ×  %3$s reps"</string>
+    <string name="text_personal_record" formatted="false">"Personal record"</string>
+    <string name="text_delete_set" formatted="false">"Delete set"</string>
+    <string name="text_no_sets_in_the_last_90_days_tap_log_set_to_record_your_first_one" formatted="false">"No sets in the last 90 days. Tap Log set to record your first one."</string>
+    <string name="text_recent" formatted="false">"Recent"</string>
+    <string name="text_a_z" formatted="false">"A–Z"</string>
+    <string name="text_exercise_library" formatted="false">"Exercise library"</string>
+    <string name="text_value_exercises">"%1$s exercises"</string>
+    <string name="text_search_exercises" formatted="false">"Search exercises"</string>
+    <string name="text_delete_value">"Delete %1$s?"</string>
+    <string name="text_it_s_removed_from_the_exercise_library_sets_you_ve_already_logged" formatted="false">"It\'s removed from the exercise library. Sets you\'ve already logged stay in your history."</string>
+    <string name="text_no_matches" formatted="false">"No matches"</string>
+    <string name="text_your_library_is_empty" formatted="false">"Your library is empty"</string>
+    <string name="text_try_another_name_or_add_it_as_a_new_exercise" formatted="false">"Try another name, or add it as a new exercise."</string>
+    <string name="text_add_the_exercises_you_train_to_start_logging_sets" formatted="false">"Add the exercises you train to start logging sets."</string>
+    <string name="text_hide_plate_calculator" formatted="false">"Hide plate calculator"</string>
+    <string name="text_plate_calculator" formatted="false">"Plate calculator"</string>
+    <string name="text_bar" formatted="false">"Bar"</string>
+    <string name="text_lighter_than_the_bar" formatted="false">"Lighter than the bar"</string>
+    <string name="text_just_the_empty_bar" formatted="false">"Just the empty bar"</string>
+    <string name="text_each_side" formatted="false">"Each side"</string>
+    <string name="text_value_short_standard_plates_can_t_make_this_exact_weight">"%1$s short: standard plates can\'t make this exact weight"</string>
+    <string name="text_edit_set" formatted="false">"Edit set"</string>
+    <string name="text_log_a_set" formatted="false">"Log a set"</string>
+    <string name="text_next_set_coach" formatted="false">"Next-set coach"</string>
+    <string name="text_see_the_weight_and_reps_to_aim_for_based_on_your_last_session" formatted="false">"See the weight and reps to aim for, based on your last session"</string>
+    <string name="text_reps" formatted="false">"Reps"</string>
+    <string name="text_both" formatted="false">"Both"</string>
+    <string name="text_load" formatted="false">"Load"</string>
+    <string name="text_value_side">"%1$s/side"</string>
+    <string name="text_plates" formatted="false">"Plates"</string>
+    <string name="text_bodyweight" formatted="false">"Bodyweight"</string>
+    <string name="text_adds_weight_on_top_e_g_a_plate_held_during_back_extensions" formatted="false">"+ / − adds weight on top, e.g. a plate held during back extensions"</string>
+    <string name="text_per_side_total_value">"Per side · total %1$s"</string>
+    <string name="text_loaded_per_side" formatted="false">"Loaded per side?"</string>
+    <string name="text_notes_optional" formatted="false">"Notes (optional)"</string>
+    <string name="text_update_set" formatted="false">"Update set"</string>
+    <string name="text_record_set" formatted="false">"Record set"</string>
+    <string name="text_off" formatted="false">"Off"</string>
+    <string name="text_set_type" formatted="false">"Set type"</string>
+    <string name="text_warm_ups_don_t_count_towards_sets_volume_or_records" formatted="false">"Warm-ups don\'t count towards sets, volume or records"</string>
+    <string name="text_tempo" formatted="false">"Tempo"</string>
+    <string name="text_down" formatted="false">"Down"</string>
+    <string name="text_hold" formatted="false">"Hold"</string>
+    <string name="text_try_value">"Try %1$s"</string>
+    <string name="text_last_session_value">"Last session %1$s"</string>
+    <string name="text_set" formatted="false">"Set"</string>
+    <string name="text_use" formatted="false">"Use"</string>
+    <string name="text_less_value">"Less %1$s"</string>
+    <string name="text_more_value">"More %1$s"</string>
+    <string name="text_last_done_value">"Last done %1$s"</string>
+    <string name="text_not_done_yet" formatted="false">"Not done yet"</string>
+    <string name="text_record_a_set_of_value">"Record a set of %1$s"</string>
+    <string name="text_records" formatted="false">"Records"</string>
+    <string name="text_your_all_time_bests" formatted="false">"Your all-time bests"</string>
+    <string name="text_no_records_yet" formatted="false">"No records yet"</string>
+    <string name="text_log_weighted_sets_and_your_best_for_each_exercise_shows_up_here" formatted="false">"Log weighted sets and your best for each exercise shows up here"</string>
+    <string name="text_reset_value">"Reset %1$s?"</string>
+    <string name="text_for_a_set_logged_by_mistake_the_record_is_rebuilt_from_the_sets_s" formatted="false">"For a set logged by mistake. The record is rebuilt from the sets still in your recent history."</string>
+    <string name="text_reset" formatted="false">"Reset"</string>
+    <string name="text_reset_record" formatted="false">"Reset record"</string>
+    <string name="text_most_plates" formatted="false">"Most plates"</string>
+    <string name="text_no_workouts_yet" formatted="false">"No workouts yet"</string>
+    <string name="text_open_a_list_and_tap_start_workout_finished_workouts_land_here" formatted="false">"Open a list and tap Start workout. Finished workouts land here."</string>
+    <string name="text_delete_workout" formatted="false">"Delete workout"</string>
+    <string name="text_delete_this_workout" formatted="false">"Delete this workout?"</string>
+    <string name="text_it_s_removed_from_your_history_the_sets_you_logged_stay_in_each_e" formatted="false">"It\'s removed from your history. The sets you logged stay in each exercise\'s history."</string>
+    <string name="text_share_workout" formatted="false">"Share workout"</string>
+    <string name="text_share" formatted="false">"Share"</string>
+    <string name="text_done" formatted="false">"Done"</string>
+    <string name="text_glass" formatted="false">"Glass"</string>
+    <string name="text_midnight" formatted="false">"Midnight"</string>
+    <string name="text_accent" formatted="false">"Accent"</string>
+    <string name="text_workout_complete" formatted="false">"Workout complete"</string>
+    <string name="text_time" formatted="false">"Time"</string>
+    <string name="text_volume" formatted="false">"Volume"</string>
+    <string name="text_your_next_weight_and_reps_from_your_last_session_in_the_app_and_o" formatted="false">"Your next weight and reps from your last session, in the app and on the lock screen"</string>
+    <string name="text_last_time_comparison" formatted="false">"Last-time comparison"</string>
+    <string name="text_2_reps_1_plate_and_last_session_s_sets_in_workout_mode_and_its_no" formatted="false">"\"+2 reps\", \"+1 plate\" and last session\'s sets, in workout mode and its notification"</string>
+    <string name="text_body_insights" formatted="false">"Body insights"</string>
+    <string name="text_trend_charts_and_what_your_weight_and_waist_changes_mean" formatted="false">"Trend charts and what your weight and waist changes mean"</string>
+    <string name="text_advanced_stats" formatted="false">"Advanced stats"</string>
+    <string name="text_sets_per_muscle_each_week_estimated_1rm_volume_and_training_time" formatted="false">"Sets per muscle each week, estimated 1RM, volume and training time trends"</string>
+    <string name="text_workout_notification_styles" formatted="false">"Workout notification styles"</string>
+    <string name="text_rest_focus_and_a_progress_bar_across_your_workout_a_live_status_b" formatted="false">"Rest focus and a progress bar across your workout, a live status-bar chip on Android 16"</string>
+    <string name="text_accent_themes" formatted="false">"Accent themes"</string>
+    <string name="text_inferno_ocean_gold_and_volt_on_top_of_your_profile_colors" formatted="false">"Inferno, Ocean, Gold and Volt on top of your profile colors"</string>
+    <string name="text_share_card_styles" formatted="false">"Share card styles"</string>
+    <string name="text_midnight_and_accent_looks_for_your_workout_summaries" formatted="false">"Midnight and Accent looks for your workout summaries"</string>
+    <string name="text_dotshredzilla_pro" formatted="false">"DotShredzilla Pro"</string>
+    <string name="text_what_pro_adds" formatted="false">"What Pro adds"</string>
+    <string name="text_logging_lists_programs_workout_mode_supersets_logging_from_the_lo" formatted="false">"Logging, lists, programs, workout mode, supersets, logging from the lock screen, the rest timer, plate calculator, records, streaks, reminders, training time and history stay free. No ads anywhere unless you choose to watch one here."</string>
+    <string name="text_restore_purchases" formatted="false">"Restore purchases"</string>
+    <string name="text_payments_are_handled_by_google_play_pro_for_life_belongs_to_your" formatted="false">"Payments are handled by Google Play. Pro for life belongs to your Google Play account and comes back on new devices. "</string>
+    <string name="text_ad_hours_are_confirmed_with_google_and_added_to_your_dotshredzill">"Ad hours are confirmed with Google and added to your DotShredzilla account by our server. They count down in real time, also while the app is closed, with up to %1$s ads in any 24 hours."</string>
+    <string name="text_you_re_pro_for_life" formatted="false">"You\'re Pro for life"</string>
+    <string name="text_pro_is_on" formatted="false">"Pro is on"</string>
+    <string name="text_train_smarter_with_pro" formatted="false">"Train smarter with Pro"</string>
+    <string name="text_value_left">"%1$s left"</string>
+    <string name="text_every_pro_feature_now_and_in_future_updates" formatted="false">"Every Pro feature, now and in future updates."</string>
+    <string name="text_a_coach_in_your_pocket_insights_from_your_body_data_and_stats_tha" formatted="false">"A coach in your pocket, insights from your body data and stats that show where you\'re growing."</string>
+    <string name="text_supporter" formatted="false">"Supporter"</string>
+    <string name="text_unlocked" formatted="false">"Unlocked"</string>
+    <string name="text_pro_for_life" formatted="false">"Pro for life"</string>
+    <string name="text_best" formatted="false">"BEST"</string>
+    <string name="text_one_payment_no_subscription_no_renewals" formatted="false">"One payment. No subscription, no renewals."</string>
+    <string name="text_get_pro_for_value">"Get Pro for %1$s"</string>
+    <string name="text_connecting_to_google_play" formatted="false">"Connecting to Google Play…"</string>
+    <string name="text_pro_for_life_is_yours" formatted="false">"Pro for life is yours"</string>
+    <string name="text_thank_you_for_backing_dotshredzilla_no_ads_nothing_to_renew" formatted="false">"Thank you for backing DotShredzilla. No ads, nothing to renew."</string>
+    <string name="text_value_hour_of_pro">"+%1$s hour of Pro"</string>
+    <string name="text_watch_an_ad_get_an_hour" formatted="false">"Watch an ad, get an hour"</string>
+    <string name="text_each_ad_adds_value_hour_of_pro_bank_up_to_value_hours">"Each ad adds %1$s hour of Pro. Bank up to %2$s hours."</string>
+    <string name="text_value_banked">"%1$s banked"</string>
+    <string name="text_nothing_banked_yet" formatted="false">"Nothing banked yet"</string>
+    <string name="text_value_value_in_24h">"%1$s/%2$s in 24h"</string>
+    <string name="text_adding_your_hour" formatted="false">"Adding your hour…"</string>
+    <string name="text_next_ad_at_value">"Next ad at %1$s"</string>
+    <string name="text_daily_limit_reached" formatted="false">"Daily limit reached"</string>
+    <string name="text_bank_full_enjoy_your_pro_time" formatted="false">"Bank full. Enjoy your Pro time"</string>
+    <string name="text_no_ad_available_tap_to_retry" formatted="false">"No ad available. Tap to retry"</string>
+    <string name="text_loading_ad" formatted="false">"Loading ad…"</string>
+    <string name="text_watch_ad_value_hour">"Watch ad  ·  +%1$s hour"</string>
+    <string name="text_google_is_still_confirming_the_ad_your_hour_will_appear_here_as_s" formatted="false">"Google is still confirming the ad. Your hour will appear here as soon as it does, even if you leave this page."</string>
+    <string name="text_getting_an_ad_ready" formatted="false">"Getting an ad ready"</string>
+    <string name="text_support_the_developer" formatted="false">"Support the developer"</string>
+    <string name="text_send_a_tip_and_get_a_supporter_badge" formatted="false">"Send a tip and get a Supporter badge"</string>
+    <string name="text_thank_you_for_the_fuel" formatted="false">"Thank you for the fuel!"</string>
+    <string name="text_fuel_the_developer" formatted="false">"Fuel the developer"</string>
+    <string name="text_dotshredzilla_is_built_by_one_person_with_no_forced_ads_a_tip_kee" formatted="false">"DotShredzilla is built by one person, with no forced ads. A tip keeps the updates coming."</string>
+    <string name="text_pick_a_tip" formatted="false">"Pick a tip"</string>
+    <string name="text_tips_can_be_sent_as_often_as_you_like_each_one_adds_to_your_suppo" formatted="false">"Tips can be sent as often as you like. Each one adds to your Supporter badge."</string>
+    <string name="text_looking_for_pro_features_see_dotshredzilla_pro" formatted="false">"Looking for Pro features? See DotShredzilla Pro"</string>
+    <string name="text_payments_are_handled_by_google_play_tips_are_optional_thank_yous" formatted="false">"Payments are handled by Google Play. Tips are optional thank-yous: they don\'t unlock Pro or any other feature."</string>
+    <string name="text_programs" formatted="false">"Programs"</string>
+    <string name="text_ready_made_splits" formatted="false">"Ready-made splits"</string>
+    <string name="text_your_level" formatted="false">"Your level"</string>
+    <string name="text_value_per_exercise">"%1$s per exercise"</string>
+    <string name="text_sets_are_a_suggestion_log_as_many_or_as_few_as_you_like_and_edit" formatted="false">"Sets are a suggestion. Log as many or as few as you like, and edit any list after adding it."</string>
+    <string name="text_recommended_for_you" formatted="false">"Recommended for you"</string>
+    <string name="text_in_your_lists" formatted="false">"In your lists"</string>
+    <string name="text_push_day" formatted="false">"Push day"</string>
+    <string name="text_pull_day" formatted="false">"Pull day"</string>
+    <string name="text_leg_day" formatted="false">"Leg day"</string>
+    <string name="text_upper_body" formatted="false">"Upper body"</string>
+    <string name="text_full_body" formatted="false">"Full body"</string>
+    <string name="text_give_your_list_a_name" formatted="false">"Give your list a name"</string>
+    <string name="text_pick_at_least_one_exercise" formatted="false">"Pick at least one exercise"</string>
+    <string name="text_edit_list" formatted="false">"Edit list"</string>
+    <string name="text_new_list" formatted="false">"New list"</string>
+    <string name="text_your_lists" formatted="false">"Your lists"</string>
+    <string name="text_save_changes" formatted="false">"Save changes"</string>
+    <string name="text_create_list" formatted="false">"Create list"</string>
+    <string name="text_list_name" formatted="false">"List name"</string>
+    <string name="text_value_selected">"%1$s selected"</string>
+    <string name="text_search_your_library" formatted="false">"Search your library"</string>
+    <string name="text_your_library_is_empty_add_exercises_from_the_sets_tab_first" formatted="false">"Your library is empty. Add exercises from the Sets tab first."</string>
+    <string name="text_delete_list" formatted="false">"Delete list"</string>
+    <string name="text_this_list_is_empty" formatted="false">"This list is empty"</string>
+    <string name="text_add_exercises_to_start_logging_from_here" formatted="false">"Add exercises to start logging from here"</string>
+    <string name="text_reorder_value">"Reorder %1$s"</string>
+    <string name="text_start_workout" formatted="false">"Start workout"</string>
+    <string name="text_remove_value">"Remove %1$s?"</string>
+    <string name="text_it_s_only_taken_out_of_value_it_stays_in_your_library_with_its_hi">"It\'s only taken out of \"%1$s\". It stays in your library with its history."</string>
+    <string name="text_delete_value_646">"Delete \"%1$s\"?"</string>
+    <string name="text_the_list_is_removed_your_exercises_and_logged_sets_aren_t_touched" formatted="false">"The list is removed. Your exercises and logged sets aren\'t touched."</string>
+    <string name="text_start_a_program" formatted="false">"Start a program"</string>
+    <string name="text_recommended_for_you_value">"Recommended for you: %1$s"</string>
+    <string name="text_ready_made_splits_for_every_level" formatted="false">"Ready-made splits for every level"</string>
+    <string name="text_training_stats" formatted="false">"Training stats"</string>
+    <string name="text_sets_per_muscle_strength_trend_and_weekly_volume" formatted="false">"Sets per muscle, strength trend and weekly volume"</string>
+    <string name="text_badges" formatted="false">"Badges"</string>
+    <string name="text_milestones_strength_clubs_and_events" formatted="false">"Milestones, strength clubs and events"</string>
+    <string name="text_create_your_first_list" formatted="false">"Create your first list"</string>
+    <string name="text_group_exercises_into_a_workout_like_push_day" formatted="false">"Group exercises into a workout, like Push Day"</string>
+    <string name="text_good_morning" formatted="false">"Good morning"</string>
+    <string name="text_good_afternoon" formatted="false">"Good afternoon"</string>
+    <string name="text_good_evening" formatted="false">"Good evening"</string>
+    <string name="text_progress" formatted="false">"Progress"</string>
+    <string name="text_value_volume_per_session">"%1$s · volume per session"</string>
+    <string name="text_your_training_volume_over_time" formatted="false">"Your training volume over time"</string>
+    <string name="text_log_a_couple_of_workouts_and_your_progress_chart_shows_up_here" formatted="false">"Log a couple of workouts and your progress chart shows up here."</string>
+    <string name="text_about_you" formatted="false">"About you"</string>
+    <string name="text_gender" formatted="false">"Gender"</string>
+    <string name="text_also_picks_the_app_s_colors" formatted="false">"Also picks the app\'s colors."</string>
+    <string name="text_units_are_in_settings_units_to_track_your_weight_over_time_log_it" formatted="false">"Units are in Settings, Units. To track your weight over time, log it on the Body page."</string>
+    <string name="text_15_seconds_less" formatted="false">"15 seconds less"</string>
+    <string name="text_15_seconds_more" formatted="false">"15 seconds more"</string>
+    <string name="text_the_timer_starts_after_every_set_you_record_and_resets_for_the_ne" formatted="false">"The timer starts after every set you record and resets for the next one."</string>
+    <string name="text_never" formatted="false">"Never"</string>
+    <string name="text_notifications_are_off" formatted="false">"Notifications are off"</string>
+    <string name="text_the_rest_timer_can_t_show_on_your_lock_screen_and_no_reminder_bel" formatted="false">"The rest timer can\'t show on your lock screen and no reminder below can reach you."</string>
+    <string name="text_turn_on_notifications_695" formatted="false">"Turn on notifications"</string>
+    <string name="text_rest_timer" formatted="false">"Rest timer"</string>
+    <string name="text_a_countdown_on_the_lock_screen_while_you_rest_and_an_alert_when_i" formatted="false">"A countdown on the lock screen while you rest, and an alert when it\'s time for the next set."</string>
+    <string name="text_on" formatted="false">"On"</string>
+    <string name="text_workout_notification" formatted="false">"Workout notification"</string>
+    <string name="text_log_sets_see_your_rest_and_move_on_from_the_lock_screen_during_a" formatted="false">"Log sets, see your rest and move on from the lock screen during a workout"</string>
+    <string name="text_look" formatted="false">"Look"</string>
+    <string name="text_workout_reminder" formatted="false">"Workout reminder"</string>
+    <string name="text_a_nudge_after_a_few_days_without_training_with_your_next_list_rea" formatted="false">"A nudge after a few days without training, with your next list ready to start"</string>
+    <string name="text_when_your_goal_needs_a_workout_on_every_day_that_s_left_so_the_st" formatted="false">"When your goal needs a workout on every day that\'s left, so the streak survives"</string>
+    <string name="text_set_a_weekly_goal_during_setup_to_use_this" formatted="false">"Set a weekly goal during setup to use this"</string>
+    <string name="text_when_it_s_time_to_measure_again_value_from_the_body_page">"When it\'s time to measure again (%1$s, from the Body page)"</string>
+    <string name="text_pro_time_ending" formatted="false">"Pro time ending"</string>
+    <string name="text_ten_minutes_before_your_pro_hours_from_ads_run_out" formatted="false">"Ten minutes before your Pro hours from ads run out"</string>
+    <string name="text_remind_me_at" formatted="false">"Remind me at"</string>
+    <string name="text_workout_weekly_goal_and_measurement_reminders_arrive_around_this" formatted="false">"Workout, weekly goal and measurement reminders arrive around this time. Nothing is sent between 10 PM and 8 AM."</string>
+    <string name="text_reminders_are_checked_on_your_phone_also_without_internet_each_ki" formatted="false">"Reminders are checked on your phone, also without internet. Each kind can be silenced in Android\'s settings too."</string>
+    <string name="text_selected" formatted="false">"Selected"</string>
+    <string name="text_pro" formatted="false">"Pro"</string>
+    <string name="text_lat_pulldown_set_3_of_3" formatted="false">"Lat Pulldown · Set 3 of 3"</string>
+    <string name="text_resting_next_9_plates_8" formatted="false">"Resting · next 9 plates × 8"</string>
+    <string name="text_today_8_plates_14_9_plates_7" formatted="false">"Today: 8 plates × 14 · 9 plates × 7"</string>
+    <string name="text_up_next_seated_row_12_sets_2_records" formatted="false">"Up next: Seated Row · 12 sets · 2 records"</string>
+    <string name="text_log_9_8" formatted="false">"Log 9 × 8"</string>
+    <string name="text_1_rep" formatted="false">"+1 rep"</string>
+    <string name="text_edit" formatted="false">"Edit"</string>
+    <string name="text_ready_9_plates_8" formatted="false">"Ready: 9 plates × 8"</string>
+    <string name="text_rest_lat_pulldown" formatted="false">"Rest · Lat Pulldown"</string>
+    <string name="text_next_9_plates_8" formatted="false">"Next: 9 plates × 8"</string>
+    <string name="text_skip_rest" formatted="false">"Skip rest"</string>
+    <string name="text_12_of_21_sets_ready_9_plates_8" formatted="false">"12 of 21 sets · Ready: 9 plates × 8"</string>
+    <string name="text_you" formatted="false">"You"</string>
+    <string name="text_gender_age_height_and_weight" formatted="false">"Gender, age, height and weight"</string>
+    <string name="text_pro_for_life_thank_you" formatted="false">"Pro for life. Thank you!"</string>
+    <string name="text_pro_on_value_left">"Pro on · %1$s left"</string>
+    <string name="text_coach_insights_stats_and_themes" formatted="false">"Coach, insights, stats and themes"</string>
+    <string name="text_get" formatted="false">"GET"</string>
+    <string name="text_pre_workout_shot_protein_scoop_or_a_creatine_tub" formatted="false">"Pre-workout shot, protein scoop or a creatine tub"</string>
+    <string name="text_value_days_a_week">"%1$s days a week"</string>
+    <string name="text_preferences" formatted="false">"Preferences"</string>
+    <string name="text_units" formatted="false">"Units"</string>
+    <string name="text_theme" formatted="false">"Theme"</string>
+    <string name="text_help_feedback" formatted="false">"Help &amp; feedback"</string>
+    <string name="text_light" formatted="false">"Light"</string>
+    <string name="text_bright_glass_easy_in_daylight" formatted="false">"Bright glass, easy in daylight"</string>
+    <string name="text_dark" formatted="false">"Dark"</string>
+    <string name="text_deep_glass_easy_on_the_eyes" formatted="false">"Deep glass, easy on the eyes"</string>
+    <string name="text_system_default" formatted="false">"System default"</string>
+    <string name="text_follow_your_phone_s_setting" formatted="false">"Follow your phone\'s setting"</string>
+    <string name="text_light_and_dark_follow_the_profile_you_picked_during_setup" formatted="false">"Light and dark follow the profile you picked during setup."</string>
+    <string name="text_recolors_buttons_highlights_and_the_background_glow_across_the_ap" formatted="false">"Recolors buttons, highlights and the background glow across the app."</string>
+    <string name="text_pro_recolors_buttons_highlights_and_the_background_glow_your_pick" formatted="false">"Pro recolors buttons, highlights and the background glow. Your pick is kept if Pro time runs out."</string>
+    <string name="text_kilograms" formatted="false">"Kilograms"</string>
+    <string name="text_a_20_kg_plate_60_kg_10" formatted="false">"A 20 kg plate · 60 kg × 10"</string>
+    <string name="text_pounds" formatted="false">"Pounds"</string>
+    <string name="text_a_45_lb_plate_135_lb_10" formatted="false">"A 45 lb plate · 135 lb × 10"</string>
+    <string name="text_centimetres" formatted="false">"Centimetres"</string>
+    <string name="text_arm_38_5_cm_waist_82_cm" formatted="false">"Arm 38.5 cm · waist 82 cm"</string>
+    <string name="text_inches" formatted="false">"Inches"</string>
+    <string name="text_arm_15_2_in_waist_32_3_in" formatted="false">"Arm 15.2 in · waist 32.3 in"</string>
+    <string name="text_weights" formatted="false">"Weights"</string>
+    <string name="text_for_loads_volume_plate_math_and_body_weight_plate_counts_on_machi" formatted="false">"For loads, volume, plate math and body weight. Plate counts on machines stay plates."</string>
+    <string name="text_everything_is_saved_in_kilograms_and_centimetres_so_switching_jus" formatted="false">"Everything is saved in kilograms and centimetres, so switching just converts what you see. "</string>
+    <string name="text_nothing_you_ve_logged_changes" formatted="false">"Nothing you\'ve logged changes."</string>
+    <string name="text_your_streak_and_the_weekly_goal_card_on_today_follow_this_goal" formatted="false">"Your streak and the weekly goal card on Today follow this goal."</string>
+    <string name="text_your_stats_are_ready" formatted="false">"Your stats are ready"</string>
+    <string name="text_see_sets_per_muscle_your_strength_trend_and_weekly_volume_with_pr" formatted="false">"See sets per muscle, your strength trend and weekly volume with Pro. One ad unlocks an hour."</string>
+    <string name="text_unlock_with_pro" formatted="false">"Unlock with Pro"</string>
+    <string name="text_sets_this_week" formatted="false">"Sets this week"</string>
+    <string name="text_time_this_week" formatted="false">"Time this week"</string>
+    <string name="text_training_days" formatted="false">"Training days"</string>
+    <string name="text_volume_value_777">"Volume (%1$s)"</string>
+    <string name="text_sets_per_muscle_this_week" formatted="false">"Sets per muscle this week"</string>
+    <string name="text_most_guidelines_aim_for_value_value_hard_sets_per_muscle_a_week_t">"Most guidelines aim for %1$s–%2$s hard sets per muscle a week. The shaded band marks that range; the tick is last week."</string>
+    <string name="text_log_a_few_sets_this_week_to_see_the_split" formatted="false">"Log a few sets this week to see the split."</string>
+    <string name="text_high" formatted="false">"High"</string>
+    <string name="text_on_target" formatted="false">"On target"</string>
+    <string name="text_value_to_go">"%1$s to go"</string>
+    <string name="text_value_sets_value">"%1$s sets · %2$s"</string>
+    <string name="text_strength_trend" formatted="false">"Strength trend"</string>
+    <string name="text_train_an_exercise_with_weight_on_two_different_days_to_see_its_es" formatted="false">"Train an exercise with weight on two different days to see its estimated 1-rep max."</string>
+    <string name="text_value_plates_791">"%1$s plates"</string>
+    <string name="text_estimated_1rm" formatted="false">"Estimated 1RM"</string>
+    <string name="text_holding_steady" formatted="false">"Holding steady"</string>
+    <string name="text_best_value">"Best %1$s"</string>
+    <string name="text_estimated_from_your_best_set_each_day_load_1_reps_30_a_guide_to_y" formatted="false">"Estimated from your best set each day (load × (1 + reps ÷ 30)). A guide to your trend, not a max to test."</string>
+    <string name="text_last_8_weeks" formatted="false">"Last 8 weeks"</string>
+    <string name="text_now" formatted="false">"Now"</string>
+    <string name="text_tomorrow" formatted="false">"Tomorrow"</string>
+    <string name="text_open_calendar" formatted="false">"Open calendar"</string>
+    <string name="text_training_time_value_sessions">"Training time · %1$s sessions"</string>
+    <string name="text_training_time" formatted="false">"Training time"</string>
+    <string name="text_exercises" formatted="false">"Exercises"</string>
+    <string name="text_volume_value_813">"Volume %1$s"</string>
+    <string name="text_value_reps">"%1$s reps"</string>
+    <string name="text_value_reps_817">"  ×  %1$s reps"</string>
+    <string name="text_nothing_logged_yet_today" formatted="false">"Nothing logged yet today"</string>
+    <string name="text_rest_day" formatted="false">"Rest day"</string>
+    <string name="text_record_a_set_from_your_exercise_library_and_it_shows_up_here" formatted="false">"Record a set from your exercise library and it shows up here."</string>
+    <string name="text_no_sets_were_recorded_on_this_day" formatted="false">"No sets were recorded on this day."</string>
+    <string name="text_deload_week" formatted="false">"Deload week"</string>
+    <string name="text_weekly_goal_done" formatted="false">"Weekly goal done!"</string>
+    <string name="text_workouts_this_week" formatted="false">"Workouts this week"</string>
+    <string name="text_lighter_loads_about_half_the_sets_your_streak_is_paused_not_broke" formatted="false">"Lighter loads, about half the sets. Your streak is paused, not broken."</string>
+    <string name="text_value_week_streak">"🔥 %1$s-week streak"</string>
+    <string name="text_hit_your_goal_to_start_a_streak" formatted="false">"Hit your goal to start a streak"</string>
+    <string name="text_week_value_value">"Week %1$s/%2$s"</string>
+    <string name="text_deload_week_831" formatted="false">"Deload week ✓"</string>
+    <string name="text_mark_as_deload" formatted="false">"Mark as deload"</string>
+    <string name="text_time_for_a_deload_week" formatted="false">"Time for a deload week?"</string>
+    <string name="text_you_ve_trained_hard_for_value_weeks_in_a_row_a_lighter_week_aroun">"You\'ve trained hard for %1$s weeks in a row. A lighter week, around half the sets at about 60%% of your usual "</string>
+    <string name="text_weight_lets_your_joints_muscles_and_nervous_system_recover_so_you" formatted="false">"weight, lets your joints, muscles and nervous system recover, so you come back stronger. It\'s your call."</string>
+    <string name="text_make_this_a_deload_week" formatted="false">"Make this a deload week"</string>
+    <string name="text_workout_value">"Workout · %1$s"</string>
+    <string name="text_finish" formatted="false">"Finish"</string>
+    <string name="text_exercise_value_of_value">"Exercise %1$s of %2$s"</string>
+    <string name="text_try_value_last_session_value">"Try %1$s · last session %2$s"</string>
+    <string name="text_superset_with_value">"Superset with %1$s ✕"</string>
+    <string name="text_superset_with_value_842">"Superset with %1$s"</string>
+    <string name="text_finish_workout" formatted="false">"Finish workout"</string>
+    <string name="text_next_value">"Next: %1$s"</string>
+    <string name="text_log_value_side">"Log %1$s side"</string>
+    <string name="text_log_set_value">"Log set %1$s"</string>
+    <string name="text_log_another_set" formatted="false">"Log another set"</string>
+    <string name="text_skip_to_value">"Skip to %1$s"</string>
+    <string name="text_finish_workout_849" formatted="false">"Finish workout?"</string>
+    <string name="text_keep_going" formatted="false">"Keep going"</string>
+    <string name="text_target_value">"Target %1$s"</string>
+    <string name="text_value_done">"%1$s done"</string>
+    <string name="text_coach_last_time" formatted="false">"Coach &amp; last time"</string>
+    <string name="text_your_suggested_next_set_last_session_s_sets_and_2_reps_on_every_s" formatted="false">"Your suggested next set, last session\'s sets and \"+2 reps\" on every set"</string>
+    <string name="text_last_time_value">"Last time · %1$s"</string>
+    <string name="text_no_sets_yet_log_your_first_one_when_you_re_ready" formatted="false">"No sets yet. Log your first one when you\'re ready."</string>
+    <string name="text_warm_up" formatted="false">"Warm-up"</string>
+    <string name="text_set_value">"Set %1$s"</string>
+    <string name="text_nice_work" formatted="false">"Nice work!"</string>
+    <string name="text_new_version_on_google_play" formatted="false">"New version on Google Play"</string>
+    <string name="text_a_new_shredzilla_is_ready_with_fixes_and_new_features_it_download" formatted="false">"A new Shredzilla is ready with fixes and new features. It downloads in the background while you train."</string>
+    <string name="text_update" formatted="false">"Update"</string>
+    <string name="text_later" formatted="false">"Later"</string>
+    <string name="text_update_required" formatted="false">"Update required"</string>
+    <string name="text_this_version_of_shredzilla_is_no_longer_supported_update_from_goo" formatted="false">"This version of Shredzilla is no longer supported. Update from Google Play to keep logging and syncing your workouts. Your data is safe."</string>
+    <string name="text_update_on_google_play" formatted="false">"Update on Google Play"</string>
+    <string name="text_update_ready_tap_to_restart" formatted="false">"Update ready · Tap to restart"</string>
+    <string name="text_downloading_update_value">"Downloading update… %1$s%%"</string>
+    <string name="text_lean_gain_weight_went_up_while_the_waist_held_or_shrank_that_s_mo" formatted="false">"Lean gain: weight went up while the waist held or shrank. That\'s mostly muscle."</string>
+    <string name="text_weight_and_waist_both_went_up_so_part_of_the_gain_is_fat_if_that" formatted="false">"Weight and waist both went up, so part of the gain is fat. If that\'s not the plan, trim calories a little."</string>
+    <string name="text_fat_loss_weight_and_waist_are_both_down" formatted="false">"Fat loss: weight and waist are both down."</string>
+    <string name="text_weight_dropped_along_with_arm_size_keep_protein_high_and_keep_tra" formatted="false">"Weight dropped along with arm size. Keep protein high and keep training heavy to hold on to muscle."</string>
+    <string name="text_recomposition_about_the_same_weight_a_smaller_waist_and_bigger_ar" formatted="false">"Recomposition: about the same weight, a smaller waist and bigger arms."</string>
+    <string name="text_value_value_is_value_bigger_than_the_value">"%1$s %2$s is %3$s bigger than the %4$s. "</string>
+    <string name="text_train_it_one_side_at_a_time_start_with_the_value_side_and_match_i">"Train it one side at a time, start with the %1$s side and match its reps on the other."</string>
+    <string name="text_value_cm">"%1$s cm"</string>
+    <string name="text_countdown_on_the_lock_screen_while_you_rest" formatted="false">"Countdown on the lock screen while you rest"</string>
+    <string name="text_rest_over" formatted="false">"Rest over"</string>
+    <string name="text_alert_when_it_s_time_for_your_next_set" formatted="false">"Alert when it\'s time for your next set"</string>
+    <string name="text_resting" formatted="false">"Resting"</string>
+    <string name="text_next_set_when_the_timer_hits_zero" formatted="false">"Next set when the timer hits zero"</string>
+    <string name="text_time_for_your_next_set" formatted="false">"Time for your next set 💪"</string>
+    <string name="text_same" formatted="false">"Same"</string>
+    <string name="text_valueh_valuem">"%1$sh %2$sm"</string>
+    <string name="text_valueh">"%1$sh"</string>
+    <string name="text_valuem">"%1$sm"</string>
+    <string name="text_1_plate" formatted="false">"1 plate"</string>
+    <string name="text_value_plates_938">"%1$s plates"</string>
+    <string name="text_value_side_939">"%1$s/side"</string>
+    <string name="text_values_down">"%1$ss down"</string>
+    <string name="text_values_hold">"%1$ss hold"</string>
+    <string name="text_bw_value">"BW + %1$s"</string>
+    <string name="text_bw_value_943">"BW + %1$s"</string>
+    <string name="text_value_side_value">"%1$s/side × %2$s"</string>
+    <string name="text_value_reps_949">"%1$s reps"</string>
+    <string name="text_open_dotshredzilla_to_continue_your_workout" formatted="false">"Open DotShredzilla to continue your workout"</string>
+    <string name="text_couldn_t_read_that_try_8_or_9_8_for_load_and_reps" formatted="false">"Couldn\'t read that. Try 8, or 9 8 for load and reps."</string>
+    <string name="text_set_value_953">"Set %1$s"</string>
+    <string name="text_of_value">" of %1$s"</string>
+    <string name="text_of_value_value">" of %1$s–%2$s"</string>
+    <string name="text_value_side_956">" · %1$s side"</string>
+    <string name="text_exercise_value_of_value_957">"Exercise %1$s of %2$s"</string>
+    <string name="text_try_value_958">"Try %1$s"</string>
+    <string name="text_superset_with_value_959">"Superset with %1$s"</string>
+    <string name="text_up_next_value">"Up next: %1$s"</string>
+    <string name="text_last_exercise" formatted="false">"Last exercise"</string>
+    <string name="text_value_of_value_exercises">" · %1$s of %2$s exercises"</string>
+    <string name="text_workout_in_progress" formatted="false">"Workout in progress"</string>
+    <string name="text_target_done_finish_the_workout_or_log_another_set" formatted="false">"Target done. Finish the workout or log another set."</string>
+    <string name="text_target_done_next_value">"Target done. Next: %1$s"</string>
+    <string name="text_restingvalue">"Resting%1$s"</string>
+    <string name="text_ready_value">"Ready: %1$s"</string>
+    <string name="text_type_your_first_set_e_g_60_10" formatted="false">"Type your first set, e.g. 60 10"</string>
+    <string name="text_next_set_value">"Next set: %1$s"</string>
+    <string name="text_today_value">"Today: %1$s"</string>
+    <string name="text_last_time_value_982">"Last time: %1$s"</string>
+    <string name="text_coach_value">"Coach: %1$s"</string>
+    <string name="text_last_time_and_coach_pro" formatted="false">"Last time and coach: Pro"</string>
+    <string name="text_rest_value">"Rest · %1$s"</string>
+    <string name="text_go_value">"Go · %1$s"</string>
+    <string name="text_next_value_989">"Next: %1$s"</string>
+    <string name="text_log_value">"Log %1$s"</string>
+    <string name="text_value_of_value_sets_value">"%1$s of %2$s sets · %3$s"</string>
+    <string name="text_rest" formatted="false">"Rest"</string>
+    <string name="text_next_value_995">"Next: %1$s"</string>
+    <string name="text_log_value_996">"Log %1$s"</string>
+    <string name="text_log_another" formatted="false">"Log another"</string>
+    <string name="text_skip" formatted="false">"Skip"</string>
+    <string name="text_enter_set" formatted="false">"Enter set"</string>
+    <string name="text_reps_or_load_and_reps_8_or_9_8" formatted="false">"Reps, or load and reps (8 or 9 8)"</string>
+    <string name="text_load_and_reps_e_g_60_10" formatted="false">"Load and reps, e.g. 60 10"</string>
+    <string name="catalog_legs" formatted="false">"Legs"</string>
+    <string name="catalog_squat" formatted="false">"Squat"</string>
+    <string name="catalog_leg_press" formatted="false">"Leg Press"</string>
+    <string name="catalog_hack_squat" formatted="false">"Hack Squat"</string>
+    <string name="catalog_leg_extension" formatted="false">"Leg Extension"</string>
+    <string name="catalog_leg_curl" formatted="false">"Leg Curl"</string>
+    <string name="catalog_seated_leg_curl" formatted="false">"Seated Leg Curl"</string>
+    <string name="catalog_romanian_deadlift" formatted="false">"Romanian Deadlift"</string>
+    <string name="catalog_bulgarian_split_squat" formatted="false">"Bulgarian Split Squat"</string>
+    <string name="catalog_lunge" formatted="false">"Lunge"</string>
+    <string name="catalog_hip_thrust" formatted="false">"Hip Thrust"</string>
+    <string name="catalog_glute_bridge" formatted="false">"Glute Bridge"</string>
+    <string name="catalog_glute_kickback" formatted="false">"Glute Kickback"</string>
+    <string name="catalog_hip_abduction" formatted="false">"Hip Abduction"</string>
+    <string name="catalog_hip_adduction" formatted="false">"Hip Adduction"</string>
+    <string name="catalog_calf_raise" formatted="false">"Calf Raise"</string>
+    <string name="catalog_seated_calf_raise" formatted="false">"Seated Calf Raise"</string>
+    <string name="catalog_single_leg_press" formatted="false">"Single-Leg Press"</string>
+    <string name="catalog_single_leg_extension" formatted="false">"Single-Leg Extension"</string>
+    <string name="catalog_single_leg_curl" formatted="false">"Single-Leg Curl"</string>
+    <string name="catalog_chest" formatted="false">"Chest"</string>
+    <string name="catalog_bench_press" formatted="false">"Bench Press"</string>
+    <string name="catalog_incline_bench_press" formatted="false">"Incline Bench Press"</string>
+    <string name="catalog_dumbbell_bench_press" formatted="false">"Dumbbell Bench Press"</string>
+    <string name="catalog_incline_dumbbell_press" formatted="false">"Incline Dumbbell Press"</string>
+    <string name="catalog_machine_chest_press" formatted="false">"Machine Chest Press"</string>
+    <string name="catalog_incline_machine_press" formatted="false">"Incline Machine Press"</string>
+    <string name="catalog_chest_fly" formatted="false">"Chest Fly"</string>
+    <string name="catalog_cable_crossover" formatted="false">"Cable Crossover"</string>
+    <string name="catalog_dips" formatted="false">"Dips"</string>
+    <string name="catalog_push_up" formatted="false">"Push-Up"</string>
+    <string name="catalog_lat_pulldown" formatted="false">"Lat Pulldown"</string>
+    <string name="catalog_close_grip_lat_pulldown" formatted="false">"Close-Grip Lat Pulldown"</string>
+    <string name="catalog_pull_up" formatted="false">"Pull-Up"</string>
+    <string name="catalog_seated_row" formatted="false">"Seated Row"</string>
+    <string name="catalog_close_grip_row" formatted="false">"Close-Grip Row"</string>
+    <string name="catalog_wide_grip_row" formatted="false">"Wide-Grip Row"</string>
+    <string name="catalog_t_bar_row" formatted="false">"T-Bar Row"</string>
+    <string name="catalog_barbell_row" formatted="false">"Barbell Row"</string>
+    <string name="catalog_one_arm_dumbbell_row" formatted="false">"One-Arm Dumbbell Row"</string>
+    <string name="catalog_straight_arm_pulldown" formatted="false">"Straight-Arm Pulldown"</string>
+    <string name="catalog_deadlift" formatted="false">"Deadlift"</string>
+    <string name="catalog_back_extension" formatted="false">"Back Extension"</string>
+    <string name="catalog_shoulders" formatted="false">"Shoulders"</string>
+    <string name="catalog_overhead_press" formatted="false">"Overhead Press"</string>
+    <string name="catalog_machine_shoulder_press" formatted="false">"Machine Shoulder Press"</string>
+    <string name="catalog_dumbbell_shoulder_press" formatted="false">"Dumbbell Shoulder Press"</string>
+    <string name="catalog_lateral_raise" formatted="false">"Lateral Raise"</string>
+    <string name="catalog_seated_lateral_raise" formatted="false">"Seated Lateral Raise"</string>
+    <string name="catalog_cable_lateral_raise" formatted="false">"Cable Lateral Raise"</string>
+    <string name="catalog_rear_delt_fly" formatted="false">"Rear Delt Fly"</string>
+    <string name="catalog_face_pull" formatted="false">"Face Pull"</string>
+    <string name="catalog_front_raise" formatted="false">"Front Raise"</string>
+    <string name="catalog_shrug" formatted="false">"Shrug"</string>
+    <string name="catalog_dumbbell_shrug" formatted="false">"Dumbbell Shrug"</string>
+    <string name="catalog_biceps" formatted="false">"Biceps"</string>
+    <string name="catalog_bicep_curl" formatted="false">"Bicep Curl"</string>
+    <string name="catalog_preacher_curl" formatted="false">"Preacher Curl"</string>
+    <string name="catalog_incline_dumbbell_curl" formatted="false">"Incline Dumbbell Curl"</string>
+    <string name="catalog_hammer_curl" formatted="false">"Hammer Curl"</string>
+    <string name="catalog_cable_curl" formatted="false">"Cable Curl"</string>
+    <string name="catalog_concentration_curl" formatted="false">"Concentration Curl"</string>
+    <string name="catalog_triceps" formatted="false">"Triceps"</string>
+    <string name="catalog_tricep_pushdown" formatted="false">"Tricep Pushdown"</string>
+    <string name="catalog_overhead_tricep_extension" formatted="false">"Overhead Tricep Extension"</string>
+    <string name="catalog_skull_crusher" formatted="false">"Skull Crusher"</string>
+    <string name="catalog_close_grip_bench_press" formatted="false">"Close-Grip Bench Press"</string>
+    <string name="catalog_single_arm_pushdown" formatted="false">"Single-Arm Pushdown"</string>
+    <string name="catalog_forearms" formatted="false">"Forearms"</string>
+    <string name="catalog_wrist_curl" formatted="false">"Wrist Curl"</string>
+    <string name="catalog_reverse_wrist_curl" formatted="false">"Reverse Wrist Curl"</string>
+    <string name="catalog_farmer_s_walk" formatted="false">"Farmer\'s Walk"</string>
+    <string name="catalog_core" formatted="false">"Core"</string>
+    <string name="catalog_cable_crunch" formatted="false">"Cable Crunch"</string>
+    <string name="catalog_pallof_press" formatted="false">"Pallof Press"</string>
+    <string name="catalog_plank" formatted="false">"Plank"</string>
+    <string name="catalog_hanging_leg_raise" formatted="false">"Hanging Leg Raise"</string>
+    <string name="catalog_crunch" formatted="false">"Crunch"</string>
+    <string name="catalog_ab_wheel_rollout" formatted="false">"Ab Wheel Rollout"</string>
+    <string name="catalog_russian_twist" formatted="false">"Russian Twist"</string>
+    <string name="catalog_normal" formatted="false">"Normal"</string>
+    <string name="catalog_rest_pause" formatted="false">"Rest-pause"</string>
+    <string name="catalog_drop_set" formatted="false">"Drop set"</string>
+    <string name="catalog_to_failure" formatted="false">"To failure"</string>
+    <string name="catalog_left" formatted="false">"Left"</string>
+    <string name="catalog_right" formatted="false">"Right"</string>
+    <string name="catalog_a_compound_exercise_that_targets_the_pectoralis_major_anterior_deltoid" formatted="false">"A compound exercise that targets the pectoralis major, anterior deltoids, and triceps. Lie on a bench with feet flat on the floor. Grip the barbell slightly wider than shoulder-width. Lower the bar to your mid-chest and press it back up."</string>
+    <string name="catalog_barbell" formatted="false">"Barbell"</string>
+    <string name="catalog_bench" formatted="false">"Bench"</string>
+    <string name="catalog_intermediate" formatted="false">"Intermediate"</string>
+    <string name="catalog_a_compound_exercise_that_primarily_targets_the_quadriceps_hamstrings_a" formatted="false">"A compound exercise that primarily targets the quadriceps, hamstrings, and glutes. Stand with feet shoulder-width apart, barbell resting on your upper back. Lower your hips as if sitting in a chair, keeping your back straight and chest up. Go as low as comfortable and return to the starting position."</string>
+    <string name="catalog_quadriceps" formatted="false">"Quadriceps"</string>
+    <string name="catalog_hamstrings" formatted="false">"Hamstrings"</string>
+    <string name="catalog_glutes" formatted="false">"Glutes"</string>
+    <string name="catalog_squat_rack_optional" formatted="false">"Squat Rack (optional)"</string>
+    <string name="catalog_a_compound_exercise_that_works_multiple_muscle_groups_including_the_ba" formatted="false">"A compound exercise that works multiple muscle groups, including the back, legs, and core. Stand with mid-foot under the barbell. Bend at the hips and knees to grip the bar, keeping your back straight. Lift the bar by extending your hips and knees, keeping the bar close to your body."</string>
+    <string name="catalog_traps" formatted="false">"Traps"</string>
+    <string name="catalog_advanced" formatted="false">"Advanced"</string>
+    <string name="catalog_an_upper_body_compound_exercise_that_targets_the_latissimus_dorsi_bice" formatted="false">"An upper-body compound exercise that targets the latissimus dorsi, biceps, and forearms. Hang from a pull-up bar with an overhand grip, slightly wider than shoulder-width. Pull your body up until your chin is over the bar. Lower yourself slowly."</string>
+    <string name="catalog_lats" formatted="false">"Lats"</string>
+    <string name="catalog_upper_back" formatted="false">"Upper Back"</string>
+    <string name="catalog_pull_up_bar" formatted="false">"Pull-up Bar"</string>
+    <string name="catalog_a_bodyweight_exercise_that_targets_the_chest_shoulders_and_triceps_sta" formatted="false">"A bodyweight exercise that targets the chest, shoulders, and triceps. Start in a plank position with hands shoulder-width apart. Lower your body until your chest nearly touches the floor, then push back up."</string>
+    <string name="catalog_none" formatted="false">"None"</string>
+    <string name="catalog_beginner" formatted="false">"Beginner"</string>
+    <string name="catalog_more_practice_sets_while_you_learn_the_movements" formatted="false">"More practice sets while you learn the movements"</string>
+    <string name="catalog_solid_volume_with_room_to_push_harder" formatted="false">"Solid volume with room to push harder"</string>
+    <string name="catalog_fewer_sets_every_one_taken_close_to_failure" formatted="false">"Fewer sets, every one taken close to failure"</string>
+    <string name="catalog_full_body" formatted="false">"Full Body"</string>
+    <string name="catalog_two_alternating_whole_body_sessions_great_for_starting_out_or_busy_wee" formatted="false">"Two alternating whole-body sessions. Great for starting out or busy weeks."</string>
+    <string name="catalog_upper_lower" formatted="false">"Upper / Lower"</string>
+    <string name="catalog_upper_lower_1211" formatted="false">"Upper/Lower"</string>
+    <string name="catalog_each_muscle_twice_a_week_with_a_simple_upper_and_lower_day" formatted="false">"Each muscle twice a week with a simple upper and lower day."</string>
+    <string name="catalog_upper" formatted="false">"Upper"</string>
+    <string name="catalog_lower" formatted="false">"Lower"</string>
+    <string name="catalog_push_pull_legs" formatted="false">"Push / Pull / Legs"</string>
+    <string name="catalog_run_it_once_3_days_or_twice_6_days_a_week" formatted="false">"Run it once (3 days) or twice (6 days) a week."</string>
+    <string name="catalog_push" formatted="false">"Push"</string>
+    <string name="catalog_pull" formatted="false">"Pull"</string>
+    <string name="catalog_body_part_split" formatted="false">"Body Part Split"</string>
+    <string name="catalog_split" formatted="false">"Split"</string>
+    <string name="catalog_one_focus_per_day_for_maximum_attention_on_each_muscle" formatted="false">"One focus per day for maximum attention on each muscle."</string>
+    <string name="catalog_arms" formatted="false">"Arms"</string>
+    <string name="catalog_glutes_lower_focus" formatted="false">"Glutes &amp; Lower Focus"</string>
+    <string name="catalog_two_lower_body_days_built_around_the_glutes_plus_two_upper_days" formatted="false">"Two lower-body days built around the glutes, plus two upper days."</string>
+    <string name="catalog_lower_a" formatted="false">"Lower A"</string>
+    <string name="catalog_upper_a" formatted="false">"Upper A"</string>
+    <string name="catalog_lower_b" formatted="false">"Lower B"</string>
+    <string name="catalog_upper_b" formatted="false">"Upper B"</string>
+    <string name="catalog_home_no_equipment" formatted="false">"Home, No Equipment"</string>
+    <string name="catalog_home" formatted="false">"Home"</string>
+    <string name="catalog_bodyweight_full_body_sessions_you_can_do_anywhere" formatted="false">"Bodyweight full-body sessions you can do anywhere."</string>
+    <string name="catalog_bodyweight_squat" formatted="false">"Bodyweight Squat"</string>
+    <string name="catalog_pike_push_up" formatted="false">"Pike Push-Up"</string>
+    <string name="catalog_arm_flexed" formatted="false">"Arm (flexed)"</string>
+    <string name="catalog_arm_relaxed" formatted="false">"Arm (relaxed)"</string>
+    <string name="catalog_forearm" formatted="false">"Forearm"</string>
+    <string name="catalog_forearm_flexed" formatted="false">"Forearm (flexed)"</string>
+    <string name="catalog_thigh" formatted="false">"Thigh"</string>
+    <string name="catalog_calf" formatted="false">"Calf"</string>
+    <string name="catalog_waist" formatted="false">"Waist"</string>
+    <string name="catalog_waist_vacuum" formatted="false">"Waist (vacuum)"</string>
+    <string name="catalog_weekly" formatted="false">"Weekly"</string>
+    <string name="catalog_monthly" formatted="false">"Monthly"</string>
+    <string name="catalog_events" formatted="false">"Events"</string>
+    <string name="catalog_milestones" formatted="false">"Milestones"</string>
+    <string name="catalog_training" formatted="false">"Training"</string>
+    <string name="catalog_strength" formatted="false">"Strength"</string>
+    <string name="catalog_consistency" formatted="false">"Consistency"</string>
+    <string name="catalog_community" formatted="false">"Community"</string>
+    <string name="catalog_first_rep" formatted="false">"First rep"</string>
+    <string name="catalog_log_your_first_set" formatted="false">"Log your first set"</string>
+    <string name="catalog_first_workout" formatted="false">"First workout"</string>
+    <string name="catalog_finish_a_workout_in_workout_mode" formatted="false">"Finish a workout in workout mode"</string>
+    <string name="catalog_ten_strong" formatted="false">"Ten strong"</string>
+    <string name="catalog_train_on_10_different_days" formatted="false">"Train on 10 different days"</string>
+    <string name="catalog_fifty" formatted="false">"Fifty"</string>
+    <string name="catalog_train_on_50_different_days" formatted="false">"Train on 50 different days"</string>
+    <string name="catalog_centurion" formatted="false">"Centurion"</string>
+    <string name="catalog_train_on_100_different_days" formatted="false">"Train on 100 different days"</string>
+    <string name="catalog_brick_by_brick" formatted="false">"Brick by brick"</string>
+    <string name="catalog_log_500_working_sets" formatted="false">"Log 500 working sets"</string>
+    <string name="catalog_built_different" formatted="false">"Built different"</string>
+    <string name="catalog_log_2_500_working_sets" formatted="false">"Log 2,500 working sets"</string>
+    <string name="catalog_split_starter" formatted="false">"Split starter"</string>
+    <string name="catalog_add_a_ready_made_split_from_programs" formatted="false">"Add a ready-made split from Programs"</string>
+    <string name="catalog_full_split" formatted="false">"Full split"</string>
+    <string name="catalog_finish_every_day_of_a_split_in_workout_mode_within_a_week" formatted="false">"Finish every day of a split in workout mode within a week"</string>
+    <string name="catalog_superset" formatted="false">"Superset"</string>
+    <string name="catalog_link_two_exercises_into_a_superset" formatted="false">"Link two exercises into a superset"</string>
+    <string name="catalog_left_right" formatted="false">"Left, right"</string>
+    <string name="catalog_log_a_set_one_side_at_a_time" formatted="false">"Log a set one side at a time"</string>
+    <string name="catalog_slow_and_controlled" formatted="false">"Slow and controlled"</string>
+    <string name="catalog_log_a_set_with_a_tempo" formatted="false">"Log a set with a tempo"</string>
+    <string name="catalog_weighted" formatted="false">"Weighted"</string>
+    <string name="catalog_add_weight_to_a_bodyweight_exercise" formatted="false">"Add weight to a bodyweight exercise"</string>
+    <string name="catalog_pocket_logger" formatted="false">"Pocket logger"</string>
+    <string name="catalog_log_a_set_from_the_workout_notification" formatted="false">"Log a set from the workout notification"</string>
+    <string name="catalog_early_bird" formatted="false">"Early bird"</string>
+    <string name="catalog_log_a_set_before_7_am" formatted="false">"Log a set before 7 AM"</string>
+    <string name="catalog_night_owl" formatted="false">"Night owl"</string>
+    <string name="catalog_log_a_set_after_10_pm" formatted="false">"Log a set after 10 PM"</string>
+    <string name="catalog_new_best" formatted="false">"New best"</string>
+    <string name="catalog_beat_a_personal_record" formatted="false">"Beat a personal record"</string>
+    <string name="catalog_record_breaker" formatted="false">"Record breaker"</string>
+    <string name="catalog_beat_25_personal_records" formatted="false">"Beat 25 personal records"</string>
+    <string name="catalog_ten_tonnes" formatted="false">"Ten tonnes"</string>
+    <string name="catalog_move_10_000_kg_in_one_day" formatted="false">"Move 10,000 kg in one day"</string>
+    <string name="catalog_goal_getter" formatted="false">"Goal getter"</string>
+    <string name="catalog_hit_your_weekly_goal" formatted="false">"Hit your weekly goal"</string>
+    <string name="catalog_on_a_roll" formatted="false">"On a roll"</string>
+    <string name="catalog_hit_your_weekly_goal_4_weeks_in_a_row" formatted="false">"Hit your weekly goal 4 weeks in a row"</string>
+    <string name="catalog_unstoppable" formatted="false">"Unstoppable"</string>
+    <string name="catalog_hit_your_weekly_goal_12_weeks_in_a_row" formatted="false">"Hit your weekly goal 12 weeks in a row"</string>
+    <string name="catalog_half_a_year" formatted="false">"Half a year"</string>
+    <string name="catalog_hit_your_weekly_goal_26_weeks_in_a_row" formatted="false">"Hit your weekly goal 26 weeks in a row"</string>
+    <string name="catalog_smart_recovery" formatted="false">"Smart recovery"</string>
+    <string name="catalog_take_a_deload_week" formatted="false">"Take a deload week"</string>
+    <string name="catalog_measured" formatted="false">"Measured"</string>
+    <string name="catalog_log_your_first_body_measurements" formatted="false">"Log your first body measurements"</string>
+    <string name="catalog_tracker" formatted="false">"Tracker"</string>
+    <string name="catalog_log_10_measurement_sessions" formatted="false">"Log 10 measurement sessions"</string>
+    <string name="catalog_three_months_on_record" formatted="false">"Three months on record"</string>
+    <string name="catalog_keep_measuring_for_90_days" formatted="false">"Keep measuring for 90 days"</string>
+    <string name="catalog_founding_member" formatted="false">"Founding member"</string>
+    <string name="catalog_one_of_the_first_100_people_to_join_dotshredzilla" formatted="false">"One of the first 100 people to join DotShredzilla"</string>
+    <string name="catalog_own_dotshredzilla_pro_for_life" formatted="false">"Own DotShredzilla Pro for life"</string>
+    <string name="catalog_send_a_tip" formatted="false">"Send a tip"</string>
+    <string name="catalog_big_supporter" formatted="false">"Big supporter"</string>
+    <string name="catalog_send_3_tips" formatted="false">"Send 3 tips"</string>
+    <string name="catalog_patron" formatted="false">"Patron"</string>
+    <string name="catalog_send_10_tips" formatted="false">"Send 10 tips"</string>
+    <string name="catalog_inferno" formatted="false">"Inferno"</string>
+    <string name="catalog_ocean" formatted="false">"Ocean"</string>
+    <string name="catalog_gold" formatted="false">"Gold"</string>
+    <string name="catalog_volt" formatted="false">"Volt"</string>
+    <string name="muscle_back" formatted="false">"Back"</string>
+    <string name="male" formatted="false">"Male"</string>
+    <string name="female" formatted="false">"Female"</string>
+    <string name="language" formatted="false">"Language"</string>
+    <string name="system_language" formatted="false">"System language"</string>
+    <string name="language_description" formatted="false">"Choose a language for the app"</string>
+    <string name="day_one" formatted="false">"day"</string>
+    <string name="day_many" formatted="false">"days"</string>
+    <string name="set_one" formatted="false">"set"</string>
+    <string name="set_many" formatted="false">"sets"</string>
+    <string name="exercise_one" formatted="false">"exercise"</string>
+    <string name="exercise_many" formatted="false">"exercises"</string>
+    <string name="workout_one" formatted="false">"workout"</string>
+    <string name="workout_many" formatted="false">"workouts"</string>
+    <string name="value_one" formatted="false">"value"</string>
+    <string name="value_many" formatted="false">"values"</string>
+    <string name="record_one" formatted="false">"record"</string>
+    <string name="record_many" formatted="false">"records"</string>
+    <string name="entry_one" formatted="false">"entry"</string>
+    <string name="entry_many" formatted="false">"entries"</string>
+    <string name="list_one" formatted="false">"list"</string>
+    <string name="list_many" formatted="false">"lists"</string>
+    <string name="rep_one" formatted="false">"rep"</string>
+    <string name="rep_many" formatted="false">"reps"</string>
+    <string name="today_lower" formatted="false">"today"</string>
+    <string name="days_ago">"%1$s days ago"</string>
+    <string name="seconds_short">"%1$s s"</string>
+    <string name="warmup_short" formatted="false">"W"</string>
+    <string name="left_short" formatted="false">"L"</string>
+    <string name="right_short" formatted="false">"R"</string>
+    <string name="founding_number">"Founding member #%1$s"</string>
+    <string name="strength_club">"%1$s %2$s club"</string>
+    <string name="strength_club_description">"Lift %1$s %2$s in a single set"</string>
+    <string name="sets_range">"%1$s–%2$s sets"</string>
+    <string name="next_suffix">" · next %1$s"</string>
+    <string name="language_settings" formatted="false">"Language settings"</string>
+    <string name="tips_sent">"Tips sent: %1$s. Every one goes into the next update."</string>
+    <string name="record_count_new">"New personal records: %1$s"</string>
+    <string name="after_days">"After %1$s days"</string>
+    <string name="terms_intro" formatted="false">"I agree to the Terms of Service and Privacy Policy"</string>
+    <string name="common_clear_search" formatted="false">"Clear search"</string>
+</resources>

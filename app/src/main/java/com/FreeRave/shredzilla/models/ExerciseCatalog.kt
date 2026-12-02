@@ -51,3 +51,6 @@ val exerciseCatalog = listOf(
         listOf("Cable Crunch", "Pallof Press", "Plank", "Hanging Leg Raise", "Crunch", "Ab Wheel Rollout", "Russian Twist")
     )
 )
+
+/** The catalog's spelling of an exercise id, e.g. "leg_press" -> "Leg Press", or null for custom ones. */
+fun catalogNameForId(id: String): String? = exerciseCatalog.asSequence().flatMap { it.exercises }.find { exerciseIdOf(it) == id }

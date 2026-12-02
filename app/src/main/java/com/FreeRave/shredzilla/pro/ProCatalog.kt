@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.pro
 
+import com.FreeRave.shredzilla.localization.catalogText
+
 /**
  * Google Play in-app products. The ids must match the products created in Play Console;
  * prices shown in the app come from Play (localized), the fallbacks only fill the gap
@@ -19,10 +21,15 @@ object ProCatalog {
 }
 
 /** Consumable "buy me a…" tips. They say thank you and add a supporter badge; they don't unlock Pro. */
-enum class SupportTip(val productId: String, val title: String, val blurb: String, val fallbackPrice: String) {
+enum class SupportTip(val productId: String, private val titleText: String, private val blurbText: String, val fallbackPrice: String) {
     PRE_WORKOUT("tip_pre_workout_shot", "Pre-workout shot", "A quick boost for the next update", "$0.99"),
     PROTEIN("tip_protein_scoop", "Protein scoop", "Keeps the features growing", "$2.99"),
     CREATINE("tip_creatine_tub", "Creatine tub", "A month of fuel for DotShredzilla", "$4.99");
+
+    val title: String get() = catalogText(titleText)
+
+    val blurb: String get() = catalogText(blurbText)
+
 
     companion object {
         fun forProduct(productId: String): SupportTip? = entries.find { it.productId == productId }

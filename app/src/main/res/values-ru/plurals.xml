@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="count_sets">
+        <item quantity="one">"%1$d подход"</item>
+        <item quantity="few">"%1$d подхода"</item>
+        <item quantity="many">"%1$d подходов"</item>
+        <item quantity="other">"%1$d подхода"</item>
+    </plurals>
+    <plurals name="count_exercises">
+        <item quantity="one">"%1$d упражнение"</item>
+        <item quantity="few">"%1$d упражнения"</item>
+        <item quantity="many">"%1$d упражнений"</item>
+        <item quantity="other">"%1$d упражнения"</item>
+    </plurals>
+    <plurals name="count_workouts">
+        <item quantity="one">"%1$d тренировка"</item>
+        <item quantity="few">"%1$d тренировки"</item>
+        <item quantity="many">"%1$d тренировок"</item>
+        <item quantity="other">"%1$d тренировки"</item>
+    </plurals>
+    <plurals name="count_days">
+        <item quantity="one">"%1$d день"</item>
+        <item quantity="few">"%1$d дня"</item>
+        <item quantity="many">"%1$d дней"</item>
+        <item quantity="other">"%1$d дня"</item>
+    </plurals>
+    <plurals name="count_values">
+        <item quantity="one">"%1$d значение"</item>
+        <item quantity="few">"%1$d значения"</item>
+        <item quantity="many">"%1$d значений"</item>
+        <item quantity="other">"%1$d значения"</item>
+    </plurals>
+    <plurals name="count_lists">
+        <item quantity="one">"%1$d список"</item>
+        <item quantity="few">"%1$d списка"</item>
+        <item quantity="many">"%1$d списков"</item>
+        <item quantity="other">"%1$d списка"</item>
+    </plurals>
+    <plurals name="count_entries">
+        <item quantity="one">"%1$d запись"</item>
+        <item quantity="few">"%1$d записи"</item>
+        <item quantity="many">"%1$d записей"</item>
+        <item quantity="other">"%1$d записи"</item>
+    </plurals>
+    <plurals name="count_records">
+        <item quantity="one">"%1$d рекорд"</item>
+        <item quantity="few">"%1$d рекорда"</item>
+        <item quantity="many">"%1$d рекордов"</item>
+        <item quantity="other">"%1$d рекорда"</item>
+    </plurals>
+    <plurals name="count_reps">
+        <item quantity="one">"%1$d повтор"</item>
+        <item quantity="few">"%1$d повтора"</item>
+        <item quantity="many">"%1$d повторов"</item>
+        <item quantity="other">"%1$d повтора"</item>
+    </plurals>
+    <plurals name="count_plates">
+        <item quantity="one">"%1$d диск"</item>
+        <item quantity="few">"%1$d диска"</item>
+        <item quantity="many">"%1$d дисков"</item>
+        <item quantity="other">"%1$d диска"</item>
+    </plurals>
+</resources>

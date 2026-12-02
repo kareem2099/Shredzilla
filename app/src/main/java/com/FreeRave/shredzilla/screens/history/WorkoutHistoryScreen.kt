@@ -1,5 +1,11 @@
 package com.FreeRave.shredzilla.screens.history
 
+import com.FreeRave.shredzilla.localization.workoutListText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
@@ -46,7 +52,7 @@ import com.FreeRave.shredzilla.utils.formatStoredWeight
 @Composable
 fun WorkoutHistoryScreen(logs: List<WorkoutLog>, unitSystem: UnitSystem, onOpenLog: (String) -> Unit, onBack: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
-        GlassTopBar(title = "History", eyebrow = "${logs.size} ${if (logs.size == 1) "workout" else "workouts"}", onBack = onBack)
+        GlassTopBar(title = AppText.text(R.string.text_history), eyebrow = AppText.quantity(R.plurals.count_workouts, logs.size), onBack = onBack)
         LazyColumn(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -56,8 +62,8 @@ fun WorkoutHistoryScreen(logs: List<WorkoutLog>, unitSystem: UnitSystem, onOpenL
                     GlassSettingsGroup {
                         GlassSettingsRow(
                             icon = Icons.Filled.History,
-                            title = "No workouts yet",
-                            subtitle = "Open a list and tap Start workout. Finished workouts land here.",
+                            title = AppText.text(R.string.text_no_workouts_yet),
+                            subtitle = AppText.text(R.string.text_open_a_list_and_tap_start_workout_finished_workouts_land_here),
                             onClick = onBack,
                             showChevron = false
                         )
@@ -80,12 +86,12 @@ private fun WorkoutLogCard(log: WorkoutLog, unitSystem: UnitSystem, onClick: () 
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Column {
-            Text(log.listName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+            Text(workoutListText(log.listName), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
             Text(workoutDateLabel(log.startedAtMillis), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             GlassChip(text = formatDuration(log.durationMillis))
-            GlassChip(text = "${log.setCount} sets")
+            GlassChip(text = AppText.quantity(R.plurals.count_sets, log.setCount))
             if (log.volumeKg > 0) GlassChip(text = formatStoredWeight(log.volumeKg, unitSystem))
             if (log.records.isNotEmpty()) GlassChip(text = "🏆 ${log.records.size}", highlighted = true)
         }
@@ -98,11 +104,11 @@ fun WorkoutLogScreen(log: WorkoutLog?, unitSystem: UnitSystem, onDelete: () -> U
     var confirmDelete by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
-            title = log?.listName ?: "Workout",
+            title = log?.listName?.let(::workoutListText) ?: AppText.text(R.string.text_workout),
             eyebrow = log?.let { workoutDateLabel(it.startedAtMillis) },
             onBack = onBack,
             actions = {
-                if (log != null) GlassIconButton(Icons.Filled.DeleteOutline, contentDescription = "Delete workout", onClick = { confirmDelete = true })
+                if (log != null) GlassIconButton(Icons.Filled.DeleteOutline, contentDescription = AppText.text(R.string.text_delete_workout), onClick = { confirmDelete = true })
             }
         )
         if (log != null) {
@@ -118,9 +124,9 @@ fun WorkoutLogScreen(log: WorkoutLog?, unitSystem: UnitSystem, onDelete: () -> U
     }
     if (confirmDelete) {
         GlassDialog(
-            title = "Delete this workout?",
-            message = "It's removed from your history. The sets you logged stay in each exercise's history.",
-            confirmText = "Delete",
+            title = AppText.text(R.string.text_delete_this_workout),
+            message = AppText.text(R.string.text_it_s_removed_from_your_history_the_sets_you_logged_stay_in_each_e),
+            confirmText = AppText.text(R.string.text_delete),
             destructive = true,
             icon = rememberVectorPainter(Icons.Filled.DeleteOutline),
             onConfirm = {

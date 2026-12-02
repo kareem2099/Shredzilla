@@ -34,6 +34,8 @@ import com.FreeRave.shredzilla.screens.history.PersonalRecordsScreen
 import com.FreeRave.shredzilla.screens.history.WorkoutLogScreen
 import com.FreeRave.shredzilla.screens.settings.ThemeSetting
 import com.FreeRave.shredzilla.screens.settings.UnitSystem
+import com.FreeRave.shredzilla.screens.settings.LengthUnit
+import com.FreeRave.shredzilla.workout.WorkoutSession
 import com.FreeRave.shredzilla.screens.sets.SetGraphScreen
 import com.FreeRave.shredzilla.screens.today.TodayScreen
 import com.FreeRave.shredzilla.screens.workout.WorkoutScreen
@@ -114,7 +116,7 @@ private val workoutLog = WorkoutLog("example-session", "Push day", sampleTime-da
         WorkoutExerciseSummary(exercise.id, exercise.name, 3, SetLoad(listOf(60.0,35.0,15.0)[index],null,10))
     }, listOf(WorkoutPr("Bench Press",SetLoad(60.0,null,10))))
 
-@Composable private fun StorePage(page: String) {
+@Composable internal fun StorePage(page: String) {
     if (page in listOf("home", "today")) {
         val nav = rememberNavController()
         Scaffold(containerColor=Color.Transparent, contentWindowInsets=WindowInsets(0.dp),
@@ -132,9 +134,15 @@ private val workoutLog = WorkoutLog("example-session", "Push day", sampleTime-da
         return
     }
     when(page) {
-        "workout" -> WorkoutScreen("Push day",exercises,3..4,samples,unit,true,48,90,{},
+        "workout" -> WorkoutScreen(session = remember {
+            WorkoutSession("example-session", "Push day", sampleTime - 40*60_000L).apply {
+                exercises = com.FreeRave.shredzilla.review.exercises
+                targetSets = 3..4
+            }
+        }, history = samples, unitSystem = unit, isTimerRunning = true,
+            timerRemainingSeconds = 48, timerTotalSeconds = 90, onCloseTimer = {},
             prefillFor={SetPrefill(SetEntry(reps=10,weight=60.0),SetSuggestion(SetEntry(11,60.0),SetEntry(10,60.0)))},
-            onRecordSet={_,_,_->},onSaveWorkout={},onFinish={})
+            onRecordSet={},onFinishWorkout={},onLeave={})
         "history" -> WorkoutLogScreen(workoutLog,unit,onDelete={},onBack={})
         "records" -> PersonalRecordsScreen(listOf(
             PersonalRecord("bench_press","Bench Press",RecordSet(60.0,10,sampleTime-day),null),
@@ -144,7 +152,7 @@ private val workoutLog = WorkoutLog("example-session", "Push day", sampleTime-da
         ),unit,onOpenExercise={},onDeleteRecord={},onBack={})
         "body" -> BodyMeasurementsScreen((0..3).map { index -> BodyMeasurement("example-$index",sampleTime-index*7*day,
             mapOf("arm_flexed_right" to 32.0-index*.2,"arm_flexed_left" to 31.5-index*.2,
-                "chest" to 98.0-index*.2,"waist" to 80.0+index*.2),73.0,"Example reading") },unit,
+                "chest" to 98.0-index*.2,"waist" to 80.0+index*.2),73.0,"Example reading") },unit,LengthUnit.CENTIMETRES,
             MeasurementCadence.WEEKLY,onCadenceChange={},onNew={},onOpen={},onBack={})
     }
 }

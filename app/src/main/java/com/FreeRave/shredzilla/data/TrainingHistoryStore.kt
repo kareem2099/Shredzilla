@@ -164,7 +164,7 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
             "reps" to load.reps,
             "bodyweight" to load.bodyweight,
             "perSide" to load.perSide
-        )
+        ) + (if (load.stackAddedKg > 0) mapOf("stackAddedKg" to load.stackAddedKg) else emptyMap())
 
     private fun Map<*, *>.toSetLoad(): SetLoad? {
         val reps = (this["reps"] as? Number)?.toInt() ?: return null
@@ -173,7 +173,8 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
             plates = (this["plates"] as? Number)?.toInt(),
             reps = reps,
             bodyweight = this["bodyweight"] as? Boolean ?: false,
-            perSide = this["perSide"] as? Boolean ?: false
+            perSide = this["perSide"] as? Boolean ?: false,
+            stackAddedKg = (this["stackAddedKg"] as? Number)?.toDouble() ?: 0.0
         )
     }
 

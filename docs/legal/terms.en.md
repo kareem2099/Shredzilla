@@ -1,6 +1,6 @@
 # DotShredzilla Terms of Use
 
-**Last updated: November 7, 2026.**
+**Last updated: December 2, 2026.**
 
 ## 1. Provider and scope
 
@@ -35,10 +35,11 @@ features are part of DotShredzilla Pro, described in section 6.
 ## 3. Training, health and safety
 
 DotShredzilla is a general fitness-tracking tool. It is not a medical device or
-a medical service and does not give medical advice. Next-set suggestions,
-programs, deload reminders, plate calculations and body-measurement insights
-are general and automated; they do not know your health, injuries or
-experience and may not suit you.
+a medical service and does not give medical or personal coaching advice.
+Next-set suggestions, warm-up plans, strength standards, muscle heatmap and
+recovery estimates, rest-pause reminders, programs, deload reminders, plate
+calculations and body-measurement insights are general and automated; they do
+not know your health, injuries or experience and may not suit you.
 
 Consult a doctor or other qualified professional before starting or changing
 an exercise program, especially if you have a medical condition, an injury or
@@ -55,8 +56,8 @@ verification codes to support.
 
 Do not use the service for unlawful activity, infringement of others' rights,
 unauthorized access or interference with the service. You remain responsible
-for the content you enter, such as notes and exercise names, and for workout
-summaries you choose to share.
+for the content you enter, such as notes, exercise names and feedback
+submissions, and for workout summaries or CSV exports you choose to share.
 
 ## 5. Rest timer and notifications
 
@@ -68,10 +69,12 @@ that every alert will arrive at an exact time.
 ## 6. DotShredzilla Pro, purchases and tips
 
 DotShredzilla Pro adds features such as next-set suggestions, comparison with
-your last session, body-measurement insights and trend charts, advanced
-training statistics, accent themes and share-card styles. We may add, improve
-or change Pro features over time; such changes do not reduce rights you have
-under applicable consumer law.
+your last session, muscle heatmap and recovery estimates, smart warm-up plans,
+per-exercise custom rest timers, strength standards, body-measurement insights
+and trend charts, advanced training statistics, monthly recap cards, CSV data
+export, accent themes and share-card styles. We may add, improve or change Pro
+features over time; such changes do not reduce rights you have under applicable
+consumer law.
 
 **Pro for life** is a one-time purchase through Google Play, not a
 subscription. It is linked to the Google Play account used to buy it and can
@@ -100,9 +103,9 @@ ad verification or limits.
 
 The app shows no advertising unless you choose to watch a rewarded ad on the
 Pro page. It uses external services for functions such as authentication,
-synchronization, analytics, app updates, payments (Google Play Billing) and
-rewarded ads (Google AdMob). Their availability and applicable terms can affect
-those functions.
+synchronization, analytics, app updates, support email delivery (Resend),
+payments (Google Play Billing) and rewarded ads (Google AdMob). Their
+availability and applicable terms can affect those functions.
 
 Read the [DotShredzilla privacy policy](https://dotsuite.dev/en/privacy#dotshredzilla)
 for data practices, including health and fitness information, permissions,

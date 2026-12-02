@@ -1,5 +1,12 @@
 package com.FreeRave.shredzilla.screens.badges
 
+
+import com.FreeRave.shredzilla.localization.localizedTitle
+import com.FreeRave.shredzilla.localization.localizedDescription
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -63,10 +70,10 @@ fun BadgeTier.colors(): List<Color> = when (this) {
 }
 
 private val BadgeTier.label: String get() = when (this) {
-    BadgeTier.BRONZE -> "Bronze"
-    BadgeTier.SILVER -> "Silver"
-    BadgeTier.GOLD -> "Gold"
-    BadgeTier.SPECIAL -> "Special"
+    BadgeTier.BRONZE -> AppText.text(R.string.extra_bronze)
+    BadgeTier.SILVER -> AppText.text(R.string.extra_silver)
+    BadgeTier.GOLD -> AppText.text(R.string.extra_gold)
+    BadgeTier.SPECIAL -> AppText.text(R.string.extra_special)
 }
 
 /** Every badge, earned or not: events first, then each category, with progress toward the locked ones. */
@@ -80,12 +87,12 @@ fun BadgesScreen(statuses: List<BadgeStatus>, unitSystem: UnitSystem, onBack: ()
     val liveEvents = statuses.filter { it.badge.category == BadgeCategory.EVENTS && (it.badge.endsAt ?: 0L) >= now }
     val visible = statuses.filter { it.badge.category != BadgeCategory.EVENTS || it.isEarned }
 
-    GlassSubpageScaffold(title = "Badges", eyebrow = "Your progress", onBack = onBack) {
+    GlassSubpageScaffold(title = AppText.text(R.string.text_badges), eyebrow = AppText.text(R.string.extra_your_progress), onBack = onBack) {
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("${earned.size} of ${visible.size}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = palette.content)
-                    Text("badges earned", style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
+                    Text(AppText.text(R.string.extra_value_of_value, earned.size, visible.size), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = palette.content)
+                    Text(AppText.text(R.string.extra_badges_earned), style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
                 }
                 Text(
                     earned.sortedByDescending { it.earnedAtMillis ?: 0L }.take(4).joinToString(" ") { it.badge.emoji },
@@ -116,7 +123,7 @@ fun BadgesScreen(statuses: List<BadgeStatus>, unitSystem: UnitSystem, onBack: ()
                 }
             }
         }
-        GlassFootnote("Badges are free for everyone. Events come and go, so watch this page for limited-time badges.")
+        GlassFootnote(AppText.text(R.string.extra_badges_are_free_for_everyone_events_come_and_go_so_watch_this_pag))
         Spacer(Modifier.height(8.dp))
     }
 
@@ -144,7 +151,7 @@ private fun BadgeMedal(status: BadgeStatus, size: Int) {
         Text(status.badge.emoji, fontSize = (size * 0.42f).sp, modifier = Modifier.alpha(if (status.isEarned) 1f else 0.28f))
         if (!status.isEarned) {
             Icon(
-                Icons.Filled.Lock, contentDescription = "Locked", tint = palette.contentMuted,
+                Icons.Filled.Lock, contentDescription = AppText.text(R.string.extra_locked), tint = palette.contentMuted,
                 modifier = Modifier.align(Alignment.BottomEnd).size((size * 0.26f).dp)
             )
         }
@@ -178,10 +185,10 @@ private fun BadgeTile(status: BadgeStatus, unitSystem: UnitSystem, modifier: Mod
 
 private fun subline(status: BadgeStatus, unitSystem: UnitSystem): String = when {
     status.earnedAtMillis != null -> DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(status.earnedAtMillis))
-    status.isEarned -> "Earned"
-    status.badge.format == ProgressFormat.WEIGHT_KG -> if (status.current > 0) "Best ${formatStoredWeight(progressToKg(status.current), unitSystem)}" else "Locked"
+    status.isEarned -> AppText.text(R.string.extra_earned)
+    status.badge.format == ProgressFormat.WEIGHT_KG -> if (status.current > 0) AppText.text(R.string.extra_best_value, formatStoredWeight(progressToKg(status.current), unitSystem)) else AppText.text(R.string.extra_locked)
     status.badge.goal > 1 -> "${status.current.coerceAtMost(status.badge.goal)} / ${status.badge.goal}"
-    else -> "Locked"
+    else -> AppText.text(R.string.extra_locked)
 }
 
 @Composable
@@ -204,15 +211,15 @@ private fun EventCard(status: BadgeStatus, now: Long, onClick: () -> Unit) {
             BadgeMedal(status, 56)
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(status.badge.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
-                    GlassChip(text = "Event", highlighted = true)
+                    Text(status.badge.localizedTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+                    GlassChip(text = AppText.text(R.string.extra_event), highlighted = true)
                 }
-                Text(status.badge.description, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+                Text(status.badge.localizedDescription, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
                 Text(
                     when {
-                        status.isEarned -> "Earned. It's yours to keep."
-                        now < starts -> "Starts in ${days(starts - now)} days"
-                        else -> "Ends in ${days(ends - now)} days · ${status.current.coerceAtMost(status.badge.goal)} / ${status.badge.goal}"
+                        status.isEarned -> AppText.text(R.string.extra_earned_it_s_yours_to_keep)
+                        now < starts -> AppText.text(R.string.extra_starts_in_value_days, days(starts - now))
+                        else -> AppText.text(R.string.extra_ends_in_value_days_value_value, days(ends - now), status.current.coerceAtMost(status.badge.goal), status.badge.goal)
                     },
                     style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = palette.accent
                 )
@@ -258,15 +265,15 @@ private fun BadgeDetail(status: BadgeStatus, unitSystem: UnitSystem, now: Long, 
                 .padding(24.dp)
         ) {
             BadgeMedal(status, 112)
-            Text(status.badge.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = palette.content, textAlign = TextAlign.Center)
+            Text(status.badge.localizedTitle, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = palette.content, textAlign = TextAlign.Center)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlassChip(text = status.badge.tier.label)
                 GlassChip(text = status.badge.category.title)
             }
-            Text(status.badge.description, style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted, textAlign = TextAlign.Center)
+            Text(status.badge.localizedDescription, style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted, textAlign = TextAlign.Center)
             if (status.isEarned) {
                 Text(
-                    status.earnedAtMillis?.let { "Earned ${DateFormat.getDateInstance(DateFormat.LONG).format(Date(it))}" } ?: "Earned",
+                    status.earnedAtMillis?.let { AppText.text(R.string.extra_earned_value, DateFormat.getDateInstance(DateFormat.LONG).format(Date(it))) } ?: AppText.text(R.string.extra_earned),
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = status.badge.tier.colors().last()
                 )
             } else if (status.badge.goal > 1 && status.badge.format == ProgressFormat.COUNT) {
@@ -274,7 +281,7 @@ private fun BadgeDetail(status: BadgeStatus, unitSystem: UnitSystem, now: Long, 
                 Text("${status.current} / ${status.badge.goal}", style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
             } else if (status.badge.format == ProgressFormat.WEIGHT_KG && status.current > 0) {
                 ProgressBar(status.progress, status.badge.tier.colors())
-                Text("Your best: ${formatStoredWeight(progressToKg(status.current), unitSystem)}", style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
+                Text(AppText.text(R.string.extra_your_best_value, formatStoredWeight(progressToKg(status.current), unitSystem)), style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
             }
         }
     }

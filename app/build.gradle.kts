@@ -18,8 +18,8 @@ android {
         applicationId = "com.FreeRave.shredzilla"
         minSdk = 29
         targetSdk = 37
-        versionCode = 12
-        versionName = "1.7.1"
+        versionCode = 13
+        versionName = "1.8.0"
 
         testInstrumentationRunner = if (storeListingCapture) {
             "com.FreeRave.shredzilla.review.StoreCaptureRunner"
@@ -87,6 +87,10 @@ android {
             buildConfigField("Boolean", "AD_TEST_DEVICE", "true")
         }
     }
+    bundle {
+        language { enableSplit = false }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

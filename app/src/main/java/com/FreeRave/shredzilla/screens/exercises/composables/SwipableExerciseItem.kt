@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.screens.exercises.composables
 
+import com.FreeRave.shredzilla.localization.catalogText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -13,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.Icon
@@ -27,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +59,11 @@ fun SwipableExerciseListItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     swipeEnabled: Boolean = true,
+    swipeLabel: String = AppText.text(R.string.text_delete),
+    swipeIcon: ImageVector = Icons.Filled.DeleteOutline,
+    swipeDestructive: Boolean = true,
+    onAddToList: (() -> Unit)? = null,
+    inListCount: Int = 0,
     progress: String? = null,
     progressDone: Boolean = false,
     dragHandle: (@Composable () -> Unit)? = null
@@ -69,8 +82,10 @@ fun SwipableExerciseListItem(
         enableDismissFromStartToEnd = false,
         enableDismissFromEndToStart = swipeEnabled,
         backgroundContent = {
-            // Only paint the red layer mid-swipe, otherwise it bleeds through the translucent card
-            if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) DeleteBackground()
+            // Only paint the action layer mid-swipe, otherwise it bleeds through the translucent card
+            if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                SwipeActionBackground(label = swipeLabel, icon = swipeIcon, destructive = swipeDestructive)
+            }
         }
     ) {
         ExerciseCard(
@@ -80,26 +95,29 @@ fun SwipableExerciseListItem(
             progressDone = progressDone,
             onClick = onClick,
             onRecord = onRecord,
+            onAddToList = onAddToList,
+            inListCount = inListCount,
             dragHandle = dragHandle
         )
     }
 }
 
 @Composable
-private fun DeleteBackground() {
+private fun SwipeActionBackground(label: String, icon: ImageVector, destructive: Boolean) {
     val palette = MaterialTheme.glass
+    val tint = if (destructive) palette.error else palette.contentMuted
     Box(
         contentAlignment = Alignment.CenterEnd,
         modifier = Modifier
             .fillMaxSize()
             .clip(GlassDefaults.CardShape)
-            .background(palette.error.copy(alpha = 0.25f))
+            .background(tint.copy(alpha = if (destructive) 0.25f else 0.16f))
             .padding(horizontal = 24.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Delete", color = palette.error, fontWeight = FontWeight.Bold)
+            Text(label, color = tint, fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(8.dp))
-            Icon(Icons.Filled.DeleteOutline, contentDescription = null, tint = palette.error)
+            Icon(icon, contentDescription = null, tint = tint)
         }
     }
 }
@@ -112,6 +130,8 @@ private fun ExerciseCard(
     progressDone: Boolean,
     onClick: () -> Unit,
     onRecord: () -> Unit,
+    onAddToList: (() -> Unit)?,
+    inListCount: Int,
     dragHandle: (@Composable () -> Unit)?
 ) {
     val palette = MaterialTheme.glass
@@ -126,7 +146,7 @@ private fun ExerciseCard(
         dragHandle?.invoke()
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                name,
+                catalogText(name),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = palette.content,
@@ -134,7 +154,7 @@ private fun ExerciseCard(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = lastPerformed?.let { "Last done ${it.replaceFirstChar(Char::lowercase)}" } ?: "Not done yet",
+                text = lastPerformed?.let { AppText.text(R.string.text_last_done_value, it.replaceFirstChar(Char::lowercase)) } ?: AppText.text(R.string.text_not_done_yet),
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.contentMuted
             )
@@ -142,6 +162,22 @@ private fun ExerciseCard(
         if (progress != null) {
             GlassChip(text = progress, highlighted = progressDone)
             Spacer(Modifier.width(10.dp))
+        }
+        if (onAddToList != null) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .glassSurface(palette, CircleShape)
+                    .clickable(role = Role.Button, onClick = onAddToList)
+            ) {
+                Icon(
+                    imageVector = if (inListCount > 0) Icons.AutoMirrored.Filled.PlaylistAddCheck else Icons.AutoMirrored.Filled.PlaylistAdd,
+                    contentDescription = AppText.text(R.string.exercise_add_to_list),
+                    tint = if (inListCount > 0) palette.accent else palette.contentMuted
+                )
+            }
+            Spacer(Modifier.width(8.dp))
         }
         Box(
             contentAlignment = Alignment.Center,
@@ -151,7 +187,7 @@ private fun ExerciseCard(
                 .background(Brush.linearGradient(palette.accentGradient))
                 .clickable(role = Role.Button, onClick = onRecord)
         ) {
-            Icon(Icons.Filled.Add, contentDescription = "Record a set of $name", tint = palette.onAccent)
+            Icon(Icons.Filled.Add, contentDescription = AppText.text(R.string.text_record_a_set_of_value, name), tint = palette.onAccent)
         }
     }
 }

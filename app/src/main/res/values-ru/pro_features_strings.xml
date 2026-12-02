@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pro features: muscle heatmap, smart warm-up, per-exercise rest, strength standards, monthly wrapped & CSV export. -->
+<resources>
+    <!-- Pro screen feature rows -->
+    <string name="pro_feature_heatmap_title">Карта мышц и восстановление</string>
+    <string name="pro_feature_heatmap_text">Силуэт спереди и сзади с нагрузкой за 7 дней и статусом восстановления.</string>
+    <string name="pro_feature_warmup_title">Умный расчёт разминки</string>
+    <string name="pro_feature_warmup_text">Автоматические разминочные подходы под твой рабочий вес для защиты суставов.</string>
+    <string name="pro_feature_custom_rest_title">Таймер отдыха для каждого упражнения</string>
+    <string name="pro_feature_custom_rest_text">Своё время отдыха на упражнение (например, 3 мин для приседа, 60 с для бицепса).</string>
+    <string name="pro_feature_standards_title">Стандарты силы</string>
+    <string name="pro_feature_standards_text">Уровень от Новичка до Элиты на основе 1ПМ и твоего веса тела.</string>
+    <string name="pro_feature_wrapped_export_title">Итоги месяца и экспорт CSV</string>
+    <string name="pro_feature_wrapped_export_text">Карточка итогов месяца для соцсетей и полный экспорт тренировок в CSV.</string>
+
+    <!-- Per-exercise custom rest timer -->
+    <string name="custom_rest_title">Отдых для этого упражнения</string>
+    <string name="custom_rest_default">По умолчанию</string>
+    <string name="custom_rest_hint">Заменяет стандартный отдых при записи этого упражнения.</string>
+
+    <!-- Smart warm-up generator -->
+    <string name="warmup_plan_title">Умная разминка</string>
+    <string name="warmup_plan_desc">Разминочные подходы, рассчитанные под твой рабочий вес.</string>
+    <string name="warmup_plan_log">Записать</string>
+    <string name="warmup_plan_logged">Записано</string>
+    <string name="warmup_plan_bar">Пустой гриф</string>
+
+    <!-- Strength standards -->
+    <string name="strength_standard_title">Уровень силы</string>
+    <string name="strength_standard_desc">Узнай свой уровень от Новичка до Элиты относительно веса тела.</string>
+    <string name="strength_tier_beginner">Новичок</string>
+    <string name="strength_tier_novice">Любитель</string>
+    <string name="strength_tier_intermediate">Средний</string>
+    <string name="strength_tier_advanced">Продвинутый</string>
+    <string name="strength_tier_elite">Элита</string>
+    <string name="strength_ratio_bw">%1$s× веса тела</string>
+    <string name="strength_next_target">Далее: %1$s на %2$s</string>
+    <string name="strength_top_tier">Максимальный уровень 🏆</string>
+
+    <!-- Muscle heatmap -->
+    <string name="heatmap_title">Карта мышц (7 дней)</string>
+    <string name="heatmap_subtitle">Недельная нагрузка и восстановление спереди и сзади.</string>
+    <string name="heatmap_front">Спереди</string>
+    <string name="heatmap_back">Сзади</string>
+    <string name="heatmap_status_fresh">Свежая</string>
+    <string name="heatmap_status_active">В тонусе</string>
+    <string name="heatmap_status_fatigued">Высокая нагрузка</string>
+
+    <!-- Monthly wrapped & CSV export -->
+    <string name="wrapped_title">Итоги месяца</string>
+    <string name="wrapped_top_muscle">Главная мышца: %1$s</string>
+    <string name="wrapped_share">Поделиться</string>
+    <string name="wrapped_share_chooser">Поделиться итогами месяца</string>
+    <string name="wrapped_empty">Запиши тренировку в этом месяце, чтобы увидеть итоги.</string>
+    <string name="export_csv_title">Экспорт данных</string>
+    <string name="export_csv_subtitle">Сохрани или отправь все записанные подходы в виде таблицы CSV.</string>
+    <string name="export_csv_button">Экспорт CSV</string>
+    <string name="export_csv_chooser">Экспорт CSV DotShredzilla</string>
+</resources>

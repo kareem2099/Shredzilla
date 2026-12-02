@@ -1,5 +1,9 @@
 package com.FreeRave.shredzilla.screens.settings
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -88,7 +92,7 @@ fun NotificationSettingsScreen(
     val permission = rememberNotificationPermission()
     val pro = LocalProAccess.current
 
-    GlassSubpageScaffold(title = "Notifications", eyebrow = "Settings", onBack = onNavigateBack) {
+    GlassSubpageScaffold(title = AppText.text(R.string.text_notifications), eyebrow = AppText.text(R.string.text_settings), onBack = onNavigateBack) {
         if (!permission.granted) {
             GlassCard(
                 modifier = Modifier
@@ -99,36 +103,36 @@ fun NotificationSettingsScreen(
                     Icon(Icons.Filled.NotificationsOff, contentDescription = null, tint = palette.error, modifier = Modifier.size(28.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Notifications are off", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+                        Text(AppText.text(R.string.text_notifications_are_off), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
                         Text(
-                            "The rest timer can't show on your lock screen and no reminder below can reach you.",
+                            AppText.text(R.string.text_the_rest_timer_can_t_show_on_your_lock_screen_and_no_reminder_bel),
                             style = MaterialTheme.typography.bodySmall,
                             color = palette.contentMuted
                         )
                     }
                 }
-                GlassPrimaryButton(text = "Turn on notifications", onClick = permission::request)
+                GlassPrimaryButton(text = AppText.text(R.string.text_turn_on_notifications_695), onClick = permission::request)
             }
         }
 
         InfoRow(
             icon = Icons.Filled.Timer,
-            title = "Rest timer",
-            subtitle = "A countdown on the lock screen while you rest, and an alert when it's time for the next set.",
-            status = if (permission.granted) "On" else "Off"
+            title = AppText.text(R.string.text_rest_timer),
+            subtitle = AppText.text(R.string.text_a_countdown_on_the_lock_screen_while_you_rest_and_an_alert_when_i),
+            status = if (permission.granted) AppText.text(R.string.text_on) else AppText.text(R.string.text_off)
         )
 
         GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             SwitchRow(
                 icon = Icons.Filled.FitnessCenter,
-                title = "Workout notification",
-                subtitle = "Log sets, see your rest and move on from the lock screen during a workout",
+                title = AppText.text(R.string.text_workout_notification),
+                subtitle = AppText.text(R.string.text_log_sets_see_your_rest_and_move_on_from_the_lock_screen_during_a),
                 checked = choices.workoutNotification,
                 onCheckedChange = { onChange(choices.copy(workoutNotification = it)) }
             )
             AnimatedVisibility(visible = choices.workoutNotification) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Look", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = palette.content)
+                    Text(AppText.text(R.string.text_look), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = palette.content)
                     WorkoutNotificationStyle.entries.forEach { style ->
                         StylePreviewCard(
                             style = style,
@@ -144,8 +148,8 @@ fun NotificationSettingsScreen(
         GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             SwitchRow(
                 icon = Icons.Filled.NotificationsActive,
-                title = "Workout reminder",
-                subtitle = "A nudge after a few days without training, with your next list ready to start",
+                title = AppText.text(R.string.text_workout_reminder),
+                subtitle = AppText.text(R.string.text_a_nudge_after_a_few_days_without_training_with_your_next_list_rea),
                 checked = choices.reminderDays != null,
                 onCheckedChange = { on -> onChange(choices.copy(reminderDays = if (on) NotificationChoices.DEFAULT_REMINDER_DAYS else null)) }
             )
@@ -153,7 +157,7 @@ fun NotificationSettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     val days = choices.reminderDays ?: NotificationChoices.DEFAULT_REMINDER_DAYS
                     Text(
-                        "After $days ${if (days == 1) "day" else "days"} without a workout",
+                        AppText.text(R.string.after_count_without_training, AppText.quantity(R.plurals.count_days, days)),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = palette.content
@@ -166,44 +170,44 @@ fun NotificationSettingsScreen(
         GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             SwitchRow(
                 icon = Icons.Filled.EmojiEvents,
-                title = "Weekly goal",
-                subtitle = if (hasWeeklyGoal) "When your goal needs a workout on every day that's left, so the streak survives"
-                else "Set a weekly goal during setup to use this",
+                title = AppText.text(R.string.text_weekly_goal),
+                subtitle = if (hasWeeklyGoal) AppText.text(R.string.text_when_your_goal_needs_a_workout_on_every_day_that_s_left_so_the_st)
+                else AppText.text(R.string.text_set_a_weekly_goal_during_setup_to_use_this),
                 checked = choices.weeklyGoal && hasWeeklyGoal,
                 enabled = hasWeeklyGoal,
                 onCheckedChange = { onChange(choices.copy(weeklyGoal = it)) }
             )
             SwitchRow(
                 icon = Icons.Filled.Straighten,
-                title = "Body measurements",
-                subtitle = "When it's time to measure again (${measurementRhythm.lowercase()}, from the Body page)",
+                title = AppText.text(R.string.text_body_measurements),
+                subtitle = AppText.text(R.string.text_when_it_s_time_to_measure_again_value_from_the_body_page, measurementRhythm.lowercase()),
                 checked = choices.measurements,
                 onCheckedChange = { onChange(choices.copy(measurements = it)) }
             )
             SwitchRow(
                 icon = Icons.Filled.WorkspacePremium,
-                title = "Pro time ending",
-                subtitle = "Ten minutes before your Pro hours from ads run out",
+                title = AppText.text(R.string.text_pro_time_ending),
+                subtitle = AppText.text(R.string.text_ten_minutes_before_your_pro_hours_from_ads_run_out),
                 checked = choices.proEnding,
                 onCheckedChange = { onChange(choices.copy(proEnding = it)) }
             )
         }
 
         GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Remind me at", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+            Text(AppText.text(R.string.text_remind_me_at), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 ReminderHours.forEach { hour ->
                     GlassFilterChip(text = hourLabel(hour), selected = choices.reminderHour == hour, onClick = { onChange(choices.copy(reminderHour = hour)) })
                 }
             }
             Text(
-                "Workout, weekly goal and measurement reminders arrive around this time. Nothing is sent between 10 PM and 8 AM.",
+                AppText.text(R.string.text_workout_weekly_goal_and_measurement_reminders_arrive_around_this),
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.contentMuted
             )
         }
 
-        GlassFootnote("Reminders are checked on your phone, also without internet. Each kind can be silenced in Android's settings too.")
+        GlassFootnote(AppText.text(R.string.text_reminders_are_checked_on_your_phone_also_without_internet_each_ki))
         Spacer(Modifier.padding(4.dp))
     }
 }
@@ -242,7 +246,7 @@ private fun InfoRow(icon: ImageVector, title: String, subtitle: String, status: 
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
             }
             Spacer(Modifier.width(8.dp))
-            GlassChip(text = status, highlighted = status == "On")
+            GlassChip(text = status, highlighted = status == AppText.text(R.string.text_on))
         }
     }
 }
@@ -271,8 +275,8 @@ private fun StylePreviewCard(style: WorkoutNotificationStyle, selected: Boolean,
                 Text(style.description, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
             }
             when {
-                selected -> Icon(Icons.Filled.CheckCircle, contentDescription = "Selected", tint = palette.accent)
-                locked -> Icon(Icons.Filled.Lock, contentDescription = "Pro", tint = palette.contentMuted)
+                selected -> Icon(Icons.Filled.CheckCircle, contentDescription = AppText.text(R.string.text_selected), tint = palette.accent)
+                locked -> Icon(Icons.Filled.Lock, contentDescription = AppText.text(R.string.text_pro), tint = palette.contentMuted)
             }
         }
         // The mock notification
@@ -288,25 +292,25 @@ private fun StylePreviewCard(style: WorkoutNotificationStyle, selected: Boolean,
             val body = MaterialTheme.typography.labelMedium
             when (style) {
                 WorkoutNotificationStyle.DETAILED -> {
-                    MockLine("Lat Pulldown · Set 3 of 3", "0:45", title, palette.content)
-                    Text("Resting · next 9 plates × 8", style = body, color = palette.contentMuted)
-                    Text("Today: 8 plates × 14 · 9 plates × 7", style = body, color = palette.contentMuted)
-                    Text("Up next: Seated Row · 12 sets · 2 records", style = body, color = palette.contentMuted)
-                    MockButtons("Log 9 × 8", "+1 rep", "Edit")
+                    MockLine(AppText.text(R.string.text_lat_pulldown_set_3_of_3), "0:45", title, palette.content)
+                    Text(AppText.text(R.string.text_resting_next_9_plates_8), style = body, color = palette.contentMuted)
+                    Text(AppText.text(R.string.text_today_8_plates_14_9_plates_7), style = body, color = palette.contentMuted)
+                    Text(AppText.text(R.string.text_up_next_seated_row_12_sets_2_records), style = body, color = palette.contentMuted)
+                    MockButtons(AppText.text(R.string.text_log_9_8), AppText.text(R.string.text_1_rep), AppText.text(R.string.text_edit))
                 }
                 WorkoutNotificationStyle.COMPACT -> {
-                    MockLine("Lat Pulldown · Set 3 of 3", "0:45", title, palette.content)
-                    Text("Ready: 9 plates × 8", style = body, color = palette.contentMuted)
-                    MockButtons("Log 9 × 8", "Edit")
+                    MockLine(AppText.text(R.string.text_lat_pulldown_set_3_of_3), "0:45", title, palette.content)
+                    Text(AppText.text(R.string.text_ready_9_plates_8), style = body, color = palette.contentMuted)
+                    MockButtons(AppText.text(R.string.text_log_9_8), AppText.text(R.string.text_edit))
                 }
                 WorkoutNotificationStyle.FOCUS -> {
-                    MockLine("Rest · Lat Pulldown", "0:45", MaterialTheme.typography.titleMedium, palette.content)
-                    Text("Next: 9 plates × 8", style = body, color = palette.contentMuted)
-                    MockButtons("Log 9 × 8", "+1 rep", "Skip rest")
+                    MockLine(AppText.text(R.string.text_rest_lat_pulldown), "0:45", MaterialTheme.typography.titleMedium, palette.content)
+                    Text(AppText.text(R.string.text_next_9_plates_8), style = body, color = palette.contentMuted)
+                    MockButtons(AppText.text(R.string.text_log_9_8), AppText.text(R.string.text_1_rep), AppText.text(R.string.text_skip_rest))
                 }
                 WorkoutNotificationStyle.PROGRESS -> {
-                    MockLine("Lat Pulldown · Set 3 of 3", "12/21", title, palette.content)
-                    Text("12 of 21 sets · Ready: 9 plates × 8", style = body, color = palette.contentMuted)
+                    MockLine(AppText.text(R.string.text_lat_pulldown_set_3_of_3), "12/21", title, palette.content)
+                    Text(AppText.text(R.string.text_12_of_21_sets_ready_9_plates_8), style = body, color = palette.contentMuted)
                     Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                         listOf(1f, 1f, 1f, 0.33f, 0f, 0f, 0f).forEach { done ->
                             Row(
@@ -320,7 +324,7 @@ private fun StylePreviewCard(style: WorkoutNotificationStyle, selected: Boolean,
                             }
                         }
                     }
-                    MockButtons("Log 9 × 8", "+1 rep", "Edit")
+                    MockButtons(AppText.text(R.string.text_log_9_8), AppText.text(R.string.text_1_rep), AppText.text(R.string.text_edit))
                 }
             }
         }

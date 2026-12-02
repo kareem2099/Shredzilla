@@ -1,5 +1,9 @@
 package com.FreeRave.shredzilla.onboarding
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Female
 import androidx.compose.material.icons.filled.Male
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.FreeRave.shredzilla.onboarding.components.OnboardingScaffold
 import com.FreeRave.shredzilla.ui.glass.GlassIconBadge
+import com.FreeRave.shredzilla.ui.glass.GlassIconButton
 import com.FreeRave.shredzilla.ui.glass.GlassSelectionIndicator
 import com.FreeRave.shredzilla.ui.glass.drawOrb
 import com.FreeRave.shredzilla.ui.glass.glassSurface
@@ -51,16 +57,19 @@ import com.FreeRave.shredzilla.ui.theme.animateGlassPaletteAsState
 import com.FreeRave.shredzilla.ui.theme.glass
 import com.FreeRave.shredzilla.ui.theme.glassPaletteFor
 
-private enum class GenderOption(val value: String, val icon: ImageVector, val tagline: String) {
-    Female("Female", Icons.Filled.Female, "Built to be cute 💕"),
-    Male("Male", Icons.Filled.Male, "Built to be a beast 💪")
+private enum class GenderOption(val value: String, val icon: ImageVector, private val taglineResource: Int) {
+    Female("Female", Icons.Filled.Female, R.string.text_built_to_be_cute),
+    Male("Male", Icons.Filled.Male, R.string.text_built_to_be_a_beast);
+
+    val tagline: String get() = AppText.text(taglineResource)
 }
 
 /** Step 1 — picking a card previews that gender's whole theme live, before anything is saved. */
 @Composable
 fun GenderSelectionScreen(
     onGenderSelected: (String) -> Unit,
-    isLoading: Boolean = false
+    isLoading: Boolean = false,
+    onSignOut: (() -> Unit)? = null
 ) {
     var selected by rememberSaveable {
         mutableStateOf(GenderOption.entries.firstOrNull { it.value == ThemeManager.currentGenderTheme })
@@ -73,9 +82,18 @@ fun GenderSelectionScreen(
     CompositionLocalProvider(LocalGlassPalette provides previewPalette) {
         OnboardingScaffold(
             step = 1,
-            title = "Who are you?",
-            subtitle = "Your colours, theme and defaults will be tailored to you.",
-            ctaText = selected?.let { "Continue as ${it.value}" } ?: "Choose one to continue",
+            title = AppText.text(R.string.text_who_are_you),
+            subtitle = AppText.text(R.string.text_your_colours_theme_and_defaults_will_be_tailored_to_you),
+            ctaText = selected?.let { AppText.text(R.string.text_continue_as_value, catalogText(it.value)) } ?: AppText.text(R.string.text_choose_one_to_continue),
+            leadingAction = onSignOut?.let { signOut ->
+                {
+                    GlassIconButton(
+                        icon = Icons.AutoMirrored.Filled.Logout,
+                        contentDescription = AppText.text(R.string.text_sign_out),
+                        onClick = { if (!isLoading) signOut() }
+                    )
+                }
+            },
             ctaEnabled = selected != null,
             ctaLoading = isLoading,
             onCta = { selected?.let { onGenderSelected(it.value) } }
@@ -137,7 +155,7 @@ private fun GenderCard(
                 GlassIconBadge(painter = rememberVectorPainter(option.icon), size = 84.dp)
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    text = option.value,
+                    text = catalogText(option.value),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Black,
                     color = palette.content

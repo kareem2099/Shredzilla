@@ -1,11 +1,18 @@
 package com.FreeRave.shredzilla.screens.sets
 
+import com.FreeRave.shredzilla.localization.workoutListText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.MilitaryTech
 import com.FreeRave.shredzilla.pro.ProPill
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.History
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,26 +24,31 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.FreeRave.shredzilla.composables.ProgressChartCanvas
 import com.FreeRave.shredzilla.composables.RestTimerBar
 import com.FreeRave.shredzilla.models.UserExerciseList
+import com.FreeRave.shredzilla.models.catalogNameForId
 import com.FreeRave.shredzilla.ui.glass.GlassCard
 import com.FreeRave.shredzilla.ui.glass.GlassChip
 import com.FreeRave.shredzilla.ui.glass.GlassDefaults
@@ -52,7 +65,9 @@ import com.FreeRave.shredzilla.ui.glass.GlassIconBadge
 import com.FreeRave.shredzilla.ui.glass.GlassTopBar
 import com.FreeRave.shredzilla.ui.theme.ShredzillaTheme
 import com.FreeRave.shredzilla.ui.theme.glass
+import com.FreeRave.shredzilla.utils.formatDuration
 import com.FreeRave.shredzilla.viewmodels.MainViewModel
+import kotlinx.coroutines.delay
 import java.util.Calendar
 import kotlin.math.roundToInt
 
@@ -81,7 +96,11 @@ fun SetGraphScreen(
     isTimerRunning: Boolean,
     timerRemainingSeconds: Int,
     timerTotalSeconds: Int,
-    onCloseTimer: () -> Unit
+    onCloseTimer: () -> Unit,
+    activeWorkoutName: String? = null,
+    activeWorkoutStartedAt: Long? = null,
+    activeWorkoutCurrentExercise: String? = null,
+    onResumeWorkout: () -> Unit = {}
 ) {
     // The exercise with the most data points makes the most meaningful trend line
     val featured = remember(analyticsGraphData) {
@@ -101,6 +120,16 @@ fun SetGraphScreen(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            if (activeWorkoutName != null && activeWorkoutStartedAt != null) {
+                item(key = "activeWorkout") {
+                    ActiveWorkoutBanner(
+                        listName = activeWorkoutName,
+                        startedAt = activeWorkoutStartedAt,
+                        currentExercise = activeWorkoutCurrentExercise,
+                        onResume = onResumeWorkout
+                    )
+                }
+            }
             item {
                 ProgressCard(
                     exerciseName = featured?.key?.toDisplayName(),
@@ -111,16 +140,16 @@ fun SetGraphScreen(
             item {
                 NavigationCard(
                     icon = Icons.Filled.FitnessCenter,
-                    title = "Exercise library",
-                    subtitle = "$exerciseCount ${if (exerciseCount == 1) "exercise" else "exercises"}",
+                    title = AppText.text(R.string.text_exercises),
+                    subtitle = AppText.quantity(R.plurals.count_exercises, exerciseCount),
                     onClick = onNavigateToExerciseList
                 )
             }
             item {
                 NavigationCard(
                     icon = Icons.Filled.AutoAwesome,
-                    title = "Start a program",
-                    subtitle = recommendedProgramName?.let { "Recommended for you: $it" } ?: "Ready-made splits for every level",
+                    title = AppText.text(R.string.text_start_a_program),
+                    subtitle = recommendedProgramName?.let { AppText.text(R.string.text_recommended_for_you_value, com.FreeRave.shredzilla.localization.catalogText(it)) } ?: AppText.text(R.string.text_ready_made_splits_for_every_level),
                     onClick = onOpenPrograms
                 )
             }
@@ -128,22 +157,22 @@ fun SetGraphScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ShortcutTile(
                         icon = Icons.Filled.History,
-                        title = "History",
-                        subtitle = "$workoutCount ${if (workoutCount == 1) "workout" else "workouts"}",
+                        title = AppText.text(R.string.text_history),
+                        subtitle = AppText.quantity(R.plurals.count_workouts, workoutCount),
                         onClick = onOpenHistory,
                         modifier = Modifier.weight(1f)
                     )
                     ShortcutTile(
                         icon = Icons.Filled.EmojiEvents,
-                        title = "Records",
-                        subtitle = "$recordCount ${if (recordCount == 1) "exercise" else "exercises"}",
+                        title = AppText.text(R.string.text_records),
+                        subtitle = AppText.quantity(R.plurals.count_exercises, recordCount),
                         onClick = onOpenRecords,
                         modifier = Modifier.weight(1f)
                     )
                     ShortcutTile(
                         icon = Icons.Filled.Straighten,
-                        title = "Body",
-                        subtitle = "$measurementCount ${if (measurementCount == 1) "entry" else "entries"}",
+                        title = AppText.text(R.string.text_body),
+                        subtitle = AppText.quantity(R.plurals.count_entries, measurementCount),
                         onClick = onOpenBody,
                         modifier = Modifier.weight(1f)
                     )
@@ -152,8 +181,8 @@ fun SetGraphScreen(
             item {
                 NavigationCard(
                     icon = Icons.Filled.Insights,
-                    title = "Training stats",
-                    subtitle = "Sets per muscle, strength trend and weekly volume",
+                    title = AppText.text(R.string.text_training_stats),
+                    subtitle = AppText.text(R.string.text_sets_per_muscle_strength_trend_and_weekly_volume),
                     onClick = onOpenStats,
                     badge = { ProPill() }
                 )
@@ -161,8 +190,8 @@ fun SetGraphScreen(
             item {
                 NavigationCard(
                     icon = Icons.Filled.MilitaryTech,
-                    title = "Badges",
-                    subtitle = badgeSummary.ifBlank { "Milestones, strength clubs and events" },
+                    title = AppText.text(R.string.text_badges),
+                    subtitle = badgeSummary.ifBlank { AppText.text(R.string.text_milestones_strength_clubs_and_events) },
                     onClick = onOpenBadges
                 )
             }
@@ -171,8 +200,8 @@ fun SetGraphScreen(
                 item {
                     NavigationCard(
                         icon = Icons.Filled.Add,
-                        title = "Create your first list",
-                        subtitle = "Group exercises into a workout, like Push Day",
+                        title = AppText.text(R.string.text_create_your_first_list),
+                        subtitle = AppText.text(R.string.text_group_exercises_into_a_workout_like_push_day),
                         onClick = onNavigateToCreateNewList
                     )
                 }
@@ -181,8 +210,8 @@ fun SetGraphScreen(
                     val count = list.exerciseIds.size
                     NavigationCard(
                         icon = Icons.AutoMirrored.Filled.ListAlt,
-                        title = list.name,
-                        subtitle = "$count ${if (count == 1) "exercise" else "exercises"}",
+                        title = workoutListText(list.name),
+                        subtitle = AppText.quantity(R.plurals.count_exercises, count),
                         onClick = { onNavigateToExerciseListDetail(list.id, list.name) }
                     )
                 }
@@ -192,13 +221,71 @@ fun SetGraphScreen(
 }
 
 private fun greeting(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-    in 5..11 -> "Good morning"
-    in 12..16 -> "Good afternoon"
-    else -> "Good evening"
+    in 5..11 -> AppText.text(R.string.text_good_morning)
+    in 12..16 -> AppText.text(R.string.text_good_afternoon)
+    else -> AppText.text(R.string.text_good_evening)
 }
 
-/** Analytics keys are exercise ids like "bench_press". */
-private fun String.toDisplayName() = split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
+/** Analytics keys are exercise ids like "bench_press" or "pull-up". */
+private fun String.toDisplayName() = catalogNameForId(this) ?: split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
+
+@Composable
+private fun ActiveWorkoutBanner(
+    listName: String,
+    startedAt: Long,
+    currentExercise: String?,
+    onResume: () -> Unit
+) {
+    val palette = MaterialTheme.glass
+    val now by produceState(System.currentTimeMillis(), startedAt) {
+        while (true) {
+            delay(1000)
+            value = System.currentTimeMillis()
+        }
+    }
+    GlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(GlassDefaults.CardShape)
+            .clickable(onClick = onResume),
+        contentPadding = PaddingValues(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(Brush.linearGradient(palette.accentGradient))
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = palette.onAccent, modifier = Modifier.size(26.dp))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "${AppText.text(R.string.text_workout_in_progress)} · ${formatDuration((now - startedAt).coerceAtLeast(0L))}",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.accent
+                )
+                Text(
+                    workoutListText(listName),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.content
+                )
+                if (currentExercise != null) {
+                    Text(
+                        catalogText(currentExercise),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.contentMuted
+                    )
+                }
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = palette.accent)
+        }
+    }
+}
 
 @Composable
 private fun ProgressCard(
@@ -210,9 +297,9 @@ private fun ProgressCard(
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Progress", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = palette.content)
+                Text(AppText.text(R.string.text_progress), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = palette.content)
                 Text(
-                    text = exerciseName?.let { "$it · volume per session" } ?: "Your training volume over time",
+                    text = exerciseName?.let { AppText.text(R.string.text_value_volume_per_session, com.FreeRave.shredzilla.localization.catalogText(it)) } ?: AppText.text(R.string.text_your_training_volume_over_time),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.contentMuted
                 )
@@ -230,7 +317,7 @@ private fun ProgressCard(
                 GlassIconBadge(painter = rememberVectorPainter(Icons.Filled.Insights), size = 48.dp)
                 Spacer(Modifier.width(14.dp))
                 Text(
-                    text = "Log a couple of workouts and your progress chart shows up here.",
+                    text = AppText.text(R.string.text_log_a_couple_of_workouts_and_your_progress_chart_shows_up_here),
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.contentMuted
                 )
@@ -251,7 +338,7 @@ private fun ListsHeader(onCreateList: () -> Unit) {
     val palette = MaterialTheme.glass
     Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "Your lists",
+            AppText.text(R.string.text_your_lists),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = palette.content,
@@ -260,7 +347,7 @@ private fun ListsHeader(onCreateList: () -> Unit) {
         TextButton(onClick = onCreateList) {
             Icon(Icons.Filled.Add, contentDescription = null, tint = palette.accent)
             Spacer(Modifier.width(4.dp))
-            Text("New list", color = palette.accent, fontWeight = FontWeight.SemiBold)
+            Text(AppText.text(R.string.text_new_list), color = palette.accent, fontWeight = FontWeight.SemiBold)
         }
     }
 }

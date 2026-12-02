@@ -1,5 +1,11 @@
 package com.FreeRave.shredzilla.screens.sets
 
+import com.FreeRave.shredzilla.localization.workoutListText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.filled.PlayArrow
@@ -43,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.FreeRave.shredzilla.composables.RestTimerBar
 import com.FreeRave.shredzilla.models.ExerciseDisplayInfo
 import com.FreeRave.shredzilla.models.setsRangeLabel
+import com.FreeRave.shredzilla.screens.exercises.composables.ExercisePickerSheet
 import com.FreeRave.shredzilla.screens.exercises.composables.RecordSetSheet
 import com.FreeRave.shredzilla.screens.exercises.composables.SwipableExerciseListItem
 import com.FreeRave.shredzilla.screens.settings.UnitSystem
@@ -81,7 +88,11 @@ fun ExerciseListDetailScreen(
     onRemoveExercise: (exerciseName: String) -> Unit,
     /** The whole new order (exercise ids), once a drag ends. */
     onReorderExercises: (exerciseIds: List<String>) -> Unit,
-    onStartWorkout: () -> Unit
+    onStartWorkout: () -> Unit,
+    /** The user's own exercises, shown first in the picker; the whole catalog is there too. */
+    myExercises: List<String> = emptyList(),
+    onAddExercises: (exerciseNames: List<String>) -> Unit = {},
+    onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null
 ) {
     // Moved live while dragging, saved on release; a fresh list from Firestore replaces it
     var order by remember(exercises) { mutableStateOf(exercises) }
@@ -98,15 +109,16 @@ fun ExerciseListDetailScreen(
     var exerciseToRecord by remember { mutableStateOf<String?>(null) }
     var exerciseToRemove by remember { mutableStateOf<String?>(null) }
     var dialog by remember { mutableStateOf(ListDialog.NONE) }
+    var isPickerOpen by remember { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             GlassTopBar(
-                title = listName,
-                eyebrow = "${exercises.size} ${if (exercises.size == 1) "exercise" else "exercises"}",
+                title = workoutListText(listName),
+                eyebrow = AppText.quantity(R.plurals.count_exercises, exercises.size),
                 onBack = onNavigateBack,
                 actions = {
-                    GlassIconButton(Icons.Filled.Edit, contentDescription = "Edit list", onClick = onEditList)
-                    GlassIconButton(Icons.Filled.DeleteOutline, contentDescription = "Delete list", onClick = { dialog = ListDialog.DELETE_LIST })
+                    GlassIconButton(Icons.Filled.Edit, contentDescription = AppText.text(R.string.text_edit_list), onClick = onEditList)
+                    GlassIconButton(Icons.Filled.DeleteOutline, contentDescription = AppText.text(R.string.text_delete_list), onClick = { dialog = ListDialog.DELETE_LIST })
                 }
             )
             if (isTimerRunning) {
@@ -123,9 +135,9 @@ fun ExerciseListDetailScreen(
                         GlassSettingsGroup {
                             GlassSettingsRow(
                                 icon = Icons.AutoMirrored.Filled.PlaylistAdd,
-                                title = "This list is empty",
-                                subtitle = "Add exercises to start logging from here",
-                                onClick = onEditList
+                                title = AppText.text(R.string.text_this_list_is_empty),
+                                subtitle = AppText.text(R.string.text_add_exercises_to_start_logging_from_here),
+                                onClick = { isPickerOpen = true }
                             )
                         }
                     }
@@ -139,6 +151,8 @@ fun ExerciseListDetailScreen(
                             onDelete = { exerciseToRemove = exercise.name },
                             onRecord = { exerciseToRecord = exercise.name },
                             onClick = { onOpenExercise(exercise.name) },
+                            swipeLabel = AppText.text(R.string.text_remove),
+                            swipeIcon = Icons.Filled.RemoveCircleOutline,
                             progress = targetSets?.let { target ->
                                 "${setsDoneToday[exercise.id] ?: 0} / ${setsRangeLabel(target.first, target.last)}"
                             },
@@ -150,7 +164,7 @@ fun ExerciseListDetailScreen(
                                 {
                                     Icon(
                                         Icons.Filled.DragIndicator,
-                                        contentDescription = "Reorder ${exercise.name}",
+                                        contentDescription = AppText.text(R.string.text_reorder_value, catalogText(exercise.name)),
                                         tint = MaterialTheme.glass.contentMuted,
                                         modifier = Modifier
                                             .draggableHandle(
@@ -167,12 +181,24 @@ fun ExerciseListDetailScreen(
                         )
                     }
                 }
+                if (exercises.isNotEmpty()) {
+                    item(key = "add") {
+                        GlassSettingsGroup {
+                            GlassSettingsRow(
+                                icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                                title = AppText.text(R.string.list_add_exercise),
+                                subtitle = AppText.text(R.string.list_add_exercise_hint),
+                                onClick = { isPickerOpen = true }
+                            )
+                        }
+                    }
+                }
             }
         }
         if (exercises.isNotEmpty()) {
             GlassFab(
                 icon = Icons.Filled.PlayArrow,
-                text = "Start workout",
+                text = AppText.text(R.string.text_start_workout),
                 onClick = onStartWorkout,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -182,11 +208,23 @@ fun ExerciseListDetailScreen(
         }
     }
 
+    if (isPickerOpen) {
+        ExercisePickerSheet(
+            title = AppText.text(R.string.list_add_to_value, workoutListText(listName)),
+            myExercises = myExercises,
+            alreadyIn = exercises.map { it.id }.toSet(),
+            alreadyInLabel = AppText.text(R.string.list_in_this_list),
+            onPickMany = onAddExercises,
+            onDismiss = { isPickerOpen = false }
+        )
+    }
+
     val prefill = exerciseToRecord?.let(prefillFor) ?: SetPrefill()
     RecordSetSheet(
         exerciseName = exerciseToRecord,
         unitSystem = unitSystem,
         onRecordSet = onRecordExercise,
+        onLogWarmUp = onLogWarmUp,
         initial = prefill.initial,
         suggestion = prefill.suggestion,
         onDismiss = { exerciseToRecord = null }
@@ -194,9 +232,9 @@ fun ExerciseListDetailScreen(
 
     exerciseToRemove?.let { name ->
         GlassDialog(
-            title = "Remove $name?",
-            message = "It's only taken out of \"$listName\". It stays in your library with its history.",
-            confirmText = "Remove",
+            title = AppText.text(R.string.text_remove_value, catalogText(name)),
+            message = AppText.text(R.string.text_it_s_only_taken_out_of_value_it_stays_in_your_library_with_its_hi, workoutListText(listName)),
+            confirmText = AppText.text(R.string.text_remove),
             destructive = true,
             icon = rememberVectorPainter(Icons.Filled.RemoveCircleOutline),
             onConfirm = {
@@ -209,9 +247,9 @@ fun ExerciseListDetailScreen(
 
     if (dialog == ListDialog.DELETE_LIST) {
         GlassDialog(
-            title = "Delete \"$listName\"?",
-            message = "The list is removed. Your exercises and logged sets aren't touched.",
-            confirmText = "Delete list",
+            title = AppText.text(R.string.text_delete_value_646, workoutListText(listName)),
+            message = AppText.text(R.string.text_the_list_is_removed_your_exercises_and_logged_sets_aren_t_touched),
+            confirmText = AppText.text(R.string.text_delete_list),
             destructive = true,
             icon = rememberVectorPainter(Icons.Filled.DeleteOutline),
             onConfirm = {

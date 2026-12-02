@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Editing a workout while it runs, drop sets, peak sets and weight on top of a stack. -->
+<resources>
+    <string name="set_type_one_and_half">1½ reps</string>
+    <string name="set_type_one_and_half_hint">Down all the way, up halfway, back down, then all the way up: that\'s one rep.</string>
+    <string name="plates_plus_weight">%1$s + %2$s</string>
+    <string name="peak_set">Peak</string>
+    <string name="peak_set_hint">Your last set, taken to failure.</string>
+    <string name="stack_add_weight">+ Weight on top of the stack</string>
+    <string name="stack_on_top">On top of the stack</string>
+    <string name="drops_title">Drops</string>
+    <string name="drop_number">Drop %1$d</string>
+    <string name="drop_remove">Remove</string>
+    <string name="drop_add">+ Add a drop</string>
+    <string name="workout_swap_title">Swap %1$s for…</string>
+    <string name="workout_add_title">Add an exercise</string>
+    <string name="workout_remove_title">Remove %1$s?</string>
+    <string name="workout_remove_message">It leaves this workout only. Your list stays as it is.</string>
+    <string name="workout_remove">Remove</string>
+    <string name="workout_swap">Swap exercise</string>
+    <string name="workout_add_exercise">Add</string>
+    <string name="workout_tap_set_to_edit">Tap a set to fix it.</string>
+    <string name="workout_search_exercises">Search exercises</string>
+    <string name="workout_also_in_list">Also change the list</string>
+    <string name="workout_add_new_exercise">Add \"%1$s\" as a new exercise</string>
+    <string name="workout_in_this_workout">In this workout</string>
+    <string name="peak_question_title">Peak set?</string>
+    <string name="peak_question_message">Your last set of %1$s was %2$s, fewer reps than the one before. Did you take it to failure?</string>
+    <string name="peak_question_yes">Yes, peak 🔥</string>
+    <string name="peak_question_no">No</string>
+    <string name="rest_pause_title">Rest-pause rounds</string>
+    <string name="rest_pause_hint">Extra reps are kept separate from your main set so progression and records stay honest.</string>
+    <string name="rest_pause_round_number">Pause %1$d</string>
+    <string name="rest_pause_pause_label">Pause</string>
+    <string name="rest_pause_add">+ Add rest-pause</string>
+    <string name="rest_pause_bonus_summary">+%1$s rest-pause (%2$s)</string>
+    <string name="rest_pause_heavy_warning">Under 6 reps is too heavy for rest-pause. Lower the weight — your health and joints matter more than ego lifting.</string>
+    <string name="rest_pause_lower_weight">Lower weight</string>
+    <string name="rest_pause_start_timer">Start %1$ds</string>
+</resources>

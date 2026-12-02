@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.screens.history
 
+import com.FreeRave.shredzilla.localization.workoutListText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,7 +72,7 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-fun workoutDateLabel(millis: Long): String = SimpleDateFormat("EEE, MMM d · HH:mm", Locale.getDefault()).format(Date(millis))
+fun workoutDateLabel(millis: Long): String = SimpleDateFormat("EEE, MMM d · HH:mm", AppText.locale).format(Date(millis))
 
 /**
  * A finished workout: the share card (exactly what gets shared as an image), a Share button and,
@@ -112,7 +117,7 @@ fun WorkoutLogContent(log: WorkoutLog, unitSystem: UnitSystem, modifier: Modifie
                 .glassSurface(palette, GlassDefaults.ControlShape)
                 .clickable(role = Role.Button) {
                     scope.launch {
-                        shareImage(context, cardLayer.toImageBitmap().asAndroidBitmap(), cardPalette.backgroundBottom.toArgb(), "Share workout")
+                        shareImage(context, cardLayer.toImageBitmap().asAndroidBitmap(), cardPalette.backgroundBottom.toArgb(), AppText.text(R.string.text_share_workout))
                     }
                 },
             horizontalArrangement = Arrangement.Center,
@@ -120,9 +125,9 @@ fun WorkoutLogContent(log: WorkoutLog, unitSystem: UnitSystem, modifier: Modifie
         ) {
             Icon(Icons.Filled.Share, contentDescription = null, tint = palette.content)
             Spacer(Modifier.width(10.dp))
-            Text("Share", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = palette.content)
+            Text(AppText.text(R.string.text_share), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = palette.content)
         }
-        if (onDone != null) GlassPrimaryButton(text = "Done", onClick = onDone)
+        if (onDone != null) GlassPrimaryButton(text = AppText.text(R.string.text_done), onClick = onDone)
     }
 }
 
@@ -136,10 +141,12 @@ fun WorkoutShareCard(log: WorkoutLog, unitSystem: UnitSystem, modifier: Modifier
 }
 
 /** Looks for the share card. Glass follows the app; Midnight and Accent are Pro. */
-enum class ShareCardStyle(val title: String, val isPro: Boolean) {
-    GLASS("Glass", false),
-    MIDNIGHT("Midnight", true),
-    ACCENT("Accent", true);
+enum class ShareCardStyle(private val titleResource: Int, val isPro: Boolean) {
+    GLASS(R.string.text_glass, false),
+    MIDNIGHT(R.string.text_midnight, true),
+    ACCENT(R.string.text_accent, true);
+
+    val title: String get() = AppText.text(titleResource)
 
     fun paletteFrom(app: GlassPalette): GlassPalette = when (this) {
         GLASS -> app
@@ -219,14 +226,14 @@ private fun ShareCardBody(log: WorkoutLog, unitSystem: UnitSystem, style: ShareC
         }
 
         Column {
-            Text("Workout complete", style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
-            Text(log.listName, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = palette.content)
+            Text(AppText.text(R.string.text_workout_complete), style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
+            Text(workoutListText(log.listName), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = palette.content)
         }
 
         Row {
-            ShareStat("Time", formatDuration(log.durationMillis), Modifier.weight(1f))
-            ShareStat("Sets", log.setCount.toString(), Modifier.weight(1f))
-            ShareStat("Volume", if (log.volumeKg > 0) formatStoredWeight(log.volumeKg, unitSystem) else "—", Modifier.weight(1f))
+            ShareStat(AppText.text(R.string.text_time), formatDuration(log.durationMillis), Modifier.weight(1f))
+            ShareStat(AppText.text(R.string.text_sets), log.setCount.toString(), Modifier.weight(1f))
+            ShareStat(AppText.text(R.string.text_volume), if (log.volumeKg > 0) formatStoredWeight(log.volumeKg, unitSystem) else "—", Modifier.weight(1f))
         }
 
         if (log.records.isNotEmpty()) {
@@ -243,7 +250,7 @@ private fun ShareCardBody(log: WorkoutLog, unitSystem: UnitSystem, style: ShareC
                     Spacer(Modifier.width(8.dp))
                     val count = log.records.size
                     Text(
-                        "$count new personal ${if (count == 1) "record" else "records"}",
+                        AppText.text(R.string.record_count_new, count),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = palette.content
@@ -261,7 +268,7 @@ private fun ShareCardBody(log: WorkoutLog, unitSystem: UnitSystem, style: ShareC
                 doneExercises.forEach { exercise ->
                     ExerciseLine(
                         exercise.name,
-                        "${exercise.sets} ${if (exercise.sets == 1) "set" else "sets"}" + (exercise.best?.let { " · ${formatLoad(it, unitSystem)}" } ?: "")
+                        AppText.quantity(R.plurals.count_sets, exercise.sets) + (exercise.best?.let { " · ${formatLoad(it, unitSystem)}" } ?: "")
                     )
                 }
             }
@@ -283,7 +290,7 @@ private fun ExerciseLine(name: String, detail: String) {
     val palette = MaterialTheme.glass
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            name,
+            catalogText(name),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.content,
             maxLines = 1,

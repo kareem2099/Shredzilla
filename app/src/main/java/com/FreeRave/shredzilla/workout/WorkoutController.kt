@@ -63,7 +63,7 @@ class WorkoutController(
         // While a workout runs, its notification shows the rest countdown instead of the plain one
         timerManager.showOwnNotification = { session?.isFinished != false || !userDataManager.notificationChoices.workoutNotification }
         scope.launch {
-            snapshotFlow { session?.let { listOf(it.listId, it.currentIndex, it.supersetStarts, it.finishedAt, it.listName) } }
+            snapshotFlow { session?.let { listOf(it.listId, it.currentIndex, it.supersetStarts, it.finishedAt, it.listName, it.exerciseIds) } }
                 .collect { sessionStore.save(session) }
         }
         scope.launch {
@@ -103,7 +103,10 @@ class WorkoutController(
             todaySets.count { it.side == entry.side } + 1 <= todaySets.count { it.side == entry.side.opposite }
         userDataManager.recordSet(exerciseName, entry, FirebaseAuth.getInstance().currentUser, onSaved = refreshHistory)
         val rests = startRest && pairComplete
-        if (rests) timerManager.startRestTimer()
+        if (rests) {
+            val customRest = if (isPro(System.currentTimeMillis())) userDataManager.exerciseRestTimes[exerciseId] else null
+            timerManager.startRestTimer(customRest)
+        }
         onSetLogged(entry.setType != com.FreeRave.shredzilla.models.SetType.WARMUP, check == RecordCheck.BEATEN)
         return rests
     }

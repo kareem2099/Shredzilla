@@ -1,5 +1,11 @@
 package com.FreeRave.shredzilla.screens.workout
 
+import com.FreeRave.shredzilla.localization.workoutListText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import com.FreeRave.shredzilla.pro.LocalProAccess
 import com.FreeRave.shredzilla.pro.ProLockedCard
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -61,6 +67,7 @@ import com.FreeRave.shredzilla.models.setNumbers
 import com.FreeRave.shredzilla.workout.WorkoutSession
 import com.FreeRave.shredzilla.screens.history.WorkoutLogContent
 import com.FreeRave.shredzilla.models.setsRangeLabel
+import com.FreeRave.shredzilla.screens.exercises.composables.ExercisePickerSheet
 import com.FreeRave.shredzilla.screens.exercises.composables.RecordSetSheet
 import com.FreeRave.shredzilla.screens.settings.UnitSystem
 import com.FreeRave.shredzilla.ui.glass.GlassCard
@@ -76,6 +83,12 @@ import com.FreeRave.shredzilla.utils.formatEntry
 import com.FreeRave.shredzilla.utils.formatDuration
 import com.FreeRave.shredzilla.utils.formatLoad
 import com.FreeRave.shredzilla.utils.personalRecordIds
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.RemoveCircleOutline
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material3.IconButton
+import com.FreeRave.shredzilla.utils.setDetailsLabel
+import com.FreeRave.shredzilla.utils.toEntry
 import kotlinx.coroutines.delay
 
 /** The session as it's saved and shown in history; PRs use the trophy rule from the exercise page. */
@@ -128,7 +141,16 @@ fun WorkoutScreen(
     onRecordSet: (entry: SetEntry) -> Unit,
     /** Saves the workout; the screen then shows the summary. */
     onFinishWorkout: () -> Unit,
-    onLeave: () -> Unit
+    onLeave: () -> Unit,
+    /** Every exercise name in the library, to add or swap one in mid-workout. */
+    exerciseLibrary: List<String> = emptyList(),
+    onAddExercise: (name: String, alsoInList: Boolean) -> Unit = { _, _ -> },
+    /** [keepCurrent]: the current exercise has sets in this workout, so the new one goes after it. */
+    onSwapExercise: (name: String, keepCurrent: Boolean, alsoInList: Boolean) -> Unit = { _, _, _ -> },
+    onRemoveExercise: (index: Int) -> Unit = {},
+    onUpdateSet: (set: LoggedSet, entry: SetEntry) -> Unit = { _, _ -> },
+    onDeleteSet: (set: LoggedSet) -> Unit = {},
+    onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null
 ) {
     val listName = session.listName
     val exercises = session.exercises
@@ -137,16 +159,32 @@ fun WorkoutScreen(
     val finishedAt = session.finishedAt
     var isSheetOpen by remember { mutableStateOf(false) }
     var confirmFinish by remember { mutableStateOf(false) }
+    var editingSet by remember { mutableStateOf<LoggedSet?>(null) }
+    var picker by remember { mutableStateOf<ExercisePick?>(null) }
+    var confirmRemove by remember { mutableStateOf(false) }
+    // Moving on from an exercise first asks about a peak set; the move waits until that's answered
+    var peakQuestions by remember { mutableStateOf<List<Pair<String, LoggedSet>>>(emptyList()) }
+    var afterPeak by remember { mutableStateOf<(() -> Unit)?>(null) }
     fun partnerOf(index: Int): Int? = session.partnerOf(index)
 
     val sessionSets = remember(history, exercises) { session.sessionSets(history) }
     val recordIds = remember(history, exercises) { exercises.flatMap { personalRecordIds(history[it.id].orEmpty()) }.toSet() }
     val totalSessionSets = sessionSets.values.sumOf { it.workingSetCount() }
 
+    /** Runs [action] once any peak question about the current block is answered. */
+    fun afterPeakCheck(action: () -> Unit) {
+        val block = listOfNotNull(session.current, partnerOf(session.currentIndex)?.let(exercises::getOrNull))
+        val questions = block.mapNotNull { exercise -> peakCandidate(sessionSets[exercise.id].orEmpty())?.let { exercise.name to it } }
+        if (questions.isEmpty()) action() else {
+            peakQuestions = questions
+            afterPeak = action
+        }
+    }
+
     fun requestFinish() {
         when {
             finishedAt > 0 || totalSessionSets == 0 -> onLeave() // nothing logged: just leave
-            else -> confirmFinish = true
+            else -> afterPeakCheck { confirmFinish = true }
         }
     }
     BackHandler(onBack = ::requestFinish)
@@ -188,10 +226,10 @@ fun WorkoutScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
-            title = listName,
-            eyebrow = "Workout · ${formatDuration(now - startedAt)}",
+            title = workoutListText(listName),
+            eyebrow = AppText.text(R.string.text_workout_value, formatDuration(now - startedAt)),
             onBack = ::requestFinish,
-            actions = { GlassFilterChip(text = "Finish", selected = true, onClick = ::requestFinish) }
+            actions = { GlassFilterChip(text = AppText.text(R.string.text_finish), selected = true, onClick = ::requestFinish) }
         )
         if (isTimerRunning) {
             RestTimerBar(remainingSeconds = timerRemainingSeconds, totalSeconds = timerTotalSeconds, onClose = onCloseTimer)
@@ -201,7 +239,8 @@ fun WorkoutScreen(
             currentIndex = session.currentIndex,
             setsDone = { sessionSets[it].orEmpty().completedSetCount() },
             isInSuperset = { partnerOf(it) != null },
-            onSelect = { session.currentIndex = it }
+            onSelect = { session.currentIndex = it },
+            onAdd = { picker = ExercisePick.ADD }
         )
         Column(
             modifier = Modifier
@@ -210,23 +249,27 @@ fun WorkoutScreen(
                 .padding(horizontal = 20.dp, vertical = 8.dp)
         ) {
             CurrentExerciseCard(
-                position = "Exercise ${session.currentIndex + 1} of ${exercises.size}",
+                position = AppText.text(R.string.text_exercise_value_of_value, session.currentIndex + 1, exercises.size),
                 name = exercise.name,
                 targetSets = targetSets,
                 doneSets = doneSets,
                 recordIds = recordIds,
-                suggestion = prefill.suggestion?.let { "Try ${formatEntry(it.next, unitSystem)} · last session ${formatEntry(it.basedOn, unitSystem)}" },
+                suggestion = prefill.suggestion?.let { AppText.text(R.string.text_try_value_last_session_value, formatEntry(it.next, unitSystem), formatEntry(it.basedOn, unitSystem)) },
                 unitSystem = unitSystem,
                 lastSession = lastSession,
+                onEditSet = { editingSet = it },
+                onSwap = { picker = ExercisePick.SWAP },
+                // An exercise with sets in this workout stays, so its sets stay in the summary
+                onRemove = { confirmRemove = true }.takeIf { doneSets.isEmpty() && exercises.size > 1 },
                 superset = {
                     when {
                         partner != null -> GlassFilterChip(
-                            text = "Superset with ${partner.name} ✕",
+                            text = AppText.text(R.string.text_superset_with_value, catalogText(partner.name)),
                             selected = true,
                             onClick = { session.supersetStarts = session.supersetStarts - minOf(session.currentIndex, partnerOf(session.currentIndex)!!) }
                         )
                         canLinkNext -> GlassFilterChip(
-                            text = "Superset with ${exercises[session.currentIndex + 1].name}",
+                            text = AppText.text(R.string.text_superset_with_value_842, catalogText(exercises[session.currentIndex + 1].name)),
                             selected = false,
                             onClick = { session.supersetStarts = session.supersetStarts + session.currentIndex }
                         )
@@ -243,18 +286,18 @@ fun WorkoutScreen(
         ) {
             // Once the target is met the main button moves on; logging more stays one tap away
             when {
-                targetMet && isLast -> GlassPrimaryButton(text = "Finish workout", onClick = ::requestFinish)
-                targetMet -> GlassPrimaryButton(text = "Next: ${nextExercise?.name}", onClick = { session.currentIndex = blockEnd + 1 })
+                targetMet && isLast -> GlassPrimaryButton(text = AppText.text(R.string.text_finish_workout), onClick = ::requestFinish)
+                targetMet -> GlassPrimaryButton(text = AppText.text(R.string.text_next_value, catalogText(nextExercise?.name)), onClick = { afterPeakCheck { session.currentIndex = blockEnd + 1 } })
                 else -> GlassPrimaryButton(
                     // Mid-pair on a one-sided exercise, the next tap is the other side of the same set
-                    text = prefill.initial.side?.let { "Log ${it.label.lowercase()} side" } ?: "Log set ${doneCount + 1}",
+                    text = prefill.initial.side?.let { AppText.text(R.string.text_log_value_side, it.label.lowercase()) } ?: AppText.text(R.string.text_log_set_value, doneCount + 1),
                     onClick = { isSheetOpen = true }
                 )
             }
             val secondary: Pair<String, () -> Unit>? = when {
-                targetMet -> "Log another set" to { isSheetOpen = true }
-                !isLast -> "Skip to ${nextExercise?.name}" to { session.currentIndex = blockEnd + 1 }
-                totalSessionSets > 0 -> "Finish workout" to ::requestFinish
+                targetMet -> AppText.text(R.string.text_log_another_set) to { isSheetOpen = true }
+                !isLast -> AppText.text(R.string.text_skip_to_value, catalogText(nextExercise?.name)) to { afterPeakCheck { session.currentIndex = blockEnd + 1 } }
+                totalSessionSets > 0 -> AppText.text(R.string.text_finish_workout) to ::requestFinish
                 else -> null
             }
             secondary?.let { (text, action) ->
@@ -269,15 +312,76 @@ fun WorkoutScreen(
         initial = prefill.initial,
         suggestion = prefill.suggestion,
         onRecordSet = { _, entry -> onRecordSet(entry) },
+        onLogWarmUp = onLogWarmUp,
         onDismiss = { isSheetOpen = false }
     )
 
+    editingSet?.let { set ->
+        RecordSetSheet(
+            exerciseName = exercises.find { it.id == set.exerciseId }?.name ?: exercise.name,
+            unitSystem = unitSystem,
+            initial = set.toEntry(unitSystem),
+            isEditing = true,
+            onRecordSet = { _, entry -> onUpdateSet(set, entry) },
+            onDelete = { onDeleteSet(set) },
+            onDismiss = { editingSet = null }
+        )
+    }
+
+    picker?.let { pick ->
+        ExercisePickerSheet(
+            title = if (pick == ExercisePick.SWAP) AppText.text(R.string.workout_swap_title, catalogText(exercise.name)) else AppText.text(R.string.workout_add_title),
+            myExercises = exerciseLibrary,
+            alreadyIn = exercises.map { it.id }.toSet(),
+            alreadyInLabel = AppText.text(R.string.workout_in_this_workout),
+            alsoInListOption = true,
+            onPick = { name, alsoInList ->
+                if (pick == ExercisePick.SWAP) onSwapExercise(name, doneSets.isNotEmpty(), alsoInList) else onAddExercise(name, alsoInList)
+            },
+            onDismiss = { picker = null }
+        )
+    }
+
+    if (confirmRemove) {
+        GlassDialog(
+            title = AppText.text(R.string.workout_remove_title, catalogText(exercise.name)),
+            message = AppText.text(R.string.workout_remove_message),
+            confirmText = AppText.text(R.string.workout_remove),
+            onConfirm = {
+                confirmRemove = false
+                onRemoveExercise(session.currentIndex)
+            },
+            onDismiss = { confirmRemove = false }
+        )
+    }
+
+    peakQuestions.firstOrNull()?.let { (name, set) ->
+        fun answered() {
+            peakQuestions = peakQuestions.drop(1)
+            if (peakQuestions.isEmpty()) {
+                afterPeak?.invoke()
+                afterPeak = null
+            }
+        }
+        GlassDialog(
+            title = AppText.text(R.string.peak_question_title),
+            message = AppText.text(R.string.peak_question_message, catalogText(name), formatLoad(set.setLoad, unitSystem)),
+            confirmText = AppText.text(R.string.peak_question_yes),
+            dismissText = AppText.text(R.string.peak_question_no),
+            onConfirm = {
+                onUpdateSet(set, set.toEntry(unitSystem).copy(peak = true))
+                answered()
+            },
+            onDismiss = ::answered
+        )
+    }
+
     if (confirmFinish) {
         GlassDialog(
-            title = "Finish workout?",
-            message = "$totalSessionSets ${if (totalSessionSets == 1) "set" else "sets"} logged in ${formatDuration(now - startedAt)}.",
-            confirmText = "Finish",
-            dismissText = "Keep going",
+            title = AppText.text(R.string.text_finish_workout_849),
+            message = AppText.text(R.string.logged_sets_time, AppText.quantity(R.plurals.count_sets, totalSessionSets), formatDuration(now - startedAt)),
+            confirmText = AppText.text(R.string.text_finish),
+            dismissText = AppText.text(R.string.text_keep_going),
             icon = rememberVectorPainter(Icons.Filled.EmojiEvents),
             onConfirm = {
                 confirmFinish = false
@@ -294,7 +398,8 @@ private fun ExerciseStrip(
     currentIndex: Int,
     setsDone: (exerciseId: String) -> Int,
     isInSuperset: (index: Int) -> Boolean,
-    onSelect: (Int) -> Unit
+    onSelect: (Int) -> Unit,
+    onAdd: () -> Unit
 ) {
     val listState = rememberLazyListState()
     LaunchedEffect(currentIndex) { listState.animateScrollToItem(currentIndex) }
@@ -305,12 +410,15 @@ private fun ExerciseStrip(
     ) {
         itemsIndexed(exercises, key = { _, it -> it.id }) { index, exercise ->
             val done = setsDone(exercise.id)
-            val name = if (isInSuperset(index)) "⇄ ${exercise.name}" else exercise.name
+            val name = if (isInSuperset(index)) "⇄ ${catalogText(exercise.name)}" else catalogText(exercise.name)
             GlassFilterChip(
                 text = if (done > 0) "$name · $done" else name,
                 selected = index == currentIndex,
                 onClick = { onSelect(index) }
             )
+        }
+        item(key = "add") {
+            GlassFilterChip(text = "+ " + AppText.text(R.string.workout_add_exercise), selected = false, onClick = onAdd)
         }
     }
 }
@@ -326,24 +434,37 @@ private fun CurrentExerciseCard(
     suggestion: String?,
     unitSystem: UnitSystem,
     lastSession: List<LoggedSet>,
+    onEditSet: (LoggedSet) -> Unit,
+    onSwap: () -> Unit,
+    onRemove: (() -> Unit)?,
     superset: @Composable () -> Unit
 ) {
     val palette = MaterialTheme.glass
     GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column {
-            Text(position, style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
-            Text(name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = palette.content)
+        Row(verticalAlignment = Alignment.Top) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(position, style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
+                Text(catalogText(name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = palette.content)
+            }
+            IconButton(onClick = onSwap) {
+                Icon(Icons.Filled.SwapHoriz, contentDescription = AppText.text(R.string.workout_swap), tint = palette.contentMuted)
+            }
+            onRemove?.let { remove ->
+                IconButton(onClick = remove) {
+                    Icon(Icons.Filled.RemoveCircleOutline, contentDescription = AppText.text(R.string.workout_remove), tint = palette.contentMuted)
+                }
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (targetSets != null) {
-                GlassChip(text = "Target ${setsRangeLabel(targetSets.first, targetSets.last)}", highlighted = doneSets.completedSetCount() >= targetSets.first)
+                GlassChip(text = AppText.text(R.string.text_target_value, setsRangeLabel(targetSets.first, targetSets.last)), highlighted = doneSets.completedSetCount() >= targetSets.first)
             }
-            GlassChip(text = "${doneSets.completedSetCount()} done")
+            GlassChip(text = AppText.text(R.string.text_value_done, doneSets.completedSetCount()))
         }
         superset()
         val isPro = LocalProAccess.current.isPro
         if (!isPro && (suggestion != null || lastSession.isNotEmpty())) {
-            ProLockedCard(title = "Coach & last time", description = "Your suggested next set, last session's sets and \"+2 reps\" on every set")
+            ProLockedCard(title = AppText.text(R.string.text_coach_last_time), description = AppText.text(R.string.text_your_suggested_next_set_last_session_s_sets_and_2_reps_on_every_s))
         }
         if (isPro && suggestion != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -354,7 +475,7 @@ private fun CurrentExerciseCard(
         if (isPro && lastSession.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    "Last time · ${lastSessionLabel(lastSession.first().dateKey)}",
+                    AppText.text(R.string.text_last_time_value, lastSessionLabel(lastSession.first().dateKey)),
                     style = MaterialTheme.typography.labelLarge,
                     color = palette.contentMuted
                 )
@@ -364,19 +485,20 @@ private fun CurrentExerciseCard(
             }
         }
         if (doneSets.isEmpty()) {
-            Text("No sets yet. Log your first one when you're ready.", style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
+            Text(AppText.text(R.string.text_no_sets_yet_log_your_first_one_when_you_re_ready), style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val numbers = setNumbers(doneSets, { it.side }, { it.setType == SetType.WARMUP })
+                Text(AppText.text(R.string.workout_tap_set_to_edit), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
                 doneSets.forEachIndexed { index, set ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { onEditSet(set) }) {
                         // A left/right pair shares its number (Set 1 · Left, Set 1 · Right); warm-ups aren't numbered.
                         // The comparison is with the same side's matching set from last time.
                         val isWarmup = set.setType == SetType.WARMUP
                         val sideIndex = doneSets.take(index + 1).count { it.side == set.side && it.setType != SetType.WARMUP }
                         val previous = if (isWarmup) null else lastSession.filter { it.side == set.side }.getOrNull(sideIndex - 1)
                         Text(
-                            (if (isWarmup) "Warm-up" else "Set ${numbers[index]}") + set.side?.let { " · ${it.label}" }.orEmpty(),
+                            (if (isWarmup) AppText.text(R.string.text_warm_up) else AppText.text(R.string.text_set_value, numbers[index])) + set.side?.let { " · ${it.label}" }.orEmpty(),
                             style = MaterialTheme.typography.labelLarge,
                             color = palette.contentMuted,
                             modifier = Modifier.weight(0.4f)
@@ -397,9 +519,15 @@ private fun CurrentExerciseCard(
                                 modifier = Modifier.padding(horizontal = 6.dp)
                             )
                         }
-                        if (set.docId in recordIds) {
-                            Icon(Icons.Filled.EmojiEvents, contentDescription = "Personal record", tint = palette.accent, modifier = Modifier.size(20.dp))
+                        if (set.peak) {
+                            Text("🔥", modifier = Modifier.padding(horizontal = 2.dp))
                         }
+                        if (set.docId in recordIds) {
+                            Icon(Icons.Filled.EmojiEvents, contentDescription = AppText.text(R.string.text_personal_record), tint = palette.accent, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                    setDetailsLabel(set.setType, set.tempo, set.drops, set.plates != null, unitSystem, set.peak, set.restPauses)?.let { details ->
+                        Text(details, style = MaterialTheme.typography.labelMedium, color = palette.accent)
                     }
                 }
             }
@@ -409,7 +537,7 @@ private fun CurrentExerciseCard(
 
 private fun lastSessionLabel(dateKey: String): String {
     val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(dateKey) ?: return dateKey
-    return SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(date)
+    return SimpleDateFormat("EEE, MMM d", AppText.locale).format(date)
 }
 
 @Composable
@@ -427,7 +555,20 @@ private fun WorkoutSummary(log: WorkoutLog, unitSystem: UnitSystem, onDone: () -
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         GlassIconBadge(painter = rememberVectorPainter(Icons.Filled.EmojiEvents), size = 72.dp)
-        Text("Nice work!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = palette.content)
+        Text(AppText.text(R.string.text_nice_work), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = palette.content)
         WorkoutLogContent(log = log, unitSystem = unitSystem, onDone = onDone)
     }
+}
+
+private enum class ExercisePick { ADD, SWAP }
+
+/**
+ * The last working set, when it's the one a peak question is about: at least two sets on the
+ * same side, the last with fewer reps than the one before it, and not marked yet.
+ */
+internal fun peakCandidate(sets: List<LoggedSet>): LoggedSet? {
+    val last = sets.lastOrNull { it.setType != SetType.WARMUP } ?: return null
+    val sameSide = sets.filter { it.setType != SetType.WARMUP && it.side == last.side }
+    val previous = sameSide.getOrNull(sameSide.size - 2) ?: return null
+    return last.takeIf { !it.peak && it.reps < previous.reps }
 }

@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.badges
 
+import com.FreeRave.shredzilla.localization.catalogText
+
 import com.FreeRave.shredzilla.models.BodyMeasurement
 import com.FreeRave.shredzilla.models.LoggedSet
 import com.FreeRave.shredzilla.models.PersonalRecord
@@ -10,14 +12,18 @@ import com.FreeRave.shredzilla.screens.settings.UnitSystem
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
-enum class BadgeCategory(val title: String) {
+enum class BadgeCategory(private val titleText: String) {
     EVENTS("Events"),
     MILESTONES("Milestones"),
     TRAINING("Training"),
     STRENGTH("Strength"),
     CONSISTENCY("Consistency"),
     BODY("Body"),
-    COMMUNITY("Community"),
+    COMMUNITY("Community");
+
+    val title: String get() = catalogText(titleText)
+
+
 }
 
 /** Rarity, shown as the ring color: bronze for first steps up to special for events and community. */

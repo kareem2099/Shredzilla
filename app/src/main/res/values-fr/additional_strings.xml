@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extra_bronze">"Bronze"</string>
+    <string name="extra_silver">"Argent"</string>
+    <string name="extra_gold">"Or"</string>
+    <string name="extra_special">"Spécial"</string>
+    <string name="extra_your_progress">"Votre progression"</string>
+    <string name="extra_value_of_value">"%1$s sur %2$s"</string>
+    <string name="extra_badges_earned">"badges obtenus"</string>
+    <string name="extra_badges_are_free_for_everyone_events_come_and_go_so_watch_this_pag">"Les badges sont gratuits pour tous. Consultez cette page pour les événements temporaires."</string>
+    <string name="extra_locked">"Verrouillé"</string>
+    <string name="extra_earned">"Obtenu"</string>
+    <string name="extra_best_value">"Meilleur %1$s"</string>
+    <string name="extra_event">"Événement"</string>
+    <string name="extra_earned_it_s_yours_to_keep">"Obtenu. Il vous appartient définitivement."</string>
+    <string name="extra_starts_in_value_days">"Commence dans %1$s jours"</string>
+    <string name="extra_ends_in_value_days_value_value">"Se termine dans %1$s jours · %2$s / %3$s"</string>
+    <string name="extra_earned_value">"Obtenu le %1$s"</string>
+    <string name="extra_your_best_value">"Votre meilleur résultat : %1$s"</string>
+    <string name="extra_badge_unlocked">"Badge débloqué !"</string>
+    <string name="extra_username_cannot_be_empty">"Le nom d’utilisateur ne peut pas être vide."</string>
+    <string name="extra_not_logged_in">"Non connecté."</string>
+    <string name="extra_please_sign_out_and_sign_back_in_then_delete_your_account">"Déconnectez-vous puis reconnectez-vous avant de supprimer le compte."</string>
+    <string name="extra_unnamed_list">"Liste sans nom"</string>
+    <string name="program_level_summary">"%1$s · %2$s · %3$s par exercice"</string>
+    <string name="program_three_days">"3 jours"</string>
+    <string name="program_four_days">"4 jours"</string>
+    <string name="program_five_days">"5 jours"</string>
+    <string name="program_three_six_days">"3 ou 6 jours"</string>
+    <string name="reminder_after_count">"Nous vous rappellerons après %1$s sans entraînement."</string>
+    <string name="after_count_without_training">"Après %1$s sans entraînement"</string>
+    <string name="workouts_month">"%1$s ce mois-ci"</string>
+    <string name="add_count">"Ajouter %1$s"</string>
+    <string name="logged_sets_time">"%1$s enregistrées en %2$s."</string>
+    <string name="records_suffix">" · %1$s 🏆"</string>
+    <string name="pro_time_hms">"%1$d h %2$02d min %3$02d s"</string>
+    <string name="pro_time_ms">"%1$d min %2$02d s"</string>
+    <string name="live_workout_channel_description">"Exercice en cours, compte à rebours du repos et saisie rapide pendant la séance"</string>
+    <string name="title_activity_auth">"Authentification"</string>
+    <string name="title_activity_onboarding">"Choisir le genre"</string>
+    <string name="unit_kg">"kg"</string>
+    <string name="unit_lb">"lb"</string>
+    <string name="unit_cm">"cm"</string>
+    <string name="unit_in">"po"</string>
+    <string name="unit_feet_inches">"pi/po"</string>
+</resources>

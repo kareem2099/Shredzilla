@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.screens.pro
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -19,19 +22,24 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccessibilityNew
 import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material.icons.filled.Blender
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,14 +87,19 @@ import com.FreeRave.shredzilla.ui.theme.glass
 
 private data class ProFeature(val icon: ImageVector, val title: String, val text: String)
 
-private val proFeatures = listOf(
-    ProFeature(Icons.Filled.Psychology, "Next-set coach", "Your next weight and reps from your last session, in the app and on the lock screen"),
-    ProFeature(Icons.AutoMirrored.Filled.CompareArrows, "Last-time comparison", "\"+2 reps\", \"+1 plate\" and last session's sets, in workout mode and its notification"),
-    ProFeature(Icons.Filled.Straighten, "Body insights", "Trend charts and what your weight and waist changes mean"),
-    ProFeature(Icons.Filled.AutoGraph, "Advanced stats", "Sets per muscle each week, estimated 1RM, volume and training time trends"),
-    ProFeature(Icons.Filled.NotificationsActive, "Workout notification styles", "Rest focus and a progress bar across your workout, a live status-bar chip on Android 16"),
-    ProFeature(Icons.Filled.Palette, "Accent themes", "Inferno, Ocean, Gold and Volt on top of your profile colors"),
-    ProFeature(Icons.Filled.Share, "Share card styles", "Midnight and Accent looks for your workout summaries"),
+private val proFeatures: List<ProFeature> get() = listOf(
+    ProFeature(Icons.Filled.AccessibilityNew, AppText.text(R.string.pro_feature_heatmap_title), AppText.text(R.string.pro_feature_heatmap_text)),
+    ProFeature(Icons.Filled.Whatshot, AppText.text(R.string.pro_feature_warmup_title), AppText.text(R.string.pro_feature_warmup_text)),
+    ProFeature(Icons.Filled.Timer, AppText.text(R.string.pro_feature_custom_rest_title), AppText.text(R.string.pro_feature_custom_rest_text)),
+    ProFeature(Icons.Filled.MilitaryTech, AppText.text(R.string.pro_feature_standards_title), AppText.text(R.string.pro_feature_standards_text)),
+    ProFeature(Icons.Filled.Download, AppText.text(R.string.pro_feature_wrapped_export_title), AppText.text(R.string.pro_feature_wrapped_export_text)),
+    ProFeature(Icons.Filled.Psychology, AppText.text(R.string.text_next_set_coach), AppText.text(R.string.text_your_next_weight_and_reps_from_your_last_session_in_the_app_and_o)),
+    ProFeature(Icons.AutoMirrored.Filled.CompareArrows, AppText.text(R.string.text_last_time_comparison), AppText.text(R.string.text_2_reps_1_plate_and_last_session_s_sets_in_workout_mode_and_its_no)),
+    ProFeature(Icons.Filled.Straighten, AppText.text(R.string.text_body_insights), AppText.text(R.string.text_trend_charts_and_what_your_weight_and_waist_changes_mean)),
+    ProFeature(Icons.Filled.AutoGraph, AppText.text(R.string.text_advanced_stats), AppText.text(R.string.text_sets_per_muscle_each_week_estimated_1rm_volume_and_training_time)),
+    ProFeature(Icons.Filled.NotificationsActive, AppText.text(R.string.text_workout_notification_styles), AppText.text(R.string.text_rest_focus_and_a_progress_bar_across_your_workout_a_live_status_b)),
+    ProFeature(Icons.Filled.Palette, AppText.text(R.string.text_accent_themes), AppText.text(R.string.text_inferno_ocean_gold_and_volt_on_top_of_your_profile_colors)),
+    ProFeature(Icons.Filled.Share, AppText.text(R.string.text_share_card_styles), AppText.text(R.string.text_midnight_and_accent_looks_for_your_workout_summaries)),
 )
 
 /**
@@ -112,14 +125,14 @@ fun ProScreen(
     val context = LocalContext.current
     LaunchedEffect(proSource) { if (proSource != ProSource.LIFETIME) RewardedAds.preload(context) }
 
-    GlassSubpageScaffold(title = "DotShredzilla Pro", onBack = onBack) {
+    GlassSubpageScaffold(title = AppText.text(R.string.text_dotshredzilla_pro), onBack = onBack) {
         HeroCard(proSource, adTimeBank.remainingMillis(now), supporterTips)
 
         GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("What Pro adds", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+            Text(AppText.text(R.string.text_what_pro_adds), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
             proFeatures.forEach { FeatureRow(it, unlocked = proSource != ProSource.NONE) }
             Text(
-                "Logging, lists, programs, workout mode, supersets, logging from the lock screen, the rest timer, plate calculator, records, streaks, reminders, training time and history stay free. No ads anywhere unless you choose to watch one here.",
+                AppText.text(R.string.text_logging_lists_programs_workout_mode_supersets_logging_from_the_lo),
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.contentMuted
             )
@@ -135,7 +148,7 @@ fun ProScreen(
         SupportLinkCard(onOpenSupport)
 
         Text(
-            "Restore purchases",
+            AppText.text(R.string.text_restore_purchases),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = palette.accent,
@@ -147,8 +160,8 @@ fun ProScreen(
                 .padding(12.dp)
         )
         GlassFootnote(
-            "Payments are handled by Google Play. Pro for life belongs to your Google Play account and comes back on new devices. " +
-                "Ad hours are confirmed with Google and added to your DotShredzilla account by our server. They count down in real time, also while the app is closed, with up to ${ProCatalog.MAX_ADS_PER_DAY} ads in any 24 hours."
+            AppText.text(R.string.text_payments_are_handled_by_google_play_pro_for_life_belongs_to_your) +
+                AppText.text(R.string.text_ad_hours_are_confirmed_with_google_and_added_to_your_dotshredzill, ProCatalog.MAX_ADS_PER_DAY)
         )
         Spacer(Modifier.height(8.dp))
     }
@@ -169,9 +182,9 @@ private fun HeroCard(source: ProSource, remainingMillis: Long, supporterTips: In
         ProCrown()
         Text(
             when (source) {
-                ProSource.LIFETIME -> "You're Pro for life"
-                ProSource.AD_TIME -> "Pro is on"
-                ProSource.NONE -> "Train smarter with Pro"
+                ProSource.LIFETIME -> AppText.text(R.string.text_you_re_pro_for_life)
+                ProSource.AD_TIME -> AppText.text(R.string.text_pro_is_on)
+                ProSource.NONE -> AppText.text(R.string.text_train_smarter_with_pro)
             },
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Black,
@@ -180,10 +193,10 @@ private fun HeroCard(source: ProSource, remainingMillis: Long, supporterTips: In
         )
         when (source) {
             ProSource.AD_TIME -> AnimatedContent(targetState = formatRemaining(remainingMillis), label = "proLeft") { left ->
-                Text("$left left", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = ProGold[2])
+                Text(AppText.text(R.string.text_value_left, left), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = ProGold[2])
             }
-            ProSource.LIFETIME -> Text("Every Pro feature, now and in future updates.", style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted, textAlign = TextAlign.Center)
-            ProSource.NONE -> Text("A coach in your pocket, insights from your body data and stats that show where you're growing.", style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted, textAlign = TextAlign.Center)
+            ProSource.LIFETIME -> Text(AppText.text(R.string.text_every_pro_feature_now_and_in_future_updates), style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted, textAlign = TextAlign.Center)
+            ProSource.NONE -> Text(AppText.text(R.string.text_a_coach_in_your_pocket_insights_from_your_body_data_and_stats_tha), style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted, textAlign = TextAlign.Center)
         }
         if (supporterTips > 0) SupporterBadge()
     }
@@ -201,7 +214,7 @@ fun SupporterBadge(modifier: Modifier = Modifier) {
             .padding(horizontal = 12.dp, vertical = 5.dp)
     ) {
         Icon(Icons.Filled.Favorite, contentDescription = null, tint = Color(0xFFFF4F7B), modifier = Modifier.size(14.dp))
-        Text("Supporter", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color(0xFFFF4F7B))
+        Text(AppText.text(R.string.text_supporter), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color(0xFFFF4F7B))
     }
 }
 
@@ -222,7 +235,7 @@ private fun FeatureRow(feature: ProFeature, unlocked: Boolean) {
             Text(feature.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = palette.content)
             Text(feature.text, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
         }
-        if (unlocked) Icon(Icons.Filled.CheckCircle, contentDescription = "Unlocked", tint = ProGold[1], modifier = Modifier.size(20.dp))
+        if (unlocked) Icon(Icons.Filled.CheckCircle, contentDescription = AppText.text(R.string.text_unlocked), tint = ProGold[1], modifier = Modifier.size(20.dp))
     }
 }
 
@@ -237,19 +250,21 @@ private fun LifetimeCard(price: String, storeAvailable: Boolean, onBuy: () -> Un
             .border(1.5.dp, Brush.linearGradient(ProGold), GlassDefaults.CardShape)
             .padding(20.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Pro for life", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = palette.content)
-                    ProPill(text = "BEST")
-                }
-                Text("One payment. No subscription, no renewals.", style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                ProPill(text = AppText.text(R.string.text_best))
+                Text(price, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = palette.content)
             }
-            Text(price, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = palette.content)
+            Text(AppText.text(R.string.text_pro_for_life), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = palette.content)
+            Text(AppText.text(R.string.text_one_payment_no_subscription_no_renewals), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
         }
-        GoldButton(text = "Get Pro for $price", onClick = onBuy)
+        GoldButton(text = AppText.text(R.string.text_get_pro_for_value, price), onClick = onBuy)
         if (!storeAvailable) {
-            Text("Connecting to Google Play…", style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+            Text(AppText.text(R.string.text_connecting_to_google_play), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
         }
     }
 }
@@ -276,8 +291,8 @@ private fun OwnedCard() {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = ProGold[1], modifier = Modifier.size(28.dp))
             Column {
-                Text("Pro for life is yours", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
-                Text("Thank you for backing DotShredzilla. No ads, nothing to renew.", style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+                Text(AppText.text(R.string.text_pro_for_life_is_yours), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+                Text(AppText.text(R.string.text_thank_you_for_backing_dotshredzilla_no_ads_nothing_to_renew), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
             }
         }
     }
@@ -299,7 +314,7 @@ private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?) {
         if (bank.untilMillis > from) {
             awaitingFrom = null
             slow = false
-            Toast.makeText(context, "+${ProCatalog.HOURS_PER_AD} hour of Pro", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, AppText.text(R.string.text_value_hour_of_pro, ProCatalog.HOURS_PER_AD), Toast.LENGTH_SHORT).show()
         }
     }
     LaunchedEffect(awaitingFrom) {
@@ -313,9 +328,9 @@ private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Filled.PlayCircle, contentDescription = null, tint = palette.accent, modifier = Modifier.size(30.dp))
             Column(Modifier.weight(1f)) {
-                Text("Watch an ad, get an hour", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+                Text(AppText.text(R.string.text_watch_an_ad_get_an_hour), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
                 Text(
-                    "Each ad adds ${ProCatalog.HOURS_PER_AD} hour of Pro. Bank up to ${ProCatalog.MAX_BANKED_HOURS} hours.",
+                    AppText.text(R.string.text_each_ad_adds_value_hour_of_pro_bank_up_to_value_hours, ProCatalog.HOURS_PER_AD, ProCatalog.MAX_BANKED_HOURS),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.contentMuted
                 )
@@ -324,24 +339,24 @@ private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?) {
         TimeBankMeter(hoursBanked)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (hoursBanked > 0f) "${formatRemaining(bank.remainingMillis(now))} banked" else "Nothing banked yet",
+                if (hoursBanked > 0f) AppText.text(R.string.text_value_banked, formatRemaining(bank.remainingMillis(now))) else AppText.text(R.string.text_nothing_banked_yet),
                 style = MaterialTheme.typography.labelLarge,
                 color = palette.content,
                 modifier = Modifier.weight(1f)
             )
-            Text("$adsInWindow/${ProCatalog.MAX_ADS_PER_DAY} in 24h", style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
+            Text(AppText.text(R.string.text_value_value_in_24h, adsInWindow, ProCatalog.MAX_ADS_PER_DAY), style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
         }
         val adReady = RewardedAds.loadState == RewardedAds.LoadState.READY
         GlassPrimaryButton(
             text = when {
-                awaitingFrom != null -> "Adding your hour…"
+                awaitingFrom != null -> AppText.text(R.string.text_adding_your_hour)
                 block == AdBlock.DAILY_LIMIT -> bank.nextAdAllowedAt(now)
-                    ?.let { "Next ad at ${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it))}" }
-                    ?: "Daily limit reached"
-                block == AdBlock.BANK_FULL -> "Bank full. Enjoy your Pro time"
-                RewardedAds.loadState == RewardedAds.LoadState.FAILED -> "No ad available. Tap to retry"
-                !adReady -> "Loading ad…"
-                else -> "Watch ad  ·  +${ProCatalog.HOURS_PER_AD} hour"
+                    ?.let { AppText.text(R.string.text_next_ad_at_value, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it))) }
+                    ?: AppText.text(R.string.text_daily_limit_reached)
+                block == AdBlock.BANK_FULL -> AppText.text(R.string.text_bank_full_enjoy_your_pro_time)
+                RewardedAds.loadState == RewardedAds.LoadState.FAILED -> AppText.text(R.string.text_no_ad_available_tap_to_retry)
+                !adReady -> AppText.text(R.string.text_loading_ad)
+                else -> AppText.text(R.string.text_watch_ad_value_hour, ProCatalog.HOURS_PER_AD)
             },
             enabled = userId != null && awaitingFrom == null && block == null && (adReady || RewardedAds.loadState == RewardedAds.LoadState.FAILED),
             loading = playing || awaitingFrom != null,
@@ -359,7 +374,7 @@ private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?) {
         )
         if (slow && awaitingFrom != null) {
             Text(
-                "Google is still confirming the ad. Your hour will appear here as soon as it does, even if you leave this page.",
+                AppText.text(R.string.text_google_is_still_confirming_the_ad_your_hour_will_appear_here_as_s),
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.contentMuted
             )
@@ -367,7 +382,7 @@ private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?) {
         if (RewardedAds.loadState == RewardedAds.LoadState.LOADING && block == null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(strokeWidth = 2.dp, color = palette.contentMuted, modifier = Modifier.size(12.dp))
-                Text("Getting an ad ready", style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+                Text(AppText.text(R.string.text_getting_an_ad_ready), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
             }
         }
     }
@@ -413,8 +428,8 @@ private fun SupportLinkCard(onClick: () -> Unit) {
     ) {
         Icon(Icons.Filled.Favorite, contentDescription = null, tint = SupporterPink, modifier = Modifier.size(22.dp))
         Column(Modifier.weight(1f)) {
-            Text("Support the developer", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = palette.content)
-            Text("Send a tip and get a Supporter badge", style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+            Text(AppText.text(R.string.text_support_the_developer), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = palette.content)
+            Text(AppText.text(R.string.text_send_a_tip_and_get_a_supporter_badge), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = palette.contentMuted)
     }

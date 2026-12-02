@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Editing a workout while it runs, drop sets, peak sets and weight on top of a stack. -->
+<resources>
+    <string name="set_type_one_and_half">1½ Wiederholungen</string>
+    <string name="set_type_one_and_half_hint">Ganz runter, halb hoch, wieder runter, dann ganz hoch: das ist eine Wiederholung.</string>
+    <string name="plates_plus_weight">%1$s + %2$s</string>
+    <string name="peak_set">Peak</string>
+    <string name="peak_set_hint">Dein letzter Satz, bis zum Muskelversagen.</string>
+    <string name="stack_add_weight">+ Gewicht auf dem Stapel</string>
+    <string name="stack_on_top">Auf dem Stapel</string>
+    <string name="drops_title">Drops</string>
+    <string name="drop_number">Drop %1$d</string>
+    <string name="drop_remove">Entfernen</string>
+    <string name="drop_add">+ Drop hinzufügen</string>
+    <string name="workout_swap_title">%1$s ersetzen durch…</string>
+    <string name="workout_add_title">Übung hinzufügen</string>
+    <string name="workout_remove_title">%1$s entfernen?</string>
+    <string name="workout_remove_message">Nur aus diesem Training. Deine Liste bleibt, wie sie ist.</string>
+    <string name="workout_remove">Entfernen</string>
+    <string name="workout_swap">Übung tauschen</string>
+    <string name="workout_add_exercise">Hinzufügen</string>
+    <string name="workout_tap_set_to_edit">Tippe auf einen Satz, um ihn zu korrigieren.</string>
+    <string name="workout_search_exercises">Übungen suchen</string>
+    <string name="workout_also_in_list">Auch die Liste ändern</string>
+    <string name="workout_add_new_exercise">\"%1$s\" als neue Übung hinzufügen</string>
+    <string name="workout_in_this_workout">In diesem Training</string>
+    <string name="peak_question_title">Peak-Satz?</string>
+    <string name="peak_question_message">Dein letzter Satz %1$s war %2$s, weniger Wiederholungen als davor. Bis zum Muskelversagen?</string>
+    <string name="peak_question_yes">Ja, Peak 🔥</string>
+    <string name="peak_question_no">Nein</string>
+    <string name="rest_pause_title">Rest-Pause-Runden</string>
+    <string name="rest_pause_hint">Zusätzliche Wiederholungen bleiben getrennt vom Hauptsatz, damit Progression und Rekorde ehrlich bleiben.</string>
+    <string name="rest_pause_round_number">Pause %1$d</string>
+    <string name="rest_pause_pause_label">Pause</string>
+    <string name="rest_pause_add">+ Rest-Pause hinzufügen</string>
+    <string name="rest_pause_bonus_summary">+%1$s Rest-Pause (%2$s)</string>
+    <string name="rest_pause_heavy_warning">Unter 6 Wiederholungen ist zu schwer für Rest-Pause. Nimm weniger Gewicht – deine Gesundheit und Gelenke sind wichtiger als Ego-Lifting.</string>
+    <string name="rest_pause_lower_weight">Gewicht senken</string>
+    <string name="rest_pause_start_timer">%1$d s starten</string>
+</resources>

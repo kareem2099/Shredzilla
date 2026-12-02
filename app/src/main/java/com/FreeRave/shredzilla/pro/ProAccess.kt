@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.pro
 
+import com.FreeRave.shredzilla.localization.AppText
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -66,5 +68,5 @@ fun formatRemaining(millis: Long): String {
     val h = totalSeconds / 3600
     val m = (totalSeconds % 3600) / 60
     val s = totalSeconds % 60
-    return if (h > 0) "%dh %02dm %02ds".format(h, m, s) else "%dm %02ds".format(m, s)
+    return if (h > 0) AppText.text(com.FreeRave.shredzilla.R.string.pro_time_hms, h, m, s) else AppText.text(com.FreeRave.shredzilla.R.string.pro_time_ms, m, s)
 }

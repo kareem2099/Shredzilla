@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.screens.today
 
+import com.FreeRave.shredzilla.localization.AppText
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,7 +43,7 @@ fun DayPill(
     val palette = MaterialTheme.glass
     val (weekday, dayOfMonth) = remember(dayStart) {
         val date = Date(dayStart)
-        SimpleDateFormat("EEE", Locale.getDefault()).format(date) to SimpleDateFormat("d", Locale.getDefault()).format(date)
+        SimpleDateFormat("EEE", AppText.locale).format(date) to SimpleDateFormat("d", AppText.locale).format(date)
     }
     val textColor = if (isSelected) palette.onAccent else palette.content
 

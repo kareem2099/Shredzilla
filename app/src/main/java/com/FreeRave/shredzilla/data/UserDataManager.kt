@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.data
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import com.FreeRave.shredzilla.utils.displayToKg
 import com.FreeRave.shredzilla.models.exerciseIdOf
 import android.content.Context
@@ -64,6 +67,8 @@ class UserDataManager(
     // States previously in MainAppContainer
     val masterExerciseList = mutableStateListOf<String>()
     var userRestTimePreference by mutableStateOf("1min")
+    /** Pro: per-exercise rest overrides in seconds, keyed by exercise id. */
+    val exerciseRestTimes = mutableStateMapOf<String, Int>()
     val lastPerformedTimestampsMap = mutableStateMapOf<String, Timestamp>()
     var userProfileImageLocalPath by mutableStateOf<String?>(null)
     var userUnitSystem by mutableStateOf(UnitSystem.METRIC)
@@ -140,6 +145,7 @@ class UserDataManager(
     fun resetForSignOut() {
         clearAllListeners()
         masterExerciseList.clear()
+        exerciseRestTimes.clear()
         lastPerformedTimestampsMap.clear()
         userRestTimePreference = "1min"
         userProfileImageLocalPath = null
@@ -205,6 +211,12 @@ class UserDataManager(
                     if (userDocSnapshot != null && userDocSnapshot.exists()) {
                         userDocSnapshot.getString("restTimePreference")
                             ?.let { userRestTimePreference = it }
+                        exerciseRestTimes.clear()
+                        (userDocSnapshot.get("exerciseRestTimes") as? Map<*, *>)?.forEach { (k, v) ->
+                            val id = k as? String ?: return@forEach
+                            val secs = (v as? Number)?.toInt()?.takeIf { it > 0 } ?: return@forEach
+                            exerciseRestTimes[id] = secs
+                        }
                         @Suppress("UNCHECKED_CAST")
                         (userDocSnapshot.get("lastPerformedTimestamps") as? Map<String, Timestamp>)?.let {
                             lastPerformedTimestampsMap.clear()
@@ -316,7 +328,7 @@ class UserDataManager(
                     }
                     val currentLists = mutableListOf<UserExerciseList>()
                     listsSnapshot?.documents?.forEach { doc ->
-                        val listName = doc.getString("name") ?: "Unnamed List"
+                        val listName = doc.getString("name") ?: AppText.text(R.string.extra_unnamed_list)
 
                         @Suppress("UNCHECKED_CAST")
                         val exIds = doc.get("exerciseIds") as? List<String> ?: emptyList()
@@ -399,7 +411,11 @@ class UserDataManager(
                                 bodyweight = doc.getBoolean("bodyweight") ?: false,
                                 setType = SetDocFields.setTypeOf(doc),
                                 tempo = SetDocFields.tempoOf(doc),
-                                perSide = SetDocFields.perSideOf(doc)
+                                perSide = SetDocFields.perSideOf(doc),
+                                stackAddedKg = SetDocFields.stackAddedOf(doc),
+                                drops = SetDocFields.dropsOf(doc),
+                                restPauses = SetDocFields.restPausesOf(doc),
+                                peak = SetDocFields.peakOf(doc)
                             )
                         )
                         // Warm-ups are logged but don't count towards the day's totals
@@ -441,7 +457,17 @@ class UserDataManager(
         }
     }
 
-    // Deletes from the signed-in user's library only.
+    /**
+     * "My exercises" fill themselves: anything logged, put in a list or created lands here, so
+     * nobody has to manage the library by hand. Names already in it are left alone.
+     */
+    fun ensureInLibrary(names: Iterable<String>) {
+        val known = masterExerciseList.map(::exerciseIdOf).toSet()
+        names.map { it.trim() }.filter { it.isNotBlank() && exerciseIdOf(it) !in known }.distinctBy(::exerciseIdOf)
+            .forEach(::addExerciseToCommonExercises)
+    }
+
+    // Hides from "My exercises" (the signed-in user's library) only; sets and records stay.
     fun deleteExerciseFromFirestore(exerciseName: String) {
         val trimmedName = exerciseName.trim()
         val userId = libraryUserId
@@ -471,8 +497,8 @@ class UserDataManager(
     private val seedAttemptedUserIds = mutableSetOf<String>()
 
     /**
-     * Makes sure users/{uid}/exercises is populated once. New users get their onboarding picks
-     * (initialExercises); users from before the library was per-user get the exercises they actually
+     * Makes sure users/{uid}/exercises is populated once. New users start with the starter
+     * exercises (accounts from the old onboarding step keep their picks in initialExercises); users from before the library was per-user get the exercises they actually
      * use (lastPerformedTimestamps, exercise lists), falling back to the old shared commonExercises
      * contents and finally the built-in list. Idempotent: skipped when the exerciseLibrarySeeded flag
      * is set or the collection already has docs, and doc ids are deterministic (exerciseIdOf(name)).
@@ -503,6 +529,22 @@ class UserDataManager(
         }
 
         // id -> display name, from the built-in list (by both its id and exerciseIdOf(name)) and commonExercises
+        val usedIds = linkedSetOf<String>()
+        @Suppress("UNCHECKED_CAST")
+        (userDoc.get("initialExercises") as? List<String>)?.let { usedIds.addAll(it) }
+        @Suppress("UNCHECKED_CAST")
+        (userDoc.get("lastPerformedTimestamps") as? Map<String, Any>)?.keys?.let { usedIds.addAll(it) }
+        userDocRef.collection("exerciseLists").get(Source.SERVER).await().documents.forEach { doc ->
+            @Suppress("UNCHECKED_CAST")
+            (doc.get("exerciseIds") as? List<String>)?.let { usedIds.addAll(it) }
+        }
+        // New accounts with no prior activity start with an empty "My exercises" — it fills itself
+        // from the first logged set, list or program instead of dumping unused defaults.
+        if (usedIds.isEmpty()) {
+            userDocRef.set(markSeeded, SetOptions.merge()).await()
+            return
+        }
+
         val knownNames = mutableMapOf<String, String>()
         val commonExercises = try {
             db.collection("commonExercises").get(Source.SERVER).await().documents
@@ -520,22 +562,11 @@ class UserDataManager(
             knownNames[exerciseIdOf(item.name)] = item.name
         }
         fun nameForId(id: String): String = knownNames[id]
+            ?: com.FreeRave.shredzilla.models.catalogNameForId(id)
             ?: id.split('_').filter { it.isNotBlank() }
                 .joinToString(" ") { word -> word.replaceFirstChar { it.titlecase(Locale.ROOT) } }
 
-        val usedIds = linkedSetOf<String>()
-        @Suppress("UNCHECKED_CAST")
-        (userDoc.get("initialExercises") as? List<String>)?.let { usedIds.addAll(it) }
-        @Suppress("UNCHECKED_CAST")
-        (userDoc.get("lastPerformedTimestamps") as? Map<String, Any>)?.keys?.let { usedIds.addAll(it) }
-        userDocRef.collection("exerciseLists").get(Source.SERVER).await().documents.forEach { doc ->
-            @Suppress("UNCHECKED_CAST")
-            (doc.get("exerciseIds") as? List<String>)?.let { usedIds.addAll(it) }
-        }
-
-        var names = usedIds.filter { it.isNotBlank() }.map { nameForId(it) }
-        if (names.isEmpty()) names = commonExercises.map { nameForId(it.id) }
-        if (names.isEmpty()) names = initialGlobalExerciseList.map { it.name }
+        val names = usedIds.filter { it.isNotBlank() }.map { nameForId(it) }
         val namesById = names.map { it.trim() }.filter { it.isNotBlank() }
             .associateBy { exerciseIdOf(it) }
 
@@ -576,6 +607,8 @@ class UserDataManager(
         val userId = currentUser?.uid ?: return
         val exId = exerciseIdOf(exerciseName)
         val ts = Timestamp.now()
+        // Logging an exercise from the full catalog makes it one of "My exercises"
+        ensureInLibrary(listOf(exerciseName))
         val userDocRef = db.collection("users").document(userId)
 
         // Local first so "last done" updates instantly; merge creates the map field if it's missing
@@ -618,7 +651,7 @@ class UserDataManager(
             ("side" to (entry.side?.storedValue ?: FieldValue.delete())) +
             ("bodyweight" to (if (entry.bodyweight) true else FieldValue.delete())) +
             SetDocFields.CLEARABLE.associateWith { FieldValue.delete() } +
-            SetDocFields.extrasOf(entry)
+            SetDocFields.extrasOf(entry, ::convertToStorageWeight)
         setsCollection(userId, dateKey).document(docId).update(changes)
             .addOnFailureListener { e -> Log.e("Firestore", "Error updating set $docId", e) }
         onDone() // already applied locally, see recordSet
@@ -632,7 +665,7 @@ class UserDataManager(
         entry.plates?.let { put("plates", it.toLong()) }
         entry.side?.let { put("side", it.storedValue) }
         if (entry.bodyweight) put("bodyweight", true)
-        putAll(SetDocFields.extrasOf(entry))
+        putAll(SetDocFields.extrasOf(entry, ::convertToStorageWeight))
     }
 
     // DRY Helper for settings updates
@@ -774,6 +807,17 @@ class UserDataManager(
 
     fun updateMeasurementCadence(cadence: MeasurementCadence, currentUser: FirebaseUser?) =
         updateUserSetting(currentUser?.uid, "measurementCadence", cadence.storedValue)
+
+    /** Pro: sets or clears (when [seconds] is null) a custom rest timer for one exercise. */
+    fun setExerciseRestTime(exerciseId: String, seconds: Int?, currentUser: FirebaseUser?) {
+        if (seconds != null && seconds > 0) exerciseRestTimes[exerciseId] = seconds
+        else exerciseRestTimes.remove(exerciseId)
+        val uid = currentUser?.uid ?: return
+        val value: Any = if (seconds != null && seconds > 0) seconds.toLong() else FieldValue.delete()
+        db.collection("users").document(uid)
+            .set(mapOf("exerciseRestTimes" to mapOf(exerciseId to value)), SetOptions.merge())
+            .addOnFailureListener { e -> Log.e("Firestore", "Failed to save rest time for $exerciseId", e) }
+    }
 
     // DRY Helper for unit conversion
     private fun convertToStorageWeight(displayWeight: Double): Double = displayToKg(displayWeight, userUnitSystem)

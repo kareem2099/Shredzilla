@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pro features: muscle heatmap, smart warm-up, per-exercise rest, strength standards, monthly wrapped & CSV export. -->
+<resources>
+    <!-- Pro screen feature rows -->
+    <string name="pro_feature_heatmap_title">خريطة العضلات والتعافي</string>
+    <string name="pro_feature_heatmap_text">خريطة أمامية وخلفية للجسم توضّح حمل آخر 7 أيام والعضلات الجاهزة أو المجهدة.</string>
+    <string name="pro_feature_warmup_title">مولّد التسخين الذكي</string>
+    <string name="pro_feature_warmup_text">مجموعات تسخين محسوبة تلقائيًا لوزنك الأساسي لحماية المفاصل والأوتار.</string>
+    <string name="pro_feature_custom_rest_title">وقت راحة مخصص لكل تمرين</string>
+    <string name="pro_feature_custom_rest_text">اضبط مدة راحة خاصة لكل تمرين (مثل 3 دقائق للسكوات ودقيقة للبايسبس).</string>
+    <string name="pro_feature_standards_title">مستويات القوة</string>
+    <string name="pro_feature_standards_text">تقييم مستواك من مبتدئ إلى نخبة بناءً على 1RM ووزن جسمك.</string>
+    <string name="pro_feature_wrapped_export_title">الملخص الشهري وتصدير CSV</string>
+    <string name="pro_feature_wrapped_export_text">بطاقة ملخص شهري جاهزة للمشاركة مع تصدير كامل لتمارينك كملف CSV.</string>
+
+    <!-- Per-exercise custom rest timer -->
+    <string name="custom_rest_title">تايمر الراحة لهذا التمرين</string>
+    <string name="custom_rest_default">الافتراضي</string>
+    <string name="custom_rest_hint">يُستخدم بدلاً من وقت الراحة الافتراضي كلما سجّلت هذا التمرين.</string>
+
+    <!-- Smart warm-up generator -->
+    <string name="warmup_plan_title">خطة التسخين الذكي</string>
+    <string name="warmup_plan_desc">جولات تسخين تدريجية محسوبة تلقائيًا لوزن التمرين.</string>
+    <string name="warmup_plan_log">سجّل</string>
+    <string name="warmup_plan_logged">تم التسجيل</string>
+    <string name="warmup_plan_bar">البار فارغ</string>
+
+    <!-- Strength standards -->
+    <string name="strength_standard_title">مستوى القوة</string>
+    <string name="strength_standard_desc">اعرف مستواك من مبتدئ إلى نخبة مقارنة بوزن جسمك.</string>
+    <string name="strength_tier_beginner">مبتدئ</string>
+    <string name="strength_tier_novice">متدرّب</string>
+    <string name="strength_tier_intermediate">متوسط</string>
+    <string name="strength_tier_advanced">متقدم</string>
+    <string name="strength_tier_elite">نخبة</string>
+    <string name="strength_ratio_bw">%1$s× وزن الجسم</string>
+    <string name="strength_next_target">التالي: %1$s عند %2$s</string>
+    <string name="strength_top_tier">وصلت لأعلى مستوى 🏆</string>
+
+    <!-- Muscle heatmap -->
+    <string name="heatmap_title">خريطة العضلات (آخر 7 أيام)</string>
+    <string name="heatmap_subtitle">توضح توزيع الحمل والتعافي للعضلات الأمامية والخلفية.</string>
+    <string name="heatmap_front">أمام</string>
+    <string name="heatmap_back">خلف</string>
+    <string name="heatmap_status_fresh">مرتاحة</string>
+    <string name="heatmap_status_active">تم تمرينها</string>
+    <string name="heatmap_status_fatigued">حمل عالٍ</string>
+
+    <!-- Monthly wrapped & CSV export -->
+    <string name="wrapped_title">الملخص الشهري</string>
+    <string name="wrapped_top_muscle">أكثر عضلة: %1$s</string>
+    <string name="wrapped_share">مشاركة الملخص</string>
+    <string name="wrapped_share_chooser">مشاركة الملخص الشهري</string>
+    <string name="wrapped_empty">سجّل تمرينًا هذا الشهر لتظهر بطاقة ملخصك الشهري هنا.</string>
+    <string name="export_csv_title">تصدير بيانات التمارين</string>
+    <string name="export_csv_subtitle">احفظ أو شارك كل مجموعاتك المسجّلة كملف CSV لـ Excel.</string>
+    <string name="export_csv_button">تصدير CSV</string>
+    <string name="export_csv_chooser">تصدير ملف DotShredzilla CSV</string>
+</resources>

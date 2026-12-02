@@ -1,6 +1,6 @@
 # Conditions d’utilisation de DotShredzilla
 
-**Dernière mise à jour : 7 novembre 2026.**
+**Dernière mise à jour : 2 décembre 2026.**
 
 ## 1. Fournisseur et champ d’application
 
@@ -42,10 +42,12 @@ la section 6.
 
 DotShredzilla est un outil général de suivi de la forme physique. Ce n’est ni
 un dispositif médical ni un service médical, et il ne fournit pas de conseils
-médicaux. Les suggestions de série suivante, les programmes, les rappels de
-semaine de décharge, les calculs de plaques et les analyses de mensurations
-sont généraux et automatisés ; ils ne connaissent ni votre santé, ni vos
-blessures, ni votre expérience, et peuvent ne pas vous convenir.
+médicaux ni de coaching personnel. Les suggestions de série suivante, les plans
+d’échauffement intelligents, les niveaux de force, la carte thermique musculaire
+et les estimations de récupération, les rappels Rest-Pause, les programmes, les
+rappels de semaine de décharge, les calculs de plaques et les analyses de
+mensurations sont généraux et automatisés ; ils ne connaissent ni votre santé,
+ni vos blessures, ni votre expérience, et peuvent ne pas vous convenir.
 
 Consultez un médecin ou un autre professionnel qualifié avant de commencer ou
 de modifier un programme d’entraînement, en particulier si vous avez un
@@ -63,8 +65,9 @@ jamais de mot de passe ou de code de vérification à l’assistance.
 
 N’utilisez pas le service pour une activité illégale, pour porter atteinte aux
 droits d’autrui, pour un accès non autorisé ou pour perturber le service. Vous
-restez responsable du contenu que vous saisissez, comme les notes et les noms
-d’exercices, et des résumés de séance que vous choisissez de partager.
+restez responsable du contenu que vous saisissez, comme les notes, les noms
+d’exercices et les messages de retour, et des résumés de séance ou exports CSV
+que vous choisissez de partager.
 
 ## 5. Minuteur de repos et notifications
 
@@ -77,8 +80,11 @@ alerte arrivera à l’heure exacte.
 ## 6. DotShredzilla Pro, achats et pourboires
 
 DotShredzilla Pro ajoute des fonctions comme les suggestions pour la série
-suivante, la comparaison avec la séance précédente, les analyses et courbes des
-mensurations, des statistiques d’entraînement avancées, des couleurs d’accent et
+suivante, la comparaison avec la séance précédente, la carte thermique
+musculaire et les estimations de récupération, les plans d’échauffement
+intelligents, les minuteurs de repos par exercice, les niveaux de force, les
+analyses et courbes des mensurations, des statistiques d’entraînement avancées,
+des cartes de bilan mensuel, l’export CSV des données, des couleurs d’accent et
 des styles de carte de partage. Nous pouvons ajouter, améliorer ou modifier les
 fonctions Pro au fil du temps ; ces changements ne réduisent pas les droits que
 vous accorde le droit de la consommation applicable.
@@ -115,9 +121,10 @@ paiements, la vérification des publicités ou les limites.
 L’application n’affiche aucune publicité, sauf si vous choisissez de regarder
 une publicité avec récompense sur la page Pro. Elle utilise des services
 externes pour des fonctions comme la connexion, la synchronisation, les
-statistiques, les mises à jour, les paiements (Google Play Billing) et les
-publicités avec récompense (Google AdMob). Leur disponibilité et leurs
-conditions peuvent influer sur ces fonctions.
+statistiques, les mises à jour, l’envoi d’e-mails d’assistance (Resend), les
+paiements (Google Play Billing) et les publicités avec récompense (Google
+AdMob). Leur disponibilité et leurs conditions peuvent influer sur ces
+fonctions.
 
 Consultez la [politique de confidentialité de DotShredzilla](https://dotsuite.dev/fr/privacy#dotshredzilla)
 pour les pratiques relatives aux données, y compris les informations de santé

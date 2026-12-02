@@ -1,8 +1,18 @@
 package com.FreeRave.shredzilla.screens.exercises
 
+import com.FreeRave.shredzilla.localization.catalogText
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import com.FreeRave.shredzilla.models.SetEntry
 import com.FreeRave.shredzilla.utils.SetPrefill
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.VisibilityOff
+import com.FreeRave.shredzilla.models.catalogNameForId
+import com.FreeRave.shredzilla.models.exerciseCatalog
+import com.FreeRave.shredzilla.models.exerciseIdOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,13 +20,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,12 +44,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.FreeRave.shredzilla.composables.RestTimerBar
 import com.FreeRave.shredzilla.models.ExerciseDisplayInfo
+import com.FreeRave.shredzilla.models.UserExerciseList
+import com.FreeRave.shredzilla.screens.exercises.composables.AddToListSheet
 import com.FreeRave.shredzilla.screens.exercises.composables.RecordSetSheet
 import com.FreeRave.shredzilla.screens.exercises.composables.SwipableExerciseListItem
 import com.FreeRave.shredzilla.screens.settings.UnitSystem
 import com.FreeRave.shredzilla.ui.glass.GlassCard
 import com.FreeRave.shredzilla.ui.glass.GlassDialog
-import com.FreeRave.shredzilla.ui.glass.GlassFab
 import com.FreeRave.shredzilla.ui.glass.GlassFilterChip
 import com.FreeRave.shredzilla.ui.glass.GlassIconBadge
 import com.FreeRave.shredzilla.ui.glass.GlassSearchField
@@ -50,18 +58,25 @@ import com.FreeRave.shredzilla.ui.glass.GlassTopBar
 import com.FreeRave.shredzilla.ui.theme.ShredzillaTheme
 import com.FreeRave.shredzilla.ui.theme.glass
 
-enum class SortOption(val label: String) {
-    MOST_RECENTLY_DONE("Recent"),
-    ALPHABETICAL("A–Z")
+enum class SortOption(private val labelResource: Int) {
+    MOST_RECENTLY_DONE(R.string.text_recent),
+    ALPHABETICAL(R.string.text_a_z);
+
+    val label: String get() = AppText.text(labelResource)
 }
 
-/** The user's exercise library: search, sort, record a set, open details or delete. */
+/**
+ * Exercises in two tabs plus unified search. "My exercises" fills itself (anything logged, in a
+ * list or created) and can be sorted and hidden; "All exercises" is the whole catalog by muscle.
+ * Typing in the search bar always searches both together and lets you create a new exercise on
+ * the spot without switching tabs.
+ */
 @Composable
 fun ExercisesScreen(
     exercisesDisplayInfo: List<ExerciseDisplayInfo>,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    onNavigateToAddExercise: () -> Unit,
+    onCreateExercise: (String) -> Unit,
     onNavigateBack: () -> Unit,
     onDeleteExercise: (String) -> Unit,
     onRecordExercise: (exerciseName: String, entry: SetEntry) -> Unit,
@@ -72,73 +87,135 @@ fun ExercisesScreen(
     timerTotalSeconds: Int,
     onCloseTimer: () -> Unit,
     unitSystem: UnitSystem,
-    onOpenExercise: (exerciseName: String) -> Unit
+    onOpenExercise: (exerciseName: String) -> Unit,
+    userLists: List<UserExerciseList> = emptyList(),
+    onToggleExerciseInList: (listId: String, exerciseName: String, currentlyInList: Boolean) -> Unit = { _, _, _ -> },
+    onCreateNewListWithExercise: (exerciseName: String) -> Unit = {},
+    onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null
 ) {
     var sortOption by rememberSaveable { mutableStateOf(SortOption.MOST_RECENTLY_DONE) }
+    var showAll by rememberSaveable { mutableStateOf(exercisesDisplayInfo.isEmpty() && searchQuery.isBlank()) }
+    var muscle by rememberSaveable { mutableStateOf<String?>(null) }
     var exerciseToRecord by remember { mutableStateOf<String?>(null) }
     var exerciseToDelete by remember { mutableStateOf<String?>(null) }
+    var exerciseForList by remember { mutableStateOf<String?>(null) }
     val focusManager = LocalFocusManager.current
+    val trimmedQuery = searchQuery.trim()
+    val isSearching = trimmedQuery.isNotEmpty()
+    val listCountByExerciseId = remember(userLists) {
+        buildMap<String, Int> {
+            userLists.forEach { list ->
+                list.exerciseIds.distinct().forEach { id -> put(id, (get(id) ?: 0) + 1) }
+            }
+        }
+    }
 
-    val sortedExercises = remember(sortOption, exercisesDisplayInfo) {
+    val sortedExercises = remember(sortOption, exercisesDisplayInfo, AppText.locale) {
+        val collator = java.text.Collator.getInstance(AppText.locale)
         when (sortOption) {
             // Never-done exercises sink to the bottom, then alphabetical among themselves
             SortOption.MOST_RECENTLY_DONE -> exercisesDisplayInfo.sortedWith(
-                compareByDescending<ExerciseDisplayInfo> { it.lastPerformedMillis ?: Long.MIN_VALUE }.thenBy { it.name }
+                compareByDescending<ExerciseDisplayInfo> { it.lastPerformedMillis ?: Long.MIN_VALUE }
+                    .thenComparator { a, b -> collator.compare(catalogText(a.name), catalogText(b.name)) }
             )
-            SortOption.ALPHABETICAL -> exercisesDisplayInfo.sortedBy { it.name.lowercase() }
+            SortOption.ALPHABETICAL -> exercisesDisplayInfo.sortedWith { a, b ->
+                collator.compare(catalogText(a.name), catalogText(b.name))
+            }
         }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             GlassTopBar(
-                title = "Exercise library",
-                eyebrow = "${exercisesDisplayInfo.size} exercises",
+                title = AppText.text(R.string.text_exercises),
+                eyebrow = AppText.quantity(R.plurals.count_exercises, exercisesDisplayInfo.size),
                 onBack = onNavigateBack
             )
             if (isTimerRunning) {
                 RestTimerBar(remainingSeconds = timerRemainingSeconds, totalSeconds = timerTotalSeconds, onClose = onCloseTimer)
             }
             Column(modifier = Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                GlassSearchField(query = searchQuery, onQueryChange = onSearchQueryChange, placeholder = "Search exercises")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SortOption.entries.forEach { option ->
-                        GlassFilterChip(text = option.label, selected = sortOption == option, onClick = { sortOption = option })
+                GlassSearchField(
+                    query = searchQuery,
+                    onQueryChange = onSearchQueryChange,
+                    placeholder = AppText.text(R.string.text_search_or_type_a_new_name)
+                )
+                if (!isSearching) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassFilterChip(text = AppText.text(R.string.exercises_tab_mine), selected = !showAll, onClick = { showAll = false })
+                        GlassFilterChip(text = AppText.text(R.string.exercises_tab_all), selected = showAll, onClick = { showAll = true })
+                    }
+                    if (!showAll) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SortOption.entries.forEach { option ->
+                                GlassFilterChip(text = option.label, selected = sortOption == option, onClick = { sortOption = option })
+                            }
+                        }
+                    } else {
+                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            GlassFilterChip(text = AppText.text(R.string.text_all), selected = muscle == null, onClick = { muscle = null })
+                            exerciseCatalog.forEach { group ->
+                                GlassFilterChip(text = catalogText(group.muscle), selected = muscle == group.muscle, onClick = { muscle = group.muscle })
+                            }
+                        }
                     }
                 }
             }
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    // Dragging the list dismisses the keyboard, like most search UIs
-                    .pointerInput(Unit) { detectDragGestures { _, _ -> focusManager.clearFocus() } },
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 120.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                if (sortedExercises.isEmpty()) {
-                    item { EmptyLibraryCard(isSearching = searchQuery.isNotBlank()) }
-                }
-                items(sortedExercises, key = { it.id }, contentType = { "exercise" }) { exercise ->
-                    SwipableExerciseListItem(
-                        exerciseName = exercise.name,
-                        lastPerformed = exercise.lastPerformed,
-                        onDelete = { exerciseToDelete = exercise.name },
-                        onRecord = { exerciseToRecord = exercise.name },
-                        onClick = { onOpenExercise(exercise.name) },
-                        modifier = Modifier.animateItem()
-                    )
+
+            when {
+                isSearching -> UnifiedSearchList(
+                    query = trimmedQuery,
+                    myExercises = sortedExercises,
+                    listCountByExerciseId = listCountByExerciseId,
+                    onOpen = onOpenExercise,
+                    onRecord = { exerciseToRecord = it },
+                    onAddToList = { exerciseForList = it },
+                    onHide = { exerciseToDelete = it },
+                    onCreate = { name ->
+                        onCreateExercise(name)
+                        onSearchQueryChange("")
+                        showAll = false
+                    },
+                    onScroll = { focusManager.clearFocus() }
+                )
+                showAll -> AllExercisesList(
+                    muscle = muscle,
+                    mine = exercisesDisplayInfo.associateBy { it.id },
+                    listCountByExerciseId = listCountByExerciseId,
+                    onOpen = onOpenExercise,
+                    onRecord = { exerciseToRecord = it },
+                    onAddToList = { exerciseForList = it },
+                    onScroll = { focusManager.clearFocus() }
+                )
+                else -> LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        // Dragging the list dismisses the keyboard, like most search UIs
+                        .pointerInput(Unit) { detectDragGestures { _, _ -> focusManager.clearFocus() } },
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 40.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (sortedExercises.isEmpty()) {
+                        item { EmptyLibraryCard(onBrowseAll = { showAll = true }) }
+                    }
+                    items(sortedExercises, key = { it.id }, contentType = { "exercise" }) { exercise ->
+                        SwipableExerciseListItem(
+                            exerciseName = exercise.name,
+                            lastPerformed = exercise.lastPerformed,
+                            onDelete = { exerciseToDelete = exercise.name },
+                            onRecord = { exerciseToRecord = exercise.name },
+                            onClick = { onOpenExercise(exercise.name) },
+                            onAddToList = { exerciseForList = exercise.name },
+                            inListCount = listCountByExerciseId[exercise.id] ?: 0,
+                            swipeLabel = AppText.text(R.string.exercise_hide),
+                            swipeIcon = Icons.Filled.VisibilityOff,
+                            swipeDestructive = false,
+                            modifier = Modifier.animateItem()
+                        )
+                    }
                 }
             }
         }
-        GlassFab(
-            icon = Icons.Filled.Add,
-            text = "Add exercise",
-            onClick = onNavigateToAddExercise,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(20.dp)
-        )
     }
 
     val prefill = exerciseToRecord?.let(prefillFor) ?: SetPrefill()
@@ -146,18 +223,26 @@ fun ExercisesScreen(
         exerciseName = exerciseToRecord,
         unitSystem = unitSystem,
         onRecordSet = onRecordExercise,
+        onLogWarmUp = onLogWarmUp,
         initial = prefill.initial,
         suggestion = prefill.suggestion,
         onDismiss = { exerciseToRecord = null }
     )
 
+    AddToListSheet(
+        exerciseName = exerciseForList,
+        lists = userLists,
+        onToggleList = onToggleExerciseInList,
+        onCreateNewList = onCreateNewListWithExercise,
+        onDismiss = { exerciseForList = null }
+    )
+
     exerciseToDelete?.let { name ->
         GlassDialog(
-            title = "Delete $name?",
-            message = "It's removed from the exercise library. Sets you've already logged stay in your history.",
-            confirmText = "Delete",
-            destructive = true,
-            icon = rememberVectorPainter(Icons.Filled.DeleteOutline),
+            title = AppText.text(R.string.exercise_hide_title, catalogText(name)),
+            message = AppText.text(R.string.exercise_hide_message),
+            confirmText = AppText.text(R.string.exercise_hide),
+            icon = rememberVectorPainter(Icons.Filled.VisibilityOff),
             onConfirm = {
                 onDeleteExercise(name)
                 exerciseToDelete = null
@@ -167,8 +252,161 @@ fun ExercisesScreen(
     }
 }
 
+/** Unified search across My exercises first, then the rest of the catalog, plus instant creation. */
 @Composable
-private fun EmptyLibraryCard(isSearching: Boolean) {
+private fun UnifiedSearchList(
+    query: String,
+    myExercises: List<ExerciseDisplayInfo>,
+    listCountByExerciseId: Map<String, Int>,
+    onOpen: (String) -> Unit,
+    onRecord: (String) -> Unit,
+    onAddToList: (String) -> Unit,
+    onHide: (String) -> Unit,
+    onCreate: (String) -> Unit,
+    onScroll: () -> Unit
+) {
+    val palette = MaterialTheme.glass
+    val collator = remember(AppText.locale) { java.text.Collator.getInstance(AppText.locale) }
+    fun matches(name: String) = name.contains(query, ignoreCase = true) || catalogText(name).contains(query, ignoreCase = true)
+
+    val myIds = remember(myExercises) { myExercises.map { it.id }.toSet() }
+    val matchingMine = remember(query, myExercises, AppText.locale) {
+        myExercises.filter { matches(it.name) }
+    }
+    val matchingCatalog = remember(query, myIds, AppText.locale) {
+        exerciseCatalog.flatMap { it.exercises }
+            .distinctBy(::exerciseIdOf)
+            .filter { exerciseIdOf(it) !in myIds && matches(it) }
+            .sortedWith { a, b -> collator.compare(catalogText(a), catalogText(b)) }
+    }
+    val allKnownNames = remember(myExercises) {
+        (myExercises.map { it.name } + exerciseCatalog.flatMap { it.exercises }).distinctBy(::exerciseIdOf)
+    }
+    val canCreate = allKnownNames.none { it.equals(query, ignoreCase = true) || catalogText(it).equals(query, ignoreCase = true) }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) { detectDragGestures { _, _ -> onScroll() } },
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 40.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        if (canCreate) {
+            item(key = "create") {
+                GlassFilterChip(text = AppText.text(R.string.workout_add_new_exercise, query), selected = false, onClick = { onCreate(query) })
+            }
+        }
+        if (matchingMine.isNotEmpty()) {
+            item(key = "header-mine") {
+                Text(
+                    AppText.text(R.string.exercises_tab_mine).uppercase(AppText.locale),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.contentMuted,
+                    modifier = Modifier.padding(start = 8.dp, top = 6.dp)
+                )
+            }
+            items(matchingMine, key = { "mine-${it.id}" }, contentType = { "exercise" }) { exercise ->
+                SwipableExerciseListItem(
+                    exerciseName = exercise.name,
+                    lastPerformed = exercise.lastPerformed,
+                    onDelete = { onHide(exercise.name) },
+                    onRecord = { onRecord(exercise.name) },
+                    onClick = { onOpen(exercise.name) },
+                    onAddToList = { onAddToList(exercise.name) },
+                    inListCount = listCountByExerciseId[exercise.id] ?: 0,
+                    swipeLabel = AppText.text(R.string.exercise_hide),
+                    swipeIcon = Icons.Filled.VisibilityOff,
+                    swipeDestructive = false
+                )
+            }
+        }
+        if (matchingCatalog.isNotEmpty()) {
+            item(key = "header-catalog") {
+                Text(
+                    AppText.text(R.string.exercises_tab_all).uppercase(AppText.locale),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.contentMuted,
+                    modifier = Modifier.padding(start = 8.dp, top = 6.dp)
+                )
+            }
+            items(matchingCatalog, key = { "cat-$it" }, contentType = { "catalog" }) { name ->
+                SwipableExerciseListItem(
+                    exerciseName = name,
+                    lastPerformed = null,
+                    onDelete = {},
+                    onRecord = { onRecord(name) },
+                    onClick = { onOpen(name) },
+                    onAddToList = { onAddToList(name) },
+                    inListCount = listCountByExerciseId[exerciseIdOf(name)] ?: 0,
+                    swipeEnabled = false
+                )
+            }
+        }
+    }
+}
+
+/** The whole catalog plus the user's own custom exercises, grouped by muscle. */
+@Composable
+private fun AllExercisesList(
+    muscle: String?,
+    mine: Map<String, ExerciseDisplayInfo>,
+    listCountByExerciseId: Map<String, Int>,
+    onOpen: (String) -> Unit,
+    onRecord: (String) -> Unit,
+    onAddToList: (String) -> Unit,
+    onScroll: () -> Unit
+) {
+    val palette = MaterialTheme.glass
+    val collator = remember(AppText.locale) { java.text.Collator.getInstance(AppText.locale) }
+    val groups: List<Pair<String, List<String>>> = remember(muscle, mine, AppText.locale) {
+        when {
+            muscle != null -> exerciseCatalog.filter { it.muscle == muscle }.map { catalogText(it.muscle) to it.exercises }
+            else -> exerciseCatalog.map { catalogText(it.muscle) to it.exercises } +
+                // Exercises the user created themselves aren't in any muscle group
+                listOf(AppText.text(R.string.exercises_custom) to mine.values.map { it.name }.filter { catalogNameForId(exerciseIdOf(it)) == null })
+        }.map { (title, names) -> title to names.sortedWith { a, b -> collator.compare(catalogText(a), catalogText(b)) } }
+            .filter { it.second.isNotEmpty() }
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) { detectDragGestures { _, _ -> onScroll() } },
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 40.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        groups.forEach { (title, names) ->
+            item(key = "header-$title") {
+                Text(
+                    title.uppercase(AppText.locale),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.contentMuted,
+                    modifier = Modifier.padding(start = 8.dp, top = 6.dp)
+                )
+            }
+            items(names, key = { "$title-$it" }) { name ->
+                val id = exerciseIdOf(name)
+                val own = mine[id]
+                SwipableExerciseListItem(
+                    exerciseName = name,
+                    lastPerformed = own?.lastPerformed,
+                    onDelete = {},
+                    onRecord = { onRecord(name) },
+                    onClick = { onOpen(name) },
+                    onAddToList = { onAddToList(name) },
+                    inListCount = listCountByExerciseId[id] ?: 0,
+                    swipeEnabled = false
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyLibraryCard(onBrowseAll: () -> Unit) {
     val palette = MaterialTheme.glass
     GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         GlassIconBadge(
@@ -177,19 +415,20 @@ private fun EmptyLibraryCard(isSearching: Boolean) {
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
         Text(
-            text = if (isSearching) "No matches" else "Your library is empty",
+            text = AppText.text(R.string.exercises_mine_empty_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = palette.content,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
         Text(
-            text = if (isSearching) "Try another name, or add it as a new exercise." else "Add the exercises you train to start logging sets.",
+            text = AppText.text(R.string.exercises_mine_empty),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.contentMuted,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
+        GlassFilterChip(text = AppText.text(R.string.exercises_tab_all), selected = false, onClick = onBrowseAll, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }
 
@@ -205,7 +444,7 @@ private fun ExercisesScreenPreview() {
             ),
             searchQuery = "",
             onSearchQueryChange = {},
-            onNavigateToAddExercise = {},
+            onCreateExercise = {},
             onNavigateBack = {},
             onDeleteExercise = {},
             onRecordExercise = { _, _ -> },

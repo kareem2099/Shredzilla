@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Editing a workout while it runs, drop sets, peak sets and weight on top of a stack. -->
+<resources>
+    <string name="set_type_one_and_half">عدة ونصف</string>
+    <string name="set_type_one_and_half_hint">انزل حتى النهاية، ثم ارفع إلى المنتصف، ثم انزل مجددًا، ثم ارفع حتى النهاية: هذه عدة واحدة.</string>
+    <string name="plates_plus_weight">%1$s + %2$s</string>
+    <string name="peak_set">القمة</string>
+    <string name="peak_set_hint">آخر مجموعة، حتى الفشل العضلي.</string>
+    <string name="stack_add_weight">+ وزن فوق البلاطات</string>
+    <string name="stack_on_top">فوق البلاطات</string>
+    <string name="drops_title">النزولات</string>
+    <string name="drop_number">النزول %1$d</string>
+    <string name="drop_remove">إزالة</string>
+    <string name="drop_add">+ إضافة نزول</string>
+    <string name="workout_swap_title">استبدال %1$s بـ…</string>
+    <string name="workout_add_title">إضافة تمرين</string>
+    <string name="workout_remove_title">إزالة %1$s؟</string>
+    <string name="workout_remove_message">سيُزال من هذا التمرين فقط، وتبقى قائمتك كما هي.</string>
+    <string name="workout_remove">إزالة</string>
+    <string name="workout_swap">استبدال التمرين</string>
+    <string name="workout_add_exercise">إضافة</string>
+    <string name="workout_tap_set_to_edit">اضغط على أي مجموعة لتعديلها.</string>
+    <string name="workout_search_exercises">البحث عن تمرين</string>
+    <string name="workout_also_in_list">تعديل القائمة أيضًا</string>
+    <string name="workout_add_new_exercise">إضافة \"%1$s\" كتمرين جديد</string>
+    <string name="workout_in_this_workout">في هذا التمرين</string>
+    <string name="peak_question_title">مجموعة القمة؟</string>
+    <string name="peak_question_message">آخر مجموعة في %1$s كانت %2$s، بعدات أقل من التي قبلها. هل وصلت إلى الفشل العضلي؟</string>
+    <string name="peak_question_yes">نعم، قمة 🔥</string>
+    <string name="peak_question_no">لا</string>
+    <string name="rest_pause_title">جولات التوقف المؤقت</string>
+    <string name="rest_pause_hint">العدّات الإضافية تُسجّل منفصلة عن المجموعة الأساسية حتى تبقى الأرقام والتدرّج دقيقين.</string>
+    <string name="rest_pause_round_number">توقف %1$d</string>
+    <string name="rest_pause_pause_label">مدة التوقف</string>
+    <string name="rest_pause_add">+ إضافة توقف مؤقت</string>
+    <string name="rest_pause_bonus_summary">+%1$s توقف مؤقت (%2$s)</string>
+    <string name="rest_pause_heavy_warning">أقل من 6 عدّات معناها الوزن ثقيل عليك في التوقف المؤقت. قلّل الوزن أفضل — صحتك ومفاصلك أهم من الـ Ego lifting.</string>
+    <string name="rest_pause_lower_weight">تقليل الوزن</string>
+    <string name="rest_pause_start_timer">ابدأ %1$d ث</string>
+</resources>

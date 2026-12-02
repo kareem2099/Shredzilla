@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.onboarding.components
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +37,7 @@ import com.FreeRave.shredzilla.ui.glass.GlassIconButton
 import com.FreeRave.shredzilla.ui.glass.GlassPrimaryButton
 import com.FreeRave.shredzilla.ui.theme.glass
 
-const val ONBOARDING_STEP_COUNT = 5
+const val ONBOARDING_STEP_COUNT = 4
 
 /**
  * Shared shell for every onboarding step: back button + progress, headline, scrollable body and a
@@ -48,6 +51,7 @@ fun OnboardingScaffold(
     ctaText: String,
     onCta: () -> Unit,
     onBack: (() -> Unit)? = null,
+    leadingAction: (@Composable () -> Unit)? = null,
     ctaEnabled: Boolean = true,
     ctaLoading: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
@@ -60,7 +64,7 @@ fun OnboardingScaffold(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(horizontal = 24.dp)
         ) {
-            OnboardingTopBar(step = step, onBack = onBack)
+            OnboardingTopBar(step = step, onBack = onBack, leadingAction = leadingAction)
             Spacer(Modifier.height(28.dp))
             Text(
                 text = title,
@@ -87,7 +91,7 @@ fun OnboardingScaffold(
 }
 
 @Composable
-private fun OnboardingTopBar(step: Int, onBack: (() -> Unit)?) {
+private fun OnboardingTopBar(step: Int, onBack: (() -> Unit)?, leadingAction: (@Composable () -> Unit)? = null) {
     val palette = MaterialTheme.glass
     Row(
         modifier = Modifier
@@ -96,10 +100,10 @@ private fun OnboardingTopBar(step: Int, onBack: (() -> Unit)?) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        if (onBack != null) {
-            GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", onClick = onBack)
-        } else {
-            Spacer(Modifier.size(44.dp)) // keeps the progress bar aligned on step 1
+        when {
+            leadingAction != null -> leadingAction()
+            onBack != null -> GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = AppText.text(R.string.text_back), onClick = onBack)
+            else -> Spacer(Modifier.size(44.dp)) // keeps the progress bar aligned on step 1
         }
         StepProgress(step = step, modifier = Modifier.weight(1f))
         Text(

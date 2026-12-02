@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.ui.theme
 
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 
@@ -9,7 +11,7 @@ import androidx.compose.ui.graphics.Color
  */
 enum class AccentTheme(
     val storedValue: String,
-    val title: String,
+    private val titleText: String,
     val darkAccent: Color,
     val lightAccent: Color,
     val gradient: List<Color>,
@@ -54,6 +56,9 @@ enum class AccentTheme(
         darkBackground = Color(0xFF121E04) to Color(0xFF050A01),
         lightBackground = Color(0xFFF6FDEB) to Color(0xFFE3F6C8),
     );
+
+    val title: String get() = catalogText(titleText)
+
 
     /** Text/icons on the accent gradient: dark on the bright gradients, white on the deep ones. */
     private val onGradient: Color get() = if (this == OCEAN || this == INFERNO) Color.White else Color(0xFF1A1300)

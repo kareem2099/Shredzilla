@@ -7,33 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
-
-Planned as 1.7.2.
+## [1.8.0] — 2026-12-03
 
 ### Added
-- **About you** in Settings: gender (which also picks the palette), age, height and weight on the onboarding rulers, in the account's units.
-- **Weekly goal** in Settings, with the same picker as onboarding.
-- Logging a body weight on the Body page updates About you; it always follows the newest entry with a weight.
-- **App Check**: Firebase requests carry a Play Integrity token (release) or a debug token (test builds). Registered but not enforced yet; enforce once most people run this version.
+- **Five full languages with in-app switcher & RTL support**: English, Arabic (RTL), German, French, and Russian via Android's per-app language API, keeping canonical exercise IDs in Firestore while displaying localized names, plurals, and dates.
+- **Five new Pro features** (core logging stays free forever):
+  - **7-day Muscle Heatmap & Recovery Map**: interactive Front & Back body map showing Fresh, Trained, and Heavy-load muscles.
+  - **Smart Warm-Up Generator**: auto-calculated progressive ramp-up sets (`W1–W4`, empty-bar & per-side aware) with 1-tap logging inside the set sheet.
+  - **Strength Standards**: Beginner → Novice → Intermediate → Advanced → Elite tier ratings based on estimated 1RM, body weight, and gender.
+  - **Per-Exercise Custom Rest Timer**: set an exercise-specific rest override (`45s`–`5m`) on any exercise detail page.
+  - **Monthly Wrapped Share Card & CSV Export**: shareable monthly training recap image and full RFC-4180 CSV spreadsheet export of all logged sets.
+- **Honest Rest-Pause & Safety Coach**: per-round `10s–30s` countdown timers, bonus rest-pause reps tracked separately from main reps (so volume, 1RM, and PRs stay honest), plus an ego-lifting safety warning with 1-tap weight reduction when main reps drop below 6.
+- **Direct "Add to list" flow**: 1-tap `AddToListSheet` on Exercises and Exercise Detail screens, multi-select `ExercisePickerSheet`, unified search across My Exercises and the catalog, and `ActiveWorkoutBanner` on the Home screen.
+- **Help & Feedback screen**: in-app bug/feature/question submission saved to Firestore (`feedback/`) and forwarded to `support@dotsuite.dev` via Cloud Function + Resend, expandable Quick FAQ, Play Store rate/share, legal links, and 1-tap diagnostics copy.
+- **About you** & **Weekly goal** in Settings, syncing body weight with the latest Body measurement entry.
+- **App Check** with Play Integrity (release) and debug provider (test builds).
 
 ### Fixed
-- After clearing app storage or reinstalling, Google sign-in sent returning users through onboarding again. The profile written at sign-in was still pending when the app read it, so the read came back with only uid, email and name. The app now reads the profile, decides where to go, then saves those fields.
+- Hardened Google & Email authentication and onboarding resume flows; mapped Firebase Auth errors cleanly across all 5 languages.
+- Fixed translucent `LanguagePicker` dialog, squished RTL/localized layouts on `HelpFeedbackScreen`, `WeeksCard`, `StrengthStandardCard`, `ThemeSettingsScreen` accent swatches, and `ProScreen` lifetime card badge.
+- Returning Google sign-in users after reinstall no longer get sent through onboarding again.
 
 ### Changed
-- **Supporter tips are confirmed by the server.** The app sends each tip's Google Play purchase token to the `recordTip` Cloud Function, which checks it with the Google Play Developer API and counts each purchase once (`tipPurchases/{sha256}`). Tips that can't be sent yet are kept on the device and resent. `firestore.rules` makes `supporterTips` server-only; deploy it once most people have this version, since older versions count tips themselves.
-- **Account deletion runs on the server.** The app deletes the account first; the `deleteAccountData` Cloud Function then removes the profile, every subcollection (including sets under day documents that were never written) and the founding number. Data can no longer be wiped while the account survives.
-- **Founding numbers go to accounts that finish onboarding** (`numberFounder`), not to every account created. Numbers #1–#16 are unchanged; the one-time backfill endpoint is gone.
-- Firebase moves to **BoM 35.2** (Auth 25, Firestore 27, Messaging 26, Analytics 24, Remote Config 24, App Check 20, Functions) without the removed `-ktx` libraries, and Kotlin compiles with the project's **2.4.0** plugin instead of AGP's bundled 2.2.10.
-- Cloud Functions use `firebase-functions` 7.4 and `firebase-admin` 14.5.
-- Libraries: AGP 9.5.1, Compose BoM 2026.09.00, Navigation 2.10.2, WorkManager 2.12.0, AdMob 25.5.0, AppCompat 1.8.0, core-ktx 1.19.1, googleid 1.2.1, google-services 4.6.0, Reorderable 3.1.0, play-services-auth 22.0.0 (Google Sign-In APIs removed; the app already uses Credential Manager), and **Play Billing 9.1.0**.
-- Google Play billing connects once; calls made while it's connecting wait for it instead of starting another connection (Play refused those with code 5). Each purchase is acknowledged or consumed once, and only released for a retry when Play refuses it.
-- The FCM token is no longer written to Logcat (the unused `onNewToken` override is gone).
-
-### Planned
-- Translations: Arabic (right-to-left), Russian, German, French and Spanish, with an in-app language choice
-- Real workout activity indicators on `DayPill` strip
-- Per-exercise selector for the progress chart
+- **Server-verified supporter tips** (`recordTip`), **server-side account deletion** (`deleteAccountData`, now also removing user-linked `feedback/` entries), and **onboarding-gated Founding numbers** (`numberFounder`).
+- Updated Terms of Use and Privacy Policy across all 5 languages (including Resend support email disclosure) and removed obsolete legacy HTML assets.
+- Upgraded to Firebase BoM 35.2, Kotlin 2.4.0, AGP 9.5.1, Compose BoM 2026.09.00, Play Billing 9.1.0, and AdMob 25.5.0.
+- Version name **1.8.0**, version code **13**.
 
 ---
 

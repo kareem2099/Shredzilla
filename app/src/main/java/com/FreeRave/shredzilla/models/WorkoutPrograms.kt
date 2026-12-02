@@ -1,19 +1,29 @@
 package com.FreeRave.shredzilla.models
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
+import com.FreeRave.shredzilla.localization.catalogText
+
 /**
  * Suggested sets per exercise for each experience level. Only a guide shown next to each exercise:
  * users log as many or as few sets as they like.
  */
-enum class TrainingLevel(val label: String, val minSets: Int, val maxSets: Int, val description: String) {
+enum class TrainingLevel(private val labelText: String, val minSets: Int, val maxSets: Int, private val descriptionText: String) {
     BEGINNER("Beginner", 4, 4, "More practice sets while you learn the movements"),
     INTERMEDIATE("Intermediate", 3, 4, "Solid volume with room to push harder"),
     ADVANCED("Advanced", 1, 2, "Fewer sets, every one taken close to failure");
+
+    val label: String get() = catalogText(labelText)
+
+    val description: String get() = catalogText(descriptionText)
+
 
     val setsLabel: String get() = setsRangeLabel(minSets, maxSets)
 }
 
 /** "4 sets", "3–4 sets". */
-fun setsRangeLabel(min: Int, max: Int): String = if (min == max) "$min sets" else "$min–$max sets"
+fun setsRangeLabel(min: Int, max: Int): String = if (min == max) AppText.quantity(R.plurals.count_sets, min) else AppText.text(R.string.sets_range, min, max)
 
 data class ProgramDay(val name: String, val exercises: List<String>)
 

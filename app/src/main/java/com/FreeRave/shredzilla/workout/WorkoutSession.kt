@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.workout
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,6 +27,11 @@ class WorkoutSession(
 ) {
     var listName by mutableStateOf(listName)
     var exercises by mutableStateOf<List<ExerciseDisplayInfo>>(emptyList())
+    /**
+     * This workout's own exercise ids once one was added, swapped or removed mid-workout; null
+     * while it simply follows the list. The list itself only changes when the user asks for that.
+     */
+    var exerciseIds by mutableStateOf<List<String>?>(null)
     /** Suggested sets per exercise (from a program), or null for hand-made lists. */
     var targetSets by mutableStateOf<IntRange?>(null)
     var currentIndex by mutableIntStateOf(0)
@@ -61,6 +69,43 @@ class WorkoutSession(
             (partner == null || sessionSets[partner.id].orEmpty().completedSetCount() >= target.first)
     }
 
+    private val currentIds: List<String> get() = exerciseIds ?: exercises.map { it.id }
+
+    /** Adds [id] right after the current block and moves to it; an exercise already in the workout is just opened. */
+    fun addExercise(id: String) {
+        val ids = currentIds
+        ids.indexOf(id).takeIf { it >= 0 }?.let { existing ->
+            currentIndex = existing
+            return
+        }
+        val at = (blockEnd + 1).coerceAtMost(ids.size)
+        exerciseIds = ids.toMutableList().apply { add(at, id) }
+        supersetStarts = supersetStarts.map { if (it >= at) it + 1 else it }
+        currentIndex = at
+        repsAdjust = 0
+    }
+
+    /**
+     * Puts [id] in place of the current exercise. With [keepCurrent] (sets already logged on it)
+     * the current one stays and [id] is added after it instead, so those sets stay in the workout.
+     */
+    fun swapCurrent(id: String, keepCurrent: Boolean) {
+        val ids = currentIds
+        if (keepCurrent || id in ids || currentIndex !in ids.indices) return addExercise(id)
+        exerciseIds = ids.toMutableList().apply { set(currentIndex, id) }
+        repsAdjust = 0
+    }
+
+    /** Takes the exercise at [index] out of this workout; a superset it was part of is unlinked. */
+    fun removeExercise(index: Int) {
+        val ids = currentIds
+        if (index !in ids.indices || ids.size <= 1) return
+        exerciseIds = ids.toMutableList().apply { removeAt(index) }
+        supersetStarts = supersetStarts.filter { it != index && it != index - 1 }.map { if (it > index) it - 1 else it }
+        if (index < currentIndex) currentIndex-- else currentIndex = currentIndex.coerceAtMost(ids.size - 2)
+        repsAdjust = 0
+    }
+
     fun moveToNext() {
         if (!isLastBlock) {
             currentIndex = blockEnd + 1
@@ -88,6 +133,7 @@ class WorkoutSessionStore(context: Context) {
         putInt("currentIndex", session.currentIndex)
         putString("supersets", session.supersetStarts.joinToString(","))
         putLong("finishedAt", session.finishedAt)
+        putString("exerciseIds", session.exerciseIds?.joinToString(","))
     }
 
     /** The saved session if it started within the last [MAX_AGE_HOURS] hours. */
@@ -98,10 +144,11 @@ class WorkoutSessionStore(context: Context) {
             save(null)
             return null
         }
-        return WorkoutSession(listId, prefs.getString("listName", null) ?: "Workout", startedAt).apply {
+        return WorkoutSession(listId, prefs.getString("listName", null) ?: AppText.text(R.string.text_workout), startedAt).apply {
             currentIndex = prefs.getInt("currentIndex", 0)
             supersetStarts = prefs.getString("supersets", "").orEmpty().split(',').mapNotNull { it.toIntOrNull() }
             finishedAt = prefs.getLong("finishedAt", 0L)
+            exerciseIds = prefs.getString("exerciseIds", null)?.split(',')?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
         }
     }
 

@@ -80,7 +80,7 @@ fun AppBottomNavigationBar(
                         }
                     }
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(if (currentRoute == item.route) 1.8f else 1f)
             )
         }
     }
@@ -114,7 +114,7 @@ private fun NavTab(item: BottomNavItem, selected: Boolean, onClick: () -> Unit, 
             ) {
                 Row {
                     Spacer(Modifier.width(8.dp))
-                    Text(item.label, color = tint, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    Text(item.label, maxLines = 1, softWrap = false, color = tint, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 }
             }
         }

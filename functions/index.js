@@ -4,12 +4,14 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, Timestamp, FieldValue } = require("firebase-admin/firestore");
 const functionsV1 = require("firebase-functions/v1");
 const { verifyCallback } = require("./ssv");
-const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { onDocumentWritten, onDocumentCreated } = require("firebase-functions/v2/firestore");
+const { defineSecret } = require("firebase-functions/params");
 const { finishedOnboarding, FOUNDING_LIMIT } = require("./founding");
 const { createHash } = require("crypto");
 const { GoogleAuth } = require("google-auth-library");
 const { PACKAGE_NAME, validTipRequest, tipCounts } = require("./tips");
 const { grantAdHour } = require("./adHours");
+const { DEFAULT_FROM_EMAIL, buildFeedbackEmail, sendViaResend } = require("./feedback");
 
 initializeApp();
 const db = getFirestore();
@@ -121,7 +123,9 @@ exports.deleteAccountData = functionsV1.region("us-central1").runWith({ timeoutS
   .auth.user().onDelete(async (user) => {
     await db.recursiveDelete(db.collection("users").doc(user.uid));
     await founderRef(user.uid).delete();
-    logger.info("account data deleted", { uid: user.uid });
+    const feedbackSnap = await db.collection("feedback").where("uid", "==", user.uid).get();
+    await Promise.all(feedbackSnap.docs.map((doc) => doc.ref.delete()));
+    logger.info("account data deleted", { uid: user.uid, feedbackDeleted: feedbackSnap.size });
   });
 
 // --- Supporter tips -------------------------------------------------------------------------------
@@ -171,4 +175,26 @@ exports.recordTip = onCall({ region: "us-central1", maxInstances: 5 }, async (re
   logger.info("tip", { uid, productId, counted });
   return counted ? { counted: true } : { counted: false, reason: "duplicate" };
 });
+
+// --- In-app feedback email notifications ---------------------------------------------------------
+
+const resendApiKey = defineSecret("RESEND_API_KEY");
+
+/**
+ * Forwards every newly submitted feedback/{feedbackId} document to support@dotsuite.dev via Resend
+ * so you're alerted immediately and can hit Reply straight back to the user.
+ */
+exports.notifyFeedback = onDocumentCreated(
+  { document: "feedback/{feedbackId}", region: "us-central1", secrets: [resendApiKey], maxInstances: 5 },
+  async (event) => {
+    const snap = event.data;
+    if (!snap) return;
+    const feedbackId = event.params.feedbackId;
+    const email = buildFeedbackEmail(feedbackId, snap.data());
+    const from = process.env.FEEDBACK_FROM_EMAIL || DEFAULT_FROM_EMAIL;
+    const result = await sendViaResend({ apiKey: resendApiKey.value(), from, email });
+    await snap.ref.set({ notifiedAt: Timestamp.now(), resendId: result?.id ?? null }, { merge: true });
+    logger.info("feedback notified", { feedbackId, category: snap.data()?.category, resendId: result?.id });
+  },
+);
 

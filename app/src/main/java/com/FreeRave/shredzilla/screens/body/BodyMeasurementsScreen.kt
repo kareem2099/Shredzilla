@@ -1,5 +1,9 @@
 package com.FreeRave.shredzilla.screens.body
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import com.FreeRave.shredzilla.pro.LocalProAccess
 import com.FreeRave.shredzilla.pro.ProLockedCard
 import com.FreeRave.shredzilla.models.MeasurementCadence
@@ -74,7 +78,7 @@ import kotlin.math.abs
 private const val SHOWN_DIFFERENCE = 0.05 // smaller changes are tape-measure noise
 private const val BODY_WEIGHT_TREND = "BODY_WEIGHT"
 
-fun measurementDateLabel(millis: Long): String = SimpleDateFormat("EEE, MMM d, yyyy", Locale.getDefault()).format(Date(millis))
+fun measurementDateLabel(millis: Long): String = SimpleDateFormat("EEE, MMM d, yyyy", AppText.locale).format(Date(millis))
 
 /** "+1.5" / "−3", or null when there's no real change. */
 private fun signed(value: Double): String? = when {
@@ -105,7 +109,7 @@ fun BodyMeasurementsScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            GlassTopBar(title = "Body", eyebrow = "Measurements", onBack = onBack)
+            GlassTopBar(title = AppText.text(R.string.text_body), eyebrow = AppText.text(R.string.text_measurements), onBack = onBack)
             LazyColumn(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 120.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -116,8 +120,8 @@ fun BodyMeasurementsScreen(
                         GlassSettingsGroup {
                             GlassSettingsRow(
                                 icon = Icons.Filled.Straighten,
-                                title = "No measurements yet",
-                                subtitle = "Track arms, thighs, calves, chest and waist, right and left, over time",
+                                title = AppText.text(R.string.text_no_measurements_yet),
+                                subtitle = AppText.text(R.string.text_track_arms_thighs_calves_chest_and_waist_right_and_left_over_time),
                                 onClick = onNew
                             )
                         }
@@ -134,14 +138,14 @@ fun BodyMeasurementsScreen(
                     } else {
                         item {
                             ProLockedCard(
-                                title = "Insights & trends",
-                                description = "What your weight and waist changes mean, right vs left balance and a chart for every site"
+                                title = AppText.text(R.string.text_insights_trends),
+                                description = AppText.text(R.string.text_what_your_weight_and_waist_changes_mean_right_vs_left_balance_and)
                             )
                         }
                     }
                     item {
                         Text(
-                            "History",
+                            AppText.text(R.string.text_history),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.glass.content,
@@ -156,7 +160,7 @@ fun BodyMeasurementsScreen(
         }
         GlassFab(
             icon = Icons.Filled.Add,
-            text = "Measure",
+            text = AppText.text(R.string.text_measure),
             onClick = onNew,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -177,13 +181,13 @@ private fun LatestCard(
     val palette = MaterialTheme.glass
     GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Column {
-            Text("Latest · ${measurementDateLabel(latest.takenAtMillis)}", style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
+            Text(AppText.text(R.string.text_latest_value, measurementDateLabel(latest.takenAtMillis)), style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
             if (latest.note.isNotBlank()) {
                 Text(latest.note, style = MaterialTheme.typography.bodyMedium, color = palette.content)
             }
         }
         latest.bodyWeightKg?.let { kg ->
-            SiteBlock(label = "Body weight", imbalance = null) {
+            SiteBlock(label = AppText.text(R.string.text_body_weight), imbalance = null) {
                 SlotValue(
                     caption = null,
                     value = formatStoredWeight(kg, unitSystem),
@@ -197,7 +201,7 @@ private fun LatestCard(
             val left = latest.valueOf(MeasurementSlot(site, Side.LEFT))
             // Which side is bigger and by how much, e.g. "Right +5"
             val imbalance = if (site.sided && right != null && left != null) {
-                signed(cmToDisplay(right - left, lengthUnit))?.let { "Right $it" }
+                signed(cmToDisplay(right - left, lengthUnit))?.let { AppText.text(R.string.text_right_value, it) }
             } else null
             SiteBlock(label = site.label, imbalance = imbalance) {
                 site.slots.forEach { slot ->
@@ -266,11 +270,11 @@ private fun TrendCard(measurements: List<BodyMeasurement>, unitSystem: UnitSyste
     val unitLabel = if (slot == null) unitSystem.weightUnit() else lengthUnit.symbol
 
     GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Trend", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+        Text(AppText.text(R.string.text_trend), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { option ->
                 GlassFilterChip(
-                    text = if (option == BODY_WEIGHT_TREND) "Body weight" else MeasurementSite.valueOf(option).label,
+                    text = if (option == BODY_WEIGHT_TREND) AppText.text(R.string.text_body_weight) else MeasurementSite.valueOf(option).label,
                     selected = option == choice,
                     onClick = { selected = option }
                 )
@@ -289,7 +293,7 @@ private fun TrendCard(measurements: List<BodyMeasurement>, unitSystem: UnitSyste
                 color = palette.contentMuted
             )
         } else {
-            Text("Measure this side twice to see a trend.", style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
+            Text(AppText.text(R.string.text_measure_this_side_twice_to_see_a_trend), style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
         }
     }
 }
@@ -301,8 +305,8 @@ private fun CadenceCard(cadence: MeasurementCadence, lastMillis: Long?, onChange
     val daysSince = lastMillis?.let { TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - it).toInt() }
     val dueIn = daysSince?.let { cadence.days - it }
     GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Measure", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content, modifier = Modifier.weight(1f))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(AppText.text(R.string.text_measure), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 MeasurementCadence.entries.forEach { option ->
                     GlassFilterChip(text = option.label, selected = option == cadence, onClick = { onChange(option) })
@@ -311,17 +315,17 @@ private fun CadenceCard(cadence: MeasurementCadence, lastMillis: Long?, onChange
         }
         Text(
             when {
-                dueIn == null -> "Once a week or once a month is plenty. Day-to-day numbers mostly move with water and food."
-                dueIn <= 0 -> "Due now. Your last measurement was $daysSince days ago."
-                dueIn == 1 -> "Next measurement tomorrow."
-                else -> "Next measurement in $dueIn days."
+                dueIn == null -> AppText.text(R.string.text_once_a_week_or_once_a_month_is_plenty_day_to_day_numbers_mostly_m)
+                dueIn <= 0 -> AppText.text(R.string.text_due_now_your_last_measurement_was_value_days_ago, daysSince)
+                dueIn == 1 -> AppText.text(R.string.text_next_measurement_tomorrow)
+                else -> AppText.text(R.string.text_next_measurement_in_value_days, dueIn)
             },
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (dueIn != null && dueIn <= 0) FontWeight.Bold else FontWeight.Normal,
             color = if (dueIn != null && dueIn <= 0) palette.accent else palette.content
         )
         Text(
-            "Same conditions every time: in the morning, before eating, with the tape on the same spot.",
+            AppText.text(R.string.text_same_conditions_every_time_in_the_morning_before_eating_with_the),
             style = MaterialTheme.typography.bodySmall,
             color = palette.contentMuted
         )
@@ -336,7 +340,7 @@ private fun InsightsCard(insights: BodyInsights, unitSystem: UnitSystem) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Insights, contentDescription = null, tint = palette.accent)
             Text(
-                "Insights",
+                AppText.text(R.string.text_insights),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = palette.content,
@@ -344,9 +348,9 @@ private fun InsightsCard(insights: BodyInsights, unitSystem: UnitSystem) {
             )
         }
         insights.verdict?.let { Text(it, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = palette.content) }
-        if (insights.changes.isNotEmpty()) ChangeGroup("Since last time", insights.changes)
+        if (insights.changes.isNotEmpty()) ChangeGroup(AppText.text(R.string.text_since_last_time), insights.changes)
         if (insights.sinceFirst.isNotEmpty() && insights.firstDateMillis != null) {
-            ChangeGroup("Since ${measurementDateLabel(insights.firstDateMillis)}", insights.sinceFirst)
+            ChangeGroup(AppText.text(R.string.text_since_value, measurementDateLabel(insights.firstDateMillis)), insights.sinceFirst)
         }
         insights.imbalance?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted) }
     }
@@ -386,7 +390,7 @@ private fun EntryCard(measurement: BodyMeasurement, unitSystem: UnitSystem, onCl
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             measurement.bodyWeightKg?.let { GlassChip(text = formatStoredWeight(it, unitSystem)) }
             val count = measurement.valuesCm.size
-            GlassChip(text = "$count ${if (count == 1) "value" else "values"}")
+            GlassChip(text = AppText.quantity(R.plurals.count_values, count))
         }
     }
 }

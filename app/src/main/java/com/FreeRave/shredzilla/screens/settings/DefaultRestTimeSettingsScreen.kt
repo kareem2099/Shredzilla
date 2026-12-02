@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.screens.settings
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -50,10 +53,10 @@ fun DefaultRestTimeSettingsScreen(
     val palette = MaterialTheme.glass
 
     GlassSubpageScaffold(
-        title = "Rest between sets",
-        eyebrow = "Settings",
+        title = AppText.text(R.string.text_rest_between_sets),
+        eyebrow = AppText.text(R.string.text_settings),
         onBack = onNavigateBack,
-        bottomBar = { GlassPrimaryButton(text = "Save", onClick = { onSave(restPreferenceOf(seconds)) }) }
+        bottomBar = { GlassPrimaryButton(text = AppText.text(R.string.text_save), onClick = { onSave(restPreferenceOf(seconds)) }) }
     ) {
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -63,7 +66,7 @@ fun DefaultRestTimeSettingsScreen(
             ) {
                 GlassIconButton(
                     icon = Icons.Filled.Remove,
-                    contentDescription = "15 seconds less",
+                    contentDescription = AppText.text(R.string.text_15_seconds_less),
                     onClick = { seconds = (seconds - STEP_SECONDS).coerceIn(RestRangeSeconds) }
                 )
                 AnimatedContent(
@@ -75,7 +78,7 @@ fun DefaultRestTimeSettingsScreen(
                 }
                 GlassIconButton(
                     icon = Icons.Filled.Add,
-                    contentDescription = "15 seconds more",
+                    contentDescription = AppText.text(R.string.text_15_seconds_more),
                     onClick = { seconds = (seconds + STEP_SECONDS).coerceIn(RestRangeSeconds) }
                 )
             }
@@ -88,7 +91,7 @@ fun DefaultRestTimeSettingsScreen(
                 onOptionSelected = { seconds = presetSeconds }
             )
         }
-        GlassFootnote("The timer starts after every set you record and resets for the next one.")
+        GlassFootnote(AppText.text(R.string.text_the_timer_starts_after_every_set_you_record_and_resets_for_the_ne))
     }
 }
 

@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.screens.settings
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,13 +28,13 @@ fun WeeklyGoalSettingsScreen(
     var chosen by rememberSaveable { mutableIntStateOf(daysPerWeek ?: DEFAULT_DAYS_PER_WEEK) }
 
     GlassSubpageScaffold(
-        title = "Weekly goal",
-        eyebrow = "Settings",
+        title = AppText.text(R.string.text_weekly_goal),
+        eyebrow = AppText.text(R.string.text_settings),
         onBack = onNavigateBack,
-        bottomBar = { GlassPrimaryButton(text = "Save", onClick = { onSave(chosen, nudgeDaysFor(chosen)) }) }
+        bottomBar = { GlassPrimaryButton(text = AppText.text(R.string.text_save), onClick = { onSave(chosen, nudgeDaysFor(chosen)) }) }
     ) {
         WeeklyGoalPicker(chosen, onSelect = { chosen = it })
-        GlassFootnote("Your streak and the weekly goal card on Today follow this goal.")
+        GlassFootnote(AppText.text(R.string.text_your_streak_and_the_weekly_goal_card_on_today_follow_this_goal))
     }
 }
 

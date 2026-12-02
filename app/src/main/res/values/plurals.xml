@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="count_sets">
+        <item quantity="one">"%1$d set"</item>
+        <item quantity="other">"%1$d sets"</item>
+    </plurals>
+    <plurals name="count_exercises">
+        <item quantity="one">"%1$d exercise"</item>
+        <item quantity="other">"%1$d exercises"</item>
+    </plurals>
+    <plurals name="count_workouts">
+        <item quantity="one">"%1$d workout"</item>
+        <item quantity="other">"%1$d workouts"</item>
+    </plurals>
+    <plurals name="count_days">
+        <item quantity="one">"%1$d day"</item>
+        <item quantity="other">"%1$d days"</item>
+    </plurals>
+    <plurals name="count_values">
+        <item quantity="one">"%1$d value"</item>
+        <item quantity="other">"%1$d values"</item>
+    </plurals>
+    <plurals name="count_lists">
+        <item quantity="one">"%1$d list"</item>
+        <item quantity="other">"%1$d lists"</item>
+    </plurals>
+    <plurals name="count_entries">
+        <item quantity="one">"%1$d entry"</item>
+        <item quantity="other">"%1$d entries"</item>
+    </plurals>
+    <plurals name="count_records">
+        <item quantity="one">"%1$d record"</item>
+        <item quantity="other">"%1$d records"</item>
+    </plurals>
+    <plurals name="count_reps">
+        <item quantity="one">"%1$d rep"</item>
+        <item quantity="other">"%1$d reps"</item>
+    </plurals>
+    <plurals name="count_plates">
+        <item quantity="one">"%1$d plate"</item>
+        <item quantity="other">"%1$d plates"</item>
+    </plurals>
+</resources>

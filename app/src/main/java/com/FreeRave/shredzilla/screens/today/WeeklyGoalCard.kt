@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.screens.today
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,18 +66,18 @@ fun WeeklyGoalCard(progress: WeeklyProgress, onToggleDeload: () -> Unit, modifie
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     when {
-                        progress.isDeloadWeek -> "Deload week"
-                        goal != null && progress.workoutsThisWeek >= goal -> "Weekly goal done!"
-                        else -> "Workouts this week"
+                        progress.isDeloadWeek -> AppText.text(R.string.text_deload_week)
+                        goal != null && progress.workoutsThisWeek >= goal -> AppText.text(R.string.text_weekly_goal_done)
+                        else -> AppText.text(R.string.text_workouts_this_week)
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = palette.content
                 )
                 Text(
-                    if (progress.isDeloadWeek) "Lighter loads, about half the sets. Your streak is paused, not broken."
-                    else if (progress.streakWeeks > 0) "🔥 ${progress.streakWeeks}-week streak"
-                    else "Hit your goal to start a streak",
+                    if (progress.isDeloadWeek) AppText.text(R.string.text_lighter_loads_about_half_the_sets_your_streak_is_paused_not_broke)
+                    else if (progress.streakWeeks > 0) AppText.text(R.string.text_value_week_streak, progress.streakWeeks)
+                    else AppText.text(R.string.text_hit_your_goal_to_start_a_streak),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.contentMuted
                 )
@@ -82,10 +85,10 @@ fun WeeklyGoalCard(progress: WeeklyProgress, onToggleDeload: () -> Unit, modifie
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Short enough to never wrap next to the deload button
-            GlassChip(text = "Week ${progress.weeksSinceDeload + 1}/$DELOAD_EVERY_WEEKS")
+            GlassChip(text = AppText.text(R.string.text_week_value_value, progress.weeksSinceDeload + 1, DELOAD_EVERY_WEEKS))
             Spacer(Modifier.weight(1f))
             GlassFilterChip(
-                text = if (progress.isDeloadWeek) "Deload week ✓" else "Mark as deload",
+                text = if (progress.isDeloadWeek) AppText.text(R.string.text_deload_week_831) else AppText.text(R.string.text_mark_as_deload),
                 selected = progress.isDeloadWeek,
                 onClick = onToggleDeload
             )
@@ -104,17 +107,17 @@ fun DeloadReminderCard(weeks: Int, onMarkDeload: () -> Unit, onDismiss: () -> Un
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.SelfImprovement, contentDescription = null, tint = palette.accent)
             Spacer(Modifier.width(10.dp))
-            Text("Time for a deload week?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+            Text(AppText.text(R.string.text_time_for_a_deload_week), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
         }
         Text(
-            "You've trained hard for $weeks weeks in a row. A lighter week, around half the sets at about 60% of your usual " +
-                "weight, lets your joints, muscles and nervous system recover, so you come back stronger. It's your call.",
+            AppText.text(R.string.text_you_ve_trained_hard_for_value_weeks_in_a_row_a_lighter_week_aroun, weeks) +
+                AppText.text(R.string.text_weight_lets_your_joints_muscles_and_nervous_system_recover_so_you),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.contentMuted
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            GlassFilterChip(text = "Make this a deload week", selected = true, onClick = onMarkDeload)
-            TextButton(onClick = onDismiss) { Text("Not now", color = palette.contentMuted) }
+            GlassFilterChip(text = AppText.text(R.string.text_make_this_a_deload_week), selected = true, onClick = onMarkDeload)
+            TextButton(onClick = onDismiss) { Text(AppText.text(R.string.text_not_now), color = palette.contentMuted) }
         }
     }
 }

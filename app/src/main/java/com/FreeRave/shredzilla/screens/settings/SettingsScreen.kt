@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.screens.settings
 
+import com.FreeRave.shredzilla.localization.catalogText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,11 +87,12 @@ fun SettingsScreen(
     aboutYouSummary: String? = null,
     onNavigateToAboutYou: () -> Unit = {},
     weeklyGoalDays: Int? = null,
-    onNavigateToWeeklyGoal: () -> Unit = {}
+    onNavigateToWeeklyGoal: () -> Unit = {},
+    onNavigateToHelpFeedback: () -> Unit = {}
 ) {
     val palette = MaterialTheme.glass
     Column(modifier = Modifier.fillMaxSize()) {
-        GlassTopBar(title = "Settings")
+        GlassTopBar(title = AppText.text(R.string.text_settings))
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -97,87 +103,88 @@ fun SettingsScreen(
         ) {
             ProfileCard(userName, userEmail, profileImagePath, isSupporter, badgeEmojis, onClick = onNavigateToAccount)
 
-            GlassSettingsGroup(title = "You") {
+            GlassSettingsGroup(title = AppText.text(R.string.text_you)) {
                 GlassSettingsRow(
                     icon = Icons.Filled.Person,
-                    title = "About you",
-                    subtitle = aboutYouSummary ?: "Gender, age, height and weight",
+                    title = AppText.text(R.string.text_about_you),
+                    subtitle = aboutYouSummary ?: AppText.text(R.string.text_gender_age_height_and_weight),
                     onClick = onNavigateToAboutYou
                 )
             }
 
-            GlassSettingsGroup(title = "Progress") {
+            GlassSettingsGroup(title = AppText.text(R.string.text_progress)) {
                 GlassSettingsRow(
                     icon = Icons.Filled.MilitaryTech,
-                    title = "Badges",
-                    subtitle = "Milestones, strength clubs and events",
+                    title = AppText.text(R.string.text_badges),
+                    subtitle = AppText.text(R.string.text_milestones_strength_clubs_and_events),
                     value = badgeCountLabel.ifBlank { null },
                     onClick = onNavigateToBadges
                 )
             }
 
-            GlassSettingsGroup(title = "Pro") {
+            GlassSettingsGroup(title = AppText.text(R.string.text_pro)) {
                 GlassSettingsRow(
                     icon = Icons.Filled.WorkspacePremium,
-                    title = "DotShredzilla Pro",
+                    title = AppText.text(R.string.text_dotshredzilla_pro),
                     subtitle = when (proSource) {
-                        ProSource.LIFETIME -> "Pro for life. Thank you!"
-                        ProSource.AD_TIME -> "Pro on · ${formatRemaining(proRemainingMillis)} left"
-                        ProSource.NONE -> "Coach, insights, stats and themes"
+                        ProSource.LIFETIME -> AppText.text(R.string.text_pro_for_life_thank_you)
+                        ProSource.AD_TIME -> AppText.text(R.string.text_pro_on_value_left, formatRemaining(proRemainingMillis))
+                        ProSource.NONE -> AppText.text(R.string.text_coach_insights_stats_and_themes)
                     },
                     tint = ProGoldSolid,
                     onClick = onNavigateToPro,
-                    trailing = { if (proSource == ProSource.NONE) ProPill(text = "GET") else ProPill() }
+                    trailing = { if (proSource == ProSource.NONE) ProPill(text = AppText.text(R.string.text_get)) else ProPill() }
                 )
                 GlassSettingsRow(
                     icon = Icons.Filled.VolunteerActivism,
-                    title = "Support the developer",
-                    subtitle = "Pre-workout shot, protein scoop or a creatine tub",
+                    title = AppText.text(R.string.text_support_the_developer),
+                    subtitle = AppText.text(R.string.text_pre_workout_shot_protein_scoop_or_a_creatine_tub),
                     onClick = onNavigateToSupport
                 )
             }
 
-            GlassSettingsGroup(title = "Workout") {
+            GlassSettingsGroup(title = AppText.text(R.string.text_workout)) {
                 GlassSettingsRow(
                     icon = Icons.Filled.Flag,
-                    title = "Weekly goal",
-                    value = weeklyGoalDays?.let { if (it == 7) "Every day" else "$it days a week" } ?: "Not set",
+                    title = AppText.text(R.string.text_weekly_goal),
+                    value = weeklyGoalDays?.let { if (it == 7) catalogText("Every day") else AppText.text(R.string.text_value_days_a_week, it) } ?: AppText.text(R.string.text_not_set),
                     onClick = onNavigateToWeeklyGoal
                 )
                 GlassSettingsRow(
                     icon = Icons.Filled.NotificationsActive,
-                    title = "Notifications",
-                    value = if (!AppNotifications.enabled(LocalContext.current)) "Off" else reminderLabel(workoutReminderSetting),
+                    title = AppText.text(R.string.text_notifications),
+                    value = if (!AppNotifications.enabled(LocalContext.current)) AppText.text(R.string.text_off) else reminderLabel(workoutReminderSetting),
                     onClick = onNavigateToWorkoutReminders
                 )
                 GlassSettingsRow(
                     icon = Icons.Filled.Timer,
-                    title = "Rest between sets",
+                    title = AppText.text(R.string.text_rest_between_sets),
                     value = formatRestDuration(parseRestPreference(restTimePreference)),
                     onClick = onNavigateToDefaultRestTimeSettings
                 )
             }
 
-            GlassSettingsGroup(title = "Preferences") {
+            GlassSettingsGroup(title = AppText.text(R.string.text_preferences)) {
+                com.FreeRave.shredzilla.localization.LanguageSettingsRow()
                 GlassSettingsRow(
                     icon = Icons.Filled.Straighten,
-                    title = "Units",
+                    title = AppText.text(R.string.text_units),
                     value = "${unitSystem.symbol} · ${lengthUnit.symbol}",
                     onClick = onNavigateToUnitSettings
                 )
                 GlassSettingsRow(
                     icon = Icons.Filled.BrightnessAuto,
-                    title = "Theme",
+                    title = AppText.text(R.string.text_theme),
                     value = themeSetting.displayName,
                     onClick = onNavigateToThemeSettings
                 )
             }
 
-            GlassSettingsGroup(title = "About") {
+            GlassSettingsGroup(title = AppText.text(R.string.text_about)) {
                 GlassSettingsRow(
                     icon = Icons.AutoMirrored.Filled.HelpOutline,
-                    title = "Help & feedback",
-                    onClick = { /* TODO: Help & feedback */ }
+                    title = AppText.text(R.string.text_help_feedback),
+                    onClick = onNavigateToHelpFeedback
                 )
             }
 
@@ -194,7 +201,8 @@ fun SettingsScreen(
 
 /** "Never" stays as is; "3 days inactive" reads better as "After 3 days". */
 internal fun reminderLabel(setting: String): String =
-    setting.substringBefore(" inactive").takeIf { it != setting }?.let { "After $it" } ?: setting
+    parseReminderDays(setting)?.let { AppText.text(R.string.after_days, it) }
+        ?: catalogText("Never")
 
 @Composable
 private fun ProfileCard(userName: String?, userEmail: String?, imagePath: String?, isSupporter: Boolean, badgeEmojis: List<String>, onClick: () -> Unit) {
@@ -211,7 +219,7 @@ private fun ProfileCard(userName: String?, userEmail: String?, imagePath: String
             Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = userName?.takeIf { it.isNotBlank() } ?: "Set your name",
+                    text = userName?.takeIf { it.isNotBlank() } ?: AppText.text(R.string.text_set_your_name),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
@@ -227,7 +235,7 @@ private fun ProfileCard(userName: String?, userEmail: String?, imagePath: String
                     Text(badgeEmojis.joinToString("  "), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
                 }
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Account", tint = palette.contentMuted)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = AppText.text(R.string.text_account), tint = palette.contentMuted)
         }
     }
 }

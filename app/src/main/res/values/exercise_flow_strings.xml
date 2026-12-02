@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exercises without a hand-managed library: My exercises fills itself, everything else is one tap away. -->
+<resources>
+    <string name="exercises_tab_mine">My exercises</string>
+    <string name="exercises_tab_all">All exercises</string>
+    <string name="exercises_custom">Your own</string>
+    <string name="exercises_mine_empty_title">Nothing here yet</string>
+    <string name="exercises_mine_empty">Log a set or put an exercise in a list and it shows up here.</string>
+    <string name="exercise_hide_title">Hide %1$s?</string>
+    <string name="exercise_hide_message">It leaves My exercises. Its sets and records stay, and it comes back when you log it or add it to a list.</string>
+    <string name="exercise_hide">Hide</string>
+    <string name="list_add_exercise">Add exercise</string>
+    <string name="list_add_exercise_hint">From your exercises or the full catalog</string>
+    <string name="list_add_to_value">Add to %1$s</string>
+    <string name="list_in_this_list">In this list</string>
+    <string name="list_your_exercises">Your exercises</string>
+    <string name="exercise_add_to_list">Add to list</string>
+    <string name="exercise_add_to_list_title">Add %1$s to a list</string>
+</resources>

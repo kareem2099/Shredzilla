@@ -10,11 +10,9 @@ object AppRoutes {
     const val GENDER_SELECTION = "gender_selection"
     const val PHYSICAL_DETAILS = "physical_details"
     const val REST_TIME_SELECTION = "rest_time_selection"
-    const val INITIAL_EXERCISES_SELECTION = "initial_exercises_selection"
     const val WEEKLY_GOAL_SELECTION = "weekly_goal_selection"
     const val SETS = "sets" // Main screen for SetGraphScreen, also acts as a tab root
     const val EXERCISE_LIST_SCREEN = "exercise_list_screen"
-    const val ADD_EXERCISE = "add_exercise"
     const val SETTINGS = "settings_screen"
     const val ACCOUNT_SETTINGS = "account_settings_screen"
     const val UPDATE_USERNAME = "update_username_screen" 
@@ -24,6 +22,7 @@ object AppRoutes {
     const val THEME_SETTINGS = "theme_settings_screen" 
     const val ABOUT_YOU_SETTINGS = "about_you_settings" // Gender, age, height, weight from onboarding
     const val WEEKLY_GOAL_SETTINGS = "weekly_goal_settings" // Days per week from onboarding
+    const val HELP_FEEDBACK = "help_feedback" // Support, feedback, FAQ, legal & diagnostics
     const val CREATE_NEW_LIST = "create_new_list_screen" 
     const val EXERCISE_LIST_DETAIL = "exercise_list_detail_screen/{listId}/{listName}" 
     const val EDIT_LIST_SCREEN = "edit_list_screen/{listId}" // New route for editing a list

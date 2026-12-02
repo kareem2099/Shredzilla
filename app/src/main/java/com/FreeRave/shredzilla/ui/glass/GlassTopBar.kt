@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.ui.glass
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,7 +71,7 @@ fun GlassTopBar(
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (onBack != null) {
-            GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", onClick = onBack)
+            GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = AppText.text(R.string.text_back), onClick = onBack)
         }
         Column(modifier = Modifier.weight(1f)) {
             if (eyebrow != null) {

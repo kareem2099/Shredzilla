@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.onboarding
 
+import com.FreeRave.shredzilla.localization.catalogText
+
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,23 +44,23 @@ fun RestTimeOptionCard(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = option.duration,
+                    text = catalogText(option.duration),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = palette.content
                 )
                 if (option.isPopular) {
                     Spacer(Modifier.width(8.dp))
-                    GlassChip(text = "Popular", highlighted = true)
+                    GlassChip(text = AppText.text(R.string.text_popular), highlighted = true)
                 }
             }
             Text(
-                text = option.goal,
+                text = catalogText(option.goal),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = palette.accent
             )
-            Text(text = option.description, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+            Text(text = catalogText(option.description), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
         }
         Spacer(Modifier.width(12.dp))
         GlassSelectionIndicator(selected = isSelected)

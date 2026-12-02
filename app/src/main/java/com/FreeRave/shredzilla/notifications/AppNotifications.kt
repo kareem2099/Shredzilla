@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.notifications
 
+import com.FreeRave.shredzilla.localization.AppText
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -20,11 +22,14 @@ object AppNotifications {
     const val EXTRA_OPEN_ROUTE = "openRoute"
     private const val BRAND_COLOR = 0xFF7C4DFF.toInt()
 
-    enum class Kind(val channelId: String, val channelName: String, val description: String, val notificationId: Int) {
-        INACTIVE("workout_reminders", "Workout reminders", "A nudge after the days without training you chose", 201),
-        WEEKLY_GOAL("weekly_goal", "Weekly goal", "When your weekly goal needs a workout every day that's left", 202),
-        MEASUREMENTS("measurements", "Body measurements", "When it's time to measure again, weekly or monthly", 203),
-        PRO_TIME("pro_time", "Pro time", "Shortly before your Pro hours from ads run out", 204),
+    enum class Kind(val channelId: String, private val channelNameResource: Int, private val descriptionResource: Int, val notificationId: Int) {
+        INACTIVE("workout_reminders", R.string.text_workout_reminders, R.string.text_a_nudge_after_the_days_without_training_you_chose, 201),
+        WEEKLY_GOAL("weekly_goal", R.string.text_weekly_goal, R.string.text_when_your_weekly_goal_needs_a_workout_every_day_that_s_left, 202),
+        MEASUREMENTS("measurements", R.string.text_body_measurements, R.string.text_when_it_s_time_to_measure_again_weekly_or_monthly, 203),
+        PRO_TIME("pro_time", R.string.text_pro_time, R.string.text_shortly_before_your_pro_hours_from_ads_run_out, 204);
+
+        val channelName: String get() = AppText.text(channelNameResource)
+        val description: String get() = AppText.text(descriptionResource)
     }
 
     fun createChannels(context: Context) {

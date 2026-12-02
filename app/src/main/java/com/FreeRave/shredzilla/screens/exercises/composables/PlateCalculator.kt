@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.screens.exercises.composables
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,31 +41,31 @@ fun PlateCalculator(weight: Double, unitSystem: UnitSystem, modifier: Modifier =
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         GlassFilterChip(
-            text = if (isOpen) "Hide plate calculator" else "Plate calculator",
+            text = if (isOpen) AppText.text(R.string.text_hide_plate_calculator) else AppText.text(R.string.text_plate_calculator),
             selected = isOpen,
             onClick = { isOpen = !isOpen }
         )
         AnimatedVisibility(visible = isOpen) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Bar", style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
+                    Text(AppText.text(R.string.text_bar), style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
                     barWeights(unitSystem).forEach { bar ->
                         GlassFilterChip(text = formatWeight(bar, unitSystem), selected = bar == barWeight, onClick = { barWeight = bar })
                     }
                 }
                 val load = platesPerSide(weight, barWeight, unitSystem)
                 when {
-                    load == null -> Text("Lighter than the bar", style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
+                    load == null -> Text(AppText.text(R.string.text_lighter_than_the_bar), style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
                     load.perSide.isEmpty() && load.leftover == 0.0 ->
-                        Text("Just the empty bar", style = MaterialTheme.typography.bodyMedium, color = palette.content)
+                        Text(AppText.text(R.string.text_just_the_empty_bar), style = MaterialTheme.typography.bodyMedium, color = palette.content)
                     else -> {
-                        Text("Each side", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = palette.contentMuted)
+                        Text(AppText.text(R.string.text_each_side), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = palette.contentMuted)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             load.perSide.forEach { plate -> GlassChip(text = formatWeightNumber(plate), highlighted = true) }
                         }
                         if (load.leftover > 0) {
                             Text(
-                                "${formatWeight(load.leftover, unitSystem)} short: standard plates can't make this exact weight",
+                                AppText.text(R.string.text_value_short_standard_plates_can_t_make_this_exact_weight, formatWeight(load.leftover, unitSystem)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = palette.contentMuted
                             )

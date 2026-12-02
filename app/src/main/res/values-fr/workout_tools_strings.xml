@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Editing a workout while it runs, drop sets, peak sets and weight on top of a stack. -->
+<resources>
+    <string name="set_type_one_and_half">Répétitions 1½</string>
+    <string name="set_type_one_and_half_hint">Descends complètement, remonte à mi-chemin, redescends, puis remonte complètement : c\'est une répétition.</string>
+    <string name="plates_plus_weight">%1$s + %2$s</string>
+    <string name="peak_set">Peak</string>
+    <string name="peak_set_hint">Ta dernière série, jusqu\'à l\'échec.</string>
+    <string name="stack_add_weight">+ Poids sur la pile</string>
+    <string name="stack_on_top">Sur la pile</string>
+    <string name="drops_title">Dégressifs</string>
+    <string name="drop_number">Dégressif %1$d</string>
+    <string name="drop_remove">Retirer</string>
+    <string name="drop_add">+ Ajouter un dégressif</string>
+    <string name="workout_swap_title">Remplacer %1$s par…</string>
+    <string name="workout_add_title">Ajouter un exercice</string>
+    <string name="workout_remove_title">Retirer %1$s ?</string>
+    <string name="workout_remove_message">Seulement de cette séance. Ta liste ne change pas.</string>
+    <string name="workout_remove">Retirer</string>
+    <string name="workout_swap">Changer d\'exercice</string>
+    <string name="workout_add_exercise">Ajouter</string>
+    <string name="workout_tap_set_to_edit">Touche une série pour la corriger.</string>
+    <string name="workout_search_exercises">Rechercher un exercice</string>
+    <string name="workout_also_in_list">Modifier aussi la liste</string>
+    <string name="workout_add_new_exercise">Ajouter « %1$s » comme nouvel exercice</string>
+    <string name="workout_in_this_workout">Dans cette séance</string>
+    <string name="peak_question_title">Série peak ?</string>
+    <string name="peak_question_message">Ta dernière série de %1$s était %2$s, moins de répétitions que la précédente. Jusqu\'à l\'échec ?</string>
+    <string name="peak_question_yes">Oui, peak 🔥</string>
+    <string name="peak_question_no">Non</string>
+    <string name="rest_pause_title">Séries rest-pause</string>
+    <string name="rest_pause_hint">Les répétitions supplémentaires restent séparées de ta série principale pour garder une progression fiable.</string>
+    <string name="rest_pause_round_number">Pause %1$d</string>
+    <string name="rest_pause_pause_label">Pause</string>
+    <string name="rest_pause_add">+ Ajouter un rest-pause</string>
+    <string name="rest_pause_bonus_summary">+%1$s rest-pause (%2$s)</string>
+    <string name="rest_pause_heavy_warning">Moins de 6 répétitions, c\'est trop lourd pour du rest-pause. Baisse le poids : ta santé et tes articulations comptent plus que l\'ego lifting.</string>
+    <string name="rest_pause_lower_weight">Baisser le poids</string>
+    <string name="rest_pause_start_timer">Lancer %1$d s</string>
+</resources>

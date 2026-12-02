@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.viewmodels
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import com.FreeRave.shredzilla.models.LoggedSet
 import com.FreeRave.shredzilla.models.Side
 import android.app.Application
@@ -81,8 +84,8 @@ class MainViewModel(
             val destination = when {
                 userData == null -> AppRoutes.ONBOARDING
                 userData.containsKey("weeklyGoalFrequency") -> AppRoutes.FITNESS_MAIN
-                userData.containsKey("initialExercises") -> AppRoutes.WEEKLY_GOAL_SELECTION
-                userData.containsKey("restTimePreference") -> AppRoutes.INITIAL_EXERCISES_SELECTION
+                // initialExercises: accounts that went through the old exercise-picking step
+                userData.containsKey("initialExercises") || userData.containsKey("restTimePreference") -> AppRoutes.WEEKLY_GOAL_SELECTION
                 userData.containsKey("age") || userData.containsKey("height") || userData.containsKey("weight") -> AppRoutes.REST_TIME_SELECTION
                 userData.containsKey("gender") -> AppRoutes.PHYSICAL_DETAILS
                 else -> AppRoutes.ONBOARDING
@@ -244,6 +247,10 @@ class MainViewModel(
                         setType = SetDocFields.setTypeOf(setDoc),
                         tempo = SetDocFields.tempoOf(setDoc),
                         perSide = SetDocFields.perSideOf(setDoc),
+                        stackAddedKg = SetDocFields.stackAddedOf(setDoc),
+                        drops = SetDocFields.dropsOf(setDoc),
+                        restPauses = SetDocFields.restPausesOf(setDoc),
+                        peak = SetDocFields.peakOf(setDoc),
                         // Pending (unsynced) sets have no server timestamp yet; estimate it locally
                         timestampMillis = (setDoc.getTimestamp("timestamp", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)?.seconds ?: 0L) * 1000L
                     )
@@ -279,7 +286,7 @@ class MainViewModel(
         onError: (Exception) -> Unit
     ) {
         if (newName.isBlank()) {
-            onError(IllegalArgumentException("Username cannot be empty."))
+            onError(IllegalArgumentException(AppText.text(R.string.extra_username_cannot_be_empty)))
             return
         }
         isUpdatingUsername = true
@@ -295,7 +302,7 @@ class MainViewModel(
                     userDataManager.updateUserSetting(user.uid, "name", newName)
                     onSuccess()
                 } else {
-                    onError(Exception("Not logged in."))
+                    onError(Exception(AppText.text(R.string.extra_not_logged_in)))
                 }
             } catch (e: Exception) {
                 onError(e)
@@ -322,7 +329,7 @@ class MainViewModel(
                     if (System.currentTimeMillis() - lastSignIn > RECENT_LOGIN_WINDOW_MS) {
                         throw FirebaseAuthRecentLoginRequiredException(
                             "ERROR_REQUIRES_RECENT_LOGIN",
-                            "Please sign out and sign back in, then delete your account."
+                            AppText.text(R.string.extra_please_sign_out_and_sign_back_in_then_delete_your_account)
                         )
                     }
 
@@ -334,7 +341,7 @@ class MainViewModel(
 
                     onSuccess()
                 } else {
-                    onError(Exception("Not logged in."))
+                    onError(Exception(AppText.text(R.string.extra_not_logged_in)))
                 }
             } catch (e: Exception) {
                 onError(e)

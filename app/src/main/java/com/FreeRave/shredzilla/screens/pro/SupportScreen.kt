@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.screens.pro
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +49,7 @@ fun SupportScreen(
     onBack: () -> Unit,
 ) {
     val palette = MaterialTheme.glass
-    GlassSubpageScaffold(title = "Support the developer", onBack = onBack) {
+    GlassSubpageScaffold(title = AppText.text(R.string.text_support_the_developer), onBack = onBack) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -66,15 +69,15 @@ fun SupportScreen(
                 Icon(Icons.Filled.Favorite, contentDescription = null, tint = SupporterPink, modifier = Modifier.size(38.dp))
             }
             Text(
-                if (supporterTips > 0) "Thank you for the fuel!" else "Fuel the developer",
+                if (supporterTips > 0) AppText.text(R.string.text_thank_you_for_the_fuel) else AppText.text(R.string.text_fuel_the_developer),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Black,
                 color = palette.content,
                 textAlign = TextAlign.Center
             )
             Text(
-                if (supporterTips > 0) "You've sent ${if (supporterTips == 1) "1 tip" else "$supporterTips tips"}. Every one goes into the next update."
-                else "DotShredzilla is built by one person, with no forced ads. A tip keeps the updates coming.",
+                if (supporterTips > 0) AppText.text(R.string.tips_sent, supporterTips)
+                else AppText.text(R.string.text_dotshredzilla_is_built_by_one_person_with_no_forced_ads_a_tip_kee),
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.contentMuted,
                 textAlign = TextAlign.Center
@@ -83,19 +86,19 @@ fun SupportScreen(
         }
 
         GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Text("Pick a tip", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+            Text(AppText.text(R.string.text_pick_a_tip), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
             SupportTip.entries.forEach { tip ->
                 TipRow(tip, price = prices[tip.productId] ?: tip.fallbackPrice, onClick = { onBuy(tip.productId) })
             }
             Text(
-                "Tips can be sent as often as you like. Each one adds to your Supporter badge.",
+                AppText.text(R.string.text_tips_can_be_sent_as_often_as_you_like_each_one_adds_to_your_suppo),
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.contentMuted
             )
         }
 
         Text(
-            "Looking for Pro features? See DotShredzilla Pro",
+            AppText.text(R.string.text_looking_for_pro_features_see_dotshredzilla_pro),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = palette.accent,
@@ -106,7 +109,7 @@ fun SupportScreen(
                 .clickable(onClick = onOpenPro)
                 .padding(12.dp)
         )
-        GlassFootnote("Payments are handled by Google Play. Tips are optional thank-yous: they don't unlock Pro or any other feature.")
+        GlassFootnote(AppText.text(R.string.text_payments_are_handled_by_google_play_tips_are_optional_thank_yous))
         Spacer(Modifier.height(8.dp))
     }
 }

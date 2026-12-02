@@ -13,6 +13,7 @@ import java.security.MessageDigest
 class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        com.FreeRave.shredzilla.localization.AppText.initialize(this)
         resetUnusableAuthKey()
         installAppCheck()
         // Debug builds use the real ad unit, so the server-side reward callback can be tested end to

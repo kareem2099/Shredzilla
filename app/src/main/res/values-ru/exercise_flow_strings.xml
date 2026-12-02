@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exercises without a hand-managed library: My exercises fills itself, everything else is one tap away. -->
+<resources>
+    <string name="exercises_tab_mine">Мои упражнения</string>
+    <string name="exercises_tab_all">Все упражнения</string>
+    <string name="exercises_custom">Свои</string>
+    <string name="exercises_mine_empty_title">Пока пусто</string>
+    <string name="exercises_mine_empty">Запиши подход или добавь упражнение в список, и оно появится здесь.</string>
+    <string name="exercise_hide_title">Скрыть %1$s?</string>
+    <string name="exercise_hide_message">Оно пропадёт из «Моих упражнений». Подходы и рекорды останутся, а упражнение вернётся, когда ты его запишешь или добавишь в список.</string>
+    <string name="exercise_hide">Скрыть</string>
+    <string name="list_add_exercise">Добавить упражнение</string>
+    <string name="list_add_exercise_hint">Из твоих упражнений или всего каталога</string>
+    <string name="list_add_to_value">Добавить в %1$s</string>
+    <string name="list_in_this_list">В этом списке</string>
+    <string name="list_your_exercises">Твои упражнения</string>
+    <string name="exercise_add_to_list">Добавить в список</string>
+    <string name="exercise_add_to_list_title">Добавить %1$s в список</string>
+</resources>

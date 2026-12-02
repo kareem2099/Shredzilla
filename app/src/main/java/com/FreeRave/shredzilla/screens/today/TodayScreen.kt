@@ -1,5 +1,9 @@
 package com.FreeRave.shredzilla.screens.today
 
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.catalogText
+
 import androidx.compose.material.icons.filled.Timer
 import com.FreeRave.shredzilla.models.Side
 import com.FreeRave.shredzilla.models.movedKgOf
@@ -82,10 +86,10 @@ import androidx.compose.runtime.setValue
 /** "Today", "Yesterday", "Tomorrow", otherwise "Nov 2". */
 private fun relativeDayLabel(startOfDay: Long): String =
     when (TimeUnit.MILLISECONDS.toDays(startOfDay - startOfDay())) {
-        0L -> "Today"
-        -1L -> "Yesterday"
-        1L -> "Tomorrow"
-        else -> SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(startOfDay))
+        0L -> AppText.text(R.string.text_today)
+        -1L -> AppText.text(R.string.text_yesterday)
+        1L -> AppText.text(R.string.text_tomorrow)
+        else -> SimpleDateFormat("MMM d", AppText.locale).format(Date(startOfDay))
     }
 
 /**
@@ -133,9 +137,9 @@ fun TodayScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         GlassTopBar(
-            eyebrow = SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date(selectedDay)),
+            eyebrow = SimpleDateFormat("EEEE, MMMM d", AppText.locale).format(Date(selectedDay)),
             title = relativeDayLabel(selectedDay),
-            actions = { GlassIconButton(Icons.Filled.CalendarMonth, contentDescription = "Open calendar", onClick = { showCalendar = true }) }
+            actions = { GlassIconButton(Icons.Filled.CalendarMonth, contentDescription = AppText.text(R.string.text_open_calendar), onClick = { showCalendar = true }) }
         )
         DayStrip(
             days = days,
@@ -181,15 +185,15 @@ fun TodayScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         GlassStatTile(
                             Icons.Filled.Timer,
-                            if (sessions.size > 1) "Training time · ${sessions.size} sessions" else "Training time",
+                            if (sessions.size > 1) AppText.text(R.string.text_training_time_value_sessions, sessions.size) else AppText.text(R.string.text_training_time),
                             formatTrainingTime(sessions.sumOf { it.durationMillis }),
                             Modifier.weight(1f)
                         )
-                        GlassStatTile(Icons.Filled.Layers, "Sets", totalSets.toString(), Modifier.weight(1f))
+                        GlassStatTile(Icons.Filled.Layers, AppText.text(R.string.text_sets), totalSets.toString(), Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        GlassStatTile(Icons.Filled.Repeat, "Reps", totalReps.toString(), Modifier.weight(1f))
-                        GlassStatTile(Icons.Filled.FitnessCenter, "Exercises", uniqueExercises.toString(), Modifier.weight(1f))
+                        GlassStatTile(Icons.Filled.Repeat, AppText.text(R.string.text_reps), totalReps.toString(), Modifier.weight(1f))
+                        GlassStatTile(Icons.Filled.FitnessCenter, AppText.text(R.string.text_exercises), uniqueExercises.toString(), Modifier.weight(1f))
                     }
                     if (sessions.isNotEmpty()) {
                         val clock = remember { java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT) }
@@ -272,16 +276,16 @@ private fun ExerciseLogCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(exerciseName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+                Text(catalogText(exerciseName), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
                 Text(
                     // Plate-counted sets are stored with 0 kg, so a machine-only card shows reps instead
-                    if (volume > 0) "Volume ${formatStoredWeight(volume, unitSystem)}" else "${working.sumOf { it.reps }} reps",
+                    if (volume > 0) AppText.text(R.string.text_volume_value_813, formatStoredWeight(volume, unitSystem)) else AppText.quantity(R.plurals.count_reps, working.sumOf { it.reps }),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.contentMuted
                 )
             }
             val count = working.count { it.side == null } + maxOf(working.count { it.side == Side.LEFT }, working.count { it.side == Side.RIGHT })
-            GlassChip(text = "$count ${if (count == 1) "set" else "sets"}")
+            GlassChip(text = AppText.quantity(R.plurals.count_sets, count))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = palette.contentMuted)
         }
         sets.forEach { set -> SetRow(set, unitSystem) }
@@ -296,21 +300,21 @@ private fun SetRow(set: RecordedSet, unitSystem: UnitSystem) {
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(28.dp).glassSurface(palette, CircleShape)
         ) {
-            Text(if (set.setNumber == 0) "W" else set.setNumber.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.accent)
+            Text(if (set.setNumber == 0) AppText.text(R.string.warmup_short) else set.setNumber.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.accent)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = sidePrefix(set.side) + formatSetLoad(set.weight.toDouble(), set.plates, unitSystem, set.bodyweight, set.perSide),
+                    text = sidePrefix(set.side) + formatSetLoad(set.weight.toDouble(), set.plates, unitSystem, set.bodyweight, set.perSide, set.stackAddedKg),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = palette.content
                 )
-                Text("  ×  ${set.reps} reps", style = MaterialTheme.typography.bodyLarge, color = palette.contentMuted)
+                Text(AppText.quantity(R.plurals.count_reps, set.reps), style = MaterialTheme.typography.bodyLarge, color = palette.contentMuted)
             }
             // Type and tempo first, then the user's own notes, on their own line so nothing gets cut off
-            listOfNotNull(setDetailsLabel(set.setType, set.tempo), set.notes?.takeIf { it.isNotBlank() }).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { notes ->
+            listOfNotNull(setDetailsLabel(set.setType, set.tempo, set.drops, set.plates != null, unitSystem, set.peak, set.restPauses), set.notes?.takeIf { it.isNotBlank() }).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { notes ->
                 Text(text = notes, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
             }
         }
@@ -327,15 +331,15 @@ private fun EmptyDayCard(isToday: Boolean) {
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
         Text(
-            text = if (isToday) "Nothing logged yet today" else "Rest day",
+            text = if (isToday) AppText.text(R.string.text_nothing_logged_yet_today) else AppText.text(R.string.text_rest_day),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = palette.content,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
         Text(
-            text = if (isToday) "Record a set from your exercise library and it shows up here."
-            else "No sets were recorded on this day.",
+            text = if (isToday) AppText.text(R.string.text_record_a_set_from_your_exercise_library_and_it_shows_up_here)
+            else AppText.text(R.string.text_no_sets_were_recorded_on_this_day),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.contentMuted,
             textAlign = TextAlign.Center,
