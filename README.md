@@ -156,19 +156,6 @@ Canonical terms live in [docs/legal/](docs/legal/README.md) and are exported to 
 
 ---
 
-## 📚 Engineering Blog Series
-
-Follow the full build journey in [Articles/](Articles/) (published on Dev.to under **Building DotShredzilla**):
-- Part 1: Sign-in & Auth flows
-- Part 2: The Glass Design System
-- Part 3: Designing for the Gym Floor
-- Part 4: Training Features & Progression
-- Part 5: Shipping to Google Play
-- Part 6: Pro Without Forced Ads & Server-Verified Ad Rewards
-- Part 7: Lock-Screen Logging, 36 Free Badges & the Backup Bug
-
----
-
 ## 🔒 Security, Privacy & Support
 
 - This repository **never** commits `google-services.json`, `gradle.properties`, keystores, or API secrets.
