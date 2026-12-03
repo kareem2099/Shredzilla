@@ -1,0 +1,37 @@
+DotShredzilla ist ein schneller Android-Trainingstracker im Glas-Design fürs Studio — ohne Monatsabo und ohne Zwangswerbung.
+
+SÄTZE IN SEKUNDEN ERFASSEN
+• Logge Wiederholungen, kg oder lb, einseitige Beladung, Steckgewichte und Körpergewichtsübungen.
+• Unterstützt Normal-, Aufwärm-, Drop-, Muskelversagen-, 1½-Wdh.-, Peak-Sätze sowie Tempo (Exzentrik & Halten).
+• Ehrliches Rest-Pause & Sicherheit: Integrierter 10–30s-Timer hält Bonus-Wdh. getrennt von Hauptsatz-Wdh., damit Volumen, 1RM und Rekorde ehrlich bleiben — inklusive Warnung unter 6 Wdh.
+
+GEFÜHRTE WORKOUTS & SPERRBILDSCHIRM
+• Erstelle eigene Listen per „Zur Liste hinzufügen“ oder starte mit fertigen Split-Programmen (PPL, OK/UK, Ganzkörper).
+• Verknüpfe Supersätze und logge Sätze oder passe Wiederholungen direkt vom Sperrbildschirm aus an.
+• Offline-first: Trainiere ohne Empfang — alle Sätze werden später automatisch synchronisiert.
+
+JEDEN FORTSCHRITT IM BLICK
+• Automatische Bestleistungen, 36 kostenlose Abzeichen, Serien, Deload-Erinnerungen und Körpermaße.
+• Vollständig in 5 Sprachen (Deutsch, Englisch, Arabisch RTL, Französisch, Russisch) direkt in der App wählbar.
+
+DOTSHREDZILLA PRO (EINMALKAUF ODER GRATIS-STUNDEN)
+Die gesamte Trainingsbasis bleibt dauerhaft kostenlos. Mit einem Einmalkauf — oder kostenlosen Pro-Stunden über freiwillige Werbung — schaltest du frei:
+• 7-Tage-Muskel-Heatmap & Erholungskarte (Vorder- und Rückansicht)
+• Smarter Aufwärm-Generator (automatische W1–W4-Rampe)
+• Kraftstandards (Anfänger bis Elite relativ zum Körpergewicht)
+• Individueller Pausentimer pro Übung
+• Monatsrückblick-Karten (Monthly Wrapped) & vollständiger CSV-Export
+• Nächster-Satz-Coach, 8-Wochen-Statistiken, Körper-Analysen & Akzent-Themes
+
+VOLLE DATENKONTROLLE
+• Exportiere deine Daten jederzeit als CSV oder lösche dein Konto sofort in den App-Einstellungen.
+• Open Source unter Apache License 2.0.
+
+DotShredzilla ist ein allgemeines Fitness-Tool und keine medizinische oder persönliche Trainingsberatung.
+
+Website: https://dotsuite.dev/de/product/dotshredzilla
+Support: support@dotsuite.dev
+Datenschutz: https://dotsuite.dev/de/privacy#dotshredzilla
+Bedingungen: https://dotsuite.dev/de/dotshredzilla/terms
+Kontolöschung: https://dotsuite.dev/de/privacy#delete-dotshredzilla
+Quellcode: https://github.com/kareem2099/Shredzilla

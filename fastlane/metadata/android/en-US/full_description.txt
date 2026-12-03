@@ -1,26 +1,35 @@
-DotShredzilla keeps your training log, workout plans and progress in one place. Record sets as you train, follow a session and look back at the details later.
+DotShredzilla is a fast, glass-styled Android workout tracker built for the gym floor — with zero monthly subscriptions and zero forced ads.
 
-LOG YOUR WORKOUT
-Record reps, weights and sets with support for kilograms, pounds, plate counts and bodyweight exercises. Keep warm-up, drop, rest-pause and failure sets clear in your log. A built-in rest timer helps you move between sets.
+LOG SETS IN SECONDS
+• Record reps, kg or lb, per-side plate-loaded machines, weight-stack plates, and bodyweight lifts.
+• Track Normal, Warm-up, Drop sets, Failure, 1½ reps, Peak sets, and Tempo (eccentric + hold).
+• Honest Rest-Pause & Safety Coach: built-in 10–30s countdowns keep bonus rest-pause reps separate from main reps so volume, 1RM, and PRs stay accurate — with an automatic overload warning when main reps drop below 6.
 
-TRAIN WITH A PLAN
-Create your own exercise lists or start from a ready-made training program. Follow a guided workout, see previous-session details and save a session summary when you finish. Supersets and tempo notes help you record how you trained.
+GUIDED WORKOUTS & LOCK-SCREEN LOGGING
+• Build custom lists with 1-tap "Add to list" or start from ready-made split programs (PPL, Upper/Lower, Full Body).
+• Link exercises into supersets, track target sets, and log sets or adjust reps right from your lock screen with the live workout notification.
+• Offline-first: train without signal and everything syncs to Firestore automatically once you reconnect.
 
-SEE YOUR TRAINING HISTORY
-Review exercises, total sets, session volume and duration. Find personal records and view charts of your logged training. Track your weekly workout goal and activity over time.
+TRACK EVERY MILESTONE
+• Automatic Personal Records wall, 36 free badges, streaks, deload reminders, and full body measurement tracking.
+• Available in 5 full languages (English, Arabic RTL, German, French, Russian) with an in-app language switcher.
 
-KEEP MEASUREMENTS TOGETHER
-Record body measurements and bodyweight, review earlier entries and view changes over time. Choose metric or imperial units to suit your routine.
+DOTSHREDZILLA PRO (ONE-TIME LIFETIME OR FREE AD HOURS)
+Core logging, lists, programs, supersets, badges, and lock-screen controls stay free forever. Upgrade once for life — or earn Pro hours free via optional rewarded ads — to unlock:
+• 7-Day Muscle Heatmap & Recovery Map (interactive Front & Back body map)
+• Smart Warm-Up Generator (automatic W1–W4 ramp-up sets tailored to your load)
+• Strength Standards (Beginner to Elite ratings based on 1RM and body weight)
+• Per-Exercise Custom Rest Timer (override default rest per lift)
+• Monthly Wrapped Share Cards & Full CSV Data Export
+• Next-Set Progression Coach, 8-Week Analytics, Body Insights & Accent Themes
 
-YOUR ACCOUNT AND YOUR DATA
-Sign in with Google or email and password. Log sets offline; cloud synchronization resumes when a connection is available. Choose a light or dark theme. Native app labels are currently in English.
+YOUR DATA, YOUR CONTROL
+• Export all logged sets as CSV anytime or delete your account and cloud data instantly inside Settings → Account.
+• Open source under Apache License 2.0.
 
-You can delete your account and its associated data from the app settings. For an external deletion request, follow the account deletion instructions linked below. Ownership verification is required; verified requests are handled within 30 days after verification as described in the privacy policy.
+DotShredzilla is a general fitness-tracking tool and does not provide medical or personal coaching advice.
 
-DotShredzilla is a workout logging tool. Training suggestions are general fitness guidance, not medical advice. The app contains ads.
-
-Google Play: https://play.google.com/store/apps/details?id=com.FreeRave.shredzilla
-Website: https://dotsuite.dev
+Website: https://dotsuite.dev/en/product/dotshredzilla
 Support: support@dotsuite.dev
 Privacy: https://dotsuite.dev/en/privacy#dotshredzilla
 Terms: https://dotsuite.dev/en/dotshredzilla/terms

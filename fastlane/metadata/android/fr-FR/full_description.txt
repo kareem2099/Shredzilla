@@ -1,0 +1,37 @@
+DotShredzilla est un suivi de musculation Android rapide au design verre, pensé pour la salle — sans abonnement mensuel et sans publicité imposée.
+
+ENREGISTREZ VOS SÉRIES EN QUELQUES SECONDES
+• Saisissez répétitions, kg ou lb, charges par côté, plaques de machine et exercices au poids du corps.
+• Suivez séries normales, échauffements, drop sets, échec, 1½ rep, séries peak et tempo (descente et pause).
+• Rest-Pause honnête & sécurité : minuteur 10–30 s intégré, répétitions bonus séparées de la série principale pour garder volume, 1RM et records fiables — avec alerte de surcharge sous 6 répétitions.
+
+SÉANCES GUIDÉES & ÉCRAN VERROUILLÉ
+• Créez vos listes en un geste (« Ajouter à une liste ») ou démarrez un programme prêt à l’emploi (PPL, Haut/Bas, Full Body).
+• Enchaînez les supersets et validez vos séries directement depuis l’écran verrouillé grâce à la notification active.
+• Hors ligne d’abord : entraînez-vous sans réseau, tout se synchronise automatiquement ensuite.
+
+SUIVEZ CHAQUE PROGRÈS
+• Records personnels automatiques, 36 badges gratuits, séries de semaines, rappels de décharge et suivi des mensurations.
+• Disponible en 5 langues (français, anglais, arabe RTL, allemand, russe) avec sélecteur intégré.
+
+DOTSHREDZILLA PRO (ACHAT UNIQUE OU HEURES GRATUITES)
+Toutes les fonctions essentielles restent gratuites à vie. Débloquez Pro en achat unique — ou gagnez des heures gratuites via des pubs récompensées facultatives :
+• Carte thermique musculaire 7 jours & récupération (avant/arrière)
+• Générateur d’échauffement intelligent (montée W1–W4)
+• Niveaux de force (Débutant à Élite selon votre 1RM et poids de corps)
+• Minuteur de repos personnalisé par exercice
+• Cartes Monthly Wrapped partageables & export CSV complet
+• Coach série suivante, stats 8 semaines, tendances corporelles & thèmes couleur
+
+CONTRÔLE TOTAL DE VOS DONNÉES
+• Exportez tout votre historique en CSV ou supprimez votre compte immédiatement dans Paramètres → Compte.
+• Open source sous licence Apache 2.0.
+
+DotShredzilla est un outil général de suivi sportif et ne remplace pas un avis médical ou un coaching personnalisé.
+
+Site web : https://dotsuite.dev/fr/product/dotshredzilla
+Assistance : support@dotsuite.dev
+Confidentialité : https://dotsuite.dev/fr/privacy#dotshredzilla
+Conditions : https://dotsuite.dev/fr/dotshredzilla/terms
+Suppression : https://dotsuite.dev/fr/privacy#delete-dotshredzilla
+Code source : https://github.com/kareem2099/Shredzilla
