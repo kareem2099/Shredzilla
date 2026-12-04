@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,6 +77,7 @@ fun WorkoutHistoryScreen(logs: List<WorkoutLog>, unitSystem: UnitSystem, onOpenL
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WorkoutLogCard(log: WorkoutLog, unitSystem: UnitSystem, onClick: () -> Unit) {
     val palette = MaterialTheme.glass
@@ -89,7 +92,7 @@ private fun WorkoutLogCard(log: WorkoutLog, unitSystem: UnitSystem, onClick: () 
             Text(workoutListText(log.listName), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
             Text(workoutDateLabel(log.startedAtMillis), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             GlassChip(text = formatDuration(log.durationMillis))
             GlassChip(text = AppText.quantity(R.plurals.count_sets, log.setCount))
             if (log.volumeKg > 0) GlassChip(text = formatStoredWeight(log.volumeKg, unitSystem))

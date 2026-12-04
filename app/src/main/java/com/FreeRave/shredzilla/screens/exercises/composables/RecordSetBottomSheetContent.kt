@@ -114,6 +114,7 @@ private val PauseOptions = listOf(null, 1, 2, 3, 5)
  * Reps and load use steppers so logging mid-workout needs no keyboard. The load is either a
  * weight in the user's unit or, for weight-stack machines, a plate count.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecordSetSheetContent(
     exerciseName: String,
@@ -202,7 +203,7 @@ fun RecordSetSheetContent(
             onPlus = { reps++ },
             // One leg / arm at a time: the next set starts on the other side by itself
             headerTrailing = {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     GlassFilterChip(text = AppText.text(R.string.text_both), selected = side == null, onClick = { side = null })
                     Side.entries.forEach { option ->
                         GlassFilterChip(text = option.label, selected = side == option, onClick = { side = option })
@@ -232,7 +233,7 @@ fun RecordSetSheetContent(
                 }
             },
             headerTrailing = {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     GlassFilterChip(text = unitSystem.weightUnit(), selected = mode == LoadMode.WEIGHT, onClick = { mode = LoadMode.WEIGHT })
                     GlassFilterChip(text = AppText.text(R.string.text_plates), selected = mode == LoadMode.PLATES, onClick = { mode = LoadMode.PLATES })
                     GlassFilterChip(text = AppText.text(R.string.text_bodyweight), selected = mode == LoadMode.BODYWEIGHT, onClick = { mode = LoadMode.BODYWEIGHT })
@@ -629,6 +630,14 @@ private fun RestPauseCard(
                     color = palette.content,
                     modifier = Modifier.weight(1f)
                 )
+                TextButton(onClick = {
+                    if (activeTimerIndex == index) activeTimerIndex = null
+                    onChange(rounds.toMutableList().also { it.removeAt(index) })
+                }) {
+                    Text(AppText.text(R.string.drop_remove), color = palette.contentMuted)
+                }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 GlassFilterChip(
                     text = if (isTimingThis) "⏱ ${AppText.text(R.string.seconds_short, remainingSeconds)}"
                     else "▶ ${AppText.text(R.string.rest_pause_start_timer, step.pauseSeconds)}",
@@ -643,14 +652,6 @@ private fun RestPauseCard(
                         }
                     }
                 )
-                TextButton(onClick = {
-                    if (activeTimerIndex == index) activeTimerIndex = null
-                    onChange(rounds.toMutableList().also { it.removeAt(index) })
-                }) {
-                    Text(AppText.text(R.string.drop_remove), color = palette.contentMuted)
-                }
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 RestPauseDurationOptions.forEach { seconds ->
                     GlassFilterChip(
                         text = AppText.text(R.string.seconds_short, seconds),
@@ -718,13 +719,13 @@ private fun StepperCard(
 ) {
     val palette = MaterialTheme.glass
     GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // Label sits above any trailing chips so long translations (Russian, German, French) never squeeze it vertically.
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 label.uppercase(),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = palette.contentMuted,
-                modifier = Modifier.weight(1f)
+                color = palette.contentMuted
             )
             headerTrailing?.invoke()
         }

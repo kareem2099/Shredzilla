@@ -299,6 +299,7 @@ private fun TrendCard(measurements: List<BodyMeasurement>, unitSystem: UnitSyste
 }
 
 /** Measure weekly or monthly, never daily; shows when the next one is due. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CadenceCard(cadence: MeasurementCadence, lastMillis: Long?, onChange: (MeasurementCadence) -> Unit) {
     val palette = MaterialTheme.glass
@@ -307,7 +308,7 @@ private fun CadenceCard(cadence: MeasurementCadence, lastMillis: Long?, onChange
     GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(AppText.text(R.string.text_measure), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MeasurementCadence.entries.forEach { option ->
                     GlassFilterChip(text = option.label, selected = option == cadence, onClick = { onChange(option) })
                 }

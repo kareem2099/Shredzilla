@@ -455,7 +455,7 @@ private fun CurrentExerciseCard(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (targetSets != null) {
                 GlassChip(text = AppText.text(R.string.text_target_value, setsRangeLabel(targetSets.first, targetSets.last)), highlighted = doneSets.completedSetCount() >= targetSets.first)
             }

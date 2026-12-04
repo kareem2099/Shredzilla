@@ -13,6 +13,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -249,6 +251,7 @@ private fun ProgressBar(fraction: Float, colors: List<Color>) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BadgeDetail(status: BadgeStatus, unitSystem: UnitSystem, now: Long, onDismiss: () -> Unit) {
     val palette = MaterialTheme.glass
@@ -266,7 +269,10 @@ private fun BadgeDetail(status: BadgeStatus, unitSystem: UnitSystem, now: Long, 
         ) {
             BadgeMedal(status, 112)
             Text(status.badge.localizedTitle, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = palette.content, textAlign = TextAlign.Center)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 GlassChip(text = status.badge.tier.label)
                 GlassChip(text = status.badge.category.title)
             }

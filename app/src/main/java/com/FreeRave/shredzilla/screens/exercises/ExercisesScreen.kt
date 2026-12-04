@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,6 +73,7 @@ enum class SortOption(private val labelResource: Int) {
  * Typing in the search bar always searches both together and lets you create a new exercise on
  * the spot without switching tabs.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExercisesScreen(
     exercisesDisplayInfo: List<ExerciseDisplayInfo>,
@@ -141,12 +144,12 @@ fun ExercisesScreen(
                     placeholder = AppText.text(R.string.text_search_or_type_a_new_name)
                 )
                 if (!isSearching) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         GlassFilterChip(text = AppText.text(R.string.exercises_tab_mine), selected = !showAll, onClick = { showAll = false })
                         GlassFilterChip(text = AppText.text(R.string.exercises_tab_all), selected = showAll, onClick = { showAll = true })
                     }
                     if (!showAll) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             SortOption.entries.forEach { option ->
                                 GlassFilterChip(text = option.label, selected = sortOption == option, onClick = { sortOption = option })
                             }

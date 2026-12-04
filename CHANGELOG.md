@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.1] — 2026-12-04
+
+### Fixed
+- **Localized label & chip wrapping (Russian, German, French, Arabic, and narrow screens)**:
+  - Stacked `REPS` and `LOAD` section labels above wrapping `FlowRow` chips in `RecordSetBottomSheetContent` so long translations (`ПОВТОРЕНИЯ`, `НАГРУЗКА`, `Собственный вес`, etc.) never compress labels vertically letter-by-letter.
+  - Separated `Rest-Pause` round headers from timer chips so round labels and action buttons never collide on narrow screens.
+  - Replaced non-wrapping multi-chip `Row` containers with `FlowRow` across `PlateCalculator`, `BodyMeasurementsScreen`, `WorkoutHistoryScreen`, `WorkoutLogContent`, `ProgramsScreen`, `ExerciseDetailScreen`, `ExercisesScreen`, `HelpFeedbackScreen`, `AboutYouSettingsScreen`, `BadgesScreen`, and `WorkoutScreen`.
+- Version name **1.8.1**, version code **14**.
+
+---
+
 ## [1.8.0] — 2026-12-03
 
 ### Added

@@ -12,6 +12,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -104,6 +106,7 @@ private fun buildDiagnostics(userId: String?): String = buildString {
  * subcollection), direct email to support@dotsuite.dev, expandable FAQs, Play Store rating/sharing,
  * legal links, and one-tap diagnostics copy.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HelpFeedbackScreen(
     userId: String?,
@@ -140,7 +143,7 @@ fun HelpFeedbackScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.contentMuted
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 FeedbackCategory.entries.forEach { option ->
                     GlassFilterChip(
                         text = option.label,

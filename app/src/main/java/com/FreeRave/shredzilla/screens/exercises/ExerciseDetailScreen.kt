@@ -418,6 +418,7 @@ private fun StrengthStandardCard(rating: StrengthRating, unitSystem: UnitSystem)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AboutCard(info: ExerciseItem) {
     val palette = MaterialTheme.glass
@@ -427,7 +428,7 @@ private fun AboutCard(info: ExerciseItem) {
             GlassChip(text = catalogText(info.difficulty), highlighted = true)
         }
         Text(catalogText(info.description), style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             info.targetMuscles.take(3).forEach { GlassChip(text = catalogText(it)) }
         }
         if (info.equipmentNeeded.isNotEmpty()) {

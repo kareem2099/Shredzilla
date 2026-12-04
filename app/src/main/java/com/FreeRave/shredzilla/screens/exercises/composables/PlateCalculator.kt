@@ -47,7 +47,11 @@ fun PlateCalculator(weight: Double, unitSystem: UnitSystem, modifier: Modifier =
         )
         AnimatedVisibility(visible = isOpen) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(AppText.text(R.string.text_bar), style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
                     barWeights(unitSystem).forEach { bar ->
                         GlassFilterChip(text = formatWeight(bar, unitSystem), selected = bar == barWeight, onClick = { barWeight = bar })

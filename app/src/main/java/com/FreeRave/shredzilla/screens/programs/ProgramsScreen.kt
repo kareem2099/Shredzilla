@@ -9,6 +9,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -102,6 +104,7 @@ fun ProgramsScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProgramCard(program: WorkoutProgram, isRecommended: Boolean, isAdded: Boolean, onClick: () -> Unit) {
     val palette = MaterialTheme.glass
@@ -124,7 +127,7 @@ private fun ProgramCard(program: WorkoutProgram, isRecommended: Boolean, isAdded
             GlassChip(text = catalogText(program.daysPerWeek))
         }
         if (isRecommended || isAdded) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (isRecommended) GlassChip(text = AppText.text(R.string.text_recommended_for_you), highlighted = true)
                 if (isAdded) GlassChip(text = AppText.text(R.string.text_in_your_lists))
             }

@@ -6,6 +6,8 @@ import com.FreeRave.shredzilla.localization.AppText
 import com.FreeRave.shredzilla.R
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +54,7 @@ private const val DEFAULT_AGE = 25
  * The answers from onboarding's first two steps: gender (which also picks the palette), age,
  * height and weight. Shown in the account's units; values are kept in centimetres and kilograms.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AboutYouSettingsScreen(
     gender: String?,
@@ -84,7 +87,7 @@ fun AboutYouSettingsScreen(
             Spacer(Modifier.height(4.dp))
             Text(AppText.text(R.string.text_also_picks_the_app_s_colors), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Genders.forEach { option ->
                     GlassFilterChip(text = catalogText(option), selected = option == chosenGender, onClick = { chosenGender = option })
                 }

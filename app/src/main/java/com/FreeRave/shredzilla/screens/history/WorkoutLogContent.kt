@@ -11,6 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -78,6 +80,7 @@ fun workoutDateLabel(millis: Long): String = SimpleDateFormat("EEE, MMM d · HH:
  * A finished workout: the share card (exactly what gets shared as an image), a Share button and,
  * when [onDone] is given (right after a workout), a Done button.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WorkoutLogContent(log: WorkoutLog, unitSystem: UnitSystem, modifier: Modifier = Modifier, onDone: (() -> Unit)? = null) {
     val palette = MaterialTheme.glass
@@ -101,7 +104,7 @@ fun WorkoutLogContent(log: WorkoutLog, unitSystem: UnitSystem, modifier: Modifie
                 drawLayer(cardLayer)
             }
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ShareCardStyle.entries.forEach { option ->
                 GlassFilterChip(
                     text = option.title + if (option.isPro && !pro.isPro) " 🔒" else "",
