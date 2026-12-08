@@ -1,6 +1,6 @@
 # DotShredzilla Terms of Use
 
-**Last updated: December 2, 2026.**
+**Last updated: December 8, 2026.**
 
 ## 1. Provider and scope
 
@@ -17,36 +17,43 @@ permission before using the service.
 ## 2. What the app provides
 
 DotShredzilla helps you log sets and workouts, follow ready-made programs, run
-guided workouts with a rest timer, and track personal records, workout history
-and body measurements. Some features require an account, an internet
-connection, Android permissions or compatible device capabilities. Sets logged
-without a connection are kept on the device and synchronized later. Features
-can vary with the app version and device.
+guided workouts with a rest timer, track personal records, workout history and
+body measurements, plan deload weeks and organize your daily supplement
+schedules. Some features require an account, an internet connection, Android
+permissions or compatible device capabilities. Sets logged without a connection
+are kept on the device and synchronized later. Features can vary with the app
+version and device.
 
-Check the exercise, weight, reps and other details you enter. Charts, records,
-suggestions and insights are calculated from that information and are only as
-accurate as what you log.
+Check the exercise, weight, reps, supplement doses and other details you enter.
+Charts, records, suggestions, stock estimates and insights are calculated from
+that information and are only as accurate as what you log.
 
 Logging sets, lists and programs, guided workouts, supersets, the rest timer,
 plate calculator, personal records, weekly goals, streaks, deload reminders,
-measurement entry, workout history and sharing are free. Some additional
-features are part of DotShredzilla Pro, described in section 6.
+basic supplement tracking (up to 3 supplements), measurement entry, workout
+history and sharing are free. Some additional features are part of DotShredzilla
+Pro, described in section 6.
 
 ## 3. Training, health and safety
 
-DotShredzilla is a general fitness-tracking tool. It is not a medical device or
-a medical service and does not give medical or personal coaching advice.
-Next-set suggestions, warm-up plans, strength standards, muscle heatmap and
-recovery estimates, rest-pause reminders, programs, deload reminders, plate
-calculations and body-measurement insights are general and automated; they do
-not know your health, injuries or experience and may not suit you.
+DotShredzilla is a general fitness-tracking and personal organization tool. It
+is not a medical device or a medical service and does not give medical,
+nutritional, dosing or personal coaching advice. Next-set suggestions, warm-up
+plans, strength standards, muscle heatmap and recovery estimates, rest-pause
+reminders, programs, deload reminders and plans, readiness check-ins,
+return-from-deload coaching, plate calculations, body-measurement insights and
+supplement presets, reminders and stock estimates are general and automated;
+they do not know your health, medications, injuries or experience and may not
+suit you.
 
-Consult a doctor or other qualified professional before starting or changing
-an exercise program, especially if you have a medical condition, an injury or
-are pregnant. Use proper technique and equipment, choose loads you can control,
-use a spotter where appropriate and stop if you feel pain, dizziness or
-shortness of breath. This explanation does not remove any responsibility or
-remedy required by applicable law.
+Supplement schedules, example presets and reminders are for personal
+organization only. Always follow the product label and consult a doctor,
+pharmacist or other qualified professional before starting or changing an
+exercise program or any supplement, especially if you have a medical condition,
+take medications, have an injury or are pregnant. Use proper technique and
+equipment, choose loads you can control, use a spotter where appropriate and
+stop if you feel pain, dizziness or shortness of breath. This explanation does
+not remove any responsibility or remedy required by applicable law.
 
 ## 4. Accounts and acceptable use
 
@@ -63,18 +70,20 @@ submissions, and for workout summaries or CSV exports you choose to share.
 
 Android permissions, notification channels, volume, Do Not Disturb, power
 settings and other technical conditions can affect the timing, visibility,
-sound or vibration of the rest timer and other notifications. We cannot promise
-that every alert will arrive at an exact time.
+sound or vibration of the rest timer, supplement dose and stock reminders, and
+other notifications. We cannot promise that every alert will arrive at an exact
+time.
 
 ## 6. DotShredzilla Pro, purchases and tips
 
 DotShredzilla Pro adds features such as next-set suggestions, comparison with
 your last session, muscle heatmap and recovery estimates, smart warm-up plans,
-per-exercise custom rest timers, strength standards, body-measurement insights
-and trend charts, advanced training statistics, monthly recap cards, CSV data
-export, accent themes and share-card styles. We may add, improve or change Pro
-features over time; such changes do not reduce rights you have under applicable
-consumer law.
+smart deload planning and post-deload return coaching, unlimited supplement
+schedules, per-exercise custom rest timers, strength standards,
+body-measurement insights and trend charts, advanced training statistics,
+monthly recap cards, CSV data export, accent themes and share-card styles. We
+may add, improve or change Pro features over time; such changes do not reduce
+rights you have under applicable consumer law.
 
 **Pro for life** is a one-time purchase through Google Play, not a
 subscription. It is linked to the Google Play account used to buy it and can

@@ -1,6 +1,6 @@
 # Conditions d’utilisation de DotShredzilla
 
-**Dernière mise à jour : 2 décembre 2026.**
+**Dernière mise à jour : 8 décembre 2026.**
 
 ## 1. Fournisseur et champ d’application
 
@@ -19,43 +19,50 @@ d’utiliser le service.
 
 DotShredzilla vous aide à enregistrer vos séries et séances, à suivre des
 programmes prêts à l’emploi, à réaliser des séances guidées avec un minuteur de
-repos et à suivre vos records personnels, votre historique et vos mensurations.
-Certaines fonctionnalités nécessitent un compte, une connexion Internet, des
-autorisations Android ou des capacités compatibles de l’appareil. Les séries
-enregistrées hors ligne restent sur l’appareil et sont synchronisées plus tard.
-Les fonctionnalités peuvent varier selon la version de l’application et
-l’appareil.
+repos, à suivre vos records personnels, votre historique et vos mensurations, à
+planifier vos semaines de décharge (deload) et à organiser vos prises
+quotidiennes de compléments alimentaires. Certaines fonctionnalités nécessitent
+un compte, une connexion Internet, des autorisations Android ou des capacités
+compatibles de l’appareil. Les séries enregistrées hors ligne restent sur
+l’appareil et sont synchronisées plus tard. Les fonctionnalités peuvent varier
+selon la version de l’application et l’appareil.
 
-Vérifiez l’exercice, le poids, les répétitions et les autres informations que
-vous saisissez. Les graphiques, records, suggestions et analyses sont calculés à
-partir de ces informations et ne sont précis que dans la mesure où vos saisies
-le sont.
+Vérifiez l’exercice, le poids, les répétitions, les doses de compléments et les
+autres informations que vous saisissez. Les graphiques, records, suggestions,
+estimations de stock et analyses sont calculés à partir de ces informations et
+ne sont précis que dans la mesure où vos saisies le sont.
 
 L’enregistrement des séries, listes et programmes, les séances guidées, les
 supersets, le minuteur de repos, le calculateur de disques, les records
 personnels, les objectifs hebdomadaires, les séries de semaines, les rappels de
-décharge, la saisie des mensurations, l’historique et le partage sont gratuits.
-Certaines fonctions supplémentaires font partie de DotShredzilla Pro, décrit à
-la section 6.
+décharge, le suivi de base des compléments (jusqu’à 3 compléments), la saisie
+des mensurations, l’historique et le partage sont gratuits. Certaines fonctions
+supplémentaires font partie de DotShredzilla Pro, décrit à la section 6.
 
 ## 3. Entraînement, santé et sécurité
 
-DotShredzilla est un outil général de suivi de la forme physique. Ce n’est ni
-un dispositif médical ni un service médical, et il ne fournit pas de conseils
-médicaux ni de coaching personnel. Les suggestions de série suivante, les plans
+DotShredzilla est un outil général de suivi de la forme physique et
+d’organisation personnelle. Ce n’est ni un dispositif médical ni un service
+médical, et il ne fournit pas de conseils médicaux, nutritionnels, de dosage ni
+de coaching personnel. Les suggestions de série suivante, les plans
 d’échauffement intelligents, les niveaux de force, la carte thermique musculaire
 et les estimations de récupération, les rappels Rest-Pause, les programmes, les
-rappels de semaine de décharge, les calculs de plaques et les analyses de
-mensurations sont généraux et automatisés ; ils ne connaissent ni votre santé,
-ni vos blessures, ni votre expérience, et peuvent ne pas vous convenir.
+rappels et plans de semaine de décharge, les bilans de forme, le coaching de
+reprise après décharge, les calculs de plaques, les analyses de mensurations et
+les modèles, rappels et estimations de stock de compléments sont généraux et
+automatisés ; ils ne connaissent ni votre santé, ni vos traitements médicaux, ni
+vos blessures, ni votre expérience, et peuvent ne pas vous convenir.
 
-Consultez un médecin ou un autre professionnel qualifié avant de commencer ou
-de modifier un programme d’entraînement, en particulier si vous avez un
-problème de santé, une blessure ou si vous êtes enceinte. Utilisez une
-technique et un équipement adaptés, choisissez des charges que vous maîtrisez,
-faites-vous assister si nécessaire et arrêtez-vous en cas de douleur, de
-vertige ou d’essoufflement. Cette explication n’écarte aucune responsabilité ni
-aucun recours imposés par la loi applicable.
+Les plannings de compléments, exemples préremplis et rappels servent uniquement
+à votre organisation personnelle. Suivez toujours l’étiquette du produit et
+consultez un médecin, un pharmacien ou un autre professionnel qualifié avant de
+commencer ou de modifier un programme d’entraînement ou tout complément, en
+particulier si vous avez un problème de santé, prenez des médicaments, avez une
+blessure ou si vous êtes enceinte. Utilisez une technique et un équipement
+adaptés, choisissez des charges que vous maîtrisez, faites-vous assister si
+nécessaire et arrêtez-vous en cas de douleur, de vertige ou d’essoufflement.
+Cette explication n’écarte aucune responsabilité ni aucun recours imposés par
+la loi applicable.
 
 ## 4. Compte et utilisation acceptable
 
@@ -74,20 +81,23 @@ que vous choisissez de partager.
 Les autorisations Android, les canaux de notification, le volume, le mode Ne
 pas déranger, les réglages d’énergie et d’autres conditions techniques peuvent
 influer sur le moment, la visibilité, le son ou la vibration du minuteur de
-repos et des autres notifications. Nous ne pouvons pas garantir que chaque
-alerte arrivera à l’heure exacte.
+repos, des rappels de prise et de stock de compléments, et des autres
+notifications. Nous ne pouvons pas garantir que chaque alerte arrivera à
+l’heure exacte.
 
 ## 6. DotShredzilla Pro, achats et pourboires
 
 DotShredzilla Pro ajoute des fonctions comme les suggestions pour la série
 suivante, la comparaison avec la séance précédente, la carte thermique
 musculaire et les estimations de récupération, les plans d’échauffement
-intelligents, les minuteurs de repos par exercice, les niveaux de force, les
-analyses et courbes des mensurations, des statistiques d’entraînement avancées,
-des cartes de bilan mensuel, l’export CSV des données, des couleurs d’accent et
-des styles de carte de partage. Nous pouvons ajouter, améliorer ou modifier les
-fonctions Pro au fil du temps ; ces changements ne réduisent pas les droits que
-vous accorde le droit de la consommation applicable.
+intelligents, la planification intelligente de décharge et le coaching de
+reprise, un nombre illimité de suivis de compléments, les minuteurs de repos
+par exercice, les niveaux de force, les analyses et courbes des mensurations,
+des statistiques d’entraînement avancées, des cartes de bilan mensuel, l’export
+CSV des données, des couleurs d’accent et des styles de carte de partage. Nous
+pouvons ajouter, améliorer ou modifier les fonctions Pro au fil du temps ; ces
+changements ne réduisent pas les droits que vous accorde le droit de la
+consommation applicable.
 
 **Pro à vie** est un achat unique via Google Play, pas un abonnement. Il est lié
 au compte Google Play utilisé pour l’achat et peut être restauré sur vos

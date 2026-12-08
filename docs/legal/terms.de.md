@@ -1,6 +1,6 @@
 # DotShredzilla-Nutzungsbedingungen
 
-**Zuletzt aktualisiert: 2. Dezember 2026.**
+**Zuletzt aktualisiert: 8. Dezember 2026.**
 
 ## 1. Anbieter und Geltungsbereich
 
@@ -17,42 +17,50 @@ eines Elternteils oder Vormunds verlangt, holen Sie diese vor der Nutzung ein.
 ## 2. Was die App bietet
 
 DotShredzilla hilft Ihnen, Sätze und Trainings zu erfassen, fertigen Programmen
-zu folgen, geführte Trainings mit Pausentimer durchzuführen und persönliche
-Rekorde, Trainingsverlauf und Körpermaße zu verfolgen. Manche Funktionen
+zu folgen, geführte Trainings mit Pausentimer durchzuführen, persönliche
+Rekorde, Trainingsverlauf und Körpermaße zu verfolgen, Deload-Wochen zu planen
+und Ihre täglichen Supplement-Zeitpläne zu organisieren. Manche Funktionen
 erfordern ein Konto, eine Internetverbindung, Android-Berechtigungen oder
 kompatible Gerätefunktionen. Offline erfasste Sätze bleiben auf dem Gerät und
 werden später synchronisiert. Funktionen können je nach App-Version und Gerät
 variieren.
 
-Prüfen Sie Übung, Gewicht, Wiederholungen und andere Angaben, die Sie
-eintragen. Diagramme, Rekorde, Vorschläge und Auswertungen werden aus diesen
-Angaben berechnet und sind nur so genau wie das, was Sie erfassen.
+Prüfen Sie Übung, Gewicht, Wiederholungen, Supplement-Dosen und andere Angaben,
+die Sie eintragen. Diagramme, Rekorde, Vorschläge, Vorratsschätzungen und
+Auswertungen werden aus diesen Angaben berechnet und sind nur so genau wie das,
+was Sie erfassen.
 
 Das Erfassen von Sätzen, Listen und Programmen, geführte Workouts, Supersätze,
 der Pausentimer, der Scheibenrechner, persönliche Rekorde, Wochenziele, Serien,
-Deload-Erinnerungen, die Eingabe von Körpermaßen, der Trainingsverlauf und das
-Teilen sind kostenlos. Einige zusätzliche Funktionen gehören zu DotShredzilla
-Pro, beschrieben in Abschnitt 6.
+Deload-Erinnerungen, grundlegende Supplement-Verfolgung (bis zu 3 Supplements),
+die Eingabe von Körpermaßen, der Trainingsverlauf und das Teilen sind kostenlos.
+Einige zusätzliche Funktionen gehören zu DotShredzilla Pro, beschrieben in
+Abschnitt 6.
 
 ## 3. Training, Gesundheit und Sicherheit
 
-DotShredzilla ist ein allgemeines Fitness-Tracking-Werkzeug. Es ist kein
-Medizinprodukt und kein medizinischer Dienst und gibt keine medizinische oder
-persönliche Trainingsberatung. Vorschläge für den nächsten Satz,
-Aufwärmpläne, Kraftstandards, Muskel-Heatmap- und Erholungsschätzungen,
-Rest-Pause-Hinweise, Programme, Deload-Erinnerungen, Plattenberechnungen und
-Auswertungen der Körpermaße sind allgemein und automatisiert; sie kennen Ihre
-Gesundheit, Verletzungen und Erfahrung nicht und passen möglicherweise nicht zu
-Ihnen.
+DotShredzilla ist ein allgemeines Fitness-Tracking- und
+Organisationswerkzeug. Es ist kein Medizinprodukt und kein medizinischer Dienst
+und gibt keine medizinische, ernährungsbezogene, Dosierungs- oder persönliche
+Trainingsberatung. Vorschläge für den nächsten Satz, Aufwärmpläne,
+Kraftstandards, Muskel-Heatmap- und Erholungsschätzungen, Rest-Pause-Hinweise,
+Programme, Deload-Erinnerungen und -Pläne, Bereitschafts-Check-ins,
+Rückkehr-Coaching nach dem Deload, Plattenberechnungen, Auswertungen der
+Körpermaße sowie Supplement-Vorlagen, Erinnerungen und Vorratsschätzungen sind
+allgemein und automatisiert; sie kennen Ihre Gesundheit, Medikamente,
+Verletzungen und Erfahrung nicht und passen möglicherweise nicht zu Ihnen.
 
-Sprechen Sie mit einer Ärztin, einem Arzt oder einer anderen qualifizierten
-Fachkraft, bevor Sie ein Trainingsprogramm beginnen oder ändern, besonders bei
-einer Erkrankung, einer Verletzung oder in der Schwangerschaft. Achten Sie auf
-saubere Technik und geeignete Ausrüstung, wählen Sie Gewichte, die Sie
-kontrollieren können, nutzen Sie bei Bedarf eine Sicherung durch eine andere
-Person und hören Sie auf, wenn Sie Schmerzen, Schwindel oder Atemnot spüren.
-Diese Erläuterung hebt keine nach anwendbarem Recht vorgeschriebene
-Verantwortung oder Abhilfe auf.
+Supplement-Zeitpläne, Beispielvorlagen und Erinnerungen dienen ausschließlich
+der persönlichen Organisation. Halten Sie sich stets an das Produktetikett und
+sprechen Sie mit einer Ärztin, einem Arzt, einer Apothekerin, einem Apotheker
+oder einer anderen qualifizierten Fachkraft, bevor Sie ein Trainingsprogramm
+oder ein Nahrungsergänzungsmittel beginnen oder ändern, besonders bei einer
+Erkrankung, bei Einnahme von Medikamenten, einer Verletzung oder in der
+Schwangerschaft. Achten Sie auf saubere Technik und geeignete Ausrüstung, wählen
+Sie Gewichte, die Sie kontrollieren können, nutzen Sie bei Bedarf eine Sicherung
+durch eine andere Person und hören Sie auf, wenn Sie Schmerzen, Schwindel oder
+Atemnot spüren. Diese Erläuterung hebt keine nach anwendbarem Recht
+vorgeschriebene Verantwortung oder Abhilfe auf.
 
 ## 4. Konten und zulässige Nutzung
 
@@ -70,16 +78,17 @@ CSV-Exporte, die Sie teilen.
 
 Android-Berechtigungen, Benachrichtigungskanäle, Lautstärke, Bitte nicht stören,
 Energieeinstellungen und andere technische Umstände können Zeitpunkt,
-Sichtbarkeit, Ton oder Vibration des Pausentimers und anderer Benachrichtigungen
-beeinflussen. Wir können nicht versprechen, dass jeder Hinweis exakt pünktlich
-ankommt.
+Sichtbarkeit, Ton oder Vibration des Pausentimers, der Supplement-Dosis- und
+Vorratserinnerungen sowie anderer Benachrichtigungen beeinflussen. Wir können
+nicht versprechen, dass jeder Hinweis exakt pünktlich ankommt.
 
 ## 6. DotShredzilla Pro, Käufe und Trinkgelder
 
 DotShredzilla Pro ergänzt Funktionen wie Vorschläge für den nächsten Satz, den
 Vergleich mit dem letzten Training, Muskel-Heatmap und Erholungsschätzungen,
-smarte Aufwärmpläne, übungsspezifische Pausentimer, Kraftstandards,
-Auswertungen und Verlaufsdiagramme der Körpermaße, erweiterte
+smarte Aufwärmpläne, smarte Deload-Planung und Rückkehr-Coaching nach dem
+Deload, unbegrenzte Supplement-Zeitpläne, übungsspezifische Pausentimer,
+Kraftstandards, Auswertungen und Verlaufsdiagramme der Körpermaße, erweiterte
 Trainingsstatistiken, monatliche Rückblickkarten, CSV-Datenexport, Akzentfarben
 und Stile für Teilen-Karten. Wir können Pro-Funktionen im Lauf der Zeit
 ergänzen, verbessern oder ändern; solche Änderungen schmälern keine Rechte, die
