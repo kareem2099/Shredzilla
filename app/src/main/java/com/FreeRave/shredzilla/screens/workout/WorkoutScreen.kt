@@ -85,8 +85,11 @@ import com.FreeRave.shredzilla.utils.formatLoad
 import com.FreeRave.shredzilla.utils.personalRecordIds
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.RemoveCircleOutline
+import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.IconButton
+import com.FreeRave.shredzilla.utils.DeloadStyle
+import com.FreeRave.shredzilla.utils.lastNonDeloadSession
 import com.FreeRave.shredzilla.utils.setDetailsLabel
 import com.FreeRave.shredzilla.utils.toEntry
 import kotlinx.coroutines.delay
@@ -150,11 +153,17 @@ fun WorkoutScreen(
     onRemoveExercise: (index: Int) -> Unit = {},
     onUpdateSet: (set: LoggedSet, entry: SetEntry) -> Unit = { _, _ -> },
     onDeleteSet: (set: LoggedSet) -> Unit = {},
-    onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null
+    onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null,
+    isDeloadWeek: Boolean = false,
+    deloadStyle: DeloadStyle = DeloadStyle.CLASSIC,
+    deloadLoadPercent: Int = deloadStyle.loadPercent,
+    deloadWeeks: Set<String> = emptySet(),
+    deloadPeriods: List<com.FreeRave.shredzilla.utils.DeloadPeriod> = emptyList()
 ) {
     val listName = session.listName
     val exercises = session.exercises
-    val targetSets = session.targetSets
+    val pro = LocalProAccess.current
+    val effectiveStyle = if (pro.isPro) deloadStyle else DeloadStyle.CLASSIC
     val startedAt = session.startedAt
     val finishedAt = session.finishedAt
     var isSheetOpen by remember { mutableStateOf(false) }
@@ -171,8 +180,12 @@ fun WorkoutScreen(
     val recordIds = remember(history, exercises) { exercises.flatMap { personalRecordIds(history[it.id].orEmpty()) }.toSet() }
     val totalSessionSets = sessionSets.values.sumOf { it.workingSetCount() }
 
-    /** Runs [action] once any peak question about the current block is answered. */
+    /** Runs [action] once any peak question about the current block is answered (skipped during deload weeks). */
     fun afterPeakCheck(action: () -> Unit) {
+        if (isDeloadWeek) {
+            action()
+            return
+        }
         val block = listOfNotNull(session.current, partnerOf(session.currentIndex)?.let(exercises::getOrNull))
         val questions = block.mapNotNull { exercise -> peakCandidate(sessionSets[exercise.id].orEmpty())?.let { exercise.name to it } }
         if (questions.isEmpty()) action() else {
@@ -203,14 +216,9 @@ fun WorkoutScreen(
         }
     }
     val doneSets = sessionSets[exercise.id].orEmpty()
-    // The latest earlier session of this exercise, warm-ups left out, to beat set by set
-    val lastSession = remember(history, exercise.id) {
-        history[exercise.id].orEmpty()
-            .filter { it.timestampMillis < startedAt && it.setType != SetType.WARMUP }
-            .groupBy { it.dateKey }
-            .maxByOrNull { it.key }?.value
-            ?.sortedBy { it.timestampMillis }
-            .orEmpty()
+    // The latest non-deload earlier session of this exercise, warm-ups left out, to beat set by set
+    val lastSession = remember(history, exercise.id, deloadWeeks, deloadPeriods) {
+        lastNonDeloadSession(history[exercise.id].orEmpty(), startedAt, deloadWeeks, deloadPeriods)
     }
     val partner = partnerOf(session.currentIndex)?.let(exercises::getOrNull)
     // A superset moves on as one block
@@ -218,9 +226,9 @@ fun WorkoutScreen(
     val isLast = blockEnd >= exercises.lastIndex
     val nextExercise = exercises.getOrNull(blockEnd + 1)
     // Toward the target a left/right set only counts once both sides are in, so the last right side isn't skipped
+    val targetSets = session.targetSetsFor(exercise.id)
     val doneCount = doneSets.completedSetCount()
-    val targetMet = targetSets != null && doneCount >= targetSets.first &&
-        (partner == null || sessionSets[partner.id].orEmpty().completedSetCount() >= targetSets.first)
+    val targetMet = session.targetMet(sessionSets)
     val canLinkNext = partner == null && session.currentIndex < exercises.lastIndex && partnerOf(session.currentIndex + 1) == null
     val prefill = prefillFor(exercise.name)
 
@@ -243,24 +251,66 @@ fun WorkoutScreen(
             onAdd = { picker = ExercisePick.ADD }
         )
         Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 8.dp)
         ) {
+            if (isDeloadWeek) {
+                val palette = MaterialTheme.glass
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(Icons.Filled.SelfImprovement, contentDescription = null, tint = palette.accent)
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                AppText.text(R.string.deload_workout_banner_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = palette.content
+                            )
+                            Text(
+                                if (pro.isPro) {
+                                    AppText.text(R.string.deload_workout_banner_sub, deloadLoadPercent)
+                                } else {
+                                    AppText.text(R.string.deload_workout_banner_free)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.contentMuted
+                            )
+                        }
+                    }
+                }
+            }
+            if (isDeloadWeek && targetMet) {
+                Text(AppText.text(R.string.deload_finished_target), color = MaterialTheme.glass.accent,
+                    style = MaterialTheme.typography.bodyMedium)
+            }
             CurrentExerciseCard(
                 position = AppText.text(R.string.text_exercise_value_of_value, session.currentIndex + 1, exercises.size),
                 name = exercise.name,
                 targetSets = targetSets,
                 doneSets = doneSets,
                 recordIds = recordIds,
-                suggestion = prefill.suggestion?.let { AppText.text(R.string.text_try_value_last_session_value, formatEntry(it.next, unitSystem), formatEntry(it.basedOn, unitSystem)) },
+                suggestion = prefill.suggestion?.let {
+                    when {
+                        it.isDeload -> AppText.text(R.string.deload_coach_try, formatEntry(it.next, unitSystem)) +
+                            " · " +
+                            AppText.text(R.string.deload_coach_based_on, it.deloadLoadPercent ?: deloadLoadPercent, formatEntry(it.basedOn, unitSystem))
+                        it.isReturnFromDeload -> AppText.text(R.string.deload_return_coach_try, formatEntry(it.next, unitSystem))
+                        else -> AppText.text(R.string.text_try_value_last_session_value, formatEntry(it.next, unitSystem), formatEntry(it.basedOn, unitSystem))
+                    }
+                },
                 unitSystem = unitSystem,
                 lastSession = lastSession,
                 onEditSet = { editingSet = it },
                 onSwap = { picker = ExercisePick.SWAP },
                 // An exercise with sets in this workout stays, so its sets stay in the summary
                 onRemove = { confirmRemove = true }.takeIf { doneSets.isEmpty() && exercises.size > 1 },
+                isDeloadWeek = isDeloadWeek,
                 superset = {
                     when {
                         partner != null -> GlassFilterChip(
@@ -437,6 +487,7 @@ private fun CurrentExerciseCard(
     onEditSet: (LoggedSet) -> Unit,
     onSwap: () -> Unit,
     onRemove: (() -> Unit)?,
+    isDeloadWeek: Boolean = false,
     superset: @Composable () -> Unit
 ) {
     val palette = MaterialTheme.glass
@@ -510,7 +561,7 @@ private fun CurrentExerciseCard(
                             color = palette.content,
                             modifier = Modifier.weight(0.6f)
                         )
-                        changeSinceLast(set, previous, unitSystem)?.takeIf { isPro }?.let { change ->
+                        changeSinceLast(set, previous, unitSystem)?.takeIf { isPro && !isDeloadWeek }?.let { change ->
                             Text(
                                 change,
                                 style = MaterialTheme.typography.labelLarge,

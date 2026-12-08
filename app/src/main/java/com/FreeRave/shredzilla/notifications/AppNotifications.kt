@@ -26,7 +26,8 @@ object AppNotifications {
         INACTIVE("workout_reminders", R.string.text_workout_reminders, R.string.text_a_nudge_after_the_days_without_training_you_chose, 201),
         WEEKLY_GOAL("weekly_goal", R.string.text_weekly_goal, R.string.text_when_your_weekly_goal_needs_a_workout_every_day_that_s_left, 202),
         MEASUREMENTS("measurements", R.string.text_body_measurements, R.string.text_when_it_s_time_to_measure_again_weekly_or_monthly, 203),
-        PRO_TIME("pro_time", R.string.text_pro_time, R.string.text_shortly_before_your_pro_hours_from_ads_run_out, 204);
+        PRO_TIME("pro_time", R.string.text_pro_time, R.string.text_shortly_before_your_pro_hours_from_ads_run_out, 204),
+        DELOAD("deload_alerts", R.string.deload_notif_channel_name, R.string.deload_notif_channel_desc, 205);
 
         val channelName: String get() = AppText.text(channelNameResource)
         val description: String get() = AppText.text(descriptionResource)
@@ -45,7 +46,9 @@ object AppNotifications {
 
     fun enabled(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
-    fun show(context: Context, kind: Kind, title: String, text: String, route: String?) {
+    fun show(context: Context, kind: Kind, title: String, text: String, route: String?): Boolean {
+        createChannels(context)
+        if (!enabled(context)) return false
         val intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .apply { route?.let { putExtra(EXTRA_OPEN_ROUTE, it) } }
@@ -62,10 +65,12 @@ object AppNotifications {
             .setAutoCancel(true)
             .setContentIntent(pending)
             .build()
-        try {
+        return try {
             NotificationManagerCompat.from(context).notify(kind.notificationId, notification)
+            true
         } catch (e: SecurityException) {
             Log.w("AppNotifications", "Notification permission missing", e)
+            false
         }
     }
 }

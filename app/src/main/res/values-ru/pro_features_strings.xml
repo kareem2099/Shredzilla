@@ -53,7 +53,9 @@
     <string name="wrapped_share_chooser">Поделиться итогами месяца</string>
     <string name="wrapped_empty">Запиши тренировку в этом месяце, чтобы увидеть итоги.</string>
     <string name="export_csv_title">Экспорт данных</string>
-    <string name="export_csv_subtitle">Сохрани или отправь все записанные подходы в виде таблицы CSV.</string>
+    <string name="export_csv_subtitle">Сохрани или отправь все записанные подходы и добавки в одной таблице CSV.</string>
     <string name="export_csv_button">Экспорт CSV</string>
     <string name="export_csv_chooser">Экспорт CSV DotShredzilla</string>
+    <string name="pro_feature_supplements_title">Умный трекер добавок</string>
+    <string name="pro_feature_supplements_text">Остаток и прогноз дней, напоминания до/после тренировки, расписание по дням тренировок и отдыха и группы приёма.</string>
 </resources>

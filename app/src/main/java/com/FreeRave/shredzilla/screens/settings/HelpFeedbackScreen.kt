@@ -159,6 +159,7 @@ fun HelpFeedbackScreen(
                     statusMessage = null
                 },
                 placeholder = { Text(AppText.text(R.string.help_message_hint), color = palette.contentMuted) },
+                textStyle = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                 minLines = 3,
                 maxLines = 6,
                 shape = GlassDefaults.ControlShape,

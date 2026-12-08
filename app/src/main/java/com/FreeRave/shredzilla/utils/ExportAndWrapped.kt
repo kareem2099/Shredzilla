@@ -84,12 +84,14 @@ fun monthlySummary(
 
 /**
  * Builds an RFC 4180 CSV spreadsheet of every logged set in [history], newest first,
- * formatted in the user's [unitSystem].
+ * formatted in the user's [unitSystem]. When [supplementEntries] is non-empty, appends a
+ * `# Supplements` section so a single export backs up both training and supplement logs.
  */
 fun buildWorkoutCsv(
     history: Map<String, List<LoggedSet>>,
     exerciseName: (String) -> String,
-    unitSystem: UnitSystem
+    unitSystem: UnitSystem,
+    supplementEntries: List<com.FreeRave.shredzilla.supplements.Entry> = emptyList()
 ): String {
     val unit = if (unitSystem == UnitSystem.IMPERIAL) "lb" else "kg"
     val allSets = history.values.flatten().sortedByDescending { it.timestampMillis }
@@ -113,12 +115,31 @@ fun buildWorkoutCsv(
             .append(rpReps).append(',')
             .appendLine(csvEscape(set.notes))
     }
+    if (supplementEntries.isNotEmpty()) {
+        val sortedEntries = supplementEntries.sortedWith(
+            compareByDescending<com.FreeRave.shredzilla.supplements.Entry> { it.dose.day }
+                .thenByDescending { it.at }
+        )
+        sb.appendLine()
+        sb.appendLine("# Supplements")
+        sb.appendLine("Date,Supplement,Quantity,Unit,Status,LoggedAt")
+        for (entry in sortedEntries) {
+            sb.append(csvEscape(entry.dose.day.toString())).append(',')
+                .append(csvEscape(entry.name)).append(',')
+                .append(csvEscape(entry.quantity.stripTrailingZeros().toPlainString())).append(',')
+                .append(csvEscape(entry.unit.name.lowercase(Locale.ROOT))).append(',')
+                .append(if (entry.taken) "taken" else "skipped").append(',')
+                .appendLine(java.time.Instant.ofEpochMilli(entry.at).toString())
+        }
+    }
     return sb.toString()
 }
 
 private fun csvEscape(value: String): String {
-    if (value.none { it == ',' || it == '"' || it == '\n' || it == '\r' }) return value
-    return "\"${value.replace("\"", "\"\"")}\""
+    val first = value.firstOrNull()
+    val safe = if (first != null && (first == '=' || first == '+' || first == '-' || first == '@')) "'$value" else value
+    if (safe.none { it == ',' || it == '"' || it == '\n' || it == '\r' }) return safe
+    return "\"${safe.replace("\"", "\"\"")}\""
 }
 
 /** Writes [csvContent] to `cache/exports/` and launches the system share sheet. */

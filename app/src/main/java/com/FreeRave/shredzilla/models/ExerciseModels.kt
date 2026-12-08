@@ -36,7 +36,9 @@ data class LoggedSet(
     /** Rest-pause mini-sets after short pauses. Kept separate from [reps], volume and PRs. */
     val restPauses: List<RestPauseStep> = emptyList(),
     /** The last set of an exercise taken to failure. */
-    val peak: Boolean = false
+    val peak: Boolean = false,
+    /** True when this set was logged during a deload, preserved even if that deload ends early. */
+    val deload: Boolean = false
 ) {
     /** What the chart sums: kg for free weights, plates for stack machines, reps for bodyweight work. Warm-ups add nothing. */
     val volume: Double get() = when {
@@ -119,7 +121,9 @@ data class SetEntry(
     /** Rest-pause mini-sets kept separate from the main [reps]. */
     val restPauses: List<RestPauseStep> = emptyList(),
     /** Last set of the exercise, taken to failure. */
-    val peak: Boolean = false
+    val peak: Boolean = false,
+    /** Marked true when logged during a deload so ending a deload early doesn't reclassify it as heavy. */
+    val deload: Boolean = false
 )
 
 /** For exercises trained one leg or arm at a time. Stored as "left" / "right" on the set. */
@@ -270,7 +274,8 @@ data class RecordedSet(
     val stackAddedKg: Double = 0.0,
     val drops: List<DropStep> = emptyList(),
     val restPauses: List<RestPauseStep> = emptyList(),
-    val peak: Boolean = false
+    val peak: Boolean = false,
+    val deload: Boolean = false
 )
 
 /** Firestore document id / analytics key for an exercise name, e.g. "Bench Press" -> "bench_press". */

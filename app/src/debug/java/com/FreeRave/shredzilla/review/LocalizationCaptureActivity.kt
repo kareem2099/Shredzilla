@@ -12,6 +12,11 @@ import com.FreeRave.shredzilla.ui.theme.ShredzillaTheme
 class LocalizationCaptureActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (packageName.endsWith(".storecapture")) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         AppText.initialize(this)
         setContent {
             ShredzillaTheme(dynamicColor = false) {

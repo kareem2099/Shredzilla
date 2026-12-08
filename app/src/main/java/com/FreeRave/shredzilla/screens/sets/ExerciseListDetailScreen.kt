@@ -92,7 +92,9 @@ fun ExerciseListDetailScreen(
     /** The user's own exercises, shown first in the picker; the whole catalog is there too. */
     myExercises: List<String> = emptyList(),
     onAddExercises: (exerciseNames: List<String>) -> Unit = {},
-    onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null
+    onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null,
+    /** Per-exercise fallback set targets (e.g. inferred deload targets for lists without saved targetSets). */
+    exerciseTargetSets: Map<String, IntRange> = emptyMap()
 ) {
     // Moved live while dragging, saved on release; a fresh list from Firestore replaces it
     var order by remember(exercises) { mutableStateOf(exercises) }
@@ -145,6 +147,7 @@ fun ExerciseListDetailScreen(
                 items(order, key = { it.id }) { exercise ->
                     ReorderableItem(reorderState, key = exercise.id) { isDragging ->
                         val lift by animateFloatAsState(if (isDragging) 1.03f else 1f, label = "dragLift")
+                        val exTarget = targetSets ?: exerciseTargetSets[exercise.id]
                         SwipableExerciseListItem(
                             exerciseName = exercise.name,
                             lastPerformed = exercise.lastPerformed,
@@ -153,10 +156,10 @@ fun ExerciseListDetailScreen(
                             onClick = { onOpenExercise(exercise.name) },
                             swipeLabel = AppText.text(R.string.text_remove),
                             swipeIcon = Icons.Filled.RemoveCircleOutline,
-                            progress = targetSets?.let { target ->
+                            progress = exTarget?.let { target ->
                                 "${setsDoneToday[exercise.id] ?: 0} / ${setsRangeLabel(target.first, target.last)}"
                             },
-                            progressDone = targetSets != null && (setsDoneToday[exercise.id] ?: 0) >= targetSets.first,
+                            progressDone = exTarget != null && (setsDoneToday[exercise.id] ?: 0) >= exTarget.first,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .graphicsLayer { scaleX = lift; scaleY = lift },

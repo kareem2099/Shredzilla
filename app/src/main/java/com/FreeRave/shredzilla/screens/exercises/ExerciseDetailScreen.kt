@@ -83,7 +83,12 @@ import com.FreeRave.shredzilla.ui.glass.GlassTopBar
 import com.FreeRave.shredzilla.ui.glass.glassSurface
 import com.FreeRave.shredzilla.ui.theme.ShredzillaTheme
 import com.FreeRave.shredzilla.ui.theme.glass
+import com.FreeRave.shredzilla.utils.DeloadPeriod
+import com.FreeRave.shredzilla.utils.DeloadReturnMode
+import com.FreeRave.shredzilla.utils.DeloadStyle
 import com.FreeRave.shredzilla.utils.StrengthRating
+import com.FreeRave.shredzilla.utils.dateKeyOf
+import com.FreeRave.shredzilla.utils.resolveInitialSetEntry
 import com.FreeRave.shredzilla.utils.formatStoredWeight
 import com.FreeRave.shredzilla.utils.formatWeightNumber
 import com.FreeRave.shredzilla.utils.formatSetLoad
@@ -138,7 +143,14 @@ fun ExerciseDetailScreen(
     onSetCustomRestSeconds: (Int?) -> Unit = {},
     bodyWeightKg: Int? = null,
     gender: String? = null,
-    onLogWarmUp: ((SetEntry) -> Unit)? = null
+    onLogWarmUp: ((SetEntry) -> Unit)? = null,
+    deloadWeeks: Set<String> = emptySet(),
+    deloadPeriods: List<DeloadPeriod> = emptyList(),
+    isDeloadWeek: Boolean = false,
+    deloadStyle: DeloadStyle = DeloadStyle.CLASSIC,
+    deloadLoadPercent: Int = deloadStyle.loadPercent,
+    deloadReturnMode: DeloadReturnMode = DeloadReturnMode.MATCH_LAST,
+    todayKey: String = dateKeyOf(System.currentTimeMillis())
 ) {
     // The set being edited while the sheet is open; null means logging a new one
     var sheetFor by remember { mutableStateOf<LoggedSet?>(null) }
@@ -281,13 +293,38 @@ fun ExerciseDetailScreen(
     }
 
     val editing = sheetFor
+    val detailSuggestion = remember(history, unitSystem, deloadWeeks, deloadPeriods, isDeloadWeek, deloadStyle, deloadLoadPercent, deloadReturnMode, pro.isPro, todayKey) {
+        suggestNextSet(
+            history = history,
+            unitSystem = unitSystem,
+            deloadWeeks = deloadWeeks,
+            deloadPeriods = deloadPeriods,
+            isDeloadWeek = isDeloadWeek && pro.isPro,
+            deloadStyle = deloadStyle,
+            deloadLoadPercent = deloadLoadPercent,
+            deloadReturnMode = deloadReturnMode
+        )
+    }
+    val initialNewSet = remember(history, unitSystem, deloadWeeks, deloadPeriods, isDeloadWeek, deloadStyle, deloadLoadPercent, detailSuggestion, pro.isPro, todayKey) {
+        resolveInitialSetEntry(
+            history = history,
+            unitSystem = unitSystem,
+            todayKey = todayKey,
+            isDeloadActive = isDeloadWeek,
+            applyDeloadScaling = pro.isPro,
+            deloadStyle = deloadStyle,
+            deloadLoadPercent = deloadLoadPercent,
+            deloadPeriods = deloadPeriods,
+            legacyDeloadWeeks = deloadWeeks,
+            suggestion = detailSuggestion
+        )
+    }
     RecordSetSheet(
         exerciseName = exerciseName.takeIf { isSheetOpen },
         unitSystem = unitSystem,
         isEditing = editing != null,
-        // New sets start from the latest one (other side for one-sided work), so the load is ready to go
-        initial = editing?.toEntry(unitSystem) ?: history.firstOrNull()?.nextEntry(unitSystem) ?: SetEntry(),
-        suggestion = remember(history) { suggestNextSet(history, unitSystem) },
+        initial = editing?.toEntry(unitSystem) ?: initialNewSet,
+        suggestion = detailSuggestion,
         onRecordSet = { _, entry ->
             if (editing != null) onUpdateSet(editing, entry) else onRecordSet(entry)
         },
@@ -473,7 +510,7 @@ private fun SessionCard(
                     Text("${index + 1}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.accent)
                 }
                 Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             AppText.text(R.string.text_valuevalue_value_reps, sidePrefix(set.side), formatSetLoad(set.weightKg, set.plates, unitSystem, set.bodyweight, set.perSide, set.stackAddedKg), set.reps),
@@ -489,7 +526,16 @@ private fun SessionCard(
                         Text(details, style = MaterialTheme.typography.labelMedium, color = palette.accent)
                     }
                     if (set.notes.isNotBlank()) {
-                        Text(set.notes, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            text = set.notes.trim(),
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                textDirection = androidx.compose.ui.text.style.TextDirection.Content
+                            ),
+                            color = palette.contentMuted,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
                 IconButton(onClick = { onDelete(set) }) {

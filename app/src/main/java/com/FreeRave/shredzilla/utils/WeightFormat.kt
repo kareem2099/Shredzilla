@@ -120,7 +120,8 @@ fun LoggedSet.toEntry(unitSystem: UnitSystem): SetEntry =
         stackAdded = kgToDisplay(stackAddedKg, unitSystem),
         drops = if (plates != null) drops else drops.map { it.copy(load = kgToDisplay(it.load, unitSystem)) },
         restPauses = restPauses,
-        peak = peak
+        peak = peak,
+        deload = deload
     )
 
 /**
@@ -128,7 +129,7 @@ fun LoggedSet.toEntry(unitSystem: UnitSystem): SetEntry =
  * drop set is rarely followed by another), and the other side for one-sided work.
  */
 fun LoggedSet.nextEntry(unitSystem: UnitSystem): SetEntry =
-    toEntry(unitSystem).copy(notes = "", side = side?.opposite, setType = SetType.NORMAL, drops = emptyList(), restPauses = emptyList(), peak = false)
+    toEntry(unitSystem).copy(notes = "", side = side?.opposite, setType = SetType.NORMAL, drops = emptyList(), restPauses = emptyList(), peak = false, deload = false)
 
 /** "Left · " in front of a one-sided set, nothing otherwise. */
 fun sidePrefix(side: Side?): String = side?.let { "${it.label} · " }.orEmpty()

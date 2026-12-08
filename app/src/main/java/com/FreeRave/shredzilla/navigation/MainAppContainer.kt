@@ -40,7 +40,27 @@ import com.FreeRave.shredzilla.composables.OfflineBanner
 import com.FreeRave.shredzilla.utils.rememberIsOnline
 import com.FreeRave.shredzilla.models.SetEntry
 import com.FreeRave.shredzilla.utils.nextEntry
+import com.FreeRave.shredzilla.utils.DeloadReturnMode
+import com.FreeRave.shredzilla.utils.DeloadState
+import com.FreeRave.shredzilla.utils.DeloadStyle
+import com.FreeRave.shredzilla.utils.LocalDeloadState
+import com.FreeRave.shredzilla.utils.activeDeloadPeriod
+import com.FreeRave.shredzilla.utils.analyzeDeloadNeed
+import com.FreeRave.shredzilla.utils.computeDeloadOutcome
+import com.FreeRave.shredzilla.utils.effectiveReturnModeFor
+import com.FreeRave.shredzilla.utils.inferredDeloadTargetSetsForExercise
+import com.FreeRave.shredzilla.utils.upcomingDeloadPeriod
+import com.FreeRave.shredzilla.screens.today.DeloadPlanSheet
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
+import com.FreeRave.shredzilla.utils.RecoveryStatus
 import com.FreeRave.shredzilla.utils.SetPrefill
+import com.FreeRave.shredzilla.utils.deloadTargetSets
+import com.FreeRave.shredzilla.utils.isFatigueDeloadSuggested
+import com.FreeRave.shredzilla.utils.muscleHeatmap
 import com.FreeRave.shredzilla.utils.suggestNextSet
 import com.FreeRave.shredzilla.models.initialGlobalExerciseList
 import com.FreeRave.shredzilla.models.exerciseIdOf
@@ -92,6 +112,7 @@ import com.FreeRave.shredzilla.screens.settings.*
 import com.FreeRave.shredzilla.screens.sets.CreateNewListScreen
 import com.FreeRave.shredzilla.screens.sets.ExerciseListDetailScreen
 import com.FreeRave.shredzilla.screens.sets.SetGraphScreen
+import com.FreeRave.shredzilla.screens.progress.ProgressScreen
 import com.FreeRave.shredzilla.screens.today.TodayScreen
 import com.FreeRave.shredzilla.ui.theme.ThemeManager
 import com.google.firebase.Timestamp
@@ -133,6 +154,14 @@ fun MainAppContainer(
     }
 
     val currentUser = firebaseEmailAuthManager.getCurrentUser()
+    LaunchedEffect(currentUser?.uid) {
+        currentUser?.uid?.let { uid ->
+            com.FreeRave.shredzilla.supplements.SupplementAlerts.sync(context, uid)
+            com.FreeRave.shredzilla.supplements.SupplementStore(context, uid).syncWithCloud {
+                com.FreeRave.shredzilla.supplements.SupplementAlerts.sync(context, uid)
+            }
+        }
+    }
     val billing = mainViewModel.billing
 
     val proAccess = rememberProAccess(
@@ -183,17 +212,60 @@ fun MainAppContainer(
         analyticsData.values.flatten().map { it.timestampDate }.toSet()
     }
 
+    // Live day key that automatically ticks at local midnight AND refreshes on app foreground resume
+    val todayKey = rememberLiveTodayKey()
     val exerciseHistory by mainViewModel.exerciseHistory.collectAsState()
-    val setsDoneToday = remember(exerciseHistory) {
-        val todayKey = dateKeyOf(System.currentTimeMillis())
+    val setsDoneToday = remember(exerciseHistory, todayKey) {
         exerciseHistory.mapValues { (_, sets) -> sets.filter { it.dateKey == todayKey }.completedSetCount() }
     }
 
     // A training day is any day with a working set; warm-ups alone don't make a workout
-    val weeklyProgress = remember(exerciseHistory, userDataManager.userWeeklyGoalDays, userDataManager.deloadWeeks) {
-        val trainingDays = exerciseHistory.values.flatten().filter { it.setType != SetType.WARMUP }.map { it.dateKey }.toSet()
-        weeklyProgress(trainingDays, userDataManager.userWeeklyGoalDays, userDataManager.deloadWeeks)
+    val activeDeloadPeriod = remember(userDataManager.deloadPeriods, todayKey) {
+        activeDeloadPeriod(userDataManager.deloadPeriods, todayKey)
     }
+    val upcomingDeloadPeriod = remember(userDataManager.deloadPeriods, todayKey) {
+        upcomingDeloadPeriod(userDataManager.deloadPeriods, todayKey)
+    }
+    val todayReadiness = userDataManager.readinessLevel.takeIf { userDataManager.readinessDate == todayKey }
+    val weeklyProgress = remember(
+        exerciseHistory,
+        userDataManager.userWeeklyGoalDays,
+        userDataManager.deloadWeeks,
+        userDataManager.deloadPeriods,
+        userDataManager.deloadCycleWeeks,
+        proAccess.isPro,
+        todayKey
+    ) {
+        val trainingDays = exerciseHistory.values.flatten().filter { it.setType != SetType.WARMUP }.map { it.dateKey }.toSet()
+        val cycleWeeks = if (proAccess.isPro) userDataManager.deloadCycleWeeks else com.FreeRave.shredzilla.utils.DELOAD_EVERY_WEEKS
+        weeklyProgress(
+            trainingDayKeys = trainingDays,
+            goal = userDataManager.userWeeklyGoalDays,
+            deloadWeeks = userDataManager.deloadWeeks,
+            deloadCycleWeeks = cycleWeeks,
+            deloadPeriods = userDataManager.deloadPeriods
+        )
+    }
+    val deloadRecommendation = remember(
+        exerciseHistory,
+        weeklyProgress,
+        todayReadiness,
+        userDataManager.deloadPeriods,
+        userDataManager.deloadWeeks,
+        todayKey
+    ) {
+        analyzeDeloadNeed(
+            history = exerciseHistory,
+            weeklyProgress = weeklyProgress,
+            readiness = todayReadiness,
+            periods = userDataManager.deloadPeriods,
+            legacyDeloadWeeks = userDataManager.deloadWeeks
+        )
+    }
+    val deloadOutcome = remember(exerciseHistory, userDataManager.deloadPeriods, todayKey) {
+        computeDeloadOutcome(exerciseHistory, userDataManager.deloadPeriods, todayKey)
+    }
+    var showDeloadPlanSheet by remember { mutableStateOf(false) }
 
     val searchQuery by mainViewModel.searchQuery.collectAsState()
 
@@ -237,7 +309,34 @@ fun MainAppContainer(
     fun exercisesOf(list: UserExerciseList?): List<ExerciseDisplayInfo> =
         list?.exerciseIds.orEmpty().distinct().map { exerciseId -> displayInfoFor(exerciseNameFor(exerciseId)) }
 
-    fun targetSetsOf(list: UserExerciseList?): IntRange? = list?.targetSetsMin?.let { min -> min..(list.targetSetsMax ?: min) }
+    fun targetSetsOf(list: UserExerciseList?): IntRange? {
+        val base = list?.targetSetsMin?.let { min -> min..(list.targetSetsMax ?: min) } ?: return null
+        val style = if (proAccess.isPro) activeDeloadPeriod?.style ?: userDataManager.deloadStyle else DeloadStyle.CLASSIC
+        return if (weeklyProgress.isDeloadWeek) deloadTargetSets(base, style) else base
+    }
+
+    // For custom lists without saved targetSets, apply the exact inferred deload set targets shown in DeloadPlanSheet
+    val inferredDeloadTargets: Map<String, IntRange> = remember(
+        weeklyProgress.isDeloadWeek,
+        exerciseHistory,
+        activeDeloadPeriod,
+        userDataManager.deloadStyle,
+        userDataManager.deloadPeriods,
+        userDataManager.deloadWeeks,
+        proAccess.isPro,
+        todayKey
+    ) {
+        if (!weeklyProgress.isDeloadWeek) return@remember emptyMap()
+        val style = if (proAccess.isPro) activeDeloadPeriod?.style ?: userDataManager.deloadStyle else DeloadStyle.CLASSIC
+        exerciseHistory.mapNotNull { (exId, sets) ->
+            inferredDeloadTargetSetsForExercise(
+                sets = sets,
+                style = style,
+                periods = userDataManager.deloadPeriods,
+                legacyDeloadWeeks = userDataManager.deloadWeeks
+            )?.let { exId to it }
+        }.toMap()
+    }
 
     fun openExercise(exerciseName: String) {
         bottomBarNavController.navigate(AppRoutes.EXERCISE_DETAIL.replace("{exerciseId}", exerciseIdOf(exerciseName)))
@@ -268,8 +367,9 @@ fun MainAppContainer(
 
     val workout = mainViewModel.workout
     val badges = mainViewModel.badges
-    val badgeCount = badges.statuses.filter { it.badge.category != com.FreeRave.shredzilla.badges.BadgeCategory.EVENTS || it.isEarned }
-    val earnedBadgeEmojis = badges.statuses.filter { it.isEarned }
+    val allBadgeStatuses = badges.statuses + com.FreeRave.shredzilla.supplements.accountSupplementBadges(currentUser?.uid)
+    val badgeCount = allBadgeStatuses.filter { it.badge.category != com.FreeRave.shredzilla.badges.BadgeCategory.EVENTS || it.isEarned }
+    val earnedBadgeEmojis = allBadgeStatuses.filter { it.isEarned }
         .sortedWith(compareByDescending<com.FreeRave.shredzilla.badges.BadgeStatus> { it.badge.tier.ordinal }.thenByDescending { it.earnedAtMillis ?: 0L })
         .map { it.badge.emoji }
 
@@ -284,7 +384,7 @@ fun MainAppContainer(
         ReminderScheduler.syncProEnding(context)
     }
     LaunchedEffect(exerciseHistory, trainingHistory.workoutLogs, userDataManager.userExerciseLists, userDataManager.userWeeklyGoalDays,
-        userDataManager.deloadWeeks, trainingHistory.measurements, userDataManager.measurementCadence) {
+        userDataManager.deloadWeeks, userDataManager.deloadPeriods, trainingHistory.measurements, userDataManager.measurementCadence) {
         val lists = userDataManager.userExerciseLists
         val nextList = nextListAfter(trainingHistory.workoutLogs.firstOrNull()?.listName, lists)
         reminderStore.saveSnapshot(
@@ -292,12 +392,16 @@ fun MainAppContainer(
                 trainingDays = exerciseHistory.values.flatten().filter { it.setType != SetType.WARMUP }.map { it.dateKey }.toSet(),
                 weeklyGoal = userDataManager.userWeeklyGoalDays,
                 deloadWeeks = userDataManager.deloadWeeks,
+                deloadPeriods = userDataManager.deloadPeriods,
                 lastMeasurementMillis = trainingHistory.measurements.maxOfOrNull { it.takenAtMillis },
                 measurementCadenceDays = userDataManager.measurementCadence.days,
                 nextListId = nextList?.id,
                 nextListName = nextList?.name,
             )
         )
+        if (userDataManager.deloadPeriods.isNotEmpty()) {
+            ReminderScheduler.syncDaily(context)
+        }
     }
     LaunchedEffect(userDataManager.adTimeBank.untilMillis, billing.ownsProLifetime) {
         reminderStore.saveProTime(userDataManager.adTimeBank.untilMillis, billing.ownsProLifetime)
@@ -340,7 +444,23 @@ fun MainAppContainer(
     // One shared backdrop for every tab, so switching tabs never flashes a new background.
     // Screens draw their own status-bar inset (top bars); the bottom bar handles the nav-bar inset.
     val isOnline = rememberIsOnline()
-    CompositionLocalProvider(LocalProAccess provides proAccess) {
+    val effectiveDeloadStyle = if (proAccess.isPro) activeDeloadPeriod?.style ?: userDataManager.deloadStyle else DeloadStyle.CLASSIC
+    val effectiveDeloadLoadPct = if (proAccess.isPro) activeDeloadPeriod?.loadPercent ?: userDataManager.deloadLoadPercent else DeloadStyle.CLASSIC.loadPercent
+    val effectiveDeloadReturn = effectiveReturnModeFor(
+        periods = userDataManager.deloadPeriods,
+        todayKey = todayKey,
+        fallbackReturnMode = userDataManager.deloadReturnMode,
+        isPro = proAccess.isPro
+    )
+    val deloadState = DeloadState(
+        isDeloadActive = weeklyProgress.isDeloadWeek,
+        style = effectiveDeloadStyle,
+        loadPercent = effectiveDeloadLoadPct,
+        returnMode = effectiveDeloadReturn,
+        activePeriod = activeDeloadPeriod,
+        upcomingPeriod = upcomingDeloadPeriod
+    )
+    CompositionLocalProvider(LocalProAccess provides proAccess, LocalDeloadState provides deloadState) {
     GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
@@ -376,38 +496,41 @@ fun MainAppContainer(
                         },
                         onNavigateToExerciseDetail = ::openExercise,
                         weeklyProgress = weeklyProgress,
-                        showDeloadReminder = weeklyProgress.deloadDue &&
-                            userDataManager.deloadReminderDismissedWeek != weeklyProgress.thisWeekKey,
-                        onSetDeloadWeek = { isDeload ->
-                            userDataManager.setDeloadWeek(weeklyProgress.thisWeekKey, isDeload, currentUser)
-                        },
+                        showDeloadReminder = deloadRecommendation.suggested && (
+                            userDataManager.deloadReminderDismissedWeek != weeklyProgress.thisWeekKey ||
+                                todayReadiness == com.FreeRave.shredzilla.utils.ReadinessLevel.DRAINED
+                            ),
+                        onOpenDeloadPlan = { showDeloadPlanSheet = true },
                         onDismissDeloadReminder = {
                             userDataManager.dismissDeloadReminder(weeklyProgress.thisWeekKey, currentUser)
                         },
-                        workouts = trainingHistory.workoutLogs
+                        workouts = trainingHistory.workoutLogs,
+                        deloadRecommendation = deloadRecommendation,
+                        activeDeloadPeriod = activeDeloadPeriod,
+                        upcomingDeloadPeriod = upcomingDeloadPeriod,
+                        todayReadiness = todayReadiness,
+                        onReadinessChange = { level -> userDataManager.updateTodayReadiness(level, todayKey, currentUser) },
+                        deloadOutcome = deloadOutcome,
+                        onOpenTraining = { bottomBarNavController.navigate(BottomNavItem.Sets.route) { launchSingleTop = true } },
+                        todayKey = todayKey,
+                        supplements = {
+                            currentUser?.uid?.let { uid ->
+                                com.FreeRave.shredzilla.supplements.SupplementSummaryCard(uid) {
+                                    bottomBarNavController.navigate(AppRoutes.SUPPLEMENTS) { launchSingleTop = true }
+                                }
+                            }
+                        }
                     )
                 }
                 composable(BottomNavItem.Sets.route) {
-                    val isAnalyticsLoading by mainViewModel.isAnalyticsLoading.collectAsState()
                     val activeSession = workout.session?.takeIf { !it.isFinished }
 
                     SetGraphScreen(
-                        analyticsGraphData = analyticsData,
-                        isAnalyticsLoading = isAnalyticsLoading,
                         exerciseCount = userDataManager.masterExerciseList.size,
                         userExerciseLists = userDataManager.userExerciseLists,
                         userName = currentUser?.displayName,
                         onNavigateToExerciseList = { bottomBarNavController.navigate(AppRoutes.EXERCISE_LIST_SCREEN) },
                         onOpenPrograms = { bottomBarNavController.navigate(AppRoutes.PROGRAMS) },
-                        workoutCount = trainingHistory.workoutLogs.size,
-                        recordCount = trainingHistory.personalRecords.size,
-                        onOpenHistory = { bottomBarNavController.navigate(AppRoutes.WORKOUT_HISTORY) },
-                        onOpenRecords = { bottomBarNavController.navigate(AppRoutes.PERSONAL_RECORDS) },
-                        onOpenStats = { bottomBarNavController.navigate(AppRoutes.STATS) },
-                        onOpenBadges = { bottomBarNavController.navigate(AppRoutes.BADGES) },
-                        badgeSummary = AppText.text(R.string.text_value_of_value_earned, earnedBadgeEmojis.size, badgeCount.size) + earnedBadgeEmojis.take(4).joinToString("") { " $it" },
-                        measurementCount = trainingHistory.measurements.size,
-                        onOpenBody = { bottomBarNavController.navigate(AppRoutes.BODY_MEASUREMENTS) },
                         recommendedProgramName = recommendedProgramId(userDataManager.userWeeklyGoalDays)
                             ?.let { id -> workoutPrograms.first { it.id == id }.name },
                         onNavigateToCreateNewList = { bottomBarNavController.navigate(AppRoutes.CREATE_NEW_LIST) },
@@ -432,6 +555,22 @@ fun MainAppContainer(
                                 }
                             }
                         }
+                    )
+                }
+                composable(BottomNavItem.Progress.route) {
+                    val isAnalyticsLoading by mainViewModel.isAnalyticsLoading.collectAsState()
+                    ProgressScreen(
+                        analyticsGraphData = analyticsData,
+                        isAnalyticsLoading = isAnalyticsLoading,
+                        workoutCount = trainingHistory.workoutLogs.size,
+                        recordCount = trainingHistory.personalRecords.size,
+                        measurementCount = trainingHistory.measurements.size,
+                        badgeSummary = AppText.text(R.string.text_value_of_value_earned, earnedBadgeEmojis.size, badgeCount.size) + earnedBadgeEmojis.take(4).joinToString("") { " $it" },
+                        onOpenHistory = { bottomBarNavController.navigate(AppRoutes.WORKOUT_HISTORY) },
+                        onOpenRecords = { bottomBarNavController.navigate(AppRoutes.PERSONAL_RECORDS) },
+                        onOpenBody = { bottomBarNavController.navigate(AppRoutes.BODY_MEASUREMENTS) },
+                        onOpenStats = { bottomBarNavController.navigate(AppRoutes.STATS) },
+                        onOpenBadges = { bottomBarNavController.navigate(AppRoutes.BADGES) }
                     )
                 }
                 composable(AppRoutes.EXERCISE_LIST_SCREEN) {
@@ -504,6 +643,7 @@ fun MainAppContainer(
                         onNavigateBack = { bottomBarNavController.popBackStack() },
                         onSignOut = {
                             mainViewModel.viewModelScope.launch {
+                                user?.uid?.let { com.FreeRave.shredzilla.supplements.SupplementAlerts.stop(context,it) }
                                 firebaseEmailAuthManager.signOut()
                                 firebaseGoogleAuthManager.signOut()
                                 mainViewModel.clearSession() // the next account must not see this one's data
@@ -523,6 +663,11 @@ fun MainAppContainer(
                         onDeleteAccount = { onSuccess, onError ->
                             mainViewModel.deleteUserAccount(
                                 onSuccess = {
+                                    user?.uid?.let { uid ->
+                                        com.FreeRave.shredzilla.supplements.SupplementAlerts.stop(context, uid)
+                                        com.FreeRave.shredzilla.supplements.SupplementStore(context, uid).deleteCloudCopy()
+                                        context.deleteSharedPreferences("supplements_$uid")
+                                    }
                                     userDataManager.clearAllListeners()
                                     onSuccess()
                                 },
@@ -682,7 +827,8 @@ fun MainAppContainer(
                                 userDataManager.updateListOrder(listId, ids + newNames.map(::exerciseIdOf), currentUser)
                             }
                         },
-                        onLogWarmUp = logWarmUpAction
+                        onLogWarmUp = logWarmUpAction,
+                        exerciseTargetSets = inferredDeloadTargets
                     )
                 }
                 composable(
@@ -734,7 +880,7 @@ fun MainAppContainer(
                     val workoutList = userDataManager.userExerciseLists.find { it.id == listId }
                     val listName = workoutList?.name ?: AppText.text(R.string.text_workout)
                     val listExercises = exercisesOf(workoutList)
-                    val session = remember(listId) { workout.start(listId, listName, listExercises, targetSetsOf(workoutList)) }
+                    val session = remember(listId) { workout.start(listId, listName, listExercises, targetSetsOf(workoutList), inferredDeloadTargets) }
                     // The list's exercises, unless this workout added, swapped or removed some of its own
                     val sessionExercises = session.exerciseIds?.map { id -> displayInfoFor(exerciseNameFor(id)) } ?: listExercises
                     // Keep the running session in step with edits to the list, after composition
@@ -742,6 +888,7 @@ fun MainAppContainer(
                         session.listName = listName
                         session.exercises = sessionExercises
                         session.targetSets = targetSetsOf(workoutList)
+                        session.exerciseTargetSets = inferredDeloadTargets
                     }
                     /** Optionally the list follows too, in the workout's new order. */
                     fun saveToList(alsoInList: Boolean) {
@@ -777,7 +924,12 @@ fun MainAppContainer(
                             workout.end()
                             bottomBarNavController.popBackStack()
                         },
-                        onLogWarmUp = logWarmUpAction
+                        onLogWarmUp = logWarmUpAction,
+                        isDeloadWeek = weeklyProgress.isDeloadWeek,
+                        deloadStyle = effectiveDeloadStyle,
+                        deloadLoadPercent = effectiveDeloadLoadPct,
+                        deloadWeeks = userDataManager.deloadWeeks,
+                        deloadPeriods = userDataManager.deloadPeriods
                     )
                 }
                 composable(AppRoutes.WORKOUT_HISTORY) {
@@ -859,13 +1011,24 @@ fun MainAppContainer(
                     )
                 }
                 composable(AppRoutes.STATS) {
+                    val supplementEntries = currentUser?.uid
+                        ?.let { com.FreeRave.shredzilla.supplements.rememberPlanner(it).second.entries }
+                        .orEmpty()
                     StatsScreen(
                         history = exerciseHistory,
                         unitSystem = userDataManager.userUnitSystem,
                         exerciseName = ::exerciseNameFor,
                         onBack = { bottomBarNavController.popBackStack() },
-                        workouts = trainingHistory.workoutLogs
+                        workouts = trainingHistory.workoutLogs,
+                        deloadWeeks = userDataManager.deloadWeeks,
+                        deloadPeriods = userDataManager.deloadPeriods,
+                        supplementEntries = supplementEntries
                     )
+                }
+                composable(AppRoutes.SUPPLEMENTS + "?item={item}", arguments = listOf(
+                    androidx.navigation.navArgument("item") { type = androidx.navigation.NavType.StringType; nullable = true; defaultValue = null }
+                )) { entry ->
+                    currentUser?.uid?.let { uid -> com.FreeRave.shredzilla.supplements.SupplementScreen(uid,entry.arguments?.getString("item")) { bottomBarNavController.popBackStack() } }
                 }
                 composable(AppRoutes.PRO) {
                     ProScreen(
@@ -886,7 +1049,7 @@ fun MainAppContainer(
                 }
                 composable(AppRoutes.BADGES) {
                     BadgesScreen(
-                        statuses = badges.statuses,
+                        statuses = badges.statuses + com.FreeRave.shredzilla.supplements.accountSupplementBadges(currentUser?.uid),
                         unitSystem = userDataManager.userUnitSystem,
                         onBack = { bottomBarNavController.popBackStack() }
                     )
@@ -930,7 +1093,14 @@ fun MainAppContainer(
                         onSetCustomRestSeconds = { secs -> userDataManager.setExerciseRestTime(exerciseId, secs, currentUser) },
                         bodyWeightKg = userDataManager.userBodyWeightKg,
                         gender = ThemeManager.currentGenderTheme,
-                        onLogWarmUp = { entry -> logSet(exerciseName, entry, startRest = false) }
+                        onLogWarmUp = { entry -> logSet(exerciseName, entry, startRest = false) },
+                        deloadWeeks = userDataManager.deloadWeeks,
+                        deloadPeriods = userDataManager.deloadPeriods,
+                        isDeloadWeek = weeklyProgress.isDeloadWeek,
+                        deloadStyle = effectiveDeloadStyle,
+                        deloadLoadPercent = effectiveDeloadLoadPct,
+                        deloadReturnMode = effectiveDeloadReturn,
+                        todayKey = todayKey
                     )
                 }
             }
@@ -940,6 +1110,40 @@ fun MainAppContainer(
             celebration = workout.celebration ?: badges.celebration,
             onDismiss = { if (workout.celebration != null) workout.celebration = null else badges.dismissCelebration() },
             modifier = Modifier.align(Alignment.TopCenter)
+        )
+    }
+    if (showDeloadPlanSheet) {
+        DeloadPlanSheet(
+            history = exerciseHistory,
+            exerciseNameOf = ::exerciseNameFor,
+            unitSystem = userDataManager.userUnitSystem,
+            activePeriod = activeDeloadPeriod,
+            upcomingPeriod = upcomingDeloadPeriod,
+            isDeloadActive = weeklyProgress.isDeloadWeek,
+            initialStyle = effectiveDeloadStyle,
+            initialLoadPercent = effectiveDeloadLoadPct,
+            initialReturnMode = effectiveDeloadReturn,
+            deloadCycleWeeks = if (proAccess.isPro) userDataManager.deloadCycleWeeks else com.FreeRave.shredzilla.utils.DELOAD_EVERY_WEEKS,
+            deloadPeriods = userDataManager.deloadPeriods,
+            legacyDeloadWeeks = userDataManager.deloadWeeks,
+            onStartOrUpdatePeriod = { period ->
+                userDataManager.startDeloadPeriod(period, currentUser, todayKey)
+                android.widget.Toast.makeText(context, AppText.text(
+                    if (period.startDate > todayKey) R.string.deload_saved_scheduled else R.string.deload_saved_active,
+                    if (period.startDate > todayKey) com.FreeRave.shredzilla.screens.today.formatDeloadWindow(period)
+                    else com.FreeRave.shredzilla.screens.today.formatDeloadDate(period.endDate)
+                ), android.widget.Toast.LENGTH_LONG).show()
+            },
+            onEndActiveDeload = {
+                userDataManager.endActiveDeloadEarly(todayKey, weeklyProgress.thisWeekKey, currentUser)
+                android.widget.Toast.makeText(context, AppText.text(R.string.deload_saved_ended), android.widget.Toast.LENGTH_LONG).show()
+            },
+            onCancelUpcomingDeload = { startDate ->
+                userDataManager.cancelUpcomingDeload(startDate, currentUser)
+                android.widget.Toast.makeText(context, AppText.text(R.string.deload_saved_cancelled), android.widget.Toast.LENGTH_LONG).show()
+            },
+            onDeloadCycleChange = { weeks -> userDataManager.updateDeloadCycleWeeks(weeks, currentUser) },
+            onDismiss = { showDeloadPlanSheet = false }
         )
     }
     if (showNotificationExplainer) {
@@ -992,4 +1196,38 @@ internal fun nextListAfter(lastListName: String?, lists: List<UserExerciseList>)
     val prefix = last.name.substringBefore(" · ", missingDelimiterValue = "").takeIf { it.isNotEmpty() } ?: return last
     val days = lists.filter { it.name.startsWith("$prefix · ") }
     return days.getOrNull((days.indexOf(last) + 1) % days.size)
+}
+
+/**
+ * Emits today's `yyyy-MM-dd` key and automatically updates at local midnight AND whenever the app
+ * resumes to the foreground, so scheduled/ending deload windows and daily progress never go stale.
+ */
+@Composable
+private fun rememberLiveTodayKey(): String {
+    var todayKey by remember { mutableStateOf(dateKeyOf(System.currentTimeMillis())) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val current = dateKeyOf(System.currentTimeMillis())
+                if (current != todayKey) todayKey = current
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(todayKey) {
+        val now = Calendar.getInstance()
+        val nextMidnight = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 1)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val waitMs = (nextMidnight.timeInMillis - now.timeInMillis).coerceAtLeast(1_000L)
+        delay(waitMs)
+        todayKey = dateKeyOf(System.currentTimeMillis())
+    }
+    return todayKey
 }

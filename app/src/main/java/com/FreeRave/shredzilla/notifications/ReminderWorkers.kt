@@ -13,6 +13,8 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.FreeRave.shredzilla.navigation.AppRoutes
+import com.FreeRave.shredzilla.navigation.BottomNavItem
+import com.FreeRave.shredzilla.utils.DeloadReturnMode
 import com.google.firebase.auth.FirebaseAuth
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -31,14 +33,16 @@ class DailyReminderWorker(context: Context, params: WorkerParameters) : Worker(c
 
         val today = LocalDate.now()
         val weekKey = today.with(TemporalAdjusters.previousOrSame(WeekFields.of(Locale.getDefault()).firstDayOfWeek)).toString()
+        val isPro = store.ownsLifetime || store.proUntilMillis > System.currentTimeMillis()
         ReminderRules.dueToday(store.snapshot(), store.choices(), store.sent(), today).forEach { reminder ->
-            post(applicationContext, reminder)
-            store.markSent(reminder, today.toString(), weekKey)
+            if (post(applicationContext, reminder, isPro)) {
+                store.markSent(reminder, today.toString(), weekKey)
+            }
         }
         return Result.success()
     }
 
-    private fun post(context: Context, reminder: Reminder) = when (reminder) {
+    private fun post(context: Context, reminder: Reminder, isPro: Boolean): Boolean = when (reminder) {
         is Reminder.Inactive -> AppNotifications.show(
             context, AppNotifications.Kind.INACTIVE,
             title = AppText.text(R.string.text_value_days_since_your_last_workout, reminder.daysSince),
@@ -61,6 +65,29 @@ class DailyReminderWorker(context: Context, params: WorkerParameters) : Worker(c
             text = AppText.text(R.string.text_it_s_been_value_days_since_your_last_measurements_same_time_of_da, reminder.daysSince),
             route = AppRoutes.MEASUREMENT_ENTRY.replace("{measurementId}", "new"),
         )
+        is Reminder.DeloadStarted -> AppNotifications.show(
+            context, AppNotifications.Kind.DELOAD,
+            title = if (reminder.startedToday) AppText.text(R.string.deload_notif_started_title) else AppText.text(R.string.deload_notif_active_title),
+            text = AppText.text(R.string.deload_notif_started_body, runCatching {
+                java.time.LocalDate.parse(reminder.endDate).format(
+                    java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(AppText.locale)
+                )
+            }.getOrDefault(reminder.endDate)),
+            route = BottomNavItem.Today.route,
+        )
+        is Reminder.DeloadEnded -> {
+            val effectiveReturn = if (isPro) reminder.returnMode else DeloadReturnMode.MATCH_LAST
+            AppNotifications.show(
+                context, AppNotifications.Kind.DELOAD,
+                title = AppText.text(R.string.deload_notif_ended_title),
+                text = when (effectiveReturn) {
+                    DeloadReturnMode.MATCH_LAST -> AppText.text(R.string.deload_notif_ended_match)
+                    DeloadReturnMode.RAMP_BACK -> AppText.text(R.string.deload_notif_ended_ramp)
+                    DeloadReturnMode.PUSH_FORWARD -> AppText.text(R.string.deload_notif_ended_push)
+                },
+                route = BottomNavItem.Today.route,
+            )
+        }
     }
 
     private companion object {
@@ -96,7 +123,7 @@ object ReminderScheduler {
         val store = ReminderStore(context)
         val choices = store.choices()
         val work = WorkManager.getInstance(context)
-        if (choices.reminderDays == null && !choices.weeklyGoal && !choices.measurements) {
+        if (choices.reminderDays == null && !choices.weeklyGoal && !choices.measurements && !choices.deloadAlerts) {
             work.cancelUniqueWork(DAILY)
             store.scheduledHour = -1
             return

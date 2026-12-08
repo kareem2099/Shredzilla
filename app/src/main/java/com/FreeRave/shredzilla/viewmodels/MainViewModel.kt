@@ -251,6 +251,7 @@ class MainViewModel(
                         drops = SetDocFields.dropsOf(setDoc),
                         restPauses = SetDocFields.restPausesOf(setDoc),
                         peak = SetDocFields.peakOf(setDoc),
+                        deload = SetDocFields.deloadOf(setDoc),
                         // Pending (unsynced) sets have no server timestamp yet; estimate it locally
                         timestampMillis = (setDoc.getTimestamp("timestamp", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)?.seconds ?: 0L) * 1000L
                     )

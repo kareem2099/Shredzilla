@@ -127,7 +127,7 @@ private val workoutLog = WorkoutLog("example-session", "Push day", sampleTime-da
                     TodayScreen(activeDays=setOf(startOfDay(),startOfDay(Date(sampleTime-2*day))), totalReps=90,
                         totalSets=9, uniqueExercises=3, recordedSetsToday=todaySets, unitSystem=unit,
                         onDateSelected={}, onNavigateToExerciseDetail={}, weeklyProgress=WeeklyProgress(weekKeyOf(sampleTime),2,3,3,3,false),
-                        showDeloadReminder=false, onSetDeloadWeek={}, onDismissDeloadReminder={})
+                        showDeloadReminder=false, onOpenDeloadPlan={}, onDismissDeloadReminder={})
                 }
             }
         }
@@ -158,10 +158,21 @@ private val workoutLog = WorkoutLog("example-session", "Push day", sampleTime-da
 }
 
 @Composable private fun HomePage() {
-    SetGraphScreen(mapOf("bench_press" to chart),false,24,
-        listOf(UserExerciseList("push","Push day",exercises.map { it.id }),
-            UserExerciseList("pull","Pull day",listOf("row","pull_up"))),"Alex",
-        onNavigateToExerciseList={},onOpenPrograms={},recommendedProgramName="Push / Pull / Legs",workoutCount=12,recordCount=4,
-        onOpenHistory={},onOpenRecords={},measurementCount=4,onOpenBody={},onNavigateToCreateNewList={},
-        onNavigateToExerciseListDetail={_,_->},isTimerRunning=false,timerRemainingSeconds=0,timerTotalSeconds=90,onCloseTimer={})
+    SetGraphScreen(
+        exerciseCount = 24,
+        userExerciseLists = listOf(
+            UserExerciseList("push", "Push day", exercises.map { it.id }),
+            UserExerciseList("pull", "Pull day", listOf("row", "pull_up"))
+        ),
+        userName = "Alex",
+        onNavigateToExerciseList = {},
+        onOpenPrograms = {},
+        recommendedProgramName = "Push / Pull / Legs",
+        onNavigateToCreateNewList = {},
+        onNavigateToExerciseListDetail = { _, _ -> },
+        isTimerRunning = false,
+        timerRemainingSeconds = 0,
+        timerTotalSeconds = 90,
+        onCloseTimer = {}
+    )
 }

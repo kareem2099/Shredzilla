@@ -1,0 +1,209 @@
+package com.FreeRave.shredzilla.supplements
+
+import android.app.*
+import android.content.*
+import android.net.Uri
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.FreeRave.shredzilla.MainActivity
+import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.localization.AppText
+import com.FreeRave.shredzilla.navigation.AppRoutes
+import com.FreeRave.shredzilla.notifications.AppNotifications
+import com.google.firebase.auth.FirebaseAuth
+import java.time.*
+
+
+internal data class Occurrence(val dose: Dose, val item: Supplement, val slot: Slot, val time: Instant)
+
+private fun Occurrence.signature() = listOf(item.name,item.unit,slot.quantity,time).joinToString("|")
+
+internal object SupplementAlerts {
+    private const val CHANNEL = "supplements"
+    fun user(): String? = runCatching { FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()
+
+    fun occurrences(plan: Planner, day: LocalDate): List<Occurrence> {
+        val zone = ZoneId.systemDefault()
+        return plan.items.filterNot { it.paused }.flatMap { i -> i.slots.mapNotNull { s ->
+            s.due(day,plan.finishes[day],zone,plan.trainingDays)?.let { Occurrence(Dose(i.id,s.id,day),i,s,it) }
+        } }.sortedBy { it.time }
+    }
+    fun onCalendarDay(plan: Planner, day: LocalDate): List<Occurrence> {
+        val zone = ZoneId.systemDefault()
+        return (-1L..1L).flatMap { occurrences(plan,day.plusDays(it)) }
+            .filter { it.time.atZone(zone).toLocalDate() == day }.sortedBy { it.time }
+    }
+
+    private fun alarm(c: Context, uid: String) = PendingIntent.getBroadcast(c,0,
+        Intent(c, SupplementReceiver::class.java).setAction("tick").setData(Uri.Builder().scheme("supplement")
+            .authority("alarm").appendPath(uid).build()).putExtra("uid",uid), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    /** Clears snooze & sent markers for [itemId] so edited schedules or shifted routines fire at the new time. */
+    fun clearItemScheduleState(c: Context, uid: String, itemId: String) {
+        val prefs = SupplementStore(c, uid).prefs
+        val toRemove = prefs.all.keys.filter { it.startsWith("later/$itemId/") || it.startsWith("sent/$itemId/") }
+        if (toRemove.isNotEmpty()) {
+            prefs.edit().apply { toRemove.forEach(::remove) }.apply()
+        }
+    }
+
+    fun sync(c: Context, uid: String, deliver: Boolean = false) {
+        val store = SupplementStore(c,uid)
+        val plan = store.read()
+        val today = LocalDate.now()
+        val now = Instant.now()
+        val manager = c.getSystemService(AlarmManager::class.java)
+        val pending = alarm(c,uid)
+        val completed = plan.entries.mapTo(hashSetOf()) { it.dose }
+        val validDoseTags = hashSetOf<String>()
+        var next: Instant? = null
+        for (offset in -1L..8L) for (o in occurrences(plan,today.plusDays(offset))) {
+            if (o.dose in completed) continue
+            if (offset in -1L..1L) validDoseTags += "$uid/${o.dose.key}"
+            val key = o.dose.key
+            val snoozed = store.prefs.getLong("later/$key",0)
+            val time = if (snoozed > 0) Instant.ofEpochMilli(snoozed) else o.time
+            if (store.prefs.getLong("sent/$key",Long.MIN_VALUE) == time.toEpochMilli()) continue
+            if (time < now.minusSeconds(3600)) continue
+            if (deliver && time <= now) {
+                notify(c,uid,o)
+                store.prefs.edit().putLong("sent/$key",time.toEpochMilli()).apply()
+            } else if (next == null || time < next) next = time
+        }
+        // Cancel orphan notifications for deleted, paused, completed, edited, or refilled supplements
+        val validStockTags = plan.items.filterNot { it.paused }.mapNotNull { item ->
+            val threshold = item.capacity?.movePointLeft(1)?.times(2.toBigDecimal())
+            if (threshold != null && item.balance != null && item.balance <= threshold) "$uid/stock/${item.id}" else null
+        }.toSet()
+        runCatching {
+            val nm = c.getSystemService(NotificationManager::class.java)
+            nm.activeNotifications.filter { it.tag?.startsWith("$uid/") == true }.forEach { sbn ->
+                val tag = sbn.tag ?: return@forEach
+                val keep = (sbn.id == 1 && tag in validDoseTags) || (sbn.id == 2 && tag in validStockTags)
+                if (!keep) nm.cancel(tag, sbn.id)
+            }
+        }
+        // Prune stale sent/ & later/ keys older than 7 days
+        val cutoff = today.minusDays(7)
+        val staleKeys = store.prefs.all.keys.filter { k ->
+            (k.startsWith("sent/") || k.startsWith("later/")) &&
+                runCatching { LocalDate.parse(k.substringAfterLast('/')).isBefore(cutoff) }.getOrDefault(false)
+        }
+        if (staleKeys.isNotEmpty()) {
+            store.prefs.edit().apply { staleKeys.forEach(::remove) }.apply()
+        }
+        if (next == null) manager.cancel(pending)
+        else manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,maxOf(now.toEpochMilli()+1000,next.toEpochMilli()),pending)
+    }
+    fun stop(c: Context, uid: String) {
+        c.getSystemService(AlarmManager::class.java).cancel(alarm(c,uid))
+        val manager = c.getSystemService(NotificationManager::class.java)
+        manager.activeNotifications.filter { it.tag?.startsWith("$uid/") == true }.forEach { manager.cancel(it.tag,it.id) }
+    }
+
+    fun clear(c: Context, uid: String, dose: Dose) {
+        NotificationManagerCompat.from(c).cancel("$uid/${dose.key}",1)
+    }
+    private fun notify(c: Context, uid: String, o: Occurrence) {
+        val manager = c.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(CHANNEL,AppText.text(R.string.sup_title),NotificationManager.IMPORTANCE_DEFAULT))
+        if (!AppNotifications.enabled(c)) return
+        val base = Uri.Builder().scheme("supplement").authority("dose").appendPath(uid).appendPath(o.dose.item)
+            .appendPath(o.dose.slot).appendPath(o.dose.day.toString()).build()
+        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        val open = PendingIntent.getActivity(c,0,Intent(c,MainActivity::class.java).setData(base)
+            .putExtra(AppNotifications.EXTRA_OPEN_ROUTE,AppRoutes.SUPPLEMENTS+"?item="+o.item.id)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),flags)
+        val builder = NotificationCompat.Builder(c,CHANNEL).setSmallIcon(R.drawable.ic_dumbbell)
+            .setContentTitle(o.item.name).setContentText(portion(o.slot.quantity,o.item.unit))
+            .setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+        listOf("take" to R.string.sup_take,"later" to R.string.sup_later,"skip" to R.string.sup_skip).forEach { (action,label) ->
+            val intent = Intent(c,SupplementReceiver::class.java).setData(base).setAction(action)
+            intent.putExtra("signature",o.signature())
+            builder.addAction(0,AppText.text(label),PendingIntent.getBroadcast(c,0,intent,flags))
+        }
+        try { manager.notify("$uid/${o.dose.key}",1,builder.build()) } catch (_: SecurityException) { }
+    }
+    fun record(c: Context,uid: String,dose: Dose,taken: Boolean) = recordAll(c, uid, listOf(dose), taken)
+
+    fun recordAll(c: Context, uid: String, doses: List<Dose>, taken: Boolean) {
+        if (doses.isEmpty()) return
+        val store = SupplementStore(c,uid)
+        val lowItems = mutableListOf<Supplement>()
+        val nowMillis = System.currentTimeMillis()
+        store.update { initial ->
+            var acc = initial
+            val beforeById = initial.items.associateBy { it.id }
+            for (dose in doses) {
+                acc = acc.record(dose, taken, nowMillis)
+            }
+            for (itemId in doses.map { it.item }.distinct()) {
+                val before = beforeById[itemId]
+                val after = acc.items.find { it.id == itemId }
+                val threshold = after?.capacity?.movePointLeft(1)?.times(2.toBigDecimal())
+                if (threshold != null && before?.balance != null && after.balance != null &&
+                    before.balance > threshold && after.balance <= threshold) {
+                    lowItems += after
+                }
+            }
+            acc
+        }
+        doses.forEach { clear(c, uid, it) }
+        lowItems.forEach { item ->
+            val manager = c.getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(NotificationChannel(CHANNEL,AppText.text(R.string.sup_title),NotificationManager.IMPORTANCE_DEFAULT))
+            if (AppNotifications.enabled(c)) {
+                val open = PendingIntent.getActivity(c,0,Intent(c,MainActivity::class.java)
+                    .setData(Uri.parse("supplement://stock/"+item.id)).putExtra(AppNotifications.EXTRA_OPEN_ROUTE,AppRoutes.SUPPLEMENTS+"?item="+item.id)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                val alert = NotificationCompat.Builder(c,CHANNEL).setSmallIcon(R.drawable.ic_dumbbell)
+                    .setContentTitle(AppText.text(R.string.sup_low_notice)).setContentIntent(open).setAutoCancel(true)
+                    .setContentText(item.name+" · "+portion(requireNotNull(item.balance),item.unit))
+                    .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build()
+                try { manager.notify("$uid/stock/"+item.id,2,alert) } catch (_: SecurityException) { }
+            }
+        }
+    }
+
+    fun workoutFinished(c: Context, millis: Long) {
+        val uid = user() ?: return
+        val instant = Instant.ofEpochMilli(millis)
+        val day = instant.atZone(ZoneId.systemDefault()).toLocalDate()
+        val store = SupplementStore(c,uid)
+        store.update { if (it.items.none { i -> !i.paused && i.slots.any { s -> s.timing == Timing.AFTER } } || day in it.finishes) it
+            else it.copy(finishes = it.finishes + (day to instant)) }
+        sync(c, uid, deliver = true)
+    }
+}
+class SupplementReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val uid = SupplementAlerts.user() ?: return
+        if (intent.action == "tick" && uid != intent.getStringExtra("uid")) return
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+        Thread {
+            try {
+                if (intent.action in listOf("take","later","skip")) {
+                    val parts = intent.data?.pathSegments ?: return@Thread
+                    if (parts.size != 4 || parts[0] != uid) return@Thread
+                    val day = runCatching { LocalDate.parse(parts[3]) }.getOrNull() ?: return@Thread
+                    val dose = Dose(parts[1],parts[2],day)
+                    val store = SupplementStore(appContext,uid)
+                    val current = SupplementAlerts.occurrences(store.read(),day).find { it.dose == dose }
+                    if (current == null || current.signature() != intent.getStringExtra("signature")) {
+                        SupplementAlerts.clear(appContext,uid,dose)
+                        SupplementAlerts.sync(appContext,uid)
+                        return@Thread
+                    }
+                    if (intent.action == "later") store.prefs.edit().putLong("later/${dose.key}",System.currentTimeMillis()+900000).apply()
+                    else SupplementAlerts.record(appContext,uid,dose,intent.action == "take")
+                    SupplementAlerts.clear(appContext,uid,dose)
+                }
+                SupplementAlerts.sync(appContext,uid,deliver = intent.action == "tick")
+            } finally {
+                pendingResult.finish()
+            }
+        }.start()
+    }
+}

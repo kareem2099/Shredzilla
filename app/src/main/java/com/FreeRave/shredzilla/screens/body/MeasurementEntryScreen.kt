@@ -22,6 +22,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
@@ -196,6 +197,8 @@ fun MeasurementEntryScreen(
             label = { Text(AppText.text(R.string.text_note_e_g_after_deload_week)) },
             leadingIcon = { Icon(Icons.AutoMirrored.Filled.Notes, contentDescription = null) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+            textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+            maxLines = 4,
             colors = glassTextFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )

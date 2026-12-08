@@ -11,6 +11,12 @@ import com.FreeRave.shredzilla.models.WorkoutLog
 import com.FreeRave.shredzilla.utils.TrainingSession
 import com.FreeRave.shredzilla.utils.formatTrainingTime
 import com.FreeRave.shredzilla.utils.trainingSessions
+import com.FreeRave.shredzilla.utils.DeloadOutcomeSummary
+import com.FreeRave.shredzilla.utils.DeloadPeriod
+import com.FreeRave.shredzilla.utils.DeloadRecommendation
+import com.FreeRave.shredzilla.utils.DeloadSignalKind
+import com.FreeRave.shredzilla.utils.DeloadStyle
+import com.FreeRave.shredzilla.utils.ReadinessLevel
 import com.FreeRave.shredzilla.utils.WeeklyProgress
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -109,12 +115,29 @@ fun TodayScreen(
     onNavigateToExerciseDetail: (String) -> Unit,
     weeklyProgress: WeeklyProgress,
     showDeloadReminder: Boolean,
-    onSetDeloadWeek: (Boolean) -> Unit,
+    onOpenDeloadPlan: () -> Unit,
     onDismissDeloadReminder: () -> Unit,
-    workouts: List<WorkoutLog> = emptyList()
+    workouts: List<WorkoutLog> = emptyList(),
+    deloadRecommendation: DeloadRecommendation = DeloadRecommendation(false, DeloadSignalKind.ON_TRACK),
+    activeDeloadPeriod: DeloadPeriod? = null,
+    upcomingDeloadPeriod: DeloadPeriod? = null,
+    todayReadiness: ReadinessLevel? = null,
+    onReadinessChange: (ReadinessLevel?) -> Unit = {},
+    deloadOutcome: DeloadOutcomeSummary? = null,
+    onOpenTraining: () -> Unit = {},
+    todayKey: String = com.FreeRave.shredzilla.utils.dateKeyOf(System.currentTimeMillis()),
+    supplements: (@Composable () -> Unit)? = null
 ) {
-    val today = remember { startOfDay() }
+    val today = remember(todayKey) { startOfDay() }
     var selectedDay by rememberSaveable { mutableLongStateOf(today) }
+    var previousToday by rememberSaveable { mutableLongStateOf(today) }
+    LaunchedEffect(today) {
+        if (selectedDay == previousToday && today != previousToday) {
+            selectedDay = today
+            onDateSelected(Date(today))
+        }
+        previousToday = today
+    }
     var showCalendar by remember { mutableStateOf(false) }
     val days = remember(selectedDay) { daysOfMonth(selectedDay) }
 
@@ -169,16 +192,32 @@ fun TodayScreen(
         ) {
             // The week view belongs to today; browsing an old day shows just that day
             if (selectedDay == today) {
-                if (showDeloadReminder) {
+                if (showDeloadReminder && deloadRecommendation.suggested) {
                     item {
                         DeloadReminderCard(
-                            weeks = weeklyProgress.weeksSinceDeload,
-                            onMarkDeload = { onSetDeloadWeek(true) },
+                            recommendation = deloadRecommendation,
+                            onPreviewPlan = onOpenDeloadPlan,
                             onDismiss = onDismissDeloadReminder
                         )
                     }
                 }
-                item { WeeklyGoalCard(weeklyProgress, onToggleDeload = { onSetDeloadWeek(!weeklyProgress.isDeloadWeek) }) }
+                item {
+                    WeeklyGoalCard(
+                        progress = weeklyProgress,
+                        onOpenDeloadPlan = onOpenDeloadPlan,
+                        activePeriod = activeDeloadPeriod,
+                        upcomingPeriod = upcomingDeloadPeriod,
+                        todayReadiness = todayReadiness,
+                        onReadinessChange = onReadinessChange,
+                        outcomeSummary = deloadOutcome,
+                        recommendation = deloadRecommendation,
+                        todayKey = todayKey,
+                        onOpenTraining = onOpenTraining
+                    )
+                }
+                supplements?.let { card ->
+                    item(key = "supplements") { card() }
+                }
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -295,27 +334,55 @@ private fun ExerciseLogCard(
 @Composable
 private fun SetRow(set: RecordedSet, unitSystem: UnitSystem) {
     val palette = MaterialTheme.glass
+    val details = setDetailsLabel(set.setType, set.tempo, set.drops, set.plates != null, unitSystem, set.peak, set.restPauses)
+    val noteText = set.notes?.trim()?.takeIf { it.isNotEmpty() }
     Row(verticalAlignment = Alignment.Top) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(28.dp).glassSurface(palette, CircleShape)
         ) {
-            Text(if (set.setNumber == 0) AppText.text(R.string.warmup_short) else set.setNumber.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.accent)
+            Text(
+                if (set.setNumber == 0) AppText.text(R.string.warmup_short) else set.setNumber.toString(),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = palette.accent
+            )
         }
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Text(
                     text = sidePrefix(set.side) + formatSetLoad(set.weight.toDouble(), set.plates, unitSystem, set.bodyweight, set.perSide, set.stackAddedKg),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = palette.content
                 )
-                Text(AppText.quantity(R.plurals.count_reps, set.reps), style = MaterialTheme.typography.bodyLarge, color = palette.contentMuted)
+                Text("·", style = MaterialTheme.typography.bodyLarge, color = palette.contentMuted)
+                Text(
+                    text = AppText.quantity(R.plurals.count_reps, set.reps),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.contentMuted
+                )
             }
-            // Type and tempo first, then the user's own notes, on their own line so nothing gets cut off
-            listOfNotNull(setDetailsLabel(set.setType, set.tempo, set.drops, set.plates != null, unitSystem, set.peak, set.restPauses), set.notes?.takeIf { it.isNotBlank() }).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { notes ->
-                Text(text = notes, style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+            if (details != null) {
+                Text(
+                    text = details,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = palette.accent
+                )
+            }
+            if (noteText != null) {
+                Text(
+                    text = noteText,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        textDirection = androidx.compose.ui.text.style.TextDirection.Content
+                    ),
+                    color = palette.contentMuted,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
@@ -364,7 +431,7 @@ private fun TodayScreenPreview() {
             onNavigateToExerciseDetail = {},
             weeklyProgress = WeeklyProgress("2026-11-01", 2, 4, 3, 6, false),
             showDeloadReminder = true,
-            onSetDeloadWeek = {},
+            onOpenDeloadPlan = {},
             onDismissDeloadReminder = {}
         )
     }

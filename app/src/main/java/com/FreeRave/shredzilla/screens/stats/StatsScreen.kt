@@ -93,6 +93,7 @@ import com.FreeRave.shredzilla.utils.muscleWeeks
 import com.FreeRave.shredzilla.utils.shareCsvExport
 import com.FreeRave.shredzilla.utils.shareImage
 import com.FreeRave.shredzilla.utils.strengthTrends
+import com.FreeRave.shredzilla.utils.weekKeyOf
 import com.FreeRave.shredzilla.utils.weeklyTotals
 import com.FreeRave.shredzilla.utils.weightUnit
 import com.FreeRave.shredzilla.viewmodels.MainViewModel
@@ -115,6 +116,9 @@ fun StatsScreen(
     exerciseName: (exerciseId: String) -> String,
     onBack: () -> Unit,
     workouts: List<WorkoutLog> = emptyList(),
+    deloadWeeks: Set<String> = emptySet(),
+    deloadPeriods: List<com.FreeRave.shredzilla.utils.DeloadPeriod> = emptyList(),
+    supplementEntries: List<com.FreeRave.shredzilla.supplements.Entry> = emptyList(),
 ) {
     val pro = LocalProAccess.current
     Box(Modifier.fillMaxSize()) {
@@ -128,7 +132,7 @@ fun StatsScreen(
                     .padding(horizontal = 20.dp)
                     .padding(top = 8.dp, bottom = 32.dp)
             ) {
-                StatsContent(history, workouts, unitSystem, exerciseName)
+                StatsContent(history, workouts, unitSystem, exerciseName, deloadWeeks, deloadPeriods, supplementEntries)
             }
         }
         if (!pro.isPro) {
@@ -166,7 +170,15 @@ fun StatsScreen(
 }
 
 @Composable
-private fun StatsContent(history: Map<String, List<LoggedSet>>, workouts: List<WorkoutLog>, unitSystem: UnitSystem, exerciseName: (String) -> String) {
+private fun StatsContent(
+    history: Map<String, List<LoggedSet>>,
+    workouts: List<WorkoutLog>,
+    unitSystem: UnitSystem,
+    exerciseName: (String) -> String,
+    deloadWeeks: Set<String>,
+    deloadPeriods: List<com.FreeRave.shredzilla.utils.DeloadPeriod>,
+    supplementEntries: List<com.FreeRave.shredzilla.supplements.Entry>
+) {
     val heatmap = remember(history) { muscleHeatmap(history) }
     val muscles = remember(history) { muscleWeeks(history) }
     val weeks = remember(history, workouts) { weeklyTotals(history, workouts) }
@@ -194,13 +206,13 @@ private fun StatsContent(history: Map<String, List<LoggedSet>>, workouts: List<W
     MuscleHeatmapCard(heatmap)
     MuscleCard(muscles)
     StrengthCard(trends, unitSystem, exerciseName)
-    WeeksCard(weeks, unitSystem)
+    WeeksCard(weeks, unitSystem, deloadWeeks, deloadPeriods)
     MonthlyWrappedCard(monthly, unitSystem)
     ExportCsvCard(
-        hasData = history.values.any { it.isNotEmpty() },
+        hasData = history.values.any { it.isNotEmpty() } || supplementEntries.isNotEmpty(),
         onExport = {
             scope.launch {
-                val csv = buildWorkoutCsv(history, exerciseName, unitSystem)
+                val csv = buildWorkoutCsv(history, exerciseName, unitSystem, supplementEntries)
                 shareCsvExport(context, csv, AppText.text(R.string.export_csv_chooser))
             }
         }
@@ -341,7 +353,12 @@ private enum class WeekMetric(private val titleResource: Int) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WeeksCard(weeks: List<com.FreeRave.shredzilla.utils.WeekTotals>, unitSystem: UnitSystem) {
+private fun WeeksCard(
+    weeks: List<com.FreeRave.shredzilla.utils.WeekTotals>,
+    unitSystem: UnitSystem,
+    deloadWeeks: Set<String> = emptySet(),
+    deloadPeriods: List<com.FreeRave.shredzilla.utils.DeloadPeriod> = emptyList()
+) {
     val palette = MaterialTheme.glass
     var metric by rememberSaveable { mutableStateOf(WeekMetric.SETS) }
     val values = weeks.map {
@@ -354,14 +371,34 @@ private fun WeeksCard(weeks: List<com.FreeRave.shredzilla.utils.WeekTotals>, uni
     fun valueLabel(v: Double) = if (metric == WeekMetric.TIME) formatTrainingTime((v * 60_000).toLong()) else compact(v)
     val max = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
     val fmt = remember { SimpleDateFormat("d/M", AppText.locale) }
+    val deloadFlags = remember(weeks, deloadWeeks, deloadPeriods) {
+        weeks.map { wk ->
+            val wkKey = weekKeyOf(wk.weekStartMillis)
+            wkKey in deloadWeeks || deloadPeriods.any { p ->
+                com.FreeRave.shredzilla.utils.weekKeyForDayKey(p.startDate) == wkKey ||
+                    com.FreeRave.shredzilla.utils.weekKeyForDayKey(p.endDate) == wkKey
+            }
+        }
+    }
+    val deloadTint = Color(0xFF4ECDC4)
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            AppText.text(R.string.text_last_8_weeks),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = palette.content
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                AppText.text(R.string.text_last_8_weeks),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = palette.content,
+                modifier = Modifier.weight(1f)
+            )
+            if (deloadFlags.any { it }) {
+                Text(
+                    AppText.text(R.string.deload_stats_legend),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = deloadTint
+                )
+            }
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -377,13 +414,18 @@ private fun WeeksCard(weeks: List<com.FreeRave.shredzilla.utils.WeekTotals>, uni
         ) {
             weeks.forEachIndexed { i, week ->
                 val current = i == weeks.lastIndex
+                val isDeload = deloadFlags[i]
                 val target = (values[i] / max).toFloat()
                 val h by animateFloatAsState(target, tween(700, delayMillis = i * 40), label = "week$i")
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
                     Text(
-                        if (values[i] > 0) valueLabel(values[i]) else "",
+                        when {
+                            values[i] > 0 -> valueLabel(values[i])
+                            isDeload -> "🧘"
+                            else -> ""
+                        },
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (current) palette.content else palette.contentMuted,
+                        color = if (isDeload) deloadTint else if (current) palette.content else palette.contentMuted,
                         maxLines = 1
                     )
                     Spacer(Modifier.height(4.dp))
@@ -394,8 +436,11 @@ private fun WeeksCard(weeks: List<com.FreeRave.shredzilla.utils.WeekTotals>, uni
                                 .fillMaxHeight(h.coerceIn(0.02f, 1f))
                                 .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 3.dp, bottomEnd = 3.dp))
                                 .background(
-                                    if (current) Brush.verticalGradient(palette.accentGradient)
-                                    else Brush.verticalGradient(listOf(palette.accent.copy(alpha = 0.45f), palette.accent.copy(alpha = 0.2f)))
+                                    when {
+                                        isDeload -> Brush.verticalGradient(listOf(deloadTint.copy(alpha = 0.85f), deloadTint.copy(alpha = 0.35f)))
+                                        current -> Brush.verticalGradient(palette.accentGradient)
+                                        else -> Brush.verticalGradient(listOf(palette.accent.copy(alpha = 0.45f), palette.accent.copy(alpha = 0.2f)))
+                                    }
                                 )
                         )
                     }

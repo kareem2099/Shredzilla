@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -183,6 +184,13 @@ fun NotificationSettingsScreen(
                 subtitle = AppText.text(R.string.text_when_it_s_time_to_measure_again_value_from_the_body_page, measurementRhythm.lowercase()),
                 checked = choices.measurements,
                 onCheckedChange = { onChange(choices.copy(measurements = it)) }
+            )
+            SwitchRow(
+                icon = Icons.Filled.SelfImprovement,
+                title = AppText.text(R.string.deload_notif_channel_name),
+                subtitle = AppText.text(R.string.deload_notif_channel_desc),
+                checked = choices.deloadAlerts,
+                onCheckedChange = { onChange(choices.copy(deloadAlerts = it)) }
             )
             SwitchRow(
                 icon = Icons.Filled.WorkspacePremium,

@@ -34,6 +34,8 @@ class WorkoutSession(
     var exerciseIds by mutableStateOf<List<String>?>(null)
     /** Suggested sets per exercise (from a program), or null for hand-made lists. */
     var targetSets by mutableStateOf<IntRange?>(null)
+    /** Per-exercise inferred set targets (used during deloads for hand-made lists without saved targetSets). */
+    var exerciseTargetSets by mutableStateOf<Map<String, IntRange>>(emptyMap())
     var currentIndex by mutableIntStateOf(0)
     /** Index of each superset's first exercise; it's paired with the one right after it. */
     var supersetStarts by mutableStateOf(emptyList<Int>())
@@ -60,13 +62,17 @@ class WorkoutSession(
             exercise.id to history[exercise.id].orEmpty().filter { it.timestampMillis >= startedAt }.sortedBy { it.timestampMillis }
         }
 
+    /** Effective target set range for [exerciseId]: explicit list target first, then per-exercise inferred target. */
+    fun targetSetsFor(exerciseId: String): IntRange? = targetSets ?: exerciseTargetSets[exerciseId]
+
     /** The target is met for the whole block (both halves of a superset); a left/right set counts once both sides are in. */
     fun targetMet(sessionSets: Map<String, List<LoggedSet>>): Boolean {
-        val target = targetSets ?: return false
         val exercise = current ?: return false
+        val target = targetSetsFor(exercise.id) ?: return false
         val partner = partnerOf(currentIndex)?.let(exercises::getOrNull)
+        val partnerTarget = partner?.let { targetSetsFor(it.id) }
         return sessionSets[exercise.id].orEmpty().completedSetCount() >= target.first &&
-            (partner == null || sessionSets[partner.id].orEmpty().completedSetCount() >= target.first)
+            (partner == null || (partnerTarget != null && sessionSets[partner.id].orEmpty().completedSetCount() >= partnerTarget.first))
     }
 
     private val currentIds: List<String> get() = exerciseIds ?: exercises.map { it.id }

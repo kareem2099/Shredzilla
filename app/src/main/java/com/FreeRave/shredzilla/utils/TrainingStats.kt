@@ -79,7 +79,7 @@ fun weeklyTotals(history: Map<String, List<LoggedSet>>, workouts: List<WorkoutLo
  */
 fun strengthTrends(history: Map<String, List<LoggedSet>>): List<StrengthTrend> =
     history.mapNotNull { (exerciseId, sets) ->
-        val working = sets.filter { it.setType != SetType.WARMUP && !it.bodyweight && it.reps > 0 && (it.plates != null || it.weightKg > 0) }
+        val working = sets.filter { !it.deload && it.setType != SetType.WARMUP && !it.bodyweight && it.reps > 0 && (it.plates != null || it.weightKg > 0) }
         if (working.isEmpty()) return@mapNotNull null
         val isPlates = working.count { it.plates != null } > working.size / 2
         val points = working.filter { (it.plates != null) == isPlates }

@@ -31,8 +31,10 @@ import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Psychology
@@ -89,6 +91,8 @@ private data class ProFeature(val icon: ImageVector, val title: String, val text
 
 private val proFeatures: List<ProFeature> get() = listOf(
     ProFeature(Icons.Filled.AccessibilityNew, AppText.text(R.string.pro_feature_heatmap_title), AppText.text(R.string.pro_feature_heatmap_text)),
+    ProFeature(Icons.Filled.SelfImprovement, AppText.text(R.string.pro_feature_deload_title), AppText.text(R.string.pro_feature_deload_text)),
+    ProFeature(Icons.Filled.Medication, AppText.text(R.string.pro_feature_supplements_title), AppText.text(R.string.pro_feature_supplements_text)),
     ProFeature(Icons.Filled.Whatshot, AppText.text(R.string.pro_feature_warmup_title), AppText.text(R.string.pro_feature_warmup_text)),
     ProFeature(Icons.Filled.Timer, AppText.text(R.string.pro_feature_custom_rest_title), AppText.text(R.string.pro_feature_custom_rest_text)),
     ProFeature(Icons.Filled.MilitaryTech, AppText.text(R.string.pro_feature_standards_title), AppText.text(R.string.pro_feature_standards_text)),

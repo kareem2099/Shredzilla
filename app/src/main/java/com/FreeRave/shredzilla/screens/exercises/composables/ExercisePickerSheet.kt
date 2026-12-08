@@ -3,6 +3,7 @@ package com.FreeRave.shredzilla.screens.exercises.composables
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -108,57 +109,59 @@ fun ExercisePickerSheet(
     }
 
     GlassBottomSheet(onDismiss = onDismiss, title = title) {
-        TextFormField(
-            value = query,
-            onValueChange = { query = it },
-            label = AppText.text(R.string.text_search_or_type_a_new_name),
-            imeAction = ImeAction.Done,
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) }
-        )
-        if (typed.isEmpty()) {
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (myExercises.isNotEmpty() || createdNames.isNotEmpty()) {
-                    GlassFilterChip(text = AppText.text(R.string.exercises_tab_mine), selected = filter == PickerFilter.Mine, onClick = { filter = PickerFilter.Mine })
-                }
-                GlassFilterChip(text = AppText.text(R.string.text_all), selected = filter == PickerFilter.All, onClick = { filter = PickerFilter.All })
-                exerciseCatalog.forEach { group ->
-                    GlassFilterChip(text = catalogText(group.muscle), selected = filter == PickerFilter.Muscle(group.muscle), onClick = { filter = PickerFilter.Muscle(group.muscle) })
-                }
-            }
-        }
-        if (alsoInListOption) {
-            GlassFilterChip(text = AppText.text(R.string.workout_also_in_list), selected = alsoInList, onClick = { alsoInList = !alsoInList })
-        }
-        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = if (multiSelect) 360.dp else 420.dp)) {
-            if (canCreate) {
-                item(key = "new") {
-                    TextButton(onClick = { handleTap(typed, isNew = true) }) {
-                        Text(AppText.text(R.string.workout_add_new_exercise, typed), color = palette.accent)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextFormField(
+                value = query,
+                onValueChange = { query = it },
+                label = AppText.text(R.string.text_search_or_type_a_new_name),
+                imeAction = ImeAction.Done,
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) }
+            )
+            if (typed.isEmpty()) {
+                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (myExercises.isNotEmpty() || createdNames.isNotEmpty()) {
+                        GlassFilterChip(text = AppText.text(R.string.exercises_tab_mine), selected = filter == PickerFilter.Mine, onClick = { filter = PickerFilter.Mine })
+                    }
+                    GlassFilterChip(text = AppText.text(R.string.text_all), selected = filter == PickerFilter.All, onClick = { filter = PickerFilter.All })
+                    exerciseCatalog.forEach { group ->
+                        GlassFilterChip(text = catalogText(group.muscle), selected = filter == PickerFilter.Muscle(group.muscle), onClick = { filter = PickerFilter.Muscle(group.muscle) })
                     }
                 }
             }
-            items(shown, key = { it }) { name ->
-                val id = exerciseIdOf(name)
-                val isAlreadyIn = id in alreadyIn
-                val isPicked = id in pickedIds
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(enabled = !multiSelect || !isAlreadyIn) { handleTap(name) }
-                        .padding(vertical = 12.dp, horizontal = 8.dp)
-                ) {
-                    Text(
-                        catalogText(name),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (multiSelect && isAlreadyIn) palette.contentMuted else palette.content,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (isAlreadyIn) {
-                        Text(alreadyInLabel, style = MaterialTheme.typography.labelMedium, color = palette.contentMuted)
-                    } else if (multiSelect) {
-                        Spacer(Modifier.width(12.dp))
-                        GlassSelectionIndicator(selected = isPicked)
+            if (alsoInListOption) {
+                GlassFilterChip(text = AppText.text(R.string.workout_also_in_list), selected = alsoInList, onClick = { alsoInList = !alsoInList })
+            }
+            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = if (multiSelect) 360.dp else 420.dp)) {
+                if (canCreate) {
+                    item(key = "new") {
+                        TextButton(onClick = { handleTap(typed, isNew = true) }) {
+                            Text(AppText.text(R.string.workout_add_new_exercise, typed), color = palette.accent)
+                        }
+                    }
+                }
+                items(shown, key = { it }) { name ->
+                    val id = exerciseIdOf(name)
+                    val isAlreadyIn = id in alreadyIn
+                    val isPicked = id in pickedIds
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = !multiSelect || !isAlreadyIn) { handleTap(name) }
+                            .padding(vertical = 12.dp, horizontal = 8.dp)
+                    ) {
+                        Text(
+                            catalogText(name),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (multiSelect && isAlreadyIn) palette.contentMuted else palette.content,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (isAlreadyIn) {
+                            Text(alreadyInLabel, style = MaterialTheme.typography.labelMedium, color = palette.contentMuted)
+                        } else if (multiSelect) {
+                            Spacer(Modifier.width(12.dp))
+                            GlassSelectionIndicator(selected = isPicked)
+                        }
                     }
                 }
             }

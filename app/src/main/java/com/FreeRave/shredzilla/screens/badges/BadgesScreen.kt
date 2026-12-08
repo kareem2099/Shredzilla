@@ -96,10 +96,11 @@ fun BadgesScreen(statuses: List<BadgeStatus>, unitSystem: UnitSystem, onBack: ()
                     Text(AppText.text(R.string.extra_value_of_value, earned.size, visible.size), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = palette.content)
                     Text(AppText.text(R.string.extra_badges_earned), style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
                 }
-                Text(
-                    earned.sortedByDescending { it.earnedAtMillis ?: 0L }.take(4).joinToString(" ") { it.badge.emoji },
-                    style = MaterialTheme.typography.headlineSmall
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    earned.sortedByDescending { it.earnedAtMillis ?: 0L }.take(4).forEach { status ->
+                        BadgeTokenMedal(status, 34)
+                    }
+                }
             }
             ProgressBar(if (visible.isEmpty()) 0f else earned.size.toFloat() / visible.size, palette.accentGradient)
         }
@@ -133,32 +134,7 @@ fun BadgesScreen(statuses: List<BadgeStatus>, unitSystem: UnitSystem, onBack: ()
 }
 
 @Composable
-private fun BadgeMedal(status: BadgeStatus, size: Int) {
-    val palette = MaterialTheme.glass
-    val colors = status.badge.tier.colors()
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size.dp)) {
-        Box(
-            Modifier
-                .size(size.dp)
-                .then(
-                    if (status.isEarned) Modifier
-                        .drawBehind { drawCircle(Brush.radialGradient(listOf(colors.first().copy(alpha = 0.45f), Color.Transparent))) }
-                        .border(3.dp, Brush.linearGradient(colors), CircleShape)
-                    else Modifier.border(1.5.dp, palette.border.copy(alpha = 0.5f), CircleShape)
-                )
-                .padding(5.dp)
-                .clip(CircleShape)
-                .background(if (status.isEarned) Brush.linearGradient(colors.map { it.copy(alpha = 0.22f) }) else Brush.linearGradient(listOf(palette.fill, palette.fill)))
-        )
-        Text(status.badge.emoji, fontSize = (size * 0.42f).sp, modifier = Modifier.alpha(if (status.isEarned) 1f else 0.28f))
-        if (!status.isEarned) {
-            Icon(
-                Icons.Filled.Lock, contentDescription = AppText.text(R.string.extra_locked), tint = palette.contentMuted,
-                modifier = Modifier.align(Alignment.BottomEnd).size((size * 0.26f).dp)
-            )
-        }
-    }
-}
+private fun BadgeMedal(status: BadgeStatus, size: Int) = BadgeTokenMedal(status, size)
 
 @Composable
 private fun BadgeTile(status: BadgeStatus, unitSystem: UnitSystem, modifier: Modifier, onClick: () -> Unit) {
@@ -174,7 +150,7 @@ private fun BadgeTile(status: BadgeStatus, unitSystem: UnitSystem, modifier: Mod
     ) {
         BadgeMedal(status, 60)
         Text(
-            status.badge.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+            status.badge.localizedTitle, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
             color = if (status.isEarned) palette.content else palette.contentMuted,
             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis
         )

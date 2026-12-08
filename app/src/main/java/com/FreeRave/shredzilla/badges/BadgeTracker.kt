@@ -88,7 +88,7 @@ class BadgeTracker(
 
     private fun inputsKey(): List<Any?> = listOf(
         userDataManager.badgesLoaded, userDataManager.earnedBadges, userDataManager.badgeStats, userDataManager.userUnitSystem,
-        userDataManager.userWeeklyGoalDays, userDataManager.deloadWeeks, userDataManager.userExerciseLists, userDataManager.supporterTips,
+        userDataManager.userWeeklyGoalDays, userDataManager.deloadWeeks, userDataManager.deloadPeriods, userDataManager.userExerciseLists, userDataManager.supporterTips,
         userDataManager.foundingNumber, trainingHistory.workoutLogs, trainingHistory.personalRecords, trainingHistory.measurements, billing.ownsProLifetime,
     )
 
@@ -111,7 +111,7 @@ class BadgeTracker(
         )
 
         val trainingDays = working.map { it.dateKey }.toSet()
-        val progress = weeklyProgress(trainingDays, userDataManager.userWeeklyGoalDays, userDataManager.deloadWeeks)
+        val progress = weeklyProgress(trainingDays, userDataManager.userWeeklyGoalDays, userDataManager.deloadWeeks, deloadPeriods = userDataManager.deloadPeriods)
         val events = BadgeEventsConfig.events()
         val input = BadgeInput(
             now = now,
@@ -123,6 +123,7 @@ class BadgeTracker(
             streakWeeks = progress.streakWeeks,
             weeklyGoalMet = progress.goal != null && progress.workoutsThisWeek >= progress.goal,
             deloadWeeks = userDataManager.deloadWeeks,
+            deloadPeriods = userDataManager.deloadPeriods,
             lists = userDataManager.userExerciseLists,
             ownsLifetime = billing.ownsProLifetime,
             supporterTips = userDataManager.supporterTips,

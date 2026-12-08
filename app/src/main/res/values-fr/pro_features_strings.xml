@@ -53,7 +53,9 @@
     <string name="wrapped_share_chooser">Partager le bilan mensuel</string>
     <string name="wrapped_empty">Enregistre une séance ce mois-ci pour générer ton bilan.</string>
     <string name="export_csv_title">Exporter les données</string>
-    <string name="export_csv_subtitle">Télécharge ou partage toutes tes séries au format CSV.</string>
+    <string name="export_csv_subtitle">Télécharge ou partage toutes tes séries et tes compléments dans un seul fichier CSV.</string>
     <string name="export_csv_button">Exporter en CSV</string>
     <string name="export_csv_chooser">Exporter le CSV DotShredzilla</string>
+    <string name="pro_feature_supplements_title">Suivi intelligent des compléments</string>
+    <string name="pro_feature_supplements_text">Stock et jours restants estimés, rappels avant/après séance, jours d’entraînement ou repos et routines groupées.</string>
 </resources>

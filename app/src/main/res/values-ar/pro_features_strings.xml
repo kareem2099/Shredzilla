@@ -53,7 +53,9 @@
     <string name="wrapped_share_chooser">مشاركة الملخص الشهري</string>
     <string name="wrapped_empty">سجّل تمرينًا هذا الشهر لتظهر بطاقة ملخصك الشهري هنا.</string>
     <string name="export_csv_title">تصدير بيانات التمارين</string>
-    <string name="export_csv_subtitle">احفظ أو شارك كل مجموعاتك المسجّلة كملف CSV لـ Excel.</string>
+    <string name="export_csv_subtitle">احفظ أو شارك كل مجموعاتك المسجّلة وسجل مكمّلاتك في ملف CSV واحد.</string>
     <string name="export_csv_button">تصدير CSV</string>
     <string name="export_csv_chooser">تصدير ملف DotShredzilla CSV</string>
+    <string name="pro_feature_supplements_title">متابعة مكمّلاتي الذكية</string>
+    <string name="pro_feature_supplements_text">تقدير أيام العبوة المتبقية، تنبيهات قبل وبعد التمرين، قواعد أيام التمرين والراحة، ومجموعات الروتين.</string>
 </resources>

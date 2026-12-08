@@ -1,6 +1,7 @@
 package com.FreeRave.shredzilla.navigation
 
 object AppRoutes {
+    const val SUPPLEMENTS = "supplements"
     const val SPLASH = "splash"
     const val AUTH = "auth_flow"
     const val LOGIN = "login"
@@ -11,7 +12,8 @@ object AppRoutes {
     const val PHYSICAL_DETAILS = "physical_details"
     const val REST_TIME_SELECTION = "rest_time_selection"
     const val WEEKLY_GOAL_SELECTION = "weekly_goal_selection"
-    const val SETS = "sets" // Main screen for SetGraphScreen, also acts as a tab root
+    const val SETS = "sets" // Main screen for Workout tab (keeps "sets" route for deep-link compatibility)
+    const val PROGRESS = "progress" // Progress tab: strength chart, stats, history, records, body, badges
     const val EXERCISE_LIST_SCREEN = "exercise_list_screen"
     const val SETTINGS = "settings_screen"
     const val ACCOUNT_SETTINGS = "account_settings_screen"

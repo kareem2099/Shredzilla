@@ -14,7 +14,9 @@ import com.FreeRave.shredzilla.models.setLoad
 import com.FreeRave.shredzilla.models.workingSetCount
 import com.FreeRave.shredzilla.notifications.WorkoutNotificationStyle
 import com.FreeRave.shredzilla.screens.settings.UnitSystem
+import com.FreeRave.shredzilla.utils.DeloadPeriod
 import com.FreeRave.shredzilla.utils.SetSuggestion
+import com.FreeRave.shredzilla.utils.lastNonDeloadSession
 import com.FreeRave.shredzilla.utils.formatEntry
 import com.FreeRave.shredzilla.utils.formatLoad
 import com.FreeRave.shredzilla.utils.personalRecordIds
@@ -62,10 +64,12 @@ data class WorkoutNotice(
             restEndsAt: Long,
             isPro: Boolean,
             style: WorkoutNotificationStyle = WorkoutNotificationStyle.DETAILED,
+            deloadWeeks: Set<String> = emptySet(),
+            deloadPeriods: List<DeloadPeriod> = emptyList(),
         ): WorkoutNotice {
             val sessionSets = session.sessionSets(history)
             val done = sessionSets[exercise.id].orEmpty()
-            val target = session.targetSets
+            val target = session.targetSetsFor(exercise.id)
             val side = quickEntry?.side
             val setNumber = done.completedSetCount() + 1
             val setLabel = buildString {
@@ -73,18 +77,15 @@ data class WorkoutNotice(
                 target?.let { append(if (it.first == it.last) AppText.text(R.string.text_of_value, it.first) else AppText.text(R.string.text_of_value_value, it.first, it.last)) }
                 side?.let { append(AppText.text(R.string.text_value_side_956, it.label)) }
             }
-            val lastSession = history[exercise.id].orEmpty()
-                .filter { it.timestampMillis < session.startedAt && it.setType != SetType.WARMUP }
-                .groupBy { it.dateKey }
-                .maxByOrNull { it.key }?.value?.sortedBy { it.timestampMillis }.orEmpty()
+            val lastSession = lastNonDeloadSession(history[exercise.id].orEmpty(), session.startedAt, deloadWeeks, deloadPeriods)
             val partner = session.partnerOf(session.currentIndex)?.let(session.exercises::getOrNull)
             val records = session.exercises.sumOf { ex ->
                 val ids = personalRecordIds(history[ex.id].orEmpty())
                 sessionSets[ex.id].orEmpty().count { it.docId in ids }
             }
             val totalSets = sessionSets.values.sumOf { it.workingSetCount() }
-            // Lists without a target still get a bar: at least three sets an exercise, or what was done
-            val segments = session.exercises.map { ex -> target?.first ?: maxOf(sessionSets[ex.id].orEmpty().completedSetCount(), DEFAULT_SEGMENT) }
+            // Lists without a target still get a bar: per-exercise target if inferred (e.g. deload), else at least three sets
+            val segments = session.exercises.map { ex -> session.targetSetsFor(ex.id)?.first ?: maxOf(sessionSets[ex.id].orEmpty().completedSetCount(), DEFAULT_SEGMENT) }
             val progress = session.exercises.zip(segments).sumOf { (ex, length) -> minOf(sessionSets[ex.id].orEmpty().completedSetCount(), length) }
             val exercisesStarted = sessionSets.values.count { it.isNotEmpty() }
 
@@ -99,7 +100,13 @@ data class WorkoutNotice(
                 restEndsAt = restEndsAt,
                 doneToday = done.takeIf { it.isNotEmpty() }?.takeLast(MAX_SETS_SHOWN)?.joinToString(" · ") { describe(it, unitSystem) },
                 lastTime = lastSession.takeIf { isPro && it.isNotEmpty() }?.takeLast(MAX_SETS_SHOWN)?.joinToString(" · ") { describe(it, unitSystem) },
-                coach = suggestion?.takeIf { isPro }?.let { AppText.text(R.string.text_try_value_958, formatEntry(it.next, unitSystem)) },
+                coach = suggestion?.takeIf { isPro }?.let {
+                    when {
+                        it.isDeload -> AppText.text(R.string.deload_coach_try, formatEntry(it.next, unitSystem))
+                        it.isReturnFromDeload -> AppText.text(R.string.deload_return_coach_try, formatEntry(it.next, unitSystem))
+                        else -> AppText.text(R.string.text_try_value_958, formatEntry(it.next, unitSystem))
+                    }
+                },
                 proLocked = !isPro && (lastSession.isNotEmpty() || suggestion != null),
                 upNext = when {
                     partner != null -> AppText.text(R.string.text_superset_with_value_959, catalogText(partner.name))

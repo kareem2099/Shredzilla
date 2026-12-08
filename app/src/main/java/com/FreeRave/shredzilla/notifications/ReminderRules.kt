@@ -1,5 +1,7 @@
 package com.FreeRave.shredzilla.notifications
 
+import com.FreeRave.shredzilla.utils.DeloadPeriod
+import com.FreeRave.shredzilla.utils.DeloadReturnMode
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -12,8 +14,10 @@ data class TrainingSnapshot(
     /** Date keys ("yyyy-MM-dd") of recent days with at least one working set. */
     val trainingDays: Set<String> = emptySet(),
     val weeklyGoal: Int? = null,
-    /** Week keys (first day of the week) marked as deload weeks. */
+    /** Week keys (first day of the week) marked as deload weeks (legacy fallback). */
     val deloadWeeks: Set<String> = emptySet(),
+    /** Explicit date-range deload periods (startDate..endDate), including scheduled future ones. */
+    val deloadPeriods: List<DeloadPeriod> = emptyList(),
     val lastMeasurementMillis: Long? = null,
     val measurementCadenceDays: Int = 7,
     /** The list to suggest next, e.g. the day after the last workout's day of a split. */
@@ -27,6 +31,7 @@ data class NotificationChoices(
     val reminderHour: Int = DEFAULT_REMINDER_HOUR,
     val weeklyGoal: Boolean = true,
     val measurements: Boolean = true,
+    val deloadAlerts: Boolean = true,
     val proEnding: Boolean = true,
     /** The live notification during a workout, and how it looks. */
     val workoutNotification: Boolean = true,
@@ -43,12 +48,16 @@ data class SentLog(
     val inactivityDay: String? = null,
     val goalWeek: String? = null,
     val measurementDay: String? = null,
+    val deloadStartedDate: String? = null,
+    val deloadEndedDate: String? = null,
 )
 
 sealed interface Reminder {
     data class Inactive(val daysSince: Int, val nextListId: String?, val nextListName: String?) : Reminder
     data class GoalAtRisk(val missing: Int, val daysLeft: Int) : Reminder
     data class MeasurementDue(val daysSince: Int) : Reminder
+    data class DeloadStarted(val startDate: String, val loadPercent: Int, val startedToday: Boolean = true, val endDate: String = com.FreeRave.shredzilla.utils.shiftDateKey(startDate, 6) ?: startDate) : Reminder
+    data class DeloadEnded(val endDate: String, val returnMode: DeloadReturnMode) : Reminder
 }
 
 /**
@@ -67,6 +76,8 @@ object ReminderRules {
         inactivity(snapshot, choices, sent, today),
         goalAtRisk(snapshot, choices, sent, today, firstDayOfWeek),
         measurementDue(snapshot, choices, sent, today),
+        deloadStarted(snapshot, choices, sent, today),
+        deloadEnded(snapshot, choices, sent, today),
     )
 
     /** After N days without training, then again every N days while the break lasts. */
@@ -94,9 +105,19 @@ object ReminderRules {
         if (!choices.weeklyGoal) return null
         val goal = snapshot.weeklyGoal ?: return null
         val weekStart = today.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
+        val weekEndExclusive = weekStart.plusDays(7)
         val weekKey = weekStart.toString()
+        val todayKey = today.toString()
+        val weekProtectedByDeload = snapshot.deloadPeriods.any { p ->
+            if (p.contains(todayKey)) return@any true
+            val start = parse(p.startDate)
+            val end = parse(p.endDate)
+            (start != null && start >= weekStart && start < weekEndExclusive) ||
+                (end != null && end >= weekStart && end < weekEndExclusive)
+        }
+        if (weekProtectedByDeload) return null
         if (weekKey in snapshot.deloadWeeks || sent.goalWeek == weekKey) return null
-        if (today.toString() in snapshot.trainingDays) return null
+        if (todayKey in snapshot.trainingDays) return null
         val done = snapshot.trainingDays.mapNotNull(::parse).count { it >= weekStart && it < weekStart.plusDays(7) }
         val missing = goal - done
         val daysLeft = (7 - days(weekStart, today)).toInt() // today included
@@ -115,6 +136,43 @@ object ReminderRules {
         return Reminder.MeasurementDue(daysSince.toInt())
     }
 
+    /**
+     * Fires once per active deload period on the first daily check while it's active (so activating
+     * a deload after today's check hour still notifies on the next day's check without losing it).
+     */
+    fun deloadStarted(snapshot: TrainingSnapshot, choices: NotificationChoices, sent: SentLog, today: LocalDate): Reminder.DeloadStarted? {
+        if (!choices.deloadAlerts) return null
+        val todayKey = today.toString()
+        val active = snapshot.deloadPeriods.lastOrNull { it.contains(todayKey) } ?: return null
+        if (sent.deloadStartedDate == active.startDate) return null
+        return Reminder.DeloadStarted(
+            startDate = active.startDate,
+            loadPercent = active.loadPercent,
+            startedToday = active.startDate == todayKey,
+            endDate = active.endDate
+        )
+    }
+
+    /**
+     * Fires once per finished deload period within [DELOAD_END_GRACE_DAYS] days after it ends
+     * (tolerating Doze/WorkManager delays), and never while another deload period is active.
+     */
+    fun deloadEnded(snapshot: TrainingSnapshot, choices: NotificationChoices, sent: SentLog, today: LocalDate): Reminder.DeloadEnded? {
+        if (!choices.deloadAlerts) return null
+        val todayKey = today.toString()
+        if (snapshot.deloadPeriods.any { it.contains(todayKey) }) return null
+        val finished = snapshot.deloadPeriods
+            .filter { period ->
+                val end = parse(period.endDate) ?: return@filter false
+                days(end, today) in 1L..DELOAD_END_GRACE_DAYS
+            }
+            .maxByOrNull { it.endDate }
+            ?: return null
+        if (sent.deloadEndedDate == finished.endDate) return null
+        return Reminder.DeloadEnded(finished.endDate, finished.returnMode)
+    }
+
+    private const val DELOAD_END_GRACE_DAYS = 3L
     private fun parse(key: String): LocalDate? = runCatching { LocalDate.parse(key) }.getOrNull()
     private fun days(from: LocalDate, to: LocalDate): Long = ChronoUnit.DAYS.between(from, to)
 }

@@ -7,13 +7,18 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,24 +32,91 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import androidx.compose.ui.unit.dp
 import com.FreeRave.shredzilla.ui.glass.GlassCard
 import com.FreeRave.shredzilla.ui.glass.GlassChip
 import com.FreeRave.shredzilla.ui.glass.GlassFilterChip
 import com.FreeRave.shredzilla.ui.theme.glass
-import com.FreeRave.shredzilla.utils.DELOAD_EVERY_WEEKS
+import com.FreeRave.shredzilla.utils.DeloadOutcomeSummary
+import com.FreeRave.shredzilla.utils.DeloadPeriod
+import com.FreeRave.shredzilla.utils.DeloadRecommendation
+import com.FreeRave.shredzilla.utils.DeloadSignalKind
+import com.FreeRave.shredzilla.utils.DeloadStyle
+import com.FreeRave.shredzilla.utils.ReadinessLevel
 import com.FreeRave.shredzilla.utils.WeeklyProgress
 
-/** This week's workouts against the weekly goal, the streak, and whether this is a deload week. */
+fun DeloadStyle.localizedTitle(): String = when (this) {
+    DeloadStyle.CLASSIC -> AppText.text(R.string.deload_style_classic)
+    DeloadStyle.VOLUME_CUT -> AppText.text(R.string.deload_style_volume_cut)
+    DeloadStyle.TECHNIQUE -> AppText.text(R.string.deload_style_technique)
+}
+
+fun DeloadStyle.localizedDescription(): String = when (this) {
+    DeloadStyle.CLASSIC -> AppText.text(R.string.deload_style_classic_desc)
+    DeloadStyle.VOLUME_CUT -> AppText.text(R.string.deload_style_volume_cut_desc)
+    DeloadStyle.TECHNIQUE -> AppText.text(R.string.deload_style_technique_desc)
+}
+
+fun ReadinessLevel.localizedTitle(): String = when (this) {
+    ReadinessLevel.FRESH -> AppText.text(R.string.readiness_fresh)
+    ReadinessLevel.TIRED -> AppText.text(R.string.readiness_tired)
+    ReadinessLevel.DRAINED -> AppText.text(R.string.readiness_drained)
+}
+
+/** This week's workouts against the weekly goal, streak, readiness check-in, and deload plan entry. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WeeklyGoalCard(progress: WeeklyProgress, onToggleDeload: () -> Unit, modifier: Modifier = Modifier) {
+fun WeeklyGoalCard(
+    progress: WeeklyProgress,
+    onOpenDeloadPlan: () -> Unit,
+    modifier: Modifier = Modifier,
+    activePeriod: DeloadPeriod? = null,
+    upcomingPeriod: DeloadPeriod? = null,
+    todayReadiness: ReadinessLevel? = null,
+    onReadinessChange: (ReadinessLevel?) -> Unit = {},
+    outcomeSummary: DeloadOutcomeSummary? = null,
+    recommendation: DeloadRecommendation? = null,
+    todayKey: String = com.FreeRave.shredzilla.utils.dateKeyOf(System.currentTimeMillis()),
+    onOpenTraining: () -> Unit = {}
+) {
     val palette = MaterialTheme.glass
     val goal = progress.goal
+    val periodDays = activePeriod?.takeIf { progress.isDeloadWeek }?.let { period ->
+        runCatching {
+            val start = LocalDate.parse(period.startDate)
+            val total = (ChronoUnit.DAYS.between(start, LocalDate.parse(period.endDate)) + 1).toInt().coerceAtLeast(1)
+            val day = (ChronoUnit.DAYS.between(start, LocalDate.parse(todayKey)) + 1).toInt().coerceIn(1, total)
+            day to total
+        }.getOrNull()
+    }
+    val ringLabel = when {
+        periodDays != null -> AppText.text(R.string.deload_day_progress, periodDays.first, periodDays.second)
+        progress.isDeloadWeek -> AppText.text(R.string.deload_workout_banner_title)
+        goal != null -> "${progress.workoutsThisWeek}/$goal"
+        else -> "${progress.workoutsThisWeek}"
+    }
+    val ringFraction = when {
+        periodDays != null -> periodDays.first.toFloat() / periodDays.second
+        progress.isDeloadWeek -> 0f
+        goal == null || goal == 0 -> 0f
+        else -> (progress.workoutsThisWeek.toFloat() / goal).coerceAtMost(1f)
+    }
+
     GlassCard(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(72.dp)) {
-                val fraction = if (goal == null || goal == 0) 0f else (progress.workoutsThisWeek.toFloat() / goal).coerceAtMost(1f)
-                Canvas(Modifier.size(72.dp)) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(88.dp).clearAndSetSemantics {
+                contentDescription = ringLabel
+                progressBarRangeInfo = ProgressBarRangeInfo(ringFraction, 0f..1f)
+            }) {
+                val fraction = ringFraction
+                Canvas(Modifier.size(88.dp)) {
                     val stroke = 8.dp.toPx()
                     val inset = Offset(stroke / 2, stroke / 2)
                     val arcSize = Size(size.width - stroke, size.height - stroke)
@@ -56,8 +128,10 @@ fun WeeklyGoalCard(progress: WeeklyProgress, onToggleDeload: () -> Unit, modifie
                     )
                 }
                 Text(
-                    if (goal != null) "${progress.workoutsThisWeek}/$goal" else "${progress.workoutsThisWeek}",
-                    style = MaterialTheme.typography.titleMedium,
+                    ringLabel,
+                    modifier = Modifier.padding(10.dp),
+                    textAlign = TextAlign.Center,
+                    style = if (progress.isDeloadWeek) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Black,
                     color = palette.content
                 )
@@ -66,7 +140,7 @@ fun WeeklyGoalCard(progress: WeeklyProgress, onToggleDeload: () -> Unit, modifie
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     when {
-                        progress.isDeloadWeek -> AppText.text(R.string.text_deload_week)
+                        progress.isDeloadWeek -> AppText.text(R.string.deload_workout_banner_title)
                         goal != null && progress.workoutsThisWeek >= goal -> AppText.text(R.string.text_weekly_goal_done)
                         else -> AppText.text(R.string.text_workouts_this_week)
                     },
@@ -75,48 +149,162 @@ fun WeeklyGoalCard(progress: WeeklyProgress, onToggleDeload: () -> Unit, modifie
                     color = palette.content
                 )
                 Text(
-                    if (progress.isDeloadWeek) AppText.text(R.string.text_lighter_loads_about_half_the_sets_your_streak_is_paused_not_broke)
-                    else if (progress.streakWeeks > 0) AppText.text(R.string.text_value_week_streak, progress.streakWeeks)
-                    else AppText.text(R.string.text_hit_your_goal_to_start_a_streak),
+                    when {
+                        progress.isDeloadWeek && activePeriod != null ->
+                            AppText.text(R.string.deload_active_details, formatDeloadDate(activePeriod.endDate))
+                        progress.isDeloadWeek ->
+                            AppText.text(R.string.deload_streak_paused)
+                        progress.streakWeeks > 0 ->
+                            AppText.text(R.string.text_value_week_streak, progress.streakWeeks)
+                        else ->
+                            AppText.text(R.string.text_hit_your_goal_to_start_a_streak)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.contentMuted
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // Short enough to never wrap next to the deload button
-            GlassChip(text = AppText.text(R.string.text_week_value_value, progress.weeksSinceDeload + 1, DELOAD_EVERY_WEEKS))
-            Spacer(Modifier.weight(1f))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            if (!progress.isDeloadWeek) GlassChip(
+                text = if (progress.deloadCycleWeeks > 0) {
+                    AppText.text(R.string.text_week_value_value, progress.weeksSinceDeload + 1, progress.deloadCycleWeeks)
+                } else {
+                    AppText.text(R.string.deload_week_manual_chip, progress.weeksSinceDeload + 1)
+                }
+            )
             GlassFilterChip(
-                text = if (progress.isDeloadWeek) AppText.text(R.string.text_deload_week_831) else AppText.text(R.string.text_mark_as_deload),
+                text = when {
+                    progress.isDeloadWeek -> AppText.text(R.string.deload_manage_action)
+                    upcomingPeriod != null -> AppText.text(R.string.deload_manage_action)
+                    else -> AppText.text(R.string.deload_plan_button)
+                },
                 selected = progress.isDeloadWeek,
-                onClick = onToggleDeload
+                onClick = onOpenDeloadPlan,
+                modifier = Modifier.heightIn(min = 48.dp)
+            )
+            if (upcomingPeriod != null && !progress.isDeloadWeek) {
+                GlassChip(
+                    text = AppText.text(R.string.deload_scheduled_chip, formatDeloadWindow(upcomingPeriod)),
+                    highlighted = true
+                )
+            }
+        }
+
+        if (progress.isDeloadWeek) {
+            Text(AppText.text(R.string.deload_streak_paused), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+            com.FreeRave.shredzilla.ui.glass.GlassPrimaryButton(AppText.text(R.string.deload_training_action), onOpenTraining)
+        } else if (outcomeSummary != null && outcomeSummary.comebackSessions == 0) {
+            Text(AppText.text(R.string.deload_return_ready_title), fontWeight = FontWeight.Bold, color = palette.content)
+            Text(AppText.text(R.string.deload_return_ready_body), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+            com.FreeRave.shredzilla.ui.glass.GlassPrimaryButton(AppText.text(R.string.deload_training_action), onOpenTraining)
+        }
+
+        // Quick optional readiness check-in so subjective fatigue pairs with training metrics
+        HorizontalDivider(color = palette.border.copy(alpha = 0.22f))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                AppText.text(R.string.readiness_checkin_title),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = palette.contentMuted
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ReadinessLevel.entries.forEach { level ->
+                    val selected = todayReadiness == level
+                    GlassFilterChip(
+                        text = level.localizedTitle(),
+                        selected = selected,
+                        onClick = { onReadinessChange(if (selected) null else level) },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    )
+                }
+            }
+            if (recommendation?.kind == DeloadSignalKind.NOT_ENOUGH_DATA && todayReadiness == null && !progress.isDeloadWeek) {
+                Text(
+                    AppText.text(R.string.deload_signal_not_enough_data),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.contentMuted
+                )
+            }
+        }
+
+        if (outcomeSummary != null && !progress.isDeloadWeek) {
+            HorizontalDivider(color = palette.border.copy(alpha = 0.22f))
+            Text(
+                AppText.text(
+                    R.string.deload_outcome_summary,
+                    outcomeSummary.loadDropPercent,
+                    outcomeSummary.comebackSessions
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.accent
             )
         }
     }
 }
 
 /**
- * After [DELOAD_EVERY_WEEKS] hard weeks: a friendly nudge to take it lighter, never enforced.
- * "Not now" hides it until next week.
+ * Transparent, multi-signal deload suggestion card explaining *why* a lighter week is suggested
+ * (performance dip, personal volume jump, low readiness, cycle due, or high 7-day muscle volume).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DeloadReminderCard(weeks: Int, onMarkDeload: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun DeloadReminderCard(
+    recommendation: DeloadRecommendation,
+    onPreviewPlan: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val palette = MaterialTheme.glass
+    val title = when (recommendation.kind) {
+        DeloadSignalKind.PERFORMANCE_AND_VOLUME,
+        DeloadSignalKind.PERFORMANCE_DIP -> AppText.text(R.string.deload_signal_perf_title)
+        DeloadSignalKind.SUBJECTIVE_FATIGUE -> AppText.text(R.string.deload_signal_readiness_title)
+        DeloadSignalKind.VOLUME_SPIKE,
+        DeloadSignalKind.HIGH_HEATMAP_LOAD -> AppText.text(R.string.deload_fatigue_title)
+        else -> AppText.text(R.string.text_time_for_a_deload_week)
+    }
+    val body = when (recommendation.kind) {
+        DeloadSignalKind.PERFORMANCE_AND_VOLUME ->
+            AppText.text(R.string.deload_signal_perf_and_vol_body, recommendation.dippedExercises, recommendation.volumeDeltaPercent)
+        DeloadSignalKind.PERFORMANCE_DIP ->
+            AppText.text(R.string.deload_signal_perf_body, recommendation.dippedExercises)
+        DeloadSignalKind.VOLUME_SPIKE ->
+            AppText.text(R.string.deload_signal_vol_body, recommendation.volumeDeltaPercent)
+        DeloadSignalKind.SUBJECTIVE_FATIGUE ->
+            AppText.text(R.string.deload_signal_readiness_body)
+        DeloadSignalKind.HIGH_HEATMAP_LOAD ->
+            AppText.text(R.string.deload_fatigue_body, recommendation.fatiguedMuscles)
+        else ->
+            AppText.text(R.string.deload_signal_cycle_body, recommendation.hardWeeks)
+    }
+
     GlassCard(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.SelfImprovement, contentDescription = null, tint = palette.accent)
             Spacer(Modifier.width(10.dp))
-            Text(AppText.text(R.string.text_time_for_a_deload_week), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = palette.content)
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = palette.content
+            )
         }
         Text(
-            AppText.text(R.string.text_you_ve_trained_hard_for_value_weeks_in_a_row_a_lighter_week_aroun, weeks) +
-                AppText.text(R.string.text_weight_lets_your_joints_muscles_and_nervous_system_recover_so_you),
+            body,
             style = MaterialTheme.typography.bodyMedium,
             color = palette.contentMuted
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            GlassFilterChip(text = AppText.text(R.string.text_make_this_a_deload_week), selected = true, onClick = onMarkDeload)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            GlassFilterChip(text = AppText.text(R.string.deload_preview_cta), selected = true, onClick = onPreviewPlan)
             TextButton(onClick = onDismiss) { Text(AppText.text(R.string.text_not_now), color = palette.contentMuted) }
         }
     }

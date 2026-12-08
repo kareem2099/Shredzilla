@@ -63,6 +63,8 @@ android {
         debug {
             // Registers the device as an AdMob test device, so real ad units only serve test ads
             buildConfigField("Boolean", "AD_TEST_DEVICE", "true")
+            // Keep Firebase Analytics clean for real Play Store users (no debug test installs)
+            manifestPlaceholders["firebaseAnalyticsEnabled"] = "false"
             if (storeListingCapture) {
                 applicationIdSuffix = ".storecapture"
                 resValue("string", "default_web_client_id", "store-capture.invalid")
@@ -77,6 +79,7 @@ android {
             )
             signingConfig = signingConfigs.getByName("release")
             buildConfigField("Boolean", "AD_TEST_DEVICE", "false")
+            manifestPlaceholders["firebaseAnalyticsEnabled"] = "true"
         }
         // The release build (R8 on) signed with the debug key: installs over a debug build to test
         // R8 rules on a device without losing data. Never uploaded.
@@ -85,6 +88,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             buildConfigField("Boolean", "AD_TEST_DEVICE", "true")
+            manifestPlaceholders["firebaseAnalyticsEnabled"] = "false"
         }
     }
     bundle {

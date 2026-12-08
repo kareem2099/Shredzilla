@@ -20,6 +20,7 @@ internal object SetDocFields {
     /** Rest-pause mini-sets: [{pauseSeconds, reps}], kept separate from main reps. */
     const val REST_PAUSES = "restPauses"
     const val PEAK = "peak"
+    const val DELOAD = "deload"
 
     fun setTypeOf(doc: DocumentSnapshot): SetType = SetType.fromStored(doc.getString(TYPE))
 
@@ -35,6 +36,8 @@ internal object SetDocFields {
     fun restPausesOf(doc: DocumentSnapshot): List<RestPauseStep> = restPausesOf(doc.get(REST_PAUSES))
 
     fun peakOf(doc: DocumentSnapshot): Boolean = doc.getBoolean(PEAK) ?: false
+
+    fun deloadOf(doc: DocumentSnapshot): Boolean = doc.getBoolean(DELOAD) ?: false
 
     /** Skips anything that isn't a {load, reps} map, so one bad entry can't hide the set. */
     fun dropsOf(value: Any?): List<DropStep> = (value as? List<*>).orEmpty().mapNotNull { item ->
@@ -73,6 +76,7 @@ internal object SetDocFields {
             })
         }
         if (entry.peak) put(PEAK, true)
+        if (entry.deload) put(DELOAD, true)
     }
 
     /** Fields an edit may have turned off, so they're removed when absent. */

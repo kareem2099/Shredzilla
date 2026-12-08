@@ -21,7 +21,15 @@ private const val LOAD_EPSILON = 1e-6
 data class SetPrefill(val initial: SetEntry = SetEntry(), val suggestion: SetSuggestion? = null)
 
 /** A suggested next set and the last-session set it builds on. */
-data class SetSuggestion(val next: SetEntry, val basedOn: SetEntry)
+data class SetSuggestion(
+    val next: SetEntry,
+    val basedOn: SetEntry,
+    val isDeload: Boolean = false,
+    val deloadStyle: DeloadStyle? = null,
+    val deloadLoadPercent: Int? = null,
+    val isReturnFromDeload: Boolean = false,
+    val returnMode: DeloadReturnMode? = null
+)
 
 /** Plate-counted and weighted sets aren't comparable, so records are tracked per kind. */
 private val LoggedSet.isPlates: Boolean get() = plates != null
@@ -87,16 +95,86 @@ fun recordsToBackfill(history: List<LoggedSet>, stored: PersonalRecord?): List<P
     }
 
 /**
- * Next step from the last session before today: one more rep on its top set, or, once that set
- * reached [REP_RANGE_TOP] reps, a bit more load back at [REP_RANGE_BOTTOM]. Null without history.
+ * Next step from the last non-deload session before today: one more rep on its top set, or, once
+ * that set reached [REP_RANGE_TOP] reps, a bit more load back at [REP_RANGE_BOTTOM].
+ *
+ * - During an active deload ([isDeloadWeek] == true): scales the last normal session down using
+ *   [deloadStyle] and [deloadLoadPercent] (never increasing load).
+ * - On the first normal session after a finished deload: follows [deloadReturnMode]
+ *   (`MATCH_LAST` consolidates at pre-deload load/reps, `RAMP_BACK` eases in at ~90%,
+ *   `PUSH_FORWARD` resumes standard progression immediately).
  */
-fun suggestNextSet(history: List<LoggedSet>, unitSystem: UnitSystem): SetSuggestion? {
-    val todayKey = dateKeyOf(System.currentTimeMillis())
+fun suggestNextSet(
+    history: List<LoggedSet>,
+    unitSystem: UnitSystem,
+    deloadWeeks: Set<String> = emptySet(),
+    isDeloadWeek: Boolean = false,
+    deloadStyle: DeloadStyle = DeloadStyle.CLASSIC,
+    now: Long = System.currentTimeMillis(),
+    deloadPeriods: List<DeloadPeriod> = emptyList(),
+    deloadLoadPercent: Int = deloadStyle.loadPercent,
+    deloadReturnMode: DeloadReturnMode = DeloadReturnMode.MATCH_LAST
+): SetSuggestion? {
+    val todayKey = dateKeyOf(now)
+    val priorWorking = history.filter { it.dateKey != todayKey && it.setType != SetType.WARMUP }
+    if (priorWorking.isEmpty()) return null
+    val nonDeload = priorWorking.filter { set ->
+        !set.isDeloadSet(deloadPeriods, deloadWeeks)
+    }
+    if (isDeloadWeek) {
+        // Never compound-deload an already-deloaded set when no normal non-deload baseline exists
+        if (nonDeload.isEmpty()) return null
+        val lastNormalSession = nonDeload.groupBy { it.dateKey }.maxByOrNull { it.key }?.value ?: return null
+        val topNormal = lastNormalSession.maxWith(compareBy<LoggedSet> { it.load }.thenBy { it.reps })
+        val baseNormal = topNormal.toEntry(unitSystem).copy(notes = "")
+        return SetSuggestion(
+            next = deloadEntry(baseNormal, deloadStyle, unitSystem, deloadLoadPercent),
+            basedOn = baseNormal,
+            isDeload = true,
+            deloadStyle = deloadStyle,
+            deloadLoadPercent = deloadLoadPercent
+        )
+    }
+
+    val pool = nonDeload.ifEmpty { priorWorking }
     // Date keys are yyyy-MM-dd, so the largest one is the latest day
-    val lastSession = history.filter { it.dateKey != todayKey && it.setType != SetType.WARMUP }.groupBy { it.dateKey }.maxByOrNull { it.key }?.value
-        ?: return null
+    val lastSessionEntry = pool.groupBy { it.dateKey }.maxByOrNull { it.key } ?: return null
+    val lastNormalDate = lastSessionEntry.key
+    val lastSession = lastSessionEntry.value
     val top = lastSession.maxWith(compareBy<LoggedSet> { it.load }.thenBy { it.reps })
     val base = top.toEntry(unitSystem).copy(notes = "")
+
+    // Check if this is the user's FIRST normal session back after a deload (i.e. a normal pre-deload
+    // baseline exists, and a deload happened strictly after [lastNormalDate] and before [todayKey])
+    val latestPriorSet = priorWorking.maxByOrNull { it.dateKey }
+    val justFinishedDeload = nonDeload.isNotEmpty() && (
+        (latestPriorSet != null && latestPriorSet.dateKey > lastNormalDate &&
+            latestPriorSet.isDeloadSet(deloadPeriods, deloadWeeks)) ||
+            deloadPeriods.any { it.endDate < todayKey && it.endDate > lastNormalDate }
+        )
+
+    if (justFinishedDeload && deloadReturnMode != DeloadReturnMode.PUSH_FORWARD) {
+        val cleanBase = base.copy(
+            setType = SetType.NORMAL,
+            drops = emptyList(),
+            restPauses = emptyList(),
+            peak = false,
+            deload = false,
+            notes = ""
+        )
+        val returnNext = when (deloadReturnMode) {
+            DeloadReturnMode.MATCH_LAST -> cleanBase
+            DeloadReturnMode.RAMP_BACK -> rampBackEntry(cleanBase, unitSystem, percent = 90)
+            DeloadReturnMode.PUSH_FORWARD -> cleanBase
+        }
+        return SetSuggestion(
+            next = returnNext,
+            basedOn = cleanBase,
+            isReturnFromDeload = true,
+            returnMode = deloadReturnMode
+        )
+    }
+
     val next = when {
         top.reps < REP_RANGE_TOP -> base.copy(reps = top.reps + 1)
         top.plates != null -> base.copy(plates = top.plates + 1, reps = REP_RANGE_BOTTOM)

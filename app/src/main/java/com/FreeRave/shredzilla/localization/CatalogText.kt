@@ -7,7 +7,9 @@ fun catalogText(value: String?): String {
     if (value == null) return ""
     val resource = when (value) {
         "Sets" -> R.string.text_sets
+        "Workout" -> R.string.text_workout
         "Today" -> R.string.text_today
+        "Progress" -> R.string.text_progress
         "Settings" -> R.string.text_settings
         "Detailed" -> R.string.text_detailed
         "Next set, today's sets, what's next and your totals, with three buttons" -> R.string.text_next_set_today_s_sets_what_s_next_and_your_totals_with_three_butt
@@ -256,6 +258,14 @@ fun catalogText(value: String?): String {
         "Hit your weekly goal 26 weeks in a row" -> R.string.catalog_hit_your_weekly_goal_26_weeks_in_a_row
         "Smart recovery" -> R.string.catalog_smart_recovery
         "Take a deload week" -> R.string.catalog_take_a_deload_week
+        "Active recovery" -> R.string.badge_deload_trained_title
+        "Log a workout during a deload week" -> R.string.badge_deload_trained_desc
+        "Balanced athlete" -> R.string.badge_deload_3_title
+        "Take 3 deload weeks" -> R.string.badge_deload_3_desc
+        "Supercompensation" -> R.string.badge_deload_comeback_title
+        "Beat a personal record within 2 weeks after a deload week" -> R.string.badge_deload_comeback_desc
+        "Longevity master" -> R.string.badge_deload_6_title
+        "Take 6 deload weeks" -> R.string.badge_deload_6_desc
         "Measured" -> R.string.catalog_measured
         "Log your first body measurements" -> R.string.catalog_log_your_first_body_measurements
         "Tracker" -> R.string.catalog_tracker

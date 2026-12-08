@@ -1,0 +1,223 @@
+package com.FreeRave.shredzilla.supplements
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.util.Log
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.firestore
+import java.math.BigDecimal
+import java.time.*
+import org.json.*
+
+private fun JSONArray.objects() = (0 until length()).map(::getJSONObject)
+private fun JSONObject.amount(key: String) = optString(key).toBigDecimalOrNull()
+private fun array(items: List<JSONObject>) = JSONArray(items)
+
+internal class SupplementStore(private val context: Context, private val uid: String) {
+    val prefs = context.getSharedPreferences("supplements_$uid", Context.MODE_PRIVATE)
+
+    fun read(): Planner {
+        val raw = prefs.getString("planner", null) ?: return Planner()
+        return parsePlanner(raw) ?: Planner()
+    }
+
+    fun update(change: (Planner) -> Planner) = synchronized(lock) {
+        val old = read()
+        val changed = change(old)
+        if (old == changed) return@synchronized
+        val today = LocalDate.now()
+        val entryCutoff = today.minusDays(400)
+        val finishCutoff = today.minusDays(14)
+        val plan = changed.copy(
+            entries = changed.entries.filter { !it.dose.day.isBefore(entryCutoff) },
+            finishes = changed.finishes.filterKeys { !it.isBefore(finishCutoff) }
+        )
+        val serialized = serializePlanner(plan)
+        val now = System.currentTimeMillis()
+        prefs.edit()
+            .putString("planner", serialized)
+            .putLong("updatedAt", now)
+            .apply()
+        pushToCloud(serialized, now)
+    }
+
+    /**
+     * Pulls newer supplement data from Firestore (`users/{uid}/supplements/planner`) on app startup
+     * or pushes local data up when the cloud copy doesn't exist yet. Safely no-ops offline or in
+     * test environments where Firebase isn't initialized.
+     */
+    fun syncWithCloud(onRemoteApplied: () -> Unit = {}) {
+        if (!canUseCloud()) return
+        runCatching {
+            cloudDoc().get().addOnSuccessListener { doc ->
+                val remoteJson = doc.getString("planner")
+                val remoteUpdated = doc.getLong("updatedAt") ?: 0L
+                var appliedRemote = false
+                var toPush: Pair<String, Long>? = null
+                synchronized(lock) {
+                    val localUpdated = prefs.getLong("updatedAt", 0L)
+                    val localJson = prefs.getString("planner", null)
+                    if (!remoteJson.isNullOrBlank() && remoteUpdated > localUpdated && parsePlanner(remoteJson) != null) {
+                        prefs.edit()
+                            .putString("planner", remoteJson)
+                            .putLong("updatedAt", remoteUpdated)
+                            .apply()
+                        appliedRemote = true
+                    } else if (!localJson.isNullOrBlank() && (remoteJson.isNullOrBlank() || localUpdated > remoteUpdated)) {
+                        toPush = localJson to (if (localUpdated > 0L) localUpdated else System.currentTimeMillis())
+                    }
+                }
+                if (appliedRemote) onRemoteApplied()
+                toPush?.let { (json, ts) -> pushToCloud(json, ts) }
+            }.addOnFailureListener { e -> Log.w("Supplements", "Cloud sync read failed", e) }
+        }
+    }
+
+    fun deleteCloudCopy() {
+        if (!canUseCloud()) return
+        runCatching { cloudDoc().delete() }
+    }
+
+    private fun canUseCloud(): Boolean = runCatching {
+        FirebaseApp.getApps(context).isNotEmpty() && FirebaseAuth.getInstance().currentUser?.uid == uid
+    }.getOrDefault(false)
+
+    private fun cloudDoc() = Firebase.firestore
+        .collection("users").document(uid)
+        .collection("supplements").document("planner")
+
+    private fun pushToCloud(json: String, updatedAt: Long) {
+        if (!canUseCloud()) return
+        runCatching {
+            cloudDoc().set(
+                mapOf("planner" to json, "updatedAt" to updatedAt),
+                SetOptions.merge()
+            ).addOnFailureListener { e -> Log.w("Supplements", "Cloud sync write failed", e) }
+        }
+    }
+
+    companion object {
+        private val lock = Any()
+
+        internal fun serializePlanner(plan: Planner): String {
+            val items = plan.items.map { i ->
+                JSONObject()
+                    .put("id", i.id)
+                    .put("name", i.name)
+                    .put("unit", i.unit.name)
+                    .put("paused", i.paused)
+                    .put("routine", i.routine)
+                    .put("note", i.note)
+                    .put("stock", i.balance?.toPlainString())
+                    .put("capacity", i.capacity?.toPlainString())
+                    .put("slots", array(i.slots.map { s ->
+                        JSONObject()
+                            .put("id", s.id)
+                            .put("qty", s.quantity.toPlainString())
+                            .put("timing", s.timing.name)
+                            .put("time", s.time.toString())
+                            .put("offset", s.offset)
+                            .put("rule", s.rule.name)
+                            .put("days", s.days.joinToString(",") { it.value.toString() })
+                    }))
+            }
+            val entries = plan.entries.map { e ->
+                JSONObject()
+                    .put("item", e.dose.item)
+                    .put("slot", e.dose.slot)
+                    .put("day", e.dose.day.toString())
+                    .put("qty", e.quantity.toPlainString())
+                    .put("debit", e.debited.toPlainString())
+                    .put("name", e.name)
+                    .put("unit", e.unit.name)
+                    .put("taken", e.taken)
+                    .put("at", e.at)
+            }
+            val finishes = JSONObject()
+            plan.finishes.forEach { (d, t) -> finishes.put(d.toString(), t.toEpochMilli()) }
+            return JSONObject()
+                .put("items", array(items))
+                .put("entries", array(entries))
+                .put("finishes", finishes)
+                .put("trainingDays", plan.trainingDays.joinToString(",") { it.value.toString() })
+                .toString()
+        }
+
+        internal fun parsePlanner(raw: String): Planner? = runCatching {
+            val root = JSONObject(raw)
+            val items = root.optJSONArray("items")?.objects().orEmpty().mapNotNull { obj ->
+                runCatching {
+                    val slots = obj.optJSONArray("slots")?.objects().orEmpty().mapNotNull { s ->
+                        runCatching {
+                            val ruleName = s.optString("rule", "CUSTOM").ifBlank { "CUSTOM" }
+                            Slot(
+                                id = s.getString("id"),
+                                quantity = s.getString("qty").toBigDecimal(),
+                                timing = Timing.valueOf(s.getString("timing")),
+                                time = LocalTime.parse(s.getString("time")),
+                                offset = s.optInt("offset", 0),
+                                days = s.optString("days").split(",").mapNotNull { it.toIntOrNull()?.let(DayOfWeek::of) }.toSet(),
+                                rule = runCatching { DayRule.valueOf(ruleName) }.getOrDefault(DayRule.CUSTOM)
+                            )
+                        }.getOrNull()
+                    }
+                    if (slots.isEmpty()) return@mapNotNull null
+                    Supplement(
+                        id = obj.getString("id"),
+                        name = obj.getString("name"),
+                        unit = PortionUnit.valueOf(obj.getString("unit")),
+                        slots = slots,
+                        balance = obj.amount("stock"),
+                        capacity = obj.amount("capacity"),
+                        paused = obj.optBoolean("paused", false),
+                        routine = obj.optString("routine"),
+                        note = obj.optString("note")
+                    )
+                }.getOrNull()
+            }
+            val entries = root.optJSONArray("entries")?.objects().orEmpty().mapNotNull { e ->
+                runCatching {
+                    Entry(
+                        dose = Dose(e.getString("item"), e.getString("slot"), LocalDate.parse(e.getString("day"))),
+                        taken = e.getBoolean("taken"),
+                        quantity = e.getString("qty").toBigDecimal(),
+                        debited = e.getString("debit").toBigDecimal(),
+                        name = e.getString("name"),
+                        unit = PortionUnit.valueOf(e.getString("unit")),
+                        at = e.getLong("at")
+                    )
+                }.getOrNull()
+            }
+            val finishesObj = root.optJSONObject("finishes")
+            val finishes = buildMap {
+                finishesObj?.keys()?.forEach { k ->
+                    runCatching { put(LocalDate.parse(k), Instant.ofEpochMilli(finishesObj.getLong(k))) }
+                }
+            }
+            Planner(
+                items = items,
+                entries = entries,
+                finishes = finishes,
+                trainingDays = root.optString("trainingDays").split(",").mapNotNull { it.toIntOrNull()?.let(DayOfWeek::of) }.toSet()
+            )
+        }.getOrNull()
+    }
+}
+
+@Composable internal fun rememberPlanner(uid: String): Pair<SupplementStore, Planner> {
+    val context = LocalContext.current
+    val store = remember(context, uid) { SupplementStore(context, uid) }
+    var plan by remember(store) { mutableStateOf(store.read()) }
+    DisposableEffect(store) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == "planner") plan = store.read() }
+        store.prefs.registerOnSharedPreferenceChangeListener(listener)
+        plan = store.read()
+        onDispose { store.prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return store to plan
+}

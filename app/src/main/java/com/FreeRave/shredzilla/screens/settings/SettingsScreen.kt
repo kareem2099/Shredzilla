@@ -103,25 +103,6 @@ fun SettingsScreen(
         ) {
             ProfileCard(userName, userEmail, profileImagePath, isSupporter, badgeEmojis, onClick = onNavigateToAccount)
 
-            GlassSettingsGroup(title = AppText.text(R.string.text_you)) {
-                GlassSettingsRow(
-                    icon = Icons.Filled.Person,
-                    title = AppText.text(R.string.text_about_you),
-                    subtitle = aboutYouSummary ?: AppText.text(R.string.text_gender_age_height_and_weight),
-                    onClick = onNavigateToAboutYou
-                )
-            }
-
-            GlassSettingsGroup(title = AppText.text(R.string.text_progress)) {
-                GlassSettingsRow(
-                    icon = Icons.Filled.MilitaryTech,
-                    title = AppText.text(R.string.text_badges),
-                    subtitle = AppText.text(R.string.text_milestones_strength_clubs_and_events),
-                    value = badgeCountLabel.ifBlank { null },
-                    onClick = onNavigateToBadges
-                )
-            }
-
             GlassSettingsGroup(title = AppText.text(R.string.text_pro)) {
                 GlassSettingsRow(
                     icon = Icons.Filled.WorkspacePremium,
@@ -144,6 +125,12 @@ fun SettingsScreen(
             }
 
             GlassSettingsGroup(title = AppText.text(R.string.text_workout)) {
+                GlassSettingsRow(
+                    icon = Icons.Filled.Person,
+                    title = AppText.text(R.string.text_about_you),
+                    subtitle = aboutYouSummary ?: AppText.text(R.string.text_gender_age_height_and_weight),
+                    onClick = onNavigateToAboutYou
+                )
                 GlassSettingsRow(
                     icon = Icons.Filled.Flag,
                     title = AppText.text(R.string.text_weekly_goal),

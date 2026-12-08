@@ -16,15 +16,19 @@ import com.FreeRave.shredzilla.models.WorkoutLog
 import com.FreeRave.shredzilla.models.exerciseIdOf
 import com.FreeRave.shredzilla.pro.BillingRepository
 import com.FreeRave.shredzilla.screens.workout.buildWorkoutLog
+import com.FreeRave.shredzilla.utils.DeloadStyle
 import com.FreeRave.shredzilla.utils.RecordCheck
 import com.FreeRave.shredzilla.utils.SetPrefill
 import com.FreeRave.shredzilla.utils.TimerManager
+import com.FreeRave.shredzilla.utils.activeDeloadPeriod
 import com.FreeRave.shredzilla.utils.checkRecord
 import com.FreeRave.shredzilla.utils.dateKeyOf
 import com.FreeRave.shredzilla.utils.displayToKg
+import com.FreeRave.shredzilla.utils.effectiveReturnModeFor
 import com.FreeRave.shredzilla.utils.formatEntry
-import com.FreeRave.shredzilla.utils.nextEntry
+import com.FreeRave.shredzilla.utils.isDeloadDate
 import com.FreeRave.shredzilla.utils.personalRecordIds
+import com.FreeRave.shredzilla.utils.resolveInitialSetEntry
 import com.FreeRave.shredzilla.utils.suggestNextSet
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CoroutineScope
@@ -75,14 +79,53 @@ class WorkoutController(
 
     // --- Logging ---
 
-    /** A new set starts from the last one logged; the suggestion is the progression step from the last session. */
+    /**
+     * Unified prefill for RecordSetSheet, WorkoutScreen, and Lock-Screen quick logging.
+     * During an active deload, scales the default load to match the deload suggestion while
+     * preserving any manual load/reps edit once the user logs a set today.
+     */
     fun prefillFor(exerciseName: String): SetPrefill {
         val sets = history.value[exerciseIdOf(exerciseName)].orEmpty()
         val unitSystem = userDataManager.userUnitSystem
-        return SetPrefill(
-            initial = sets.firstOrNull()?.nextEntry(unitSystem) ?: SetEntry(),
-            suggestion = suggestNextSet(sets, unitSystem)
+        val now = System.currentTimeMillis()
+        val todayKey = dateKeyOf(now)
+        val periods = userDataManager.deloadPeriods
+        val deloadWeeks = userDataManager.deloadWeeks
+        val activePeriod = activeDeloadPeriod(periods, todayKey)
+        val isDeloadActive = isDeloadDate(todayKey, periods, deloadWeeks)
+        val proNow = isPro(now)
+        val effectiveStyle = if (proNow) activePeriod?.style ?: userDataManager.deloadStyle else DeloadStyle.CLASSIC
+        val effectiveLoadPct = if (proNow) activePeriod?.loadPercent ?: userDataManager.deloadLoadPercent else DeloadStyle.CLASSIC.loadPercent
+        val effectiveReturnMode = effectiveReturnModeFor(
+            periods = periods,
+            todayKey = todayKey,
+            fallbackReturnMode = userDataManager.deloadReturnMode,
+            isPro = proNow
         )
+        val suggestion = suggestNextSet(
+            history = sets,
+            unitSystem = unitSystem,
+            deloadWeeks = deloadWeeks,
+            deloadPeriods = periods,
+            isDeloadWeek = isDeloadActive && proNow,
+            deloadStyle = effectiveStyle,
+            deloadLoadPercent = effectiveLoadPct,
+            deloadReturnMode = effectiveReturnMode,
+            now = now
+        )
+        val initial = resolveInitialSetEntry(
+            history = sets,
+            unitSystem = unitSystem,
+            todayKey = todayKey,
+            isDeloadActive = isDeloadActive,
+            applyDeloadScaling = proNow,
+            deloadStyle = effectiveStyle,
+            deloadLoadPercent = effectiveLoadPct,
+            deloadPeriods = periods,
+            legacyDeloadWeeks = deloadWeeks,
+            suggestion = suggestion
+        )
+        return SetPrefill(initial = initial, suggestion = suggestion)
     }
 
     /** Saves a set, checks it against the records and starts the rest. Returns whether a rest started. */
@@ -97,29 +140,40 @@ class WorkoutController(
             trainingHistory.saveRecord(exerciseId, exerciseName, entry.plates != null, RecordSet(load, entry.reps, System.currentTimeMillis()))
         }
         if (check == RecordCheck.BEATEN) celebration = PrCelebration(exerciseName, formatEntry(entry, unitSystem))
+        val now = System.currentTimeMillis()
+        val todayKey = dateKeyOf(now)
+        val isDeloadToday = isDeloadDate(todayKey, userDataManager.deloadPeriods, userDataManager.deloadWeeks)
+        val stampedEntry = if (isDeloadToday) entry.copy(deload = true) else entry
         // One side at a time: rest once both sides of the pair are done, not between them
-        val todaySets = sets.filter { it.dateKey == dateKeyOf(System.currentTimeMillis()) }
-        val pairComplete = entry.side == null ||
-            todaySets.count { it.side == entry.side } + 1 <= todaySets.count { it.side == entry.side.opposite }
-        userDataManager.recordSet(exerciseName, entry, FirebaseAuth.getInstance().currentUser, onSaved = refreshHistory)
+        val todaySets = sets.filter { it.dateKey == todayKey }
+        val pairComplete = stampedEntry.side == null ||
+            todaySets.count { it.side == stampedEntry.side } + 1 <= todaySets.count { it.side == stampedEntry.side.opposite }
+        userDataManager.recordSet(exerciseName, stampedEntry, FirebaseAuth.getInstance().currentUser, onSaved = refreshHistory)
         val rests = startRest && pairComplete
         if (rests) {
-            val customRest = if (isPro(System.currentTimeMillis())) userDataManager.exerciseRestTimes[exerciseId] else null
+            val customRest = if (isPro(now)) userDataManager.exerciseRestTimes[exerciseId] else null
             timerManager.startRestTimer(customRest)
         }
-        onSetLogged(entry.setType != com.FreeRave.shredzilla.models.SetType.WARMUP, check == RecordCheck.BEATEN)
+        onSetLogged(stampedEntry.setType != com.FreeRave.shredzilla.models.SetType.WARMUP, check == RecordCheck.BEATEN)
         return rests
     }
 
     // --- The guided workout ---
 
     /** Starts a workout on [listId], or picks the running one back up, keeping its exercises current. */
-    fun start(listId: String, listName: String, exercises: List<ExerciseDisplayInfo>, targetSets: IntRange?): WorkoutSession {
+    fun start(
+        listId: String,
+        listName: String,
+        exercises: List<ExerciseDisplayInfo>,
+        targetSets: IntRange?,
+        exerciseTargetSets: Map<String, IntRange> = emptyMap()
+    ): WorkoutSession {
         val running = session?.takeIf { it.listId == listId }
         val current = running ?: WorkoutSession.startNow(listId, listName).also { session = it }
         current.listName = listName
         current.exercises = exercises
         current.targetSets = targetSets
+        current.exerciseTargetSets = exerciseTargetSets
         return current
     }
 
@@ -165,6 +219,7 @@ class WorkoutController(
         val recordIds = s.exercises.flatMap { personalRecordIds(h[it.id].orEmpty()) }.toSet()
         return buildWorkoutLog(s.listName, s.startedAt, s.finishedAt, s.exercises, sets, recordIds)
             .also(trainingHistory::saveWorkout)
+            .also { com.FreeRave.shredzilla.supplements.SupplementAlerts.workoutFinished(context,s.finishedAt) }
     }
 
     /** Leaves the workout (after the summary, or without logging anything). */
@@ -188,9 +243,11 @@ class WorkoutController(
     private fun noticeInputs(): List<Any?> {
         val s = session ?: return emptyList()
         return listOf(
-            s.currentIndex, s.supersetStarts, s.finishedAt, s.repsAdjust, s.exercises, s.targetSets, s.listName,
+            s.currentIndex, s.supersetStarts, s.finishedAt, s.repsAdjust, s.exercises, s.targetSets, s.exerciseTargetSets, s.listName,
             timerManager.isTimerRunning, timerManager.restEndsAtMillis, userDataManager.userUnitSystem,
             billing.ownsProLifetime, userDataManager.adTimeBank, userDataManager.notificationChoices,
+            userDataManager.deloadWeeks, userDataManager.deloadPeriods, userDataManager.deloadStyle,
+            userDataManager.deloadLoadPercent, userDataManager.deloadReturnMode,
         )
     }
 
@@ -208,6 +265,8 @@ class WorkoutController(
             restEndsAt = if (timerManager.isTimerRunning) timerManager.restEndsAtMillis else 0L,
             isPro = isPro(System.currentTimeMillis()),
             style = userDataManager.notificationChoices.workoutStyle,
+            deloadWeeks = userDataManager.deloadWeeks,
+            deloadPeriods = userDataManager.deloadPeriods,
         )
     }
 

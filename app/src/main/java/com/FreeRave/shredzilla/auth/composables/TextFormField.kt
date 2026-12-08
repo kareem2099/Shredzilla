@@ -5,6 +5,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextDirection
 import com.FreeRave.shredzilla.ui.glass.GlassDefaults
 import com.FreeRave.shredzilla.ui.glass.glassTextFieldColors
 
@@ -34,7 +36,9 @@ fun TextFormField(
     trailingIcon: @Composable (() -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
-    colors: TextFieldColors = glassTextFieldColors()
+    colors: TextFieldColors = glassTextFieldColors(),
+    singleLine: Boolean = true,
+    maxLines: Int = if (singleLine) 1 else 4
 ) {
     val showError = isError && errorMessage != null
 
@@ -55,7 +59,10 @@ fun TextFormField(
             .fillMaxWidth()
             .bringIntoViewRequester(bringIntoViewRequester),
         enabled = enabled,
-        singleLine = true,
+        singleLine = singleLine,
+        maxLines = maxLines,
+        // Content-based direction keeps Arabic/RTL typing smooth and auto-aligned even when the UI is LTR.
+        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
         shape = GlassDefaults.ControlShape,
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,

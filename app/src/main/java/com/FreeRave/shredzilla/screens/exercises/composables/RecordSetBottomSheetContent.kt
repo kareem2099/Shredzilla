@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.TipsAndUpdates
 import androidx.compose.material.icons.filled.Whatshot
@@ -80,7 +81,12 @@ import com.FreeRave.shredzilla.ui.glass.GlassPrimaryButton
 import com.FreeRave.shredzilla.ui.theme.glass
 import com.FreeRave.shredzilla.utils.formatWeight
 import com.FreeRave.shredzilla.utils.formatWeightNumber
+import com.FreeRave.shredzilla.utils.DeloadAllowedSetTypes
+import com.FreeRave.shredzilla.utils.DeloadStyle
+import com.FreeRave.shredzilla.utils.DeloadTechniqueTempoOptions
+import com.FreeRave.shredzilla.utils.LocalDeloadState
 import com.FreeRave.shredzilla.utils.SetSuggestion
+import com.FreeRave.shredzilla.utils.sanitizeForDeload
 import com.FreeRave.shredzilla.utils.formatEntry
 import com.FreeRave.shredzilla.utils.platesLabel
 import com.FreeRave.shredzilla.utils.bodyweightLabel
@@ -130,25 +136,30 @@ fun RecordSetSheetContent(
     /** Logs a single auto-generated warm-up set without closing the sheet or starting a rest timer. */
     onLogWarmUp: ((SetEntry) -> Unit)? = null
 ) {
-    var reps by remember(initial) { mutableIntStateOf(initial.reps.coerceAtLeast(MIN_REPS)) }
+    val deload = LocalDeloadState.current
+    val deloadGuard = deload.isDeloadWeek && !isEditing
+    val safeInitial = remember(initial, deloadGuard, deload.style) {
+        if (deloadGuard) sanitizeForDeload(initial, deload.style) else initial
+    }
+    var reps by remember(safeInitial) { mutableIntStateOf(safeInitial.reps.coerceAtLeast(MIN_REPS)) }
     // Bar weight and added bodyweight load are kept apart, so switching modes never turns 60 kg into "BW + 60"
-    var weight by remember(initial) { mutableDoubleStateOf(if (initial.bodyweight) 0.0 else initial.weight) }
-    var addedWeight by remember(initial) { mutableDoubleStateOf(if (initial.bodyweight) initial.weight else 0.0) }
-    var plates by remember(initial) { mutableIntStateOf(initial.plates ?: MIN_PLATES) }
-    var mode by remember(initial) { mutableStateOf(initial.loadMode) }
-    var notes by remember(initial) { mutableStateOf(initial.notes) }
-    var side by remember(initial) { mutableStateOf(initial.side) }
-    var setType by remember(initial) { mutableStateOf(initial.setType) }
-    var eccentric by remember(initial) { mutableStateOf(initial.tempo.eccentricSeconds) }
-    var pause by remember(initial) { mutableStateOf(initial.tempo.pauseSeconds) }
+    var weight by remember(safeInitial) { mutableDoubleStateOf(if (safeInitial.bodyweight) 0.0 else safeInitial.weight) }
+    var addedWeight by remember(safeInitial) { mutableDoubleStateOf(if (safeInitial.bodyweight) safeInitial.weight else 0.0) }
+    var plates by remember(safeInitial) { mutableIntStateOf(safeInitial.plates ?: MIN_PLATES) }
+    var mode by remember(safeInitial) { mutableStateOf(safeInitial.loadMode) }
+    var notes by remember(safeInitial) { mutableStateOf(safeInitial.notes) }
+    var side by remember(safeInitial) { mutableStateOf(safeInitial.side) }
+    var setType by remember(safeInitial) { mutableStateOf(safeInitial.setType) }
+    var eccentric by remember(safeInitial) { mutableStateOf(safeInitial.tempo.eccentricSeconds) }
+    var pause by remember(safeInitial) { mutableStateOf(safeInitial.tempo.pauseSeconds) }
     // Plate-loaded on both sides: [weight] stays the total, the user steps and reads one side
-    var perSide by remember(initial) { mutableStateOf(initial.perSide) }
+    var perSide by remember(safeInitial) { mutableStateOf(safeInitial.perSide) }
     // Weight on top of a maxed-out stack, in the user's unit
-    var stackAdded by remember(initial) { mutableDoubleStateOf(initial.stackAdded) }
-    var showStackAdded by remember(initial) { mutableStateOf(initial.stackAdded > 0) }
-    var drops by remember(initial) { mutableStateOf(initial.drops) }
-    var restPauses by remember(initial) { mutableStateOf(initial.restPauses) }
-    var peak by remember(initial) { mutableStateOf(initial.peak) }
+    var stackAdded by remember(safeInitial) { mutableDoubleStateOf(safeInitial.stackAdded) }
+    var showStackAdded by remember(safeInitial) { mutableStateOf(safeInitial.stackAdded > 0) }
+    var drops by remember(safeInitial) { mutableStateOf(safeInitial.drops) }
+    var restPauses by remember(safeInitial) { mutableStateOf(safeInitial.restPauses) }
+    var peak by remember(safeInitial) { mutableStateOf(safeInitial.peak) }
     val stackStep = if (unitSystem == UnitSystem.METRIC) 2.5 else 5.0
     val sideFactor = if (perSide) 2 else 1
     val palette = MaterialTheme.glass
@@ -178,7 +189,7 @@ fun RecordSetSheetContent(
                 unitSystem = unitSystem,
                 applied = reps == next.reps && mode == next.loadMode && when (mode) {
                     LoadMode.WEIGHT -> weight == next.weight && perSide == next.perSide
-                    LoadMode.PLATES -> plates == next.plates
+                    LoadMode.PLATES -> plates == next.plates && stackAdded == next.stackAdded
                     LoadMode.BODYWEIGHT -> addedWeight == next.weight
                 },
                 onUse = {
@@ -189,7 +200,11 @@ fun RecordSetSheetContent(
                             weight = next.weight
                             perSide = next.perSide
                         }
-                        LoadMode.PLATES -> plates = next.plates ?: MIN_PLATES
+                        LoadMode.PLATES -> {
+                            plates = next.plates ?: MIN_PLATES
+                            stackAdded = next.stackAdded
+                            showStackAdded = next.stackAdded > 0
+                        }
                         LoadMode.BODYWEIGHT -> addedWeight = next.weight
                     }
                 }
@@ -341,7 +356,9 @@ fun RecordSetSheetContent(
             eccentric = eccentric,
             onEccentric = { eccentric = it },
             pause = pause,
-            onPause = { pause = it }
+            onPause = { pause = it },
+            deloadGuard = deloadGuard,
+            deloadStyle = deload.style
         )
 
         if (setType == SetType.REST_PAUSE) {
@@ -393,6 +410,8 @@ fun RecordSetSheetContent(
             onValueChange = { notes = it },
             label = AppText.text(R.string.text_notes_optional),
             imeAction = ImeAction.Done,
+            singleLine = false,
+            maxLines = 4,
             leadingIcon = { Icon(Icons.AutoMirrored.Filled.Notes, contentDescription = null) }
         )
 
@@ -417,7 +436,8 @@ fun RecordSetSheetContent(
                         stackAdded = stackAdded.takeIf { mode == LoadMode.PLATES && showStackAdded } ?: 0.0,
                         drops = drops.takeIf { setType == SetType.DROP }.orEmpty(),
                         restPauses = restPauses.takeIf { setType == SetType.REST_PAUSE }.orEmpty(),
-                        peak = peak
+                        peak = peak,
+                        deload = if (isEditing) safeInitial.deload else false
                     )
                 )
             }
@@ -446,7 +466,9 @@ private fun SetDetailsCard(
     pause: Int?,
     onPause: (Int?) -> Unit,
     peak: Boolean,
-    onPeak: (Boolean) -> Unit
+    onPeak: (Boolean) -> Unit,
+    deloadGuard: Boolean = false,
+    deloadStyle: DeloadStyle = DeloadStyle.CLASSIC
 ) {
     val palette = MaterialTheme.glass
     @Composable
@@ -466,11 +488,16 @@ private fun SetDetailsCard(
         }
     }
 
+    val visibleTypes = if (deloadGuard) DeloadAllowedSetTypes else SetType.entries
+    val showTempo = !deloadGuard || deloadStyle == DeloadStyle.TECHNIQUE
+    val downOptions = if (deloadGuard) DeloadTechniqueTempoOptions else EccentricOptions
+    val holdOptions = if (deloadGuard) DeloadTechniqueTempoOptions else PauseOptions
+
     GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Caption(AppText.text(R.string.text_set_type))
         // Wraps instead of scrolling sideways, so every type is visible
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            SetType.entries.forEach { type -> GlassFilterChip(text = type.label, selected = type == setType, onClick = { onSetType(type) }) }
+            visibleTypes.forEach { type -> GlassFilterChip(text = type.label, selected = type == setType, onClick = { onSetType(type) }) }
         }
         if (setType == SetType.WARMUP) {
             Text(AppText.text(R.string.text_warm_ups_don_t_count_towards_sets_volume_or_records), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
@@ -478,13 +505,27 @@ private fun SetDetailsCard(
         if (setType == SetType.ONE_AND_HALF) {
             Text(AppText.text(R.string.set_type_one_and_half_hint), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
         }
-        GlassFilterChip(text = "🔥 " + AppText.text(R.string.peak_set), selected = peak, onClick = { onPeak(!peak) })
-        if (peak) {
-            Text(AppText.text(R.string.peak_set_hint), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+        if (deloadGuard) {
+            Text(
+                if (deloadStyle == DeloadStyle.TECHNIQUE) {
+                    AppText.text(R.string.deload_guard_technique_note)
+                } else {
+                    AppText.text(R.string.deload_guard_note)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.contentMuted
+            )
+        } else {
+            GlassFilterChip(text = "🔥 " + AppText.text(R.string.peak_set), selected = peak, onClick = { onPeak(!peak) })
+            if (peak) {
+                Text(AppText.text(R.string.peak_set_hint), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+            }
         }
-        Caption(AppText.text(R.string.text_tempo))
-        SecondsRow(AppText.text(R.string.text_down), EccentricOptions, eccentric, onEccentric)
-        SecondsRow(AppText.text(R.string.text_hold), PauseOptions, pause, onPause)
+        if (showTempo) {
+            Caption(AppText.text(R.string.text_tempo))
+            SecondsRow(AppText.text(R.string.text_down), downOptions, eccentric, onEccentric)
+            SecondsRow(AppText.text(R.string.text_hold), holdOptions, pause, onPause)
+        }
     }
 }
 
@@ -689,16 +730,35 @@ private fun SuggestionCard(suggestion: SetSuggestion, unitSystem: UnitSystem, ap
     val palette = MaterialTheme.glass
     GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(Icons.Filled.TipsAndUpdates, contentDescription = null, tint = palette.accent)
+            Icon(
+                if (suggestion.isDeload) Icons.Filled.SelfImprovement else Icons.Filled.TipsAndUpdates,
+                contentDescription = null,
+                tint = palette.accent
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    AppText.text(R.string.text_try_value, formatEntry(suggestion.next, unitSystem)),
+                    when {
+                        suggestion.isDeload -> AppText.text(R.string.deload_coach_try, formatEntry(suggestion.next, unitSystem))
+                        suggestion.isReturnFromDeload -> AppText.text(R.string.deload_return_coach_try, formatEntry(suggestion.next, unitSystem))
+                        else -> AppText.text(R.string.text_try_value, formatEntry(suggestion.next, unitSystem))
+                    },
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = palette.content
                 )
                 Text(
-                    AppText.text(R.string.text_last_session_value, formatEntry(suggestion.basedOn, unitSystem)),
+                    when {
+                        suggestion.isDeload -> AppText.text(
+                            R.string.deload_coach_based_on,
+                            suggestion.deloadLoadPercent ?: (suggestion.deloadStyle ?: DeloadStyle.CLASSIC).loadPercent,
+                            formatEntry(suggestion.basedOn, unitSystem)
+                        )
+                        suggestion.isReturnFromDeload && suggestion.returnMode == com.FreeRave.shredzilla.utils.DeloadReturnMode.RAMP_BACK ->
+                            AppText.text(R.string.deload_return_ramp_coach_sub, formatEntry(suggestion.basedOn, unitSystem))
+                        suggestion.isReturnFromDeload ->
+                            AppText.text(R.string.deload_return_match_coach_sub, formatEntry(suggestion.basedOn, unitSystem))
+                        else -> AppText.text(R.string.text_last_session_value, formatEntry(suggestion.basedOn, unitSystem))
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.contentMuted
                 )

@@ -9,7 +9,16 @@ import com.FreeRave.shredzilla.models.SetType
 import com.FreeRave.shredzilla.models.UserExerciseList
 import com.FreeRave.shredzilla.models.WorkoutLog
 import com.FreeRave.shredzilla.screens.settings.UnitSystem
+import com.FreeRave.shredzilla.utils.DeloadPeriod
+import com.FreeRave.shredzilla.utils.dateKeyOf
+import com.FreeRave.shredzilla.utils.isDeloadDate
+import com.FreeRave.shredzilla.utils.isDeloadSet
+import com.FreeRave.shredzilla.utils.personalRecordIds
+import com.FreeRave.shredzilla.utils.weekKeyForDayKey
+import com.FreeRave.shredzilla.utils.weekKeyOf
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 enum class BadgeCategory(private val titleText: String) {
@@ -81,6 +90,7 @@ data class BadgeInput(
     val streakWeeks: Int,
     val weeklyGoalMet: Boolean,
     val deloadWeeks: Set<String>,
+    val deloadPeriods: List<DeloadPeriod> = emptyList(),
     val lists: List<UserExerciseList>,
     val ownsLifetime: Boolean,
     val supporterTips: Int,
@@ -152,6 +162,10 @@ fun badgeCatalog(unit: UnitSystem, events: List<BadgeEvent>): List<Badge> {
         add(Badge("streak_12", "Unstoppable", "Hit your weekly goal 12 weeks in a row", "⚡", BadgeCategory.CONSISTENCY, BadgeTier.GOLD, 12))
         add(Badge("streak_26", "Half a year", "Hit your weekly goal 26 weeks in a row", "🌟", BadgeCategory.CONSISTENCY, BadgeTier.SPECIAL, 26))
         add(Badge("deload", "Smart recovery", "Take a deload week", "🧘", BadgeCategory.CONSISTENCY, BadgeTier.SILVER))
+        add(Badge("deload_trained", "Active recovery", "Log a workout during a deload week", "🔋", BadgeCategory.CONSISTENCY, BadgeTier.BRONZE))
+        add(Badge("deload_3", "Balanced athlete", "Take 3 deload weeks", "⚖️", BadgeCategory.CONSISTENCY, BadgeTier.SILVER, 3))
+        add(Badge("deload_comeback", "Supercompensation", "Beat a personal record within 2 weeks after a deload week", "🚀", BadgeCategory.CONSISTENCY, BadgeTier.GOLD))
+        add(Badge("deload_6", "Longevity master", "Take 6 deload weeks", "👑", BadgeCategory.CONSISTENCY, BadgeTier.SPECIAL, 6))
 
         add(Badge("first_measure", "Measured", "Log your first body measurements", "📏", BadgeCategory.BODY, BadgeTier.BRONZE))
         add(Badge("measure_10", "Tracker", "Log 10 measurement sessions", "📐", BadgeCategory.BODY, BadgeTier.SILVER, 10))
@@ -201,7 +215,19 @@ fun evaluateBadges(input: BadgeInput): List<BadgeStatus> {
         put("ten_tonnes", kgToProgress(maxOf(dayVolume, logVolume)))
         put("goal_week", has(input.weeklyGoalMet || input.streakWeeks > 0))
         put("streak_4", input.streakWeeks); put("streak_12", input.streakWeeks); put("streak_26", input.streakWeeks)
-        put("deload", has(input.deloadWeeks.isNotEmpty()))
+        // Only count deloads that have actually started on or before today (never future scheduled periods!)
+        val todayKey = dateKeyOf(input.now)
+        val thisWeekKey = weekKeyOf(input.now)
+        val startedPeriods = input.deloadPeriods.filter { it.startDate <= todayKey }
+        val startedLegacyWeeks = input.deloadWeeks.filter { it <= thisWeekKey }.toSet()
+        val periodWeekKeys = startedPeriods.flatMap { listOfNotNull(weekKeyForDayKey(it.startDate), weekKeyForDayKey(it.endDate)) }.toSet()
+        val legacyOnlyWeeks = startedLegacyWeeks.count { it !in periodWeekKeys }
+        val totalDeloadCount = startedPeriods.size + legacyOnlyWeeks
+        put("deload", has(totalDeloadCount > 0))
+        put("deload_trained", has(working.any { it.isDeloadSet(startedPeriods, startedLegacyWeeks) }))
+        put("deload_3", totalDeloadCount)
+        put("deload_comeback", has(hasSupercompensationPr(input.history, input.records, startedLegacyWeeks, startedPeriods, todayKey)))
+        put("deload_6", totalDeloadCount)
         put("first_measure", has(input.measurements.isNotEmpty()))
         put("measure_10", input.measurements.size)
         put("measure_90", measureSpanDays)
@@ -224,6 +250,54 @@ private fun eventProgress(e: BadgeEvent, working: List<LoggedSet>, now: Long): I
         "sets" -> inWindow.size
         "open" -> if (now in e.startsAt..e.endsAt) e.goal else 0
         else -> inWindow.map { it.dateKey }.toSet().size
+    }
+}
+
+/**
+ * True when any personal record (in loaded history or stored all-time records) was beaten within
+ * 1–14 days after the end of a deload week, outside a deload week itself.
+ */
+internal fun hasSupercompensationPr(
+    history: Map<String, List<LoggedSet>>,
+    records: Map<String, PersonalRecord>,
+    deloadWeeks: Set<String>,
+    deloadPeriods: List<DeloadPeriod> = emptyList(),
+    todayKey: String? = null
+): Boolean {
+    if (deloadWeeks.isEmpty() && deloadPeriods.isEmpty()) return false
+    val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    val completedPeriods = if (todayKey != null) deloadPeriods.filter { it.endDate < todayKey } else deloadPeriods
+    val periodWindows = completedPeriods.mapNotNull { p ->
+        try {
+            val end = sdf.parse(p.endDate)?.time ?: return@mapNotNull null
+            (end + DAY)..(end + 15 * DAY)
+        } catch (_: Exception) {
+            null
+        }
+    }
+    val legacyWindows = deloadWeeks.mapNotNull { key ->
+        try {
+            val start = sdf.parse(key)?.time ?: return@mapNotNull null
+            (start + 7 * DAY)..(start + 21 * DAY)
+        } catch (_: Exception) {
+            null
+        }
+    }
+    val windows = periodWindows + legacyWindows
+    if (windows.isEmpty()) return false
+    fun inComebackWindow(millis: Long): Boolean {
+        if (millis <= 0L) return false
+        if (isDeloadDate(dateKeyOf(millis), deloadPeriods, deloadWeeks)) return false
+        return windows.any { millis in it }
+    }
+    val historyPrHit = history.values.any { sets ->
+        val prIds = personalRecordIds(sets)
+        sets.any { it.docId in prIds && !it.deload && inComebackWindow(it.timestampMillis) }
+    }
+    if (historyPrHit) return true
+    return records.values.any { rec ->
+        rec.heaviest?.let { inComebackWindow(it.atMillis) } == true ||
+            rec.mostPlates?.let { inComebackWindow(it.atMillis) } == true
     }
 }
 

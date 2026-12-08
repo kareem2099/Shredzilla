@@ -53,7 +53,9 @@
     <string name="wrapped_share_chooser">Share monthly recap</string>
     <string name="wrapped_empty">Log a workout this month to build your monthly recap card.</string>
     <string name="export_csv_title">Export workout data</string>
-    <string name="export_csv_subtitle">Download or share all your logged sets as a CSV spreadsheet.</string>
+    <string name="export_csv_subtitle">Download or share all your logged sets and supplements as one CSV spreadsheet.</string>
     <string name="export_csv_button">Export CSV</string>
     <string name="export_csv_chooser">Export DotShredzilla CSV</string>
+    <string name="pro_feature_supplements_title">Smart supplement tracker</string>
+    <string name="pro_feature_supplements_text">Pack stock &amp; days-left estimates, pre/post-workout timing, training vs. rest day rules, and grouped routines.</string>
 </resources>

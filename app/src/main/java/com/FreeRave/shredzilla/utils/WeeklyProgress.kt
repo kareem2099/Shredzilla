@@ -28,16 +28,26 @@ data class WeeklyProgress(
     val streakWeeks: Int,
     /** Full training weeks in a row before this one, since the last deload or week off. */
     val weeksSinceDeload: Int,
-    val isDeloadWeek: Boolean
+    val isDeloadWeek: Boolean,
+    /** Hard weeks before suggesting a deload; 0 means manual-only. */
+    val deloadCycleWeeks: Int = DELOAD_EVERY_WEEKS
 ) {
-    val deloadDue: Boolean get() = !isDeloadWeek && weeksSinceDeload >= DELOAD_EVERY_WEEKS
+    val deloadDue: Boolean
+        get() = !isDeloadWeek && deloadCycleWeeks > 0 && weeksSinceDeload >= deloadCycleWeeks
 }
 
 /**
  * [trainingDayKeys] are the day keys ("yyyy-MM-dd") with at least one working set. Without a
  * [goal], any week with a workout counts towards the streak.
  */
-fun weeklyProgress(trainingDayKeys: Set<String>, goal: Int?, deloadWeeks: Set<String>, now: Long = System.currentTimeMillis()): WeeklyProgress {
+fun weeklyProgress(
+    trainingDayKeys: Set<String>,
+    goal: Int?,
+    deloadWeeks: Set<String>,
+    now: Long = System.currentTimeMillis(),
+    deloadCycleWeeks: Int = DELOAD_EVERY_WEEKS,
+    deloadPeriods: List<DeloadPeriod> = emptyList()
+): WeeklyProgress {
     val parser = SimpleDateFormat("yyyy-MM-dd", Locale.US)
     val workoutsPerWeek = trainingDayKeys
         .mapNotNull { key -> parser.parse(key)?.time?.let(::weekKeyOf) }
@@ -46,20 +56,29 @@ fun weeklyProgress(trainingDayKeys: Set<String>, goal: Int?, deloadWeeks: Set<St
         weekKeyOf(Calendar.getInstance().apply { timeInMillis = now; add(Calendar.WEEK_OF_YEAR, -weeksAgo) }.timeInMillis)
     }
     val thisWeek = weekKeys.first()
+    val todayKey = dateKeyOf(now)
     val needed = goal ?: 1
+    // A "hard" training week requires at least 2 sessions (or hitting a 1-day goal), so a single
+    // stray light set doesn't inflate the consecutive hard-weeks deload counter.
+    val hardWeekThreshold = if (goal != null) minOf(needed, 2) else 2
+
+    fun isWeekDeload(weekKey: String): Boolean {
+        if (weekKey in deloadWeeks) return true
+        return deloadPeriods.any { p -> weekKeyForDayKey(p.startDate) == weekKey || weekKeyForDayKey(p.endDate) == weekKey }
+    }
 
     // The current week is still in progress: it adds to the streak once met, but never breaks it
     var streak = if ((workoutsPerWeek[thisWeek] ?: 0) >= needed) 1 else 0
     for (week in weekKeys.drop(1)) {
         when {
-            week in deloadWeeks -> continue
             (workoutsPerWeek[week] ?: 0) >= needed -> streak++
+            isWeekDeload(week) -> continue
             else -> break
         }
     }
-    // A deload or a week without training both reset the count
+    // A deload or a light/off week resets the hard-weeks count
     val weeksSinceDeload = weekKeys.drop(1)
-        .takeWhile { week -> week !in deloadWeeks && (workoutsPerWeek[week] ?: 0) > 0 }
+        .takeWhile { week -> !isWeekDeload(week) && (workoutsPerWeek[week] ?: 0) >= hardWeekThreshold }
         .size
 
     return WeeklyProgress(
@@ -68,6 +87,7 @@ fun weeklyProgress(trainingDayKeys: Set<String>, goal: Int?, deloadWeeks: Set<St
         goal = goal,
         streakWeeks = streak,
         weeksSinceDeload = weeksSinceDeload,
-        isDeloadWeek = thisWeek in deloadWeeks
+        isDeloadWeek = isDeloadDate(todayKey, deloadPeriods, deloadWeeks),
+        deloadCycleWeeks = deloadCycleWeeks
     )
 }

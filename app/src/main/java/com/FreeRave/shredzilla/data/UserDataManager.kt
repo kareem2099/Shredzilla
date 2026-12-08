@@ -3,7 +3,14 @@ package com.FreeRave.shredzilla.data
 import com.FreeRave.shredzilla.localization.AppText
 import com.FreeRave.shredzilla.R
 
+import com.FreeRave.shredzilla.utils.DELOAD_EVERY_WEEKS
+import com.FreeRave.shredzilla.utils.DeloadPeriod
+import com.FreeRave.shredzilla.utils.DeloadReturnMode
+import com.FreeRave.shredzilla.utils.DeloadStyle
+import com.FreeRave.shredzilla.utils.ReadinessLevel
+import com.FreeRave.shredzilla.utils.dateKeyOf
 import com.FreeRave.shredzilla.utils.displayToKg
+import com.FreeRave.shredzilla.utils.mergeDeloadPeriods
 import com.FreeRave.shredzilla.models.exerciseIdOf
 import android.content.Context
 import android.util.Log
@@ -83,11 +90,31 @@ class UserDataManager(
         private set
     var userBodyWeightKg by mutableStateOf<Int?>(null)
         private set
-    /** Week keys (first day of the week) the user marked as deload weeks. */
+    /** Week keys (first day of the week) the user marked as deload weeks (legacy fallback). */
     var deloadWeeks by mutableStateOf<Set<String>>(emptySet())
+        private set
+    /** Explicit date-range deload periods (startDate..endDate) with saved template, load %, and return plan. */
+    var deloadPeriods by mutableStateOf<List<DeloadPeriod>>(emptyList())
         private set
     /** The week the deload reminder was dismissed in, so it stays hidden for the rest of that week. */
     var deloadReminderDismissedWeek by mutableStateOf<String?>(null)
+        private set
+    /** How load & sets are scaled during a deload (Pro customisable starter template, defaults to Classic). */
+    var deloadStyle by mutableStateOf(DeloadStyle.CLASSIC)
+        private set
+    /** User's preferred deload load percentage (40..95, defaults to 60%). */
+    var deloadLoadPercent by mutableIntStateOf(DeloadStyle.CLASSIC.loadPercent)
+        private set
+    /** How the coach eases the user back on the first session after a deload period. */
+    var deloadReturnMode by mutableStateOf(DeloadReturnMode.MATCH_LAST)
+        private set
+    /** Optional daily subjective readiness check-in (dateKey `yyyy-MM-dd` + level). */
+    var readinessDate by mutableStateOf<String?>(null)
+        private set
+    var readinessLevel by mutableStateOf<ReadinessLevel?>(null)
+        private set
+    /** Hard weeks before suggesting a deload (0 = manual only). */
+    var deloadCycleWeeks by mutableIntStateOf(DELOAD_EVERY_WEEKS)
         private set
     var measurementCadence by mutableStateOf(MeasurementCadence.WEEKLY)
         private set
@@ -157,7 +184,14 @@ class UserDataManager(
         userHeightCm = null
         userBodyWeightKg = null
         deloadWeeks = emptySet()
+        deloadPeriods = emptyList()
         deloadReminderDismissedWeek = null
+        deloadStyle = DeloadStyle.CLASSIC
+        deloadLoadPercent = DeloadStyle.CLASSIC.loadPercent
+        deloadReturnMode = DeloadReturnMode.MATCH_LAST
+        readinessDate = null
+        readinessLevel = null
+        deloadCycleWeeks = DELOAD_EVERY_WEEKS
         measurementCadence = MeasurementCadence.WEEKLY
         adTimeBank = AdTimeBank()
         supporterTips = 0
@@ -243,7 +277,24 @@ class UserDataManager(
                             ?.let { userWorkoutReminderSetting = it }
                         @Suppress("UNCHECKED_CAST")
                         deloadWeeks = (userDocSnapshot.get("deloadWeeks") as? List<String>).orEmpty().toSet()
+                        deloadPeriods = (userDocSnapshot.get("deloadPeriods") as? List<*>).orEmpty().mapNotNull { raw ->
+                            val m = raw as? Map<*, *> ?: return@mapNotNull null
+                            val start = (m["startDate"] as? String)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            val end = (m["endDate"] as? String)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            if (start > end) return@mapNotNull null
+                            val style = DeloadStyle.fromStored(m["style"] as? String)
+                            val pct = (m["loadPercent"] as? Number)?.toInt()?.coerceIn(40, 95) ?: style.loadPercent
+                            val ret = DeloadReturnMode.fromStored(m["returnMode"] as? String)
+                            DeloadPeriod(start, end, style, pct, ret)
+                        }.sortedBy { it.startDate }
                         deloadReminderDismissedWeek = userDocSnapshot.getString("deloadReminderDismissedWeek")
+                        deloadStyle = DeloadStyle.fromStored(userDocSnapshot.getString("deloadStyle"))
+                        deloadLoadPercent = userDocSnapshot.getLong("deloadLoadPercent")?.toInt()?.coerceIn(40, 95)
+                            ?: deloadStyle.loadPercent
+                        deloadReturnMode = DeloadReturnMode.fromStored(userDocSnapshot.getString("deloadReturnMode"))
+                        readinessDate = userDocSnapshot.getString("readinessDate")
+                        readinessLevel = ReadinessLevel.fromStored(userDocSnapshot.getString("readinessLevel"))
+                        deloadCycleWeeks = userDocSnapshot.getLong("deloadCycleWeeks")?.toInt() ?: DELOAD_EVERY_WEEKS
                         measurementCadence = MeasurementCadence.fromStored(userDocSnapshot.getString("measurementCadence"))
                         adTimeBank = AdTimeBank(
                             untilMillis = userDocSnapshot.getTimestamp("proUntil")?.toDate()?.time ?: 0L,
@@ -277,6 +328,7 @@ class UserDataManager(
                             reminderHour = userDocSnapshot.getLong("reminderHour")?.toInt() ?: NotificationChoices.DEFAULT_REMINDER_HOUR,
                             weeklyGoal = userDocSnapshot.getBoolean("notifyWeeklyGoal") ?: true,
                             measurements = userDocSnapshot.getBoolean("notifyMeasurements") ?: true,
+                            deloadAlerts = userDocSnapshot.getBoolean("notifyDeload") ?: true,
                             proEnding = userDocSnapshot.getBoolean("notifyProEnding") ?: true,
                             workoutNotification = userDocSnapshot.getBoolean("workoutNotification") ?: true,
                             workoutStyle = WorkoutNotificationStyle.fromStored(userDocSnapshot.getString("workoutNotificationStyle")),
@@ -415,7 +467,8 @@ class UserDataManager(
                                 stackAddedKg = SetDocFields.stackAddedOf(doc),
                                 drops = SetDocFields.dropsOf(doc),
                                 restPauses = SetDocFields.restPausesOf(doc),
-                                peak = SetDocFields.peakOf(doc)
+                                peak = SetDocFields.peakOf(doc),
+                                deload = SetDocFields.deloadOf(doc)
                             )
                         )
                         // Warm-ups are logged but don't count towards the day's totals
@@ -676,6 +729,7 @@ class UserDataManager(
     }
 
     fun setDeloadWeek(weekKey: String, isDeload: Boolean, currentUser: FirebaseUser?) {
+        deloadWeeks = if (isDeload) deloadWeeks + weekKey else deloadWeeks - weekKey
         updateUserSetting(
             currentUser?.uid,
             "deloadWeeks",
@@ -683,8 +737,110 @@ class UserDataManager(
         )
     }
 
-    fun dismissDeloadReminder(weekKey: String, currentUser: FirebaseUser?) =
+    private fun serializeDeloadPeriods(periods: List<DeloadPeriod>): List<Map<String, Any>> =
+        periods.map { p ->
+            mapOf(
+                "startDate" to p.startDate,
+                "endDate" to p.endDate,
+                "style" to p.style.key,
+                "loadPercent" to p.loadPercent.toLong(),
+                "returnMode" to p.returnMode.key
+            )
+        }
+
+    /** Activates or schedules a date-range deload period while cleanly resolving any date overlap. */
+    fun startDeloadPeriod(period: DeloadPeriod, currentUser: FirebaseUser?, todayKey: String = dateKeyOf(System.currentTimeMillis())) {
+        val updated = mergeDeloadPeriods(deloadPeriods, period, todayKey)
+        deloadPeriods = updated
+        // Only update global active defaults when starting/updating an active period (scheduling a
+        // future period must not alter the return settings of a previously completed deload!)
+        val isActiveNow = period.startDate <= todayKey
+        if (isActiveNow) {
+            deloadStyle = period.style
+            deloadLoadPercent = period.loadPercent
+            deloadReturnMode = period.returnMode
+        }
+        val uid = currentUser?.uid ?: return
+        val data = hashMapOf<String, Any>(
+            "deloadPeriods" to serializeDeloadPeriods(updated),
+        )
+        if (isActiveNow) {
+            data["deloadStyle"] = period.style.key
+            data["deloadLoadPercent"] = period.loadPercent.toLong()
+            data["deloadReturnMode"] = period.returnMode.key
+        }
+        db.collection("users").document(uid).set(data, SetOptions.merge())
+            .addOnFailureListener { e -> Log.e("Firestore", "Failed to save deload period", e) }
+    }
+
+    /** Ends any deload covering [todayKey] early (removes it if it started today; otherwise trims endDate to yesterday). */
+    fun endActiveDeloadEarly(todayKey: String, thisWeekKey: String, currentUser: FirebaseUser?) {
+        val yesterdayKey = com.FreeRave.shredzilla.utils.shiftDateKey(todayKey, -1)
+        val updated = deloadPeriods.mapNotNull { p ->
+            if (!p.contains(todayKey)) p
+            else if (p.startDate >= todayKey || yesterdayKey == null || yesterdayKey < p.startDate) null
+            else p.copy(endDate = yesterdayKey)
+        }
+        deloadPeriods = updated
+        updateUserSetting(currentUser?.uid, "deloadPeriods", serializeDeloadPeriods(updated))
+        if (thisWeekKey in deloadWeeks) {
+            setDeloadWeek(thisWeekKey, isDeload = false, currentUser = currentUser)
+        }
+    }
+
+    /** Cancels a future scheduled deload period by its [startDate]. */
+    fun cancelUpcomingDeload(startDate: String, currentUser: FirebaseUser?) {
+        val updated = deloadPeriods.filterNot { it.startDate == startDate }
+        deloadPeriods = updated
+        updateUserSetting(currentUser?.uid, "deloadPeriods", serializeDeloadPeriods(updated))
+    }
+
+    fun dismissDeloadReminder(weekKey: String, currentUser: FirebaseUser?) {
+        deloadReminderDismissedWeek = weekKey
         updateUserSetting(currentUser?.uid, "deloadReminderDismissedWeek", weekKey)
+    }
+
+    fun updateDeloadStyle(style: DeloadStyle, currentUser: FirebaseUser?) {
+        deloadStyle = style
+        deloadLoadPercent = style.loadPercent
+        val uid = currentUser?.uid ?: return
+        db.collection("users").document(uid).set(
+            hashMapOf(
+                "deloadStyle" to style.key,
+                "deloadLoadPercent" to style.loadPercent.toLong(),
+            ),
+            SetOptions.merge()
+        ).addOnFailureListener { e -> Log.e("Firestore", "Failed to update deload style", e) }
+    }
+
+    fun updateDeloadLoadPercent(percent: Int, currentUser: FirebaseUser?) {
+        val clamped = percent.coerceIn(40, 95)
+        deloadLoadPercent = clamped
+        updateUserSetting(currentUser?.uid, "deloadLoadPercent", clamped.toLong())
+    }
+
+    fun updateDeloadReturnMode(mode: DeloadReturnMode, currentUser: FirebaseUser?) {
+        deloadReturnMode = mode
+        updateUserSetting(currentUser?.uid, "deloadReturnMode", mode.key)
+    }
+
+    fun updateTodayReadiness(level: ReadinessLevel?, todayKey: String, currentUser: FirebaseUser?) {
+        readinessDate = if (level != null) todayKey else null
+        readinessLevel = level
+        val uid = currentUser?.uid ?: return
+        db.collection("users").document(uid).set(
+            hashMapOf<String, Any?>(
+                "readinessDate" to readinessDate,
+                "readinessLevel" to level?.key
+            ),
+            SetOptions.merge()
+        ).addOnFailureListener { e -> Log.e("Firestore", "Failed to save readiness", e) }
+    }
+
+    fun updateDeloadCycleWeeks(weeks: Int, currentUser: FirebaseUser?) {
+        deloadCycleWeeks = weeks
+        updateUserSetting(currentUser?.uid, "deloadCycleWeeks", weeks.toLong())
+    }
 
     /**
      * Shows a new tip right away. The count itself is written by the recordTip Cloud Function once
@@ -705,6 +861,7 @@ class UserDataManager(
                 "reminderHour" to choices.reminderHour,
                 "notifyWeeklyGoal" to choices.weeklyGoal,
                 "notifyMeasurements" to choices.measurements,
+                "notifyDeload" to choices.deloadAlerts,
                 "notifyProEnding" to choices.proEnding,
                 "workoutNotification" to choices.workoutNotification,
                 "workoutNotificationStyle" to choices.workoutStyle.storedValue,

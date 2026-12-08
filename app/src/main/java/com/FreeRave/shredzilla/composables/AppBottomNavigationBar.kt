@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -56,7 +57,7 @@ fun AppBottomNavigationBar(
     Row(
         modifier = modifier
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
             .fillMaxWidth()
             .height(64.dp)
             // Mostly opaque underlay keeps the bar readable over whatever scrolls behind it
@@ -80,7 +81,7 @@ fun AppBottomNavigationBar(
                         }
                     }
                 },
-                modifier = Modifier.weight(if (currentRoute == item.route) 1.8f else 1f)
+                modifier = Modifier.weight(if (currentRoute == item.route) 2.2f else 1f)
             )
         }
     }
@@ -114,7 +115,15 @@ private fun NavTab(item: BottomNavItem, selected: Boolean, onClick: () -> Unit, 
             ) {
                 Row {
                     Spacer(Modifier.width(8.dp))
-                    Text(item.label, maxLines = 1, softWrap = false, color = tint, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    Text(
+                        item.label,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        color = tint,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }
