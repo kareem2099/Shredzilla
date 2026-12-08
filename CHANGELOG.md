@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.9.0] — 2026-12-08
+
+### Added
+- **Smart Deload System v2**:
+  - Flexible date-range deload periods (`Start today`, `Started yesterday`, `2 days ago`, or `Schedule next week`) with customizable load %, volume cut / technique / classic styles, and comeback return modes (`Match last`, `Ramp back 90%`, `Push forward`).
+  - Daily readiness check-in (`Fresh`, `Normal`, `Tired`, `Drained`), multi-signal deload suggestions (performance dip, volume jump, heatmap load, cycle due, subjective fatigue), and post-deload outcome summaries.
+  - Immutable `deload` stamping on logged sets so ending a deload early never pollutes heavy baselines or Estimated 1RM charts, plus dedicated Deload start/end background notifications.
+- **My Supplements (Unified Single-Screen Tracker + Cloud Sync)**:
+  - Clean single-screen Glass UI combining **7-day consistency streaks & adherence dots**, **Today's doses** (`Taken`, `Skip`, `Undo`, `Take all`), and **All reminders** (edit, pause, refill, delete).
+  - 1-tap quick-take checkmark directly on the **Today** tab summary card.
+  - Smart pack stock tracking (`~X days left · until Date`), 9 quick presets, quick quantity chips (`0.5`, `1`, `2`, `5`), optional per-supplement notes, and automatic **Firestore cloud sync** (`users/{uid}/supplements/planner`).
+  - Supplement routine badges integrated into **Progress → Badges**, and supplement logs merged into the unified **CSV Export** in Stats.
+- **Streamlined 4-Tab Navigation**:
+  - **Workout** (your workout lists right at the top, followed by Exercises & Programs), **Today** (calendar, weekly goal, deload, readiness, supplements & daily log), **Progress** (new dedicated hub for progress chart, Pro stats, history, PRs, body measurements & badges), and **Settings**.
+
+### Fixed
+- Hardened R8/minification safety (`SlotDraft` primitive `listSaver`), DST-safe deload date math, orphan notification cleanup, Arabic-Indic digit support in supplement minute offsets, midnight rollover on `TodayScreen`, and disabled Firebase Analytics collection in debug builds.
+- Version name **1.9.0**, version code **15**.
+
+---
+
 ## [1.8.1] — 2026-12-04
 
 ### Fixed

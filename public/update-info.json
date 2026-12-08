@@ -1,13 +1,12 @@
 {
-  "latestVersion": "1.8.0",
-  "latestVersionCode": 13,
+  "latestVersion": "1.9.0",
+  "latestVersionCode": 15,
   "url": "https://play.google.com/store/apps/details?id=com.FreeRave.shredzilla",
   "releaseNotes": [
-    "7-day Muscle Heatmap & Recovery Map in Stats.",
-    "Smart Warm-Up Generator for your target working weight.",
-    "Strength Standards tiers (Novice to Elite) on exercise details.",
-    "Per-exercise custom rest timer overrides & rest-pause support.",
-    "Monthly Wrapped share card & RFC-4180 CSV data export.",
-    "New Help & Feedback center in Settings plus RTL and UI polish."
+    "Smart Deload v2: date-range deload plans, start/backdate/schedule options, daily readiness check-ins, and safe comeback ramps.",
+    "My Supplements: unified daily tracker & schedule with 7-day consistency streaks, 1-tap quick-take on Today, pack stock estimates, and Firestore cloud sync.",
+    "Cleaner 4-tab layout: Workout (your lists on top), Today, Progress (charts, stats, history, records, body & badges), and Settings.",
+    "Unified CSV export covering both workouts and supplement logs.",
+    "Release hardening, DST-safe deload math, R8 stability fixes, and 5-language updates."
   ]
 }
