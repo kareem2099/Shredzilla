@@ -6,7 +6,7 @@
 
 An open-source Android workout tracker built with Kotlin, Jetpack Compose, and Firebase — designed for fast one-handed logging on the gym floor, lock-screen set logging, honest rest-pause tracking, and deep training analytics across **5 languages**.
 
-[![Version](https://img.shields.io/badge/Release-v1.8.0%20(13)-a6f74d?style=for-the-badge&logo=android&logoColor=071409)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Release-v1.9.0%20(15)-a6f74d?style=for-the-badge&logo=android&logoColor=071409)](CHANGELOG.md)
 [![Google Play](https://img.shields.io/badge/Google_Play-Download-01875f?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.FreeRave.shredzilla)
 [![Landing Page](https://img.shields.io/badge/DotSuite-Landing_Page-6b48b0?style=for-the-badge&logo=vercel&logoColor=white)](https://dotsuite.dev/en/product/dotshredzilla)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-2563eb?style=for-the-badge)](LICENSE)
@@ -40,20 +40,15 @@ An open-source Android workout tracker built with Kotlin, Jetpack Compose, and F
 
 ---
 
-## ✨ What's New in v1.8.0 (Version Code 13)
+## ✨ What's New in v1.9.0 (Version Code 15)
 
-- **Five full languages + RTL**: English, العربية (RTL), Deutsch, Français, and Русский with an in-app per-app language switcher (`AppCompatDelegate.setApplicationLocales`) while keeping canonical exercise IDs in Firestore.
-- **Five new Pro features** (core logging stays free forever):
-  1. **7-Day Muscle Heatmap & Recovery Map** — interactive Front & Back body map built on Compose `Canvas` (`Fresh` / `Trained` / `Heavy load`).
-  2. **Smart Warm-Up Generator** — automatic progressive ramp-up sets (`W1–W4`, empty-bar & per-side aware) with 1-tap warm-up logging.
-  3. **Strength Standards** — `Beginner` → `Novice` → `Intermediate` → `Advanced` → `Elite` ratings relative to your 1RM, body weight, and gender.
-  4. **Per-Exercise Custom Rest Timer** — override your default rest per lift (`45s`–`5m`).
-  5. **Monthly Wrapped & CSV Export** — shareable monthly training recap cards + full RFC-4180 CSV spreadsheet export.
-- **Honest Rest-Pause & Anti-Ego-Lifting Coach**: built-in `10s–30s` mini-pause countdowns, bonus rest-pause reps stored separately from main reps (so volume, 1RM, and PRs stay honest), and a safety warning with 1-tap weight reduction when main reps drop below 6.
-- **Direct "Add to list" Flow**: 1-tap list assignment from the exercise library or detail page, unified search across My Exercises + catalog, multi-select exercise picker, and an Active Workout banner on Home.
-- **In-App Help & Feedback**: submit bugs, feature ideas, or questions straight to Firestore with instant server-side email alerts to `support@dotsuite.dev` via Resend, plus expandable Quick FAQs and 1-tap diagnostics copy.
+- **Smart Deload System v2**: Automatic fatigue & readiness signals, customizable date-range deload weeks (start today, backdate, or schedule ahead), deload-adjusted weight/set suggestions, daily readiness check-ins, and safe post-deload comeback ramps.
+- **My Supplements (`مكملاتي`)**: Unified single-scroll daily supplement tracker & schedule supporting daily, training-day, and rest-day rules, smart dose & post-workout reminders, 1-tap `✓` quick-take from the Today tab, 7-day consistency streaks, optional pack stock alerts, and Firestore cloud sync (up to 3 supplements free forever, unlimited with Pro).
+- **Cleaner 4-Tab Layout**: Streamlined navigation (`Workout`, `Today`, `Progress`, `Settings`) with your workout lists front and center and all charts, stats, history, records, body measurements & badges organized under Progress.
+- **Unified CSV Export**: RFC-4180 CSV spreadsheet export now covers both workouts and supplement intake logs in one file.
+- **Release Hardening & 5-Language Polish**: DST-safe deload calculations, R8 full-mode state-saving stability, 108 passing JUnit 4 unit tests, and full 5-language (`EN · AR · DE · FR · RU`) UI + legal updates.
 
-See [CHANGELOG.md](CHANGELOG.md) for the complete version history.
+See [CHANGELOG.md](CHANGELOG.md) for the complete version history (including v1.8.0's 7-Day Muscle Heatmap, Smart Warm-Up Generator, Strength Standards, Honest Rest-Pause Coach, and Monthly Wrapped).
 
 ---
 
@@ -68,11 +63,13 @@ DotShredzilla has **no forced ads** (no banners, no interstitials, no App Open a
 | Ready-made split programs (PPL, Upper/Lower, Full Body) & custom lists | ✅ | ✅ |
 | Plate calculator, tempo, drop sets & **honest rest-pause safety coach** | ✅ | ✅ |
 | Personal records, 36 badges, streaks, deload reminders & body log | ✅ | ✅ |
+| **My Supplements** daily tracker, 7-day streaks & stock reminders | Up to 3 | 👑 Unlimited |
 | Offline-first logging with automatic Firestore cloud sync | ✅ | ✅ |
+| **Smart Deload Planning, readiness check-ins & return coaching** | — | 👑 |
 | **7-day Muscle Heatmap & recovery body map** | — | 👑 |
 | **Smart Warm-Up Generator & Next-Set Coach** | — | 👑 |
 | **Strength Standards (`Beginner` → `Elite`) & per-exercise custom rest** | — | 👑 |
-| **Monthly Wrapped share card & full CSV data export** | — | 👑 |
+| **Monthly Wrapped share card & unified CSV data export** | — | 👑 |
 | **8-week analytics, 1RM trends, body insights & custom accent themes** | — | 👑 |
 | **How you get it** | Always `$0` | **One-time lifetime purchase** via Google Play *or* **free Pro hours** via optional rewarded ads |
 
@@ -90,7 +87,7 @@ DotShredzilla has **no forced ads** (no banners, no interstitials, no App Open a
 
 Canonical terms live in [docs/legal/](docs/legal/README.md) and are exported to DotSuite with `scripts/export-terms.py`.
 
-> **Health & safety notice:** DotShredzilla is a general fitness-tracking tool — not a medical device or personal coaching service. Automated suggestions, warm-up ramps, strength standards, muscle recovery maps, and rest-pause reminders are general estimates. Always use safe technique and consult a qualified professional when needed.
+> **Health & safety notice:** DotShredzilla is a general fitness-tracking and personal organization tool — not a medical device or personal coaching service. Automated suggestions, warm-up ramps, deload plans, strength standards, muscle recovery maps, rest-pause reminders, and supplement schedules/presets are general estimates and reminders, not medical, nutritional, or dosing advice. Always follow product labels, use safe technique, and consult a qualified professional when needed.
 
 ---
 
@@ -105,7 +102,7 @@ Canonical terms live in [docs/legal/](docs/legal/README.md) and are exported to 
 | **Serverless Backend** | Firebase Cloud Functions (Node.js 22): `admobReward` (SSV), `recordTip` (Play Developer API), `numberFounder`, `notifyFeedback` (Resend), `deleteAccountData` |
 | **Monetization** | Google Play Billing 9.1 (one-time Pro + tips) · Google AdMob 25.5 (optional rewarded ads only) |
 | **Notifications & Background** | `NotificationCompat` Live Workout Lock-Screen Controls · WorkManager 2.12 · FCM |
-| **Testing** | JUnit 4 unit tests (progression, warm-ups, strength standards, heatmap, CSV, 5-language localization parity) + Node `node --test` for Cloud Functions |
+| **Testing** | 108 JUnit 4 unit tests (deload system, supplements, reminder rules, progression, warm-ups, strength standards, heatmap, CSV, 5-language parity) + Node `node --test` for Cloud Functions |
 
 ---
 
