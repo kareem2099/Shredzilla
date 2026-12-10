@@ -85,4 +85,9 @@
     <string name="sup_magnesium">Magnésium</string>
     <string name="sup_preworkout">Pré-workout</string>
     <string name="sup_cancel">Annuler</string>
+    <string name="sup_stop_tracking">Arrêter le suivi</string>
+    <string name="sup_save_hint_qty">Saisis une quantité supérieure à 0</string>
+    <string name="sup_save_hint_training">Choisis au moins un jour d’entraînement</string>
+    <string name="sup_save_hint_rest">Laisse au moins un jour de repos libre</string>
+    <string name="sup_save_hint_stock">Saisis un stock supérieur à 0</string>
 </resources>

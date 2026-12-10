@@ -1,12 +1,10 @@
 {
-  "latestVersion": "1.9.0",
-  "latestVersionCode": 15,
+  "latestVersion": "1.9.1",
+  "latestVersionCode": 16,
   "url": "https://play.google.com/store/apps/details?id=com.FreeRave.shredzilla",
   "releaseNotes": [
-    "Smart Deload v2: date-range deload plans, start/backdate/schedule options, daily readiness check-ins, and safe comeback ramps.",
-    "My Supplements: unified daily tracker & schedule with 7-day consistency streaks, 1-tap quick-take on Today, pack stock estimates, and Firestore cloud sync.",
-    "Cleaner 4-tab layout: Workout (your lists on top), Today, Progress (charts, stats, history, records, body & badges), and Settings.",
-    "Unified CSV export covering both workouts and supplement logs.",
-    "Release hardening, DST-safe deload math, R8 stability fixes, and 5-language updates."
+    "Deload Edit Set fix: editing deload sets keeps deload guardrails active while leaving historical normal-week sets fully editable.",
+    "Post-workout supplements now unlock reliably after any finished workout (including deloads, cross-device workouts, and supplements added after training) plus 1-tap manual Take/Skip.",
+    "Smarter multi-device supplement cloud merge, cleaner notifications, accurate 7-day adherence on rest days, preset default quantities, and Stop Tracking stock option."
   ]
 }

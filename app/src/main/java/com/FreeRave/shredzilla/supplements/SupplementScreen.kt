@@ -98,12 +98,18 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
     val today = SupplementAlerts.onCalendarDay(plan, day)
     val takenCount = today.count { o -> plan.entries.any { it.dose == o.dose && it.taken } }
     val next = today.firstOrNull { o -> plan.entries.none { it.dose == o.dose } }
-    val waitingPostWorkout = plan.items.firstOrNull {
-        !it.paused && day !in plan.finishes &&
-            it.slots.any { s -> s.timing == Timing.AFTER && s.due(day, now, ZoneId.systemDefault(), plan.trainingDays) != null }
+    val waitingSlots = plan.items.flatMap { item ->
+        if (item.paused) emptyList()
+        else item.slots.mapNotNull { s ->
+            if (s.isWaitingPostWorkout(day, plan.finishes[day], plan.trainingDays) &&
+                plan.entries.none { e -> e.dose == Dose(item.id, s.id, day) }
+            ) item else null
+        }
     }
-    val allTaken = today.isNotEmpty() && next == null && takenCount > 0 && waitingPostWorkout == null
-    val allResolved = today.isNotEmpty() && next == null && waitingPostWorkout == null
+    val waitingPostWorkout = waitingSlots.firstOrNull()
+    val totalToday = today.size + waitingSlots.size
+    val allTaken = totalToday > 0 && next == null && takenCount > 0 && waitingPostWorkout == null
+    val allResolved = totalToday > 0 && next == null && waitingPostWorkout == null
 
     GlassCard(Modifier.fillMaxWidth().clip(GlassDefaults.CardShape).clickable(onClick = open)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -119,8 +125,8 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    if (today.isNotEmpty()) {
-                        GlassChip(text = "$takenCount/${today.size}", highlighted = allTaken)
+                    if (totalToday > 0) {
+                        GlassChip(text = "$takenCount/$totalToday", highlighted = allTaken)
                     }
                 }
                 Text(
@@ -128,7 +134,7 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
                         next != null -> "${timeOf(next)} · ${next.item.name} · ${portion(next.slot.quantity, next.item.unit)}"
                         waitingPostWorkout != null -> "${waitingPostWorkout.name} · ${AppText.text(R.string.sup_waiting)}"
                         allTaken -> "✓ " + AppText.text(R.string.sup_all_done_today)
-                        allResolved -> AppText.text(R.string.sup_done, takenCount, today.size)
+                        allResolved -> AppText.text(R.string.sup_done, takenCount, totalToday)
                         plan.items.isEmpty() -> AppText.text(R.string.sup_empty)
                         else -> AppText.text(R.string.sup_none)
                     },
@@ -164,9 +170,10 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
 }
 
 /**
- * Clean 2-tab supplements screen (`Today` + `Schedule`):
- * - `Today`: 7-day consistency dots & streak + Take All + individual Glass dose cards.
- * - `Schedule`: your stack with smart "days left" stock bars, pause/edit/refill, and Delete confirmation.
+ * Unified single-scroll supplements screen:
+ * - Consistency card (7-day adherence dots & streak)
+ * - Today's doses (Take All, individual Take/Skip/Undo cards, and waiting post-workout doses)
+ * - Configured stack (auto-repeating schedules, smart "days left" stock bars, pause/edit/refill/delete)
  * Badges live in Progress -> Badges; CSV export is unified into Stats -> Export CSV.
  */
 @Composable fun SupplementScreen(uid: String, initialItem: String? = null, back: () -> Unit) {
@@ -184,7 +191,7 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
     var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun update(change: (Planner) -> Planner) {
-        store.update(change)
+        store.update(change = change)
         SupplementAlerts.sync(context, uid)
     }
 
@@ -269,9 +276,14 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
             // Section 1: Today's doses
             val due = SupplementAlerts.onCalendarDay(plan, today).filter { activeFocus == null || it.item.id == activeFocus }
             val pending = due.filter { o -> plan.entries.none { it.dose == o.dose } }
-            val waiting = plan.items.filter {
-                (activeFocus == null || it.id == activeFocus) && !it.paused && today !in plan.finishes &&
-                    it.slots.any { s -> s.timing == Timing.AFTER && s.due(today, Instant.ofEpochMilli(now), ZoneId.systemDefault(), plan.trainingDays) != null }
+            val waiting = plan.items.flatMap { item ->
+                if ((activeFocus != null && item.id != activeFocus) || item.paused) emptyList()
+                else item.slots.mapNotNull { s ->
+                    val dose = Dose(item.id, s.id, today)
+                    if (s.isWaitingPostWorkout(today, plan.finishes[today], plan.trainingDays) &&
+                        plan.entries.none { e -> e.dose == dose }
+                    ) (item to s) else null
+                }
             }
 
             Row(
@@ -286,10 +298,11 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
                         fontWeight = FontWeight.Bold,
                         color = palette.content
                     )
-                    if (due.isNotEmpty()) {
+                    val totalToday = due.size + waiting.size
+                    if (totalToday > 0) {
                         val takenCount = due.count { o -> plan.entries.any { it.dose == o.dose && it.taken } }
                         Text(
-                            AppText.text(R.string.sup_done, takenCount, due.size),
+                            AppText.text(R.string.sup_done, takenCount, totalToday),
                             style = MaterialTheme.typography.bodySmall,
                             color = palette.contentMuted
                         )
@@ -352,7 +365,10 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
                                 text = (if (entry.taken) "✓ " else "– ") + AppText.text(if (entry.taken) R.string.sup_take else R.string.sup_skipped),
                                 highlighted = entry.taken
                             )
-                            TextButton(onClick = { update { it.undo(o.dose) } }) {
+                            TextButton(onClick = {
+                                SupplementAlerts.clearDoseMarkers(context, uid, o.dose)
+                                update { it.undo(o.dose) }
+                            }) {
                                 Text(
                                     AppText.text(R.string.sup_undo),
                                     color = palette.contentMuted
@@ -363,9 +379,33 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
                 }
             }
 
-            waiting.forEach {
+            waiting.forEach { (item, slot) ->
+                val dose = Dose(item.id, slot.id, today)
                 GlassCard(Modifier.fillMaxWidth()) {
-                    ItemLine(it, AppText.text(R.string.sup_waiting), note = it.note)
+                    ItemLine(
+                        item = item,
+                        detail = "${AppText.text(R.string.sup_waiting)} · ${portion(slot.quantity, item.unit)}",
+                        note = item.note
+                    )
+                    Chips {
+                        GlassFilterChip(
+                            text = AppText.text(R.string.sup_take),
+                            selected = true,
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                SupplementAlerts.record(context, uid, dose, true)
+                                SupplementAlerts.sync(context, uid)
+                            }
+                        )
+                        GlassFilterChip(
+                            text = AppText.text(R.string.sup_skip),
+                            selected = false,
+                            onClick = {
+                                SupplementAlerts.record(context, uid, dose, false)
+                                SupplementAlerts.sync(context, uid)
+                            }
+                        )
+                    }
                 }
             }
 
@@ -478,6 +518,7 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
     plan.items.find { it.id == stockId }?.let { item ->
         var raw by rememberSaveable(stockId) { mutableStateOf(item.balance?.toPlainString().orEmpty()) }
         val stock = decimal(raw)
+        val stockValid = stock != null && (item.balance != null || stock.signum() > 0)
         Dialog(onDismissRequest = { stockId = null }) {
             GlassCard(
                 modifier = Modifier
@@ -489,23 +530,49 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
                 Text(item.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = palette.content)
                 Text(AppText.text(item.unit.label), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
                 FormText(R.string.sup_stock, raw, { raw = it }, numeric = true)
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { stockId = null }) {
-                        Text(AppText.text(R.string.sup_cancel), color = palette.contentMuted)
+                if (item.balance == null && raw.isNotBlank() && !stockValid) {
+                    Text(
+                        AppText.text(R.string.sup_save_hint_stock),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.contentMuted
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (item.balance != null) {
+                        TextButton(onClick = {
+                            update { p ->
+                                p.copy(items = p.items.map { i ->
+                                    if (i.id == item.id) i.copy(balance = null, capacity = null) else i
+                                })
+                            }
+                            stockId = null
+                        }) {
+                            Text(AppText.text(R.string.sup_stop_tracking), color = palette.contentMuted)
+                        }
+                    } else {
+                        Spacer(Modifier.width(1.dp))
                     }
-                    Spacer(Modifier.width(8.dp))
-                    GlassFilterChip(
-                        text = AppText.text(R.string.sup_save),
-                        selected = stock != null,
-                        onClick = {
-                            if (stock != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { stockId = null }) {
+                            Text(AppText.text(R.string.sup_cancel), color = palette.contentMuted)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        GlassFilterChip(
+                            text = AppText.text(R.string.sup_save),
+                            selected = stockValid,
+                            onClick = {
+                                val validStock = stock?.takeIf { stockValid } ?: return@GlassFilterChip
                                 if (pro.isPro) {
                                     update { p ->
                                         p.copy(items = p.items.map { i ->
                                             if (i.id == item.id) {
-                                                val nextCapacity = if (i.balance == null || stock > i.balance || i.balance == i.capacity) stock
-                                                    else maxOf(i.capacity ?: stock, stock)
-                                                i.copy(balance = stock, capacity = nextCapacity)
+                                                val nextCapacity = if (i.balance == null || validStock > i.balance || i.balance == i.capacity) validStock
+                                                    else maxOf(i.capacity ?: validStock, validStock)
+                                                i.copy(balance = validStock, capacity = nextCapacity)
                                             } else i
                                         })
                                     }
@@ -514,8 +581,8 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
                                 }
                                 stockId = null
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }

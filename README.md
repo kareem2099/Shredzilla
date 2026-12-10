@@ -6,7 +6,7 @@
 
 An open-source Android workout tracker built with Kotlin, Jetpack Compose, and Firebase — designed for fast one-handed logging on the gym floor, lock-screen set logging, honest rest-pause tracking, and deep training analytics across **5 languages**.
 
-[![Version](https://img.shields.io/badge/Release-v1.9.0%20(15)-a6f74d?style=for-the-badge&logo=android&logoColor=071409)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Release-v1.9.1%20(16)-a6f74d?style=for-the-badge&logo=android&logoColor=071409)](CHANGELOG.md)
 [![Google Play](https://img.shields.io/badge/Google_Play-Download-01875f?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.FreeRave.shredzilla)
 [![Landing Page](https://img.shields.io/badge/DotSuite-Landing_Page-6b48b0?style=for-the-badge&logo=vercel&logoColor=white)](https://dotsuite.dev/en/product/dotshredzilla)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-2563eb?style=for-the-badge)](LICENSE)

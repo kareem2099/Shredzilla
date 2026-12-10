@@ -85,4 +85,9 @@
     <string name="sup_magnesium">ماغنيسيوم</string>
     <string name="sup_preworkout">بري ورك أوت</string>
     <string name="sup_cancel">إلغاء</string>
+    <string name="sup_stop_tracking">إيقاف المتابعة</string>
+    <string name="sup_save_hint_qty">أدخل كمية صحيحة أكبر من صفر</string>
+    <string name="sup_save_hint_training">اختر يوم تمرين واحد على الأقل</string>
+    <string name="sup_save_hint_rest">اترك يوم راحة واحد على الأقل بدون تحديد</string>
+    <string name="sup_save_hint_stock">أدخل رصيد عبوة أكبر من صفر</string>
 </resources>

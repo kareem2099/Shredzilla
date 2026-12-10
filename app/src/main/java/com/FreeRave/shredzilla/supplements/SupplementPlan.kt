@@ -28,7 +28,8 @@ data class Slot(
     fun due(day: LocalDate, finish: Instant?, zone: ZoneId, trainingDays: Set<DayOfWeek> = emptySet()): Instant? {
         val matches = when (rule) {
             DayRule.CUSTOM -> day.dayOfWeek in days
-            DayRule.TRAINING -> day.dayOfWeek in trainingDays
+            // An actual finished workout on [day] always counts as a training day, even on an unscheduled weekday.
+            DayRule.TRAINING -> day.dayOfWeek in trainingDays || finish != null
             DayRule.REST -> day.dayOfWeek !in trainingDays
         }
         if (!matches) return null
@@ -40,6 +41,16 @@ data class Slot(
             Timing.BED -> anchor.minusMinutes(offset.toLong())
             else -> anchor
         }.toInstant()
+    }
+
+    /** True when this post-workout slot is scheduled for [day] and still waiting for a workout to finish. */
+    fun isWaitingPostWorkout(day: LocalDate, finish: Instant?, trainingDays: Set<DayOfWeek> = emptySet()): Boolean {
+        if (timing != Timing.AFTER || finish != null) return false
+        return when (rule) {
+            DayRule.CUSTOM -> day.dayOfWeek in days
+            DayRule.TRAINING -> day.dayOfWeek in trainingDays
+            DayRule.REST -> day.dayOfWeek !in trainingDays
+        }
     }
 
     /** Number of days per week this slot is scheduled to fire. */
@@ -135,11 +146,15 @@ data class Planner(
             val d = today.minusDays(offset)
             val hasSchedule = activeItems.any { item ->
                 item.slots.any { s ->
-                    when (s.rule) {
+                    val dayMatches = when (s.rule) {
                         DayRule.CUSTOM -> d.dayOfWeek in s.days
-                        DayRule.TRAINING -> d.dayOfWeek in trainingDays
+                        DayRule.TRAINING -> d.dayOfWeek in trainingDays || d in finishes
                         DayRule.REST -> d.dayOfWeek !in trainingDays
                     }
+                    if (!dayMatches) false
+                    // Past rest days with no workout never had a post-workout dose due.
+                    else if (s.timing == Timing.AFTER && d.isBefore(today)) d in finishes
+                    else true
                 }
             }
             val status = when {

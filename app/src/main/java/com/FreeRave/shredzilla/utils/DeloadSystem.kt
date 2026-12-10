@@ -241,6 +241,17 @@ fun shiftDateKey(dayKey: String, deltaDays: Int): String? = runCatching {
  * Strips high-intensity set modifiers (To failure, Drop set, Rest-pause, 1½ reps, Peak, long
  * tempo holds/eccentrics) so a deload period keeps training fatigue low.
  */
+/**
+ * Whether the set-logging/editing sheet should restrict heavy intensifiers (Drop, Rest-Pause,
+ * 1.5x, Peak, heavy tempo). Applies to new sets during an active deload, and to edits of sets
+ * that belong to a deload — while leaving edits of historical normal-week sets untouched.
+ */
+fun shouldApplyDeloadGuard(
+    isDeloadWeek: Boolean,
+    isEditing: Boolean,
+    isDeloadSet: Boolean
+): Boolean = if (isEditing) isDeloadSet else isDeloadWeek
+
 fun sanitizeForDeload(entry: SetEntry, style: DeloadStyle = DeloadStyle.CLASSIC): SetEntry {
     val cleanType = if (entry.setType == SetType.WARMUP) SetType.WARMUP else SetType.NORMAL
     val cleanTempo = if (style == DeloadStyle.TECHNIQUE) {

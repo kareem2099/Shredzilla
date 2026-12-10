@@ -85,4 +85,9 @@
     <string name="sup_magnesium">Магний</string>
     <string name="sup_preworkout">Предтрен</string>
     <string name="sup_cancel">Отмена</string>
+    <string name="sup_stop_tracking">Не отслеживать</string>
+    <string name="sup_save_hint_qty">Введите количество больше 0</string>
+    <string name="sup_save_hint_training">Выберите хотя бы один день тренировки</string>
+    <string name="sup_save_hint_rest">Оставьте хотя бы один день отдыха свободным</string>
+    <string name="sup_save_hint_stock">Введите запас больше 0</string>
 </resources>

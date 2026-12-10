@@ -16,7 +16,8 @@ import java.time.*
 
 internal data class Occurrence(val dose: Dose, val item: Supplement, val slot: Slot, val time: Instant)
 
-private fun Occurrence.signature() = listOf(item.name,item.unit,slot.quantity,time).joinToString("|")
+private fun Occurrence.signature() =
+    listOf(item.name, item.unit, slot.quantity.stripTrailingZeros().toPlainString(), time).joinToString("|")
 
 internal object SupplementAlerts {
     private const val CHANNEL = "supplements"
@@ -25,7 +26,10 @@ internal object SupplementAlerts {
     fun occurrences(plan: Planner, day: LocalDate): List<Occurrence> {
         val zone = ZoneId.systemDefault()
         return plan.items.filterNot { it.paused }.flatMap { i -> i.slots.mapNotNull { s ->
-            s.due(day,plan.finishes[day],zone,plan.trainingDays)?.let { Occurrence(Dose(i.id,s.id,day),i,s,it) }
+            val dose = Dose(i.id, s.id, day)
+            val dueTime = s.due(day, plan.finishes[day], zone, plan.trainingDays)
+                ?: plan.entries.find { it.dose == dose }?.let { Instant.ofEpochMilli(it.at) }
+            dueTime?.let { Occurrence(dose, i, s, it) }
         } }.sortedBy { it.time }
     }
     fun onCalendarDay(plan: Planner, day: LocalDate): List<Occurrence> {
@@ -37,6 +41,12 @@ internal object SupplementAlerts {
     private fun alarm(c: Context, uid: String) = PendingIntent.getBroadcast(c,0,
         Intent(c, SupplementReceiver::class.java).setAction("tick").setData(Uri.Builder().scheme("supplement")
             .authority("alarm").appendPath(uid).build()).putExtra("uid",uid), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    /** Clears snooze & sent markers for a single [dose] (e.g. on Undo so reminders can fire again). */
+    fun clearDoseMarkers(c: Context, uid: String, dose: Dose) {
+        val prefs = SupplementStore(c, uid).prefs
+        prefs.edit().remove("sent/${dose.key}").remove("later/${dose.key}").apply()
+    }
 
     /** Clears snooze & sent markers for [itemId] so edited schedules or shifted routines fire at the new time. */
     fun clearItemScheduleState(c: Context, uid: String, itemId: String) {
@@ -66,9 +76,12 @@ internal object SupplementAlerts {
             if (store.prefs.getLong("sent/$key",Long.MIN_VALUE) == time.toEpochMilli()) continue
             if (time < now.minusSeconds(3600)) continue
             if (deliver && time <= now) {
-                notify(c,uid,o)
-                store.prefs.edit().putLong("sent/$key",time.toEpochMilli()).apply()
-            } else if (next == null || time < next) next = time
+                if (notify(c, uid, o)) {
+                    store.prefs.edit().putLong("sent/$key", time.toEpochMilli()).apply()
+                }
+            } else if (time > now && (next == null || time < next)) {
+                next = time
+            }
         }
         // Cancel orphan notifications for deleted, paused, completed, edited, or refilled supplements
         val validStockTags = plan.items.filterNot { it.paused }.mapNotNull { item ->
@@ -104,10 +117,10 @@ internal object SupplementAlerts {
     fun clear(c: Context, uid: String, dose: Dose) {
         NotificationManagerCompat.from(c).cancel("$uid/${dose.key}",1)
     }
-    private fun notify(c: Context, uid: String, o: Occurrence) {
+    private fun notify(c: Context, uid: String, o: Occurrence): Boolean {
         val manager = c.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL,AppText.text(R.string.sup_title),NotificationManager.IMPORTANCE_DEFAULT))
-        if (!AppNotifications.enabled(c)) return
+        if (!AppNotifications.enabled(c)) return false
         val base = Uri.Builder().scheme("supplement").authority("dose").appendPath(uid).appendPath(o.dose.item)
             .appendPath(o.dose.slot).appendPath(o.dose.day.toString()).build()
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -122,7 +135,12 @@ internal object SupplementAlerts {
             intent.putExtra("signature",o.signature())
             builder.addAction(0,AppText.text(label),PendingIntent.getBroadcast(c,0,intent,flags))
         }
-        try { manager.notify("$uid/${o.dose.key}",1,builder.build()) } catch (_: SecurityException) { }
+        return try {
+            manager.notify("$uid/${o.dose.key}", 1, builder.build())
+            true
+        } catch (_: SecurityException) {
+            false
+        }
     }
     fun record(c: Context,uid: String,dose: Dose,taken: Boolean) = recordAll(c, uid, listOf(dose), taken)
 
@@ -148,7 +166,10 @@ internal object SupplementAlerts {
             }
             acc
         }
-        doses.forEach { clear(c, uid, it) }
+        doses.forEach {
+            clear(c, uid, it)
+            store.prefs.edit().remove("later/${it.key}").apply()
+        }
         lowItems.forEach { item ->
             val manager = c.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(NotificationChannel(CHANNEL,AppText.text(R.string.sup_title),NotificationManager.IMPORTANCE_DEFAULT))
@@ -168,12 +189,29 @@ internal object SupplementAlerts {
 
     fun workoutFinished(c: Context, millis: Long) {
         val uid = user() ?: return
+        syncWorkoutFinish(c, uid, millis, deliver = true, pushCloud = true)
+    }
+
+    /**
+     * Always stores today's workout completion timestamp (even before an AFTER-workout supplement is added
+     * or when a workout syncs from another device), then refreshes reminders.
+     * When [pushCloud] is false (startup sync), updates locally without bumping `updatedAt` so a
+     * fresh second device can never overwrite cloud items during startup.
+     */
+    fun syncWorkoutFinish(c: Context, uid: String, millis: Long, deliver: Boolean = false, pushCloud: Boolean = false) {
         val instant = Instant.ofEpochMilli(millis)
         val day = instant.atZone(ZoneId.systemDefault()).toLocalDate()
-        val store = SupplementStore(c,uid)
-        store.update { if (it.items.none { i -> !i.paused && i.slots.any { s -> s.timing == Timing.AFTER } } || day in it.finishes) it
-            else it.copy(finishes = it.finishes + (day to instant)) }
-        sync(c, uid, deliver = true)
+        val store = SupplementStore(c, uid)
+        var changed = false
+        val canPush = pushCloud && store.prefs.getLong("updatedAt", 0L) > 0L
+        store.update(pushCloud = canPush) {
+            if (day in it.finishes) it
+            else {
+                changed = true
+                it.copy(finishes = it.finishes + (day to instant))
+            }
+        }
+        if (changed || deliver) sync(c, uid, deliver = deliver)
     }
 }
 class SupplementReceiver : BroadcastReceiver() {

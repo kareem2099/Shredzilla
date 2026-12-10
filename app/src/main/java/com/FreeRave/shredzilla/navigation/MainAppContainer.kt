@@ -403,6 +403,26 @@ fun MainAppContainer(
             ReminderScheduler.syncDaily(context)
         }
     }
+    // Keep My Supplements' post-workout trigger in sync with today's completed workouts (including
+    // workouts finished before adding a supplement, synced from another phone, or logged without guided mode).
+    LaunchedEffect(currentUser?.uid, trainingHistory.workoutLogs, exerciseHistory, workout.session != null) {
+        val uid = currentUser?.uid ?: return@LaunchedEffect
+        val zone = java.time.ZoneId.systemDefault()
+        val today = java.time.LocalDate.now(zone)
+        val todayKey = dateKeyOf(System.currentTimeMillis())
+        val todayLogFinishedAt = trainingHistory.workoutLogs
+            .map { it.startedAtMillis + it.durationMillis.coerceAtLeast(0L) }
+            .filter { java.time.Instant.ofEpochMilli(it).atZone(zone).toLocalDate() == today }
+            .maxOrNull()
+        val finishedAt = todayLogFinishedAt ?: if (workout.session == null) {
+            exerciseHistory.values.flatten()
+                .filter { it.dateKey == todayKey && it.setType != SetType.WARMUP }
+                .maxOfOrNull { it.timestampMillis }
+        } else null
+        if (finishedAt != null) {
+            com.FreeRave.shredzilla.supplements.SupplementAlerts.syncWorkoutFinish(context, uid, finishedAt, deliver = false)
+        }
+    }
     LaunchedEffect(userDataManager.adTimeBank.untilMillis, billing.ownsProLifetime) {
         reminderStore.saveProTime(userDataManager.adTimeBank.untilMillis, billing.ownsProLifetime)
         ReminderScheduler.syncProEnding(context)
@@ -665,7 +685,7 @@ fun MainAppContainer(
                                 onSuccess = {
                                     user?.uid?.let { uid ->
                                         com.FreeRave.shredzilla.supplements.SupplementAlerts.stop(context, uid)
-                                        com.FreeRave.shredzilla.supplements.SupplementStore(context, uid).deleteCloudCopy()
+                                        // Cloud subcollection users/{uid}/supplements is removed server-side by deleteAccountData.
                                         context.deleteSharedPreferences("supplements_$uid")
                                     }
                                     userDataManager.clearAllListeners()

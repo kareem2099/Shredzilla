@@ -87,6 +87,7 @@ import com.FreeRave.shredzilla.utils.DeloadTechniqueTempoOptions
 import com.FreeRave.shredzilla.utils.LocalDeloadState
 import com.FreeRave.shredzilla.utils.SetSuggestion
 import com.FreeRave.shredzilla.utils.sanitizeForDeload
+import com.FreeRave.shredzilla.utils.shouldApplyDeloadGuard
 import com.FreeRave.shredzilla.utils.formatEntry
 import com.FreeRave.shredzilla.utils.platesLabel
 import com.FreeRave.shredzilla.utils.bodyweightLabel
@@ -131,13 +132,19 @@ fun RecordSetSheetContent(
     initial: SetEntry = SetEntry(),
     suggestion: SetSuggestion? = null,
     isEditing: Boolean = false,
+    /** True when editing a set logged in a deload so the sheet keeps deload guardrails active. */
+    isDeloadSet: Boolean = initial.deload,
     /** Shown as "Delete set" while editing. */
     onDelete: (() -> Unit)? = null,
     /** Logs a single auto-generated warm-up set without closing the sheet or starting a rest timer. */
     onLogWarmUp: ((SetEntry) -> Unit)? = null
 ) {
     val deload = LocalDeloadState.current
-    val deloadGuard = deload.isDeloadWeek && !isEditing
+    val deloadGuard = shouldApplyDeloadGuard(
+        isDeloadWeek = deload.isDeloadWeek,
+        isEditing = isEditing,
+        isDeloadSet = isDeloadSet
+    )
     val safeInitial = remember(initial, deloadGuard, deload.style) {
         if (deloadGuard) sanitizeForDeload(initial, deload.style) else initial
     }
@@ -437,7 +444,7 @@ fun RecordSetSheetContent(
                         drops = drops.takeIf { setType == SetType.DROP }.orEmpty(),
                         restPauses = restPauses.takeIf { setType == SetType.REST_PAUSE }.orEmpty(),
                         peak = peak,
-                        deload = if (isEditing) safeInitial.deload else false
+                        deload = if (isEditing) (safeInitial.deload || isDeloadSet) else false
                     )
                 )
             }
@@ -911,6 +918,7 @@ fun RecordSetSheet(
     initial: SetEntry = SetEntry(),
     suggestion: SetSuggestion? = null,
     isEditing: Boolean = false,
+    isDeloadSet: Boolean = initial.deload,
     onDelete: (() -> Unit)? = null,
     onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null
 ) {
@@ -918,6 +926,7 @@ fun RecordSetSheet(
     // Taken once per opening: history refreshing underneath must not reset what's being typed
     val startEntry = remember { initial }
     val startSuggestion = remember { suggestion }
+    val startIsDeloadSet = remember { isDeloadSet }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     fun close() {
@@ -931,6 +940,7 @@ fun RecordSetSheet(
             initial = startEntry,
             suggestion = startSuggestion,
             isEditing = isEditing,
+            isDeloadSet = startIsDeloadSet,
             onDelete = onDelete?.let { delete -> { delete(); close() } },
             onLogWarmUp = onLogWarmUp?.let { logWarmUp -> { entry -> logWarmUp(name, entry) } },
             onRecordSet = { entry ->

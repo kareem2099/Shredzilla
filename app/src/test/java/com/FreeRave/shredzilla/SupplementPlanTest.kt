@@ -139,4 +139,206 @@ class SupplementPlanTest {
         val workoutsOnly = buildWorkoutCsv(emptyMap(), { it }, UnitSystem.METRIC)
         assertFalse(workoutsOnly.contains("# Supplements"))
     }
+    @Test fun actualFinishedWorkoutUnlocksTrainingDayPostWorkoutSlotEvenOnUnscheduledDay() {
+        val zone = ZoneOffset.UTC
+        val trainingAfter = slot.copy(
+            timing = Timing.AFTER,
+            offset = 15,
+            rule = DayRule.TRAINING,
+            days = emptySet()
+        )
+        // User scheduled only Monday as training day, but actually trained on Sunday (day)
+        val trainingDays = setOf(DayOfWeek.MONDAY)
+        assertFalse(trainingAfter.isWaitingPostWorkout(day, finish = null, trainingDays = trainingDays))
+        assertNull(trainingAfter.due(day, finish = null, zone = zone, trainingDays = trainingDays))
+
+        val finish = Instant.parse("2026-12-06T17:00:00Z")
+        assertEquals(finish.plusSeconds(900), trainingAfter.due(day, finish = finish, zone = zone, trainingDays = trainingDays))
+        assertFalse(trainingAfter.isWaitingPostWorkout(day, finish = finish, trainingDays = trainingDays))
+
+        // On a scheduled training day with no finish yet, it IS waiting
+        val monday = LocalDate.of(2026, 12, 7)
+        assertTrue(trainingAfter.isWaitingPostWorkout(monday, finish = null, trainingDays = trainingDays))
+    }
+
+    @Test fun scenario_afterWorkoutSupplementDoesNotPenalizeRestDaysInAdherence() {
+        val creatineSlot = Slot(
+            id = "after-slot",
+            quantity = BigDecimal("5"),
+            timing = Timing.AFTER,
+            time = LocalTime.NOON,
+            offset = 0,
+            days = DayOfWeek.entries.toSet(),
+            rule = DayRule.CUSTOM
+        )
+        val creatine = Supplement(
+            id = "creatine",
+            name = "Creatine",
+            unit = PortionUnit.G,
+            slots = listOf(creatineSlot),
+            balance = BigDecimal("300"),
+            capacity = BigDecimal("300")
+        )
+        val dMinus3 = day.minusDays(3) // trained + took
+        val dMinus2 = day.minusDays(2) // REST day (no workout finish) -> must NOT count as MISSED!
+        val dMinus1 = day.minusDays(1) // trained + forgot -> MISSED!
+        val plan = Planner(
+            items = listOf(creatine),
+            finishes = mapOf(
+                dMinus3 to Instant.parse("2026-12-03T18:00:00Z"),
+                dMinus1 to Instant.parse("2026-12-05T18:00:00Z")
+            )
+        ).record(Dose(creatine.id, creatineSlot.id, dMinus3), taken = true, at = 100L)
+
+        val adherence = plan.sevenDayAdherence(day)
+        val byDay = adherence.days.associate { it.day to it.status }
+        assertEquals(DayStatus.TAKEN, byDay[dMinus3])
+        assertEquals(DayStatus.NONE, byDay[dMinus2])
+        assertEquals(DayStatus.MISSED, byDay[dMinus1])
+        assertEquals(DayStatus.PENDING_TODAY, byDay[day])
+        // 1 taken out of 2 actual workout days (dMinus3, dMinus1) = 50% (NOT 1/3 = 33%)
+        assertEquals(50, adherence.percent)
+    }
+
+    @Test fun scenario_twoPhoneCloudSyncNeverWipesItemsWhenFreshPhoneRecordsWorkoutFinish() {
+        val creatine = Supplement(
+            id = "creatine",
+            name = "Creatine",
+            unit = PortionUnit.G,
+            slots = listOf(slot.copy(id = "s1", quantity = BigDecimal("5"), timing = Timing.AFTER)),
+            balance = BigDecimal("250"),
+            capacity = BigDecimal("300")
+        )
+        val phoneARemote = Planner(
+            items = listOf(creatine),
+            finishes = mapOf(day.minusDays(1) to Instant.parse("2026-12-05T17:00:00Z")),
+            trainingDays = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY)
+        )
+        // Fresh Phone B synced today's workout finish locally BEFORE cloud read returned (localUpdated = 0L)
+        val todayFinish = Instant.parse("2026-12-06T16:30:00Z")
+        val phoneBLocal = Planner(finishes = mapOf(day to todayFinish))
+
+        val merged = SupplementStore.mergePlanners(
+            local = phoneBLocal,
+            localUpdated = 0L,
+            remote = phoneARemote,
+            remoteUpdated = 1_000L
+        )
+        assertTrue(merged.appliedRemote)
+        assertEquals(1, merged.planner.items.size)
+        assertEquals("Creatine", merged.planner.items.single().name)
+        assertEquals(todayFinish, merged.planner.finishes[day])
+        assertEquals(Instant.parse("2026-12-05T17:00:00Z"), merged.planner.finishes[day.minusDays(1)])
+
+        // Reverse: Phone A has newer local edits, Phone B added a finish remotely -> union keeps both!
+        val phoneAEdited = phoneARemote.copy(items = phoneARemote.items + item)
+        val mergedNewerLocal = SupplementStore.mergePlanners(
+            local = phoneAEdited,
+            localUpdated = 2_000L,
+            remote = phoneARemote.copy(finishes = phoneARemote.finishes + (day to todayFinish)),
+            remoteUpdated = 1_500L
+        )
+        assertEquals(2, mergedNewerLocal.planner.items.size)
+        assertEquals(todayFinish, mergedNewerLocal.planner.finishes[day])
+        assertTrue(mergedNewerLocal.shouldPushLocal)
+    }
+
+    @Test fun scenario_manualTakeOnWaitingPostWorkoutDoseShowsInOccurrencesAndUndoesCleanly() {
+        val afterSlot = slot.copy(id = "after", timing = Timing.AFTER, offset = 0, days = DayOfWeek.entries.toSet())
+        val creatine = Supplement(
+            id = "creatine",
+            name = "Creatine",
+            unit = PortionUnit.G,
+            slots = listOf(afterSlot),
+            balance = BigDecimal("10"),
+            capacity = BigDecimal("10")
+        )
+        val doseToday = Dose(creatine.id, afterSlot.id, day)
+        // User trained outside the app (no finish recorded) and tapped Take on waiting card
+        val takenAt = Instant.parse("2026-12-06T14:00:00Z").toEpochMilli()
+        val initial = Planner(items = listOf(creatine))
+        assertTrue(afterSlot.isWaitingPostWorkout(day, initial.finishes[day], initial.trainingDays))
+
+        val taken = initial.record(doseToday, taken = true, at = takenAt)
+        assertEquals(BigDecimal("9.5"), taken.items.single().balance)
+        val occs = SupplementAlerts.occurrences(taken, day)
+        assertEquals(1, occs.size)
+        assertEquals(doseToday, occs.single().dose)
+
+        // Undo restores balance and removes occurrence until workout finishes
+        val undone = taken.undo(doseToday)
+        assertEquals(BigDecimal("10.0"), undone.items.single().balance)
+        assertTrue(SupplementAlerts.occurrences(undone, day).isEmpty())
+    }
+
+    @Test fun scenario_fullStockLifecycleTrackDepleteRefillAndStopTracking() {
+        val dailySlot = slot.copy(id = "daily", quantity = BigDecimal("5"), days = DayOfWeek.entries.toSet())
+        val creatine = Supplement(
+            id = "creatine",
+            name = "Creatine",
+            unit = PortionUnit.G,
+            slots = listOf(dailySlot),
+            balance = BigDecimal("10"),
+            capacity = BigDecimal("10")
+        )
+        var plan = Planner(items = listOf(creatine))
+        assertEquals(2, plan.estimatedDaysLeft(plan.items.single()))
+
+        // Day 1 & Day 2 deplete pack to exactly 0 (never negative)
+        plan = plan.record(Dose(creatine.id, dailySlot.id, day.minusDays(1)), true, 1L)
+        assertEquals(BigDecimal("5"), plan.items.single().balance)
+        assertEquals(1, plan.estimatedDaysLeft(plan.items.single()))
+
+        plan = plan.record(Dose(creatine.id, dailySlot.id, day), true, 2L)
+        assertEquals(0, plan.items.single().balance!!.signum())
+        assertNull(plan.estimatedDaysLeft(plan.items.single()))
+
+        // Refill to 300 g -> 60 days left
+        plan = plan.copy(items = plan.items.map { it.copy(balance = BigDecimal("300"), capacity = BigDecimal("300")) })
+        assertEquals(60, plan.estimatedDaysLeft(plan.items.single()))
+
+        // Stop tracking -> balance/capacity cleared, further takes keep balance null
+        plan = plan.copy(items = plan.items.map { it.copy(balance = null, capacity = null) })
+        plan = plan.record(Dose(creatine.id, dailySlot.id, day.plusDays(1)), true, 3L)
+        assertNull(plan.items.single().balance)
+        assertNull(plan.estimatedDaysLeft(plan.items.single()))
+    }
+
+    @Test fun scenario_workoutFinishedBeforeAddingCreatineUnlocksImmediatelyAndComputesOffset() {
+        val zone = ZoneOffset.UTC
+        val workoutDoneAt = Instant.parse("2026-12-06T16:45:00Z")
+        // User finished a deload workout BEFORE adding Creatine -> finishes[day] is preserved
+        val beforeAdding = Planner(finishes = mapOf(day to workoutDoneAt))
+        val creatineSlot = Slot(
+            id = "post",
+            quantity = BigDecimal("5"),
+            timing = Timing.AFTER,
+            time = LocalTime.NOON,
+            offset = 15,
+            days = DayOfWeek.entries.toSet(),
+            rule = DayRule.CUSTOM
+        )
+        val creatine = Supplement(
+            id = "creatine",
+            name = "Creatine",
+            unit = PortionUnit.G,
+            slots = listOf(creatineSlot),
+            balance = BigDecimal("300"),
+            capacity = BigDecimal("300")
+        )
+        val afterAdding = beforeAdding.copy(items = listOf(creatine))
+        assertFalse(creatineSlot.isWaitingPostWorkout(day, afterAdding.finishes[day], afterAdding.trainingDays))
+        assertEquals(
+            workoutDoneAt.plusSeconds(15 * 60L),
+            creatineSlot.due(day, afterAdding.finishes[day], zone, afterAdding.trainingDays)
+        )
+        // Taking deducts stock; deleting item later still preserves streak & CSV history
+        val taken = afterAdding.record(Dose(creatine.id, creatineSlot.id, day), taken = true, at = 100L)
+        assertEquals(BigDecimal("295"), taken.items.single().balance)
+        assertEquals(1, taken.streakDays(day))
+        val afterDelete = taken.deleteItem(creatine.id)
+        assertTrue(afterDelete.items.isEmpty())
+        assertEquals(1, afterDelete.streakDays(day))
+        assertEquals(1, afterDelete.entries.size)
+    }
 }

@@ -47,7 +47,7 @@ class SupplementJourneyTest(private val language: String) {
         fun click(label: Int) = compose.onNodeWithText(AppText.text(label)).performScrollTo().performClick()
         click(R.string.sup_add)
         click(R.string.sup_protein)
-        compose.onNodeWithText(AppText.text(R.string.sup_qty)).performScrollTo().performTextInput("0.5")
+        compose.onNodeWithText(AppText.text(R.string.sup_qty)).performScrollTo().performTextReplacement("0.5")
         androidx.test.espresso.Espresso.closeSoftKeyboard()
         click(R.string.sup_track)
         compose.onNodeWithText(AppText.text(R.string.sup_stock)).performScrollTo().performTextInput("3")

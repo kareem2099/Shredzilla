@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.9.1] — 2026-12-10
+
+### Fixed
+- **Deload Edit Set Guardrail**: Editing a set logged during a deload now keeps deload guardrails active (hiding Drop Set, Rest-Pause, 1.5x, Peak, and heavy tempo) both during and after the deload, while still allowing full editing of historical normal-week sets.
+- **Post-Workout Supplements Detection**:
+  - Always preserves today's completed workout timestamp even if an "After workout" supplement is added or edited *after* finishing your workout.
+  - Automatically syncs today's completed workouts (including Deload workouts, cross-device Firestore workouts, and free-logged sets) into My Supplements, and unlocks training-day post-workout doses even on unscheduled weekdays when you actually trained.
+  - Added 1-tap `Take` / `Skip` actions directly on waiting post-workout supplement cards so you are never blocked when training outside the app.
+- **Multi-Device Supplement Cloud Sync & Notification Hardening**:
+  - Added smart `mergePlanners` resolution so a fresh second phone syncing a local workout finish can never overwrite cloud supplements from another device.
+  - Fixed notification delivery markers (`sent/` & `later/`) so muted/blocked alerts aren't falsely marked as sent, Undo clears stale markers cleanly, and saving a recently passed time no longer fires an immediate 1-second burst notification.
+- **7-Day Adherence, Counters & Stock UX**:
+  - Post-workout supplements (`Timing.AFTER`) no longer mark past rest days as `MISSED` in the 7-day adherence score.
+  - Today's supplement progress chips (`1/2`) now include waiting post-workout doses consistently.
+  - Added smart default quantities when selecting presets (e.g., `5 g` for Creatine, `1` for Protein/Capsules), clear 5-language validation hints above Save, and a **Stop tracking** option in the pack stock dialog.
+- **Unit & UX Scenario Tests**: Expanded suite to **115 passing JUnit 4 tests** covering Deload edit guardrails and end-to-end supplement UX scenarios.
+- Version name **1.9.1**, version code **16**.
+
+---
+
 ## [1.9.0] — 2026-12-08
 
 ### Added

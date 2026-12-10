@@ -372,6 +372,7 @@ fun WorkoutScreen(
             unitSystem = unitSystem,
             initial = set.toEntry(unitSystem),
             isEditing = true,
+            isDeloadSet = isDeloadWeek || set.deload,
             onRecordSet = { _, entry -> onUpdateSet(set, entry) },
             onDelete = { onDeleteSet(set) },
             onDismiss = { editingSet = null }

@@ -26,7 +26,7 @@ internal class SupplementStore(private val context: Context, private val uid: St
         return parsePlanner(raw) ?: Planner()
     }
 
-    fun update(change: (Planner) -> Planner) = synchronized(lock) {
+    fun update(pushCloud: Boolean = true, change: (Planner) -> Planner) = synchronized(lock) {
         val old = read()
         val changed = change(old)
         if (old == changed) return@synchronized
@@ -38,18 +38,26 @@ internal class SupplementStore(private val context: Context, private val uid: St
             finishes = changed.finishes.filterKeys { !it.isBefore(finishCutoff) }
         )
         val serialized = serializePlanner(plan)
-        val now = System.currentTimeMillis()
-        prefs.edit()
-            .putString("planner", serialized)
-            .putLong("updatedAt", now)
-            .apply()
-        pushToCloud(serialized, now)
+        val existingUpdated = prefs.getLong("updatedAt", 0L)
+        val editor = prefs.edit().putString("planner", serialized)
+        if (pushCloud) {
+            val now = System.currentTimeMillis()
+            editor.putLong("updatedAt", now).apply()
+            pushToCloud(serialized, now)
+        } else {
+            // Preserve updatedAt (e.g. 0L on a fresh device) so local workout-finish sync
+            // never outranks newer cloud data during startup.
+            if (existingUpdated > 0L) {
+                editor.putLong("updatedAt", existingUpdated)
+            }
+            editor.apply()
+        }
     }
 
     /**
      * Pulls newer supplement data from Firestore (`users/{uid}/supplements/planner`) on app startup
-     * or pushes local data up when the cloud copy doesn't exist yet. Safely no-ops offline or in
-     * test environments where Firebase isn't initialized.
+     * or pushes local data up when the cloud copy doesn't exist yet. Unions workout finishes across
+     * devices so a local workout finish never wipes cloud items or gets lost on merge.
      */
     fun syncWithCloud(onRemoteApplied: () -> Unit = {}) {
         if (!canUseCloud()) return
@@ -57,19 +65,32 @@ internal class SupplementStore(private val context: Context, private val uid: St
             cloudDoc().get().addOnSuccessListener { doc ->
                 val remoteJson = doc.getString("planner")
                 val remoteUpdated = doc.getLong("updatedAt") ?: 0L
+                val remotePlan = remoteJson?.takeIf { it.isNotBlank() }?.let(::parsePlanner)
                 var appliedRemote = false
                 var toPush: Pair<String, Long>? = null
                 synchronized(lock) {
                     val localUpdated = prefs.getLong("updatedAt", 0L)
                     val localJson = prefs.getString("planner", null)
-                    if (!remoteJson.isNullOrBlank() && remoteUpdated > localUpdated && parsePlanner(remoteJson) != null) {
-                        prefs.edit()
-                            .putString("planner", remoteJson)
-                            .putLong("updatedAt", remoteUpdated)
-                            .apply()
-                        appliedRemote = true
-                    } else if (!localJson.isNullOrBlank() && (remoteJson.isNullOrBlank() || localUpdated > remoteUpdated)) {
-                        toPush = localJson to (if (localUpdated > 0L) localUpdated else System.currentTimeMillis())
+                    val localPlan = localJson?.let(::parsePlanner) ?: Planner()
+                    if (remotePlan != null) {
+                        val merged = mergePlanners(localPlan, localUpdated, remotePlan, remoteUpdated)
+                        val mergedJson = serializePlanner(merged.planner)
+                        if (merged.appliedRemote) {
+                            prefs.edit()
+                                .putString("planner", mergedJson)
+                                .putLong("updatedAt", merged.updatedAt)
+                                .apply()
+                            appliedRemote = true
+                            // If local device contributed new workout finishes, persist the union up too.
+                            if (merged.planner.finishes != remotePlan.finishes) {
+                                toPush = mergedJson to merged.updatedAt
+                            }
+                        } else if (merged.shouldPushLocal) {
+                            toPush = mergedJson to merged.updatedAt
+                        }
+                    } else if (localUpdated > 0L && (localPlan.items.isNotEmpty() || localPlan.entries.isNotEmpty())) {
+                        val serialized = serializePlanner(localPlan)
+                        toPush = serialized to localUpdated
                     }
                 }
                 if (appliedRemote) onRemoteApplied()
@@ -103,6 +124,49 @@ internal class SupplementStore(private val context: Context, private val uid: St
 
     companion object {
         private val lock = Any()
+
+        internal data class MergeResult(
+            val planner: Planner,
+            val updatedAt: Long,
+            val appliedRemote: Boolean,
+            val shouldPushLocal: Boolean
+        )
+
+        /**
+         * Safely resolves local vs remote planners without losing cross-device workout finishes or
+         * letting an uninitialized second device overwrite cloud items.
+         */
+        internal fun mergePlanners(
+            local: Planner,
+            localUpdated: Long,
+            remote: Planner,
+            remoteUpdated: Long
+        ): MergeResult {
+            val mergedFinishes = buildMap {
+                putAll(remote.finishes)
+                local.finishes.forEach { (day, instant) ->
+                    val existing = this[day]
+                    if (existing == null || instant.isBefore(existing)) put(day, instant)
+                }
+            }
+            val localUninitialized = localUpdated <= 0L && local.items.isEmpty() && local.entries.isEmpty()
+            return if (localUninitialized || remoteUpdated > localUpdated) {
+                MergeResult(
+                    planner = remote.copy(finishes = mergedFinishes),
+                    updatedAt = remoteUpdated,
+                    appliedRemote = true,
+                    shouldPushLocal = false
+                )
+            } else {
+                val mergedLocal = local.copy(finishes = mergedFinishes)
+                MergeResult(
+                    planner = mergedLocal,
+                    updatedAt = localUpdated,
+                    appliedRemote = mergedFinishes != local.finishes,
+                    shouldPushLocal = localUpdated > remoteUpdated || mergedFinishes != remote.finishes
+                )
+            }
+        }
 
         internal fun serializePlanner(plan: Planner): String {
             val items = plan.items.map { i ->

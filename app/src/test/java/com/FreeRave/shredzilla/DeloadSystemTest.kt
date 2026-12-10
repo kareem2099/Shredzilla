@@ -20,6 +20,7 @@ import com.FreeRave.shredzilla.utils.RecoveryStatus
 import com.FreeRave.shredzilla.utils.activeDeloadPeriod
 import com.FreeRave.shredzilla.utils.analyzeDeloadNeed
 import com.FreeRave.shredzilla.utils.buildDeloadPreview
+import com.FreeRave.shredzilla.utils.shouldApplyDeloadGuard
 import com.FreeRave.shredzilla.utils.computeDeloadOutcome
 import com.FreeRave.shredzilla.utils.createSevenDayDeloadPeriod
 import com.FreeRave.shredzilla.utils.daysAgoMillis
@@ -965,5 +966,16 @@ class DeloadSystemTest {
         val outcome = computeDeloadOutcome(history, listOf(period), todayKey = "2026-12-08")
         assertNotNull(outcome)
         assertEquals(50, outcome!!.loadDropPercent)
+    }
+
+    @Test
+    fun shouldApplyDeloadGuard_protectsDeloadEditsWithoutTouchingNormalHistory() {
+        assertFalse(shouldApplyDeloadGuard(isDeloadWeek = false, isEditing = false, isDeloadSet = false))
+        assertTrue(shouldApplyDeloadGuard(isDeloadWeek = true, isEditing = false, isDeloadSet = false))
+        // Editing a normal historical set during a deload week must keep its intensifiers editable
+        assertFalse(shouldApplyDeloadGuard(isDeloadWeek = true, isEditing = true, isDeloadSet = false))
+        // Editing a set logged during a deload keeps deload guardrails active during and after deload
+        assertTrue(shouldApplyDeloadGuard(isDeloadWeek = true, isEditing = true, isDeloadSet = true))
+        assertTrue(shouldApplyDeloadGuard(isDeloadWeek = false, isEditing = true, isDeloadSet = true))
     }
 }

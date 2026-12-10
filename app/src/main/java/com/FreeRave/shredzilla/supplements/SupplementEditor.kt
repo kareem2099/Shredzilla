@@ -94,19 +94,20 @@ private val SlotDraftsSaver = listSaver<ArrayList<SlotDraft>, String>(
     }
 )
 
-private data class SupplementPreset(val labelRes: Int, val unit: PortionUnit)
+private data class SupplementPreset(val labelRes: Int, val unit: PortionUnit, val defaultQty: String)
 
 private val Presets = listOf(
-    SupplementPreset(R.string.sup_protein, PortionUnit.SCOOP),
-    SupplementPreset(R.string.sup_creatine, PortionUnit.G),
-    SupplementPreset(R.string.sup_vitamins, PortionUnit.CAPSULE),
-    SupplementPreset(R.string.sup_omega3, PortionUnit.CAPSULE),
-    SupplementPreset(R.string.sup_vitd, PortionUnit.CAPSULE),
-    SupplementPreset(R.string.sup_magnesium, PortionUnit.CAPSULE),
-    SupplementPreset(R.string.sup_preworkout, PortionUnit.SCOOP),
-    SupplementPreset(R.string.sup_ash, PortionUnit.CAPSULE),
-    SupplementPreset(R.string.sup_cit, PortionUnit.SCOOP)
+    SupplementPreset(R.string.sup_protein, PortionUnit.SCOOP, "1"),
+    SupplementPreset(R.string.sup_creatine, PortionUnit.G, "5"),
+    SupplementPreset(R.string.sup_vitamins, PortionUnit.CAPSULE, "1"),
+    SupplementPreset(R.string.sup_omega3, PortionUnit.CAPSULE, "1"),
+    SupplementPreset(R.string.sup_vitd, PortionUnit.CAPSULE, "1"),
+    SupplementPreset(R.string.sup_magnesium, PortionUnit.CAPSULE, "1"),
+    SupplementPreset(R.string.sup_preworkout, PortionUnit.SCOOP, "1"),
+    SupplementPreset(R.string.sup_ash, PortionUnit.CAPSULE, "1"),
+    SupplementPreset(R.string.sup_cit, PortionUnit.SCOOP, "1")
 )
+private val PresetDefaultQtys = Presets.map { it.defaultQty }.toSet()
 
 private val QuickQuantities = listOf("0.5", "1", "2", "5")
 
@@ -150,7 +151,18 @@ private val QuickQuantities = listOf("0.5", "1", "2", "5")
     var confirmDelete by remember { mutableStateOf(false) }
 
     val slots = drafts.mapNotNull { it.build() }
-    val canSave = name.isNotBlank() && slots.size == drafts.size && (!track || decimal(stock) != null) && (slots.none { it.rule != DayRule.CUSTOM } || training.isNotEmpty())
+    val stockValid = !track || (decimal(stock)?.let { it.signum() > 0 } == true)
+    val needsTrainingDays = slots.any { it.rule == DayRule.TRAINING } && training.isEmpty()
+    val needsRestDay = slots.any { it.rule == DayRule.REST } && training.size >= DayOfWeek.entries.size
+    val canSave = name.isNotBlank() && slots.size == drafts.size && stockValid && !needsTrainingDays && !needsRestDay
+    val saveHintRes = when {
+        canSave || name.isBlank() -> null
+        slots.size != drafts.size -> R.string.sup_save_hint_qty
+        needsTrainingDays -> R.string.sup_save_hint_training
+        needsRestDay -> R.string.sup_save_hint_rest
+        !stockValid -> R.string.sup_save_hint_stock
+        else -> null
+    }
 
     GlassSubpageScaffold(AppText.text(if (existing == null) R.string.sup_add else R.string.sup_edit), close) {
         GlassCard(Modifier.fillMaxWidth()) {
@@ -161,7 +173,12 @@ private val QuickQuantities = listOf("0.5", "1", "2", "5")
                     val label = AppText.text(preset.labelRes)
                     GlassFilterChip(label, name == label, {
                         name = label
-                        if (existing == null) unit = preset.unit
+                        if (existing == null) {
+                            unit = preset.unit
+                            if (drafts.size == 1 && (drafts[0].qty.isBlank() || drafts[0].qty in PresetDefaultQtys)) {
+                                drafts = ArrayList(drafts).also { it[0] = it[0].copy(qty = preset.defaultQty) }
+                            }
+                        }
                     })
                 }
             }
@@ -271,6 +288,14 @@ private val QuickQuantities = listOf("0.5", "1", "2", "5")
             GlassCard(Modifier.fillMaxWidth()) {
                 FormText(R.string.sup_routine, routine, { routine = it.take(60) })
             }
+        }
+
+        saveHintRes?.let { hintRes ->
+            Text(
+                AppText.text(hintRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.contentMuted
+            )
         }
 
         GlassPrimaryButton(

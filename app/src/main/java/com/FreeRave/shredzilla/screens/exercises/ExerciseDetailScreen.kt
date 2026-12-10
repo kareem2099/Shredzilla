@@ -86,6 +86,7 @@ import com.FreeRave.shredzilla.ui.theme.glass
 import com.FreeRave.shredzilla.utils.DeloadPeriod
 import com.FreeRave.shredzilla.utils.DeloadReturnMode
 import com.FreeRave.shredzilla.utils.DeloadStyle
+import com.FreeRave.shredzilla.utils.isDeloadSet
 import com.FreeRave.shredzilla.utils.StrengthRating
 import com.FreeRave.shredzilla.utils.dateKeyOf
 import com.FreeRave.shredzilla.utils.resolveInitialSetEntry
@@ -323,6 +324,7 @@ fun ExerciseDetailScreen(
         exerciseName = exerciseName.takeIf { isSheetOpen },
         unitSystem = unitSystem,
         isEditing = editing != null,
+        isDeloadSet = editing?.isDeloadSet(deloadPeriods, deloadWeeks) == true,
         initial = editing?.toEntry(unitSystem) ?: initialNewSet,
         suggestion = detailSuggestion,
         onRecordSet = { _, entry ->
