@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One switch for crash reports and usage stats (services/Diagnostics.kt). -->
+<resources>
+    <string name="privacy_group">Confidentialité</string>
+    <string name="diagnostics_title">Partager les rapports de plantage</string>
+    <string name="diagnostics_subtitle">Les rapports de plantage et les statistiques d\'utilisation aident à corriger les problèmes. Jamais vos poids, vos mensurations ni votre nom.</string>
+    <string name="ad_privacy_note">AdMob ne démarre que lorsque vous appuyez. Google reçoit alors des données sur l\'appareil et la publicité, votre position approximative et votre identifiant pour créditer l\'heure. Jamais vos données d\'entraînement.</string>
+</resources>

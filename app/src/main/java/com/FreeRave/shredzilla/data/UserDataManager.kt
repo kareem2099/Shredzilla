@@ -83,6 +83,8 @@ class UserDataManager(
     var userLengthUnit by mutableStateOf(LengthUnit.CENTIMETRES)
     var userWorkoutReminderSetting by mutableStateOf("Never")
     var userWeeklyGoalDays by mutableStateOf<Int?>(null)
+    var weekStartDay by mutableStateOf(com.FreeRave.shredzilla.utils.WeekStartDay.AUTO)
+        private set
     /** Onboarding's "about you" answers, in years, centimetres and kilograms; null until known. */
     var userAge by mutableStateOf<Int?>(null)
         private set
@@ -180,6 +182,7 @@ class UserDataManager(
         userLengthUnit = LengthUnit.CENTIMETRES
         userWorkoutReminderSetting = "Never"
         userWeeklyGoalDays = null
+        weekStartDay = com.FreeRave.shredzilla.utils.WeekStartDay.AUTO
         userAge = null
         userHeightCm = null
         userBodyWeightKg = null
@@ -270,6 +273,9 @@ class UserDataManager(
                         userWeeklyGoalDays = workoutFrequencyOptions
                             .indexOf(userDocSnapshot.getString("weeklyGoalFrequency"))
                             .takeIf { it >= 0 }?.plus(1)
+                        weekStartDay = com.FreeRave.shredzilla.utils.WeekStartDay.fromStored(
+                            userDocSnapshot.getString("weekStartDay")
+                        )
                         userAge = userDocSnapshot.getLong("age")?.toInt()
                         userHeightCm = (userDocSnapshot.get("height") as? Number)?.toDouble()?.let { Math.round(it).toInt() }
                         userBodyWeightKg = (userDocSnapshot.get("weight") as? Number)?.toDouble()?.let { Math.round(it).toInt() }
@@ -774,7 +780,7 @@ class UserDataManager(
     }
 
     /** Ends any deload covering [todayKey] early (removes it if it started today; otherwise trims endDate to yesterday). */
-    fun endActiveDeloadEarly(todayKey: String, thisWeekKey: String, currentUser: FirebaseUser?) {
+    fun endActiveDeloadEarly(todayKey: String, currentUser: FirebaseUser?) {
         val yesterdayKey = com.FreeRave.shredzilla.utils.shiftDateKey(todayKey, -1)
         val updated = deloadPeriods.mapNotNull { p ->
             if (!p.contains(todayKey)) p
@@ -783,9 +789,11 @@ class UserDataManager(
         }
         deloadPeriods = updated
         updateUserSetting(currentUser?.uid, "deloadPeriods", serializeDeloadPeriods(updated))
-        if (thisWeekKey in deloadWeeks) {
-            setDeloadWeek(thisWeekKey, isDeload = false, currentUser = currentUser)
-        }
+        // A legacy deload week holding today ends too, whatever day the week starts on now
+        deloadWeeks.filter { start ->
+            val end = com.FreeRave.shredzilla.utils.legacyDeloadWeekEnd(start)
+            end != null && todayKey in start..end
+        }.forEach { setDeloadWeek(it, isDeload = false, currentUser = currentUser) }
     }
 
     /** Cancels a future scheduled deload period by its [startDate]. */
@@ -947,12 +955,22 @@ class UserDataManager(
             .addOnFailureListener { e -> Log.e("Firestore", "Failed to save body weight", e) }
     }
 
-    /** Saves the weekly goal as onboarding does: the label ("3 times per week") and its nudge days. */
-    fun updateWeeklyGoal(daysPerWeek: Int, nudgeDays: Int, currentUser: FirebaseUser?) {
+    /** Saves the weekly goal as onboarding does: the label ("3 times per week"), nudge days, and week start day. */
+    fun updateWeeklyGoal(
+        daysPerWeek: Int,
+        nudgeDays: Int,
+        currentUser: FirebaseUser?,
+        weekStart: com.FreeRave.shredzilla.utils.WeekStartDay = this.weekStartDay
+    ) {
         userWeeklyGoalDays = daysPerWeek
+        weekStartDay = weekStart
         val uid = currentUser?.uid ?: return
         db.collection("users").document(uid).set(
-            mapOf("weeklyGoalFrequency" to workoutFrequencyOptions[daysPerWeek - 1], "nudgeDays" to nudgeDays),
+            mapOf(
+                "weeklyGoalFrequency" to workoutFrequencyOptions[daysPerWeek - 1],
+                "nudgeDays" to nudgeDays,
+                "weekStartDay" to weekStart.storedValue
+            ),
             SetOptions.merge()
         ).addOnFailureListener { e -> Log.e("Firestore", "Failed to save weekly goal", e) }
     }

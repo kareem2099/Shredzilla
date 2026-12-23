@@ -43,4 +43,12 @@
     <string name="unit_cm">"cm"</string>
     <string name="unit_in">"in"</string>
     <string name="unit_feet_inches">"ft/in"</string>
+    <string name="week_start_title">"Wochenbeginn"</string>
+    <string name="week_start_subtitle">"Gilt für Wochenziel, Serie, Kalender und Statistiken."</string>
+    <string name="week_start_auto">"Automatisch"</string>
+    <string name="week_start_saturday">"Samstag"</string>
+    <string name="week_start_sunday">"Sonntag"</string>
+    <string name="week_start_monday">"Montag"</string>
+    <string name="week_start_auto_hint">"Folgt aktuell der Geräteeinstellung (%1$s)."</string>
+    <string name="weekly_goal_edit_action">"Wochenziel bearbeiten"</string>
 </resources>

@@ -88,7 +88,7 @@ class BadgeTracker(
 
     private fun inputsKey(): List<Any?> = listOf(
         userDataManager.badgesLoaded, userDataManager.earnedBadges, userDataManager.badgeStats, userDataManager.userUnitSystem,
-        userDataManager.userWeeklyGoalDays, userDataManager.deloadWeeks, userDataManager.deloadPeriods, userDataManager.userExerciseLists, userDataManager.supporterTips,
+        userDataManager.userWeeklyGoalDays, userDataManager.weekStartDay, userDataManager.deloadWeeks, userDataManager.deloadPeriods, userDataManager.userExerciseLists, userDataManager.supporterTips,
         userDataManager.foundingNumber, trainingHistory.workoutLogs, trainingHistory.personalRecords, trainingHistory.measurements, billing.ownsProLifetime,
     )
 
@@ -111,7 +111,14 @@ class BadgeTracker(
         )
 
         val trainingDays = working.map { it.dateKey }.toSet()
-        val progress = weeklyProgress(trainingDays, userDataManager.userWeeklyGoalDays, userDataManager.deloadWeeks, deloadPeriods = userDataManager.deloadPeriods)
+        val firstDayOfWeek = userDataManager.weekStartDay.resolveCalendarDay()
+        val progress = weeklyProgress(
+            trainingDays,
+            userDataManager.userWeeklyGoalDays,
+            userDataManager.deloadWeeks,
+            deloadPeriods = userDataManager.deloadPeriods,
+            firstDayOfWeek = firstDayOfWeek
+        )
         val events = BadgeEventsConfig.events()
         val input = BadgeInput(
             now = now,
@@ -131,6 +138,7 @@ class BadgeTracker(
             stats = userDataManager.badgeStats,
             events = events,
             earned = userDataManager.earnedBadges,
+            firstDayOfWeek = firstDayOfWeek,
         )
         // Past events that left Remote Config still show from the details saved with the badge
         val shownEvents = events.map { "event_${it.id}" }.toSet()

@@ -71,7 +71,8 @@ fun CalendarSheet(
     selectedDay: Long,
     activeDays: Set<Long>,
     onSelect: (Long) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
 ) {
     val palette = MaterialTheme.glass
     val today = remember { startOfDay() }
@@ -104,7 +105,14 @@ fun CalendarSheet(
             GlassIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, AppText.text(R.string.text_next_month), onClick = { shownMonth = shiftMonth(shownMonth, 1) })
         }
         Spacer(Modifier.size(16.dp))
-        MonthGrid(days = days, selectedDay = selectedDay, today = today, activeDays = activeDays, onSelect = onSelect)
+        MonthGrid(
+            days = days,
+            selectedDay = selectedDay,
+            today = today,
+            activeDays = activeDays,
+            onSelect = onSelect,
+            firstDayOfWeek = firstDayOfWeek
+        )
         Row(modifier = Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 AppText.text(R.string.workouts_month, AppText.quantity(R.plurals.count_workouts, workoutsThisMonth)),
@@ -125,19 +133,19 @@ private fun MonthGrid(
     selectedDay: Long,
     today: Long,
     activeDays: Set<Long>,
-    onSelect: (Long) -> Unit
+    onSelect: (Long) -> Unit,
+    firstDayOfWeek: Int
 ) {
     val palette = MaterialTheme.glass
-    val firstDayOfWeek = remember { Calendar.getInstance().firstDayOfWeek }
-    // Weekday initials in locale order, e.g. M T W T F S S
-    val weekdayLabels = remember {
+    // Weekday initials in chosen week-start order, e.g. S S M T W T F
+    val weekdayLabels = remember(firstDayOfWeek, AppText.locale) {
         val cal = Calendar.getInstance()
         (0 until 7).map { offset ->
             cal.set(Calendar.DAY_OF_WEEK, (firstDayOfWeek - 1 + offset) % 7 + 1)
             SimpleDateFormat("EEEEE", AppText.locale).format(cal.time)
         }
     }
-    val leadingBlanks = remember(days) {
+    val leadingBlanks = remember(days, firstDayOfWeek) {
         val dayOfWeek = Calendar.getInstance().apply { timeInMillis = days.first() }.get(Calendar.DAY_OF_WEEK)
         (dayOfWeek - firstDayOfWeek + 7) % 7
     }

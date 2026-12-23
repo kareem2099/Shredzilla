@@ -1,10 +1,10 @@
 {
-  "latestVersion": "1.9.1",
-  "latestVersionCode": 16,
+  "latestVersion": "1.10.0",
+  "latestVersionCode": 17,
   "url": "https://play.google.com/store/apps/details?id=com.FreeRave.shredzilla",
   "releaseNotes": [
-    "Deload Edit Set fix: editing deload sets keeps deload guardrails active while leaving historical normal-week sets fully editable.",
-    "Post-workout supplements now unlock reliably after any finished workout (including deloads, cross-device workouts, and supplements added after training) plus 1-tap manual Take/Skip.",
-    "Smarter multi-device supplement cloud merge, cleaner notifications, accurate 7-day adherence on rest days, preset default quantities, and Stop Tracking stock option."
+    "Choose the day your week starts: Saturday, Sunday, Monday or automatic. Your weekly goal, streak, calendar, stats and reminders follow it.",
+    "Ads stay off until you ask: AdMob starts only when you tap Watch ad on the Pro page.",
+    "Crash reports help us fix problems faster, and you can turn them off in Settings → Privacy."
   ]
 }

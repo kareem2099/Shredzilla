@@ -43,4 +43,12 @@
     <string name="unit_cm">"سم"</string>
     <string name="unit_in">"بوصة"</string>
     <string name="unit_feet_inches">"قدم/بوصة"</string>
+    <string name="week_start_title">"بداية الأسبوع"</string>
+    <string name="week_start_subtitle">"تُستخدم لحساب الهدف الأسبوعي، السلسلة، التقويم، والإحصائيات."</string>
+    <string name="week_start_auto">"تلقائي"</string>
+    <string name="week_start_saturday">"السبت"</string>
+    <string name="week_start_sunday">"الأحد"</string>
+    <string name="week_start_monday">"الإثنين"</string>
+    <string name="week_start_auto_hint">"يتبع حاليًا إعداد جهازك الافتراضي (%1$s)."</string>
+    <string name="weekly_goal_edit_action">"تعديل الهدف الأسبوعي"</string>
 </resources>

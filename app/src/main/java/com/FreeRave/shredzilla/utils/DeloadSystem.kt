@@ -127,10 +127,13 @@ fun createSevenDayDeloadPeriod(
     )
 }
 
-/** Start of next calendar week (first day of next week in device locale). */
-fun nextWeekStartMillis(now: Long = System.currentTimeMillis()): Long =
+/** Start of next calendar week (first day of next week using [firstDayOfWeek]). */
+fun nextWeekStartMillis(
+    now: Long = System.currentTimeMillis(),
+    firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
+): Long =
     Calendar.getInstance().apply {
-        timeInMillis = weekStartOf(now)
+        timeInMillis = weekStartOf(now, firstDayOfWeek)
         add(Calendar.WEEK_OF_YEAR, 1)
     }.timeInMillis
 
@@ -142,9 +145,20 @@ fun daysAgoMillis(daysAgo: Int, now: Long = System.currentTimeMillis()): Long =
     }.timeInMillis
 
 /**
+ * A legacy deload week is stored as the date of its first day, in whatever week start the device
+ * used when it was saved. It always covers those 7 days, so it stays right after the user picks
+ * another first day of the week. Null for a malformed key.
+ */
+fun legacyDeloadWeekEnd(weekKey: String): String? = shiftDateKey(weekKey, 6)
+
+/** The week (starting on [firstDayOfWeek]) a legacy deload week counts as: the one holding most of its days. */
+fun legacyDeloadWeekKey(weekKey: String, firstDayOfWeek: Int): String? =
+    shiftDateKey(weekKey, 3)?.let { weekKeyForDayKey(it, firstDayOfWeek) }
+
+/**
  * True if [dayKey] (`yyyy-MM-dd`) falls inside an explicit [DeloadPeriod], OR (for legacy accounts
- * before date-range periods existed) inside a calendar week in [legacyDeloadWeeks] that has no
- * explicit [DeloadPeriod] overlapping that week.
+ * before date-range periods existed) inside the 7 days of a week in [legacyDeloadWeeks] that no
+ * explicit [DeloadPeriod] overlaps. Independent of the user's week start.
  */
 fun isDeloadDate(
     dayKey: String,
@@ -152,15 +166,12 @@ fun isDeloadDate(
     legacyDeloadWeeks: Set<String> = emptySet()
 ): Boolean {
     if (periods.any { it.contains(dayKey) }) return true
-    if (legacyDeloadWeeks.isEmpty()) return false
-    val wk = weekKeyForDayKey(dayKey) ?: return false
-    if (wk !in legacyDeloadWeeks) return false
-    // If an explicit period overlaps this same calendar week, respect the explicit period dates only
-    // so earlier heavy sessions in that week are NOT retroactively treated as deload!
-    val hasExplicitPeriodInSameWeek = periods.any { p ->
-        weekKeyForDayKey(p.startDate) == wk || weekKeyForDayKey(p.endDate) == wk
+    return legacyDeloadWeeks.any { start ->
+        val end = legacyDeloadWeekEnd(start) ?: return@any false
+        // An explicit period overlapping that week wins, so earlier heavy sessions in it are NOT
+        // retroactively treated as deload
+        dayKey in start..end && periods.none { p -> p.startDate <= end && p.endDate >= start }
     }
-    return !hasExplicitPeriodInSameWeek
 }
 
 /** True when [this] set was logged during a deload (either stamped directly on the set or falling inside a deload window). */
@@ -460,7 +471,8 @@ fun analyzeDeloadNeed(
     readiness: ReadinessLevel? = null,
     periods: List<DeloadPeriod> = emptyList(),
     legacyDeloadWeeks: Set<String> = emptySet(),
-    now: Long = System.currentTimeMillis()
+    now: Long = System.currentTimeMillis(),
+    firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
 ): DeloadRecommendation {
     if (weeklyProgress.isDeloadWeek) {
         return DeloadRecommendation(suggested = false, kind = DeloadSignalKind.ON_TRACK, hardWeeks = weeklyProgress.weeksSinceDeload)
@@ -468,7 +480,7 @@ fun analyzeDeloadNeed(
 
     val todayKey = dateKeyOf(now)
     val allWorking = history.values.flatten().filter { it.setType != SetType.WARMUP }
-    val distinctWeeks = allWorking.mapNotNull { weekKeyForDayKey(it.dateKey) }.toSet()
+    val distinctWeeks = allWorking.mapNotNull { weekKeyForDayKey(it.dateKey, firstDayOfWeek) }.toSet()
     // Exclude deload sets from the 7-day fatigue heatmap so a light deload doesn't re-trigger fatigue
     val nonDeloadHistory = history.mapValues { (_, sets) -> sets.filter { !it.isDeloadSet(periods, legacyDeloadWeeks) } }
     val heatmap = muscleHeatmap(nonDeloadHistory, now)
@@ -521,7 +533,7 @@ fun analyzeDeloadNeed(
         .filter { !it.isDeloadSet(periods, legacyDeloadWeeks) }
         .groupBy { it.exerciseId to it.dateKey }
         .forEach { (key, daySets) ->
-            val wk = weekKeyForDayKey(key.second) ?: return@forEach
+            val wk = weekKeyForDayKey(key.second, firstDayOfWeek) ?: return@forEach
             setsByWeek[wk] = (setsByWeek[wk] ?: 0) + daySets.workingSetCount()
         }
     val thisWeekSets = setsByWeek[weeklyProgress.thisWeekKey] ?: 0
@@ -624,9 +636,12 @@ fun computeDeloadOutcome(
     )
 }
 
-/** Maps a stored `yyyy-MM-dd` day key to its locale week key (`weekKeyOf`), or null if malformed. */
-fun weekKeyForDayKey(dayKey: String): String? = try {
-    SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(dayKey)?.time?.let(::weekKeyOf)
+/** Maps a stored `yyyy-MM-dd` day key to its week key (`weekKeyOf`), or null if malformed. */
+fun weekKeyForDayKey(
+    dayKey: String,
+    firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
+): String? = try {
+    SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(dayKey)?.time?.let { weekKeyOf(it, firstDayOfWeek) }
 } catch (_: Exception) {
     null
 }

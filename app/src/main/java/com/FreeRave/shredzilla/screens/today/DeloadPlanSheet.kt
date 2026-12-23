@@ -73,7 +73,8 @@ fun DeloadPlanSheet(
     onEndActiveDeload: () -> Unit,
     onCancelUpcomingDeload: (startDate: String) -> Unit,
     onDeloadCycleChange: (Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    firstDayOfWeek: Int = java.util.Calendar.getInstance().firstDayOfWeek
 ) {
     val palette = MaterialTheme.glass
     val pro = LocalProAccess.current
@@ -104,7 +105,7 @@ fun DeloadPlanSheet(
     val style = if (pro.isPro) selectedStyle else DeloadStyle.CLASSIC
     val loadPct = if (pro.isPro) selectedLoadPct else DeloadStyle.CLASSIC.loadPercent
     val returnMode = if (pro.isPro) selectedReturn else DeloadReturnMode.MATCH_LAST
-    val plannedPeriod = remember(startChoice, style, loadPct, returnMode, activePeriod, upcomingPeriod, now) {
+    val plannedPeriod = remember(startChoice, style, loadPct, returnMode, activePeriod, upcomingPeriod, now, firstDayOfWeek) {
         val existing = activePeriod ?: upcomingPeriod?.takeIf { startChoice == DeloadStartChoice.NEXT_WEEK }
         existing?.copy(style = style, loadPercent = loadPct, returnMode = returnMode)
             ?: createSevenDayDeloadPeriod(
@@ -112,7 +113,7 @@ fun DeloadPlanSheet(
                     DeloadStartChoice.TODAY -> now
                     DeloadStartChoice.YESTERDAY -> daysAgoMillis(1, now)
                     DeloadStartChoice.TWO_DAYS_AGO -> daysAgoMillis(2, now)
-                    DeloadStartChoice.NEXT_WEEK -> nextWeekStartMillis(now)
+                    DeloadStartChoice.NEXT_WEEK -> nextWeekStartMillis(now, firstDayOfWeek)
                 },
                 style, loadPct, returnMode
             )

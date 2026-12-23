@@ -28,10 +28,20 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3186351063839089~8123210594"/>
 
-        <!-- Disabled in debug/minifiedDebug so local testing never pollutes Play Store Analytics. -->
+        <!-- Disabled in debug/minifiedDebug so local testing never pollutes Play Store Analytics/Crashlytics. -->
         <meta-data
             android:name="firebase_analytics_collection_enabled"
             android:value="${firebaseAnalyticsEnabled}" />
+        <!-- Usage stats are for the app only: no advertising ID, nothing used to personalize ads. -->
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="${firebaseCrashlyticsEnabled}" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

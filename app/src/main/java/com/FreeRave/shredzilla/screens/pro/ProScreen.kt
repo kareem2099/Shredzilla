@@ -47,6 +47,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -126,8 +127,7 @@ fun ProScreen(
 ) {
     val palette = MaterialTheme.glass
     val now = rememberTickingNow()
-    val context = LocalContext.current
-    LaunchedEffect(proSource) { if (proSource != ProSource.LIFETIME) RewardedAds.preload(context) }
+    DisposableEffect(Unit) { onDispose { RewardedAds.cancelPending() } }
 
     GlassSubpageScaffold(title = AppText.text(R.string.text_dotshredzilla_pro), onBack = onBack) {
         HeroCard(proSource, adTimeBank.remainingMillis(now), supporterTips)
@@ -350,7 +350,7 @@ private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?) {
             )
             Text(AppText.text(R.string.text_value_value_in_24h, adsInWindow, ProCatalog.MAX_ADS_PER_DAY), style = MaterialTheme.typography.labelLarge, color = palette.contentMuted)
         }
-        val adReady = RewardedAds.loadState == RewardedAds.LoadState.READY
+        val adLoading = RewardedAds.loadState == RewardedAds.LoadState.LOADING
         GlassPrimaryButton(
             text = when {
                 awaitingFrom != null -> AppText.text(R.string.text_adding_your_hour)
@@ -359,21 +359,17 @@ private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?) {
                     ?: AppText.text(R.string.text_daily_limit_reached)
                 block == AdBlock.BANK_FULL -> AppText.text(R.string.text_bank_full_enjoy_your_pro_time)
                 RewardedAds.loadState == RewardedAds.LoadState.FAILED -> AppText.text(R.string.text_no_ad_available_tap_to_retry)
-                !adReady -> AppText.text(R.string.text_loading_ad)
+                adLoading -> AppText.text(R.string.text_loading_ad)
                 else -> AppText.text(R.string.text_watch_ad_value_hour, ProCatalog.HOURS_PER_AD)
             },
-            enabled = userId != null && awaitingFrom == null && block == null && (adReady || RewardedAds.loadState == RewardedAds.LoadState.FAILED),
+            enabled = userId != null && awaitingFrom == null && block == null && !playing,
             loading = playing || awaitingFrom != null,
             onClick = {
-                if (!adReady) {
-                    RewardedAds.preload(context)
-                    return@GlassPrimaryButton
-                }
                 val activity = context.findActivity() ?: return@GlassPrimaryButton
                 val uid = userId ?: return@GlassPrimaryButton
                 playing = true
                 val before = bank.untilMillis
-                RewardedAds.show(activity, uid, onRewarded = { awaitingFrom = before }, onClosed = { playing = false })
+                RewardedAds.watch(activity, uid, onRewarded = { awaitingFrom = before }, onClosed = { playing = false })
             }
         )
         if (slow && awaitingFrom != null) {
@@ -383,7 +379,9 @@ private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?) {
                 color = palette.contentMuted
             )
         }
-        if (RewardedAds.loadState == RewardedAds.LoadState.LOADING && block == null) {
+        // AdMob only runs after this tap, and the user should know what that means before it
+        Text(AppText.text(R.string.ad_privacy_note), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+        if (adLoading && block == null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(strokeWidth = 2.dp, color = palette.contentMuted, modifier = Modifier.size(12.dp))
                 Text(AppText.text(R.string.text_getting_an_ad_ready), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)

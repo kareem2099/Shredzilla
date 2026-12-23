@@ -15,7 +15,7 @@ import com.FreeRave.shredzilla.utils.isDeloadDate
 import com.FreeRave.shredzilla.utils.isDeloadSet
 import com.FreeRave.shredzilla.utils.personalRecordIds
 import com.FreeRave.shredzilla.utils.weekKeyForDayKey
-import com.FreeRave.shredzilla.utils.weekKeyOf
+import com.FreeRave.shredzilla.utils.legacyDeloadWeekKey
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -100,6 +100,7 @@ data class BadgeInput(
     val events: List<BadgeEvent>,
     /** Badges already on the account; badges earned by an action (not by data) only live here. */
     val earned: Map<String, Long>,
+    val firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek,
 )
 
 data class BadgeStatus(val badge: Badge, val current: Int, val earnedAtMillis: Long?) {
@@ -217,11 +218,15 @@ fun evaluateBadges(input: BadgeInput): List<BadgeStatus> {
         put("streak_4", input.streakWeeks); put("streak_12", input.streakWeeks); put("streak_26", input.streakWeeks)
         // Only count deloads that have actually started on or before today (never future scheduled periods!)
         val todayKey = dateKeyOf(input.now)
-        val thisWeekKey = weekKeyOf(input.now)
         val startedPeriods = input.deloadPeriods.filter { it.startDate <= todayKey }
-        val startedLegacyWeeks = input.deloadWeeks.filter { it <= thisWeekKey }.toSet()
-        val periodWeekKeys = startedPeriods.flatMap { listOfNotNull(weekKeyForDayKey(it.startDate), weekKeyForDayKey(it.endDate)) }.toSet()
-        val legacyOnlyWeeks = startedLegacyWeeks.count { it !in periodWeekKeys }
+        val startedLegacyWeeks = input.deloadWeeks.filter { it <= todayKey }.toSet()
+        val periodWeekKeys = startedPeriods.flatMap {
+            listOfNotNull(
+                weekKeyForDayKey(it.startDate, input.firstDayOfWeek),
+                weekKeyForDayKey(it.endDate, input.firstDayOfWeek)
+            )
+        }.toSet()
+        val legacyOnlyWeeks = startedLegacyWeeks.count { legacyDeloadWeekKey(it, input.firstDayOfWeek) !in periodWeekKeys }
         val totalDeloadCount = startedPeriods.size + legacyOnlyWeeks
         put("deload", has(totalDeloadCount > 0))
         put("deload_trained", has(working.any { it.isDeloadSet(startedPeriods, startedLegacyWeeks) }))

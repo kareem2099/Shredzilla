@@ -1,0 +1,4 @@
+• Wähle, wann deine Woche beginnt: Samstag, Sonntag, Montag oder automatisch. Wochenziel, Serie, Kalender, Statistiken und Erinnerungen richten sich danach.
+• Werbung nur auf Wunsch: AdMob startet erst, wenn du auf der Pro-Seite auf „Anzeige ansehen“ tippst.
+• Absturzberichte helfen uns, Fehler schneller zu beheben. Abschaltbar unter Einstellungen → Datenschutz.
+• Ältere Deload-Wochen zählen jetzt richtig für Ziele und Serien.

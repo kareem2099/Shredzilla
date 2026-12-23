@@ -4,6 +4,7 @@ import com.FreeRave.shredzilla.localization.AppText
 import com.FreeRave.shredzilla.R
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,21 +17,26 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -84,7 +90,8 @@ fun WeeklyGoalCard(
     outcomeSummary: DeloadOutcomeSummary? = null,
     recommendation: DeloadRecommendation? = null,
     todayKey: String = com.FreeRave.shredzilla.utils.dateKeyOf(System.currentTimeMillis()),
-    onOpenTraining: () -> Unit = {}
+    onOpenTraining: () -> Unit = {},
+    onEditWeeklyGoal: () -> Unit = {}
 ) {
     val palette = MaterialTheme.glass
     val goal = progress.goal
@@ -111,10 +118,17 @@ fun WeeklyGoalCard(
 
     GlassCard(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(88.dp).clearAndSetSemantics {
-                contentDescription = ringLabel
-                progressBarRangeInfo = ProgressBarRangeInfo(ringFraction, 0f..1f)
-            }) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(88.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onEditWeeklyGoal)
+                    .clearAndSetSemantics {
+                        contentDescription = ringLabel
+                        progressBarRangeInfo = ProgressBarRangeInfo(ringFraction, 0f..1f)
+                    }
+            ) {
                 val fraction = ringFraction
                 Canvas(Modifier.size(88.dp)) {
                     val stroke = 8.dp.toPx()
@@ -161,6 +175,14 @@ fun WeeklyGoalCard(
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.contentMuted
+                )
+            }
+            IconButton(onClick = onEditWeeklyGoal) {
+                Icon(
+                    imageVector = Icons.Filled.Edit,
+                    contentDescription = AppText.text(R.string.weekly_goal_edit_action),
+                    tint = palette.contentMuted,
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }
@@ -212,7 +234,11 @@ fun WeeklyGoalCard(
                 fontWeight = FontWeight.SemiBold,
                 color = palette.contentMuted
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
                 ReadinessLevel.entries.forEach { level ->
                     val selected = todayReadiness == level
                     GlassFilterChip(

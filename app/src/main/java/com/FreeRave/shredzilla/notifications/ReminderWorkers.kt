@@ -19,8 +19,6 @@ import com.google.firebase.auth.FirebaseAuth
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.TemporalAdjusters
-import java.time.temporal.WeekFields
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /** Once a day at the chosen hour: inactivity, weekly goal and measurement reminders. */
@@ -32,9 +30,11 @@ class DailyReminderWorker(context: Context, params: WorkerParameters) : Worker(c
         if (LocalDateTime.now().hour !in QUIET_HOURS_END..QUIET_HOURS_START) return Result.success()
 
         val today = LocalDate.now()
-        val weekKey = today.with(TemporalAdjusters.previousOrSame(WeekFields.of(Locale.getDefault()).firstDayOfWeek)).toString()
+        val snapshot = store.snapshot()
+        val firstDayOfWeek = snapshot.weekStartDay.resolveJavaDayOfWeek()
+        val weekKey = today.with(TemporalAdjusters.previousOrSame(firstDayOfWeek)).toString()
         val isPro = store.ownsLifetime || store.proUntilMillis > System.currentTimeMillis()
-        ReminderRules.dueToday(store.snapshot(), store.choices(), store.sent(), today).forEach { reminder ->
+        ReminderRules.dueToday(snapshot, store.choices(), store.sent(), today, firstDayOfWeek).forEach { reminder ->
             if (post(applicationContext, reminder, isPro)) {
                 store.markSent(reminder, today.toString(), weekKey)
             }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One switch for crash reports and usage stats (services/Diagnostics.kt). -->
+<resources>
+    <string name="privacy_group">الخصوصية</string>
+    <string name="diagnostics_title">مشاركة تقارير الأعطال</string>
+    <string name="diagnostics_subtitle">تقارير الأعطال وإحصاءات الاستخدام تساعد على إصلاح المشاكل. لا تشمل أوزانك أو قياساتك أو اسمك أبدًا.</string>
+    <string name="ad_privacy_note">لا يعمل AdMob إلا عندما تضغط. عندها تحصل Google على بيانات الجهاز والإعلان وموقعك التقريبي ومعرّف المستخدم لإضافة الساعة، ولا تحصل أبدًا على بيانات تمرينك.</string>
+</resources>

@@ -1,7 +1,10 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services) // Apply Google Services plugin
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 val storeListingCapture = providers.gradleProperty("storeListingCapture")
@@ -18,8 +21,8 @@ android {
         applicationId = "com.FreeRave.shredzilla"
         minSdk = 29
         targetSdk = 37
-        versionCode = 16
-        versionName = "1.9.1"
+        versionCode = 17
+        versionName = "1.10.0"
 
         testInstrumentationRunner = if (storeListingCapture) {
             "com.FreeRave.shredzilla.review.StoreCaptureRunner"
@@ -63,8 +66,12 @@ android {
         debug {
             // Registers the device as an AdMob test device, so real ad units only serve test ads
             buildConfigField("Boolean", "AD_TEST_DEVICE", "true")
-            // Keep Firebase Analytics clean for real Play Store users (no debug test installs)
+            // Keep Firebase Analytics & Crashlytics clean for real Play Store users (no debug test installs)
             manifestPlaceholders["firebaseAnalyticsEnabled"] = "false"
+            manifestPlaceholders["firebaseCrashlyticsEnabled"] = "false"
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = false
+            }
             if (storeListingCapture) {
                 applicationIdSuffix = ".storecapture"
                 resValue("string", "default_web_client_id", "store-capture.invalid")
@@ -80,6 +87,7 @@ android {
             signingConfig = signingConfigs.getByName("release")
             buildConfigField("Boolean", "AD_TEST_DEVICE", "false")
             manifestPlaceholders["firebaseAnalyticsEnabled"] = "true"
+            manifestPlaceholders["firebaseCrashlyticsEnabled"] = "true"
         }
         // The release build (R8 on) signed with the debug key: installs over a debug build to test
         // R8 rules on a device without losing data. Never uploaded.
@@ -89,6 +97,10 @@ android {
             matchingFallbacks += listOf("release")
             buildConfigField("Boolean", "AD_TEST_DEVICE", "true")
             manifestPlaceholders["firebaseAnalyticsEnabled"] = "false"
+            manifestPlaceholders["firebaseCrashlyticsEnabled"] = "false"
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = false
+            }
         }
     }
     bundle {
@@ -132,6 +144,7 @@ dependencies {
     implementation(libs.firebase.auth)          // Firebase Authentication
     implementation(libs.firebase.firestore)     // Firebase Firestore
     implementation(libs.firebase.analytics)     // Firebase Analytics
+    implementation(libs.firebase.crashlytics)   // Firebase Crashlytics: automatic crash reports with R8 deobfuscation
     implementation(libs.firebase.messaging)     // Firebase Cloud Messaging
     implementation(libs.firebase.config)        // Remote Config: minimum supported version, update message
     implementation(libs.firebase.functions)               // Calls Cloud Functions (recordTip)
@@ -165,5 +178,7 @@ dependencies {
 // Capture fixtures have a separate package and cannot access the network.
 // Release builds keep their normal Firebase configuration and application id.
 tasks.configureEach {
-    if (storeListingCapture && name == "processDebugGoogleServices") enabled = false
+    if (storeListingCapture && (name == "processDebugGoogleServices" || name.contains("Crashlytics", ignoreCase = true))) {
+        enabled = false
+    }
 }

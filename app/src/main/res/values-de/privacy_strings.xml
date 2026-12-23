@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One switch for crash reports and usage stats (services/Diagnostics.kt). -->
+<resources>
+    <string name="privacy_group">Datenschutz</string>
+    <string name="diagnostics_title">Absturzberichte teilen</string>
+    <string name="diagnostics_subtitle">Absturzberichte und Nutzungsstatistiken helfen, Fehler zu beheben. Nie deine Gewichte, Maße oder dein Name.</string>
+    <string name="ad_privacy_note">AdMob startet erst, wenn du tippst. Google erhält dann Geräte- und Anzeigendaten, deinen ungefähren Standort und deine Nutzer-ID, um die Stunde gutzuschreiben. Nie deine Trainingsdaten.</string>
+</resources>

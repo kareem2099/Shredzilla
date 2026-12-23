@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.10.0] — 2026-12-23
+
+### Added
+- **Week starts on**: choose Saturday, Sunday, Monday or Auto (device default) in Settings → Weekly goal. The weekly goal, streak, calendar, stats, badges and weekly reminders all follow it.
+- **Crash reports**: Firebase Crashlytics (release builds only) with a **Share crash reports** switch in Settings → Privacy that turns off both crash reports and usage statistics.
+
+### Changed
+- **AdMob starts only when you tap "Watch ad"**: it no longer starts with the app, and ads are no longer preloaded when the Pro page opens or after an ad ends. Leaving the page while an ad loads cancels it, and a note under the button says what Google receives.
+- Firebase Analytics no longer collects the advertising ID and never sends ad-personalization signals.
+
+### Fixed
+- Older deload weeks keep their real seven days when the week start changes, so goals, streaks, badges and stats count them correctly, and ending a deload early also clears an older-format week.
+- Unit suite expanded to **121 passing tests**.
+- Version name **1.10.0**, version code **17**.
+
+---
+
 ## [1.9.1] — 2026-12-10
 
 ### Fixed

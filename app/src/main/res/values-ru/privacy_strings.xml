@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One switch for crash reports and usage stats (services/Diagnostics.kt). -->
+<resources>
+    <string name="privacy_group">Конфиденциальность</string>
+    <string name="diagnostics_title">Отправлять отчёты о сбоях</string>
+    <string name="diagnostics_subtitle">Отчёты о сбоях и статистика использования помогают исправлять ошибки. Они никогда не включают ваши веса, замеры или имя.</string>
+    <string name="ad_privacy_note">AdMob запускается, только когда вы нажимаете. Тогда Google получает данные об устройстве и рекламе, примерное местоположение и ваш ID, чтобы начислить час. Данные тренировок — никогда.</string>
+</resources>

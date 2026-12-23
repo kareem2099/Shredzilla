@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import com.FreeRave.shredzilla.utils.DeloadPeriod
 import com.FreeRave.shredzilla.utils.DeloadReturnMode
 import com.FreeRave.shredzilla.utils.DeloadStyle
+import com.FreeRave.shredzilla.utils.WeekStartDay
 
 /**
  * The app's latest training snapshot and notification choices, kept on the device so the
@@ -16,6 +17,7 @@ class ReminderStore(context: Context) {
     fun saveSnapshot(s: TrainingSnapshot) = prefs.edit {
         putStringSet(K_DAYS, s.trainingDays)
         putInt(K_GOAL, s.weeklyGoal ?: 0)
+        putString(K_WEEK_START, s.weekStartDay.storedValue)
         putStringSet(K_DELOAD, s.deloadWeeks)
         putStringSet(K_DELOAD_PERIODS, encodeDeloadPeriods(s.deloadPeriods))
         putLong(K_LAST_MEASURE, s.lastMeasurementMillis ?: 0L)
@@ -27,6 +29,7 @@ class ReminderStore(context: Context) {
     fun snapshot() = TrainingSnapshot(
         trainingDays = prefs.getStringSet(K_DAYS, emptySet()).orEmpty(),
         weeklyGoal = prefs.getInt(K_GOAL, 0).takeIf { it > 0 },
+        weekStartDay = WeekStartDay.fromStored(prefs.getString(K_WEEK_START, null)),
         deloadWeeks = prefs.getStringSet(K_DELOAD, emptySet()).orEmpty(),
         deloadPeriods = decodeDeloadPeriods(prefs.getStringSet(K_DELOAD_PERIODS, emptySet()).orEmpty()),
         lastMeasurementMillis = prefs.getLong(K_LAST_MEASURE, 0L).takeIf { it > 0 },
@@ -94,6 +97,7 @@ class ReminderStore(context: Context) {
     private companion object {
         const val K_DAYS = "training_days"
         const val K_GOAL = "weekly_goal"
+        const val K_WEEK_START = "week_start_day"
         const val K_DELOAD = "deload_weeks"
         const val K_DELOAD_PERIODS = "deload_periods"
         const val K_LAST_MEASURE = "last_measurement"

@@ -119,6 +119,7 @@ fun StatsScreen(
     deloadWeeks: Set<String> = emptySet(),
     deloadPeriods: List<com.FreeRave.shredzilla.utils.DeloadPeriod> = emptyList(),
     supplementEntries: List<com.FreeRave.shredzilla.supplements.Entry> = emptyList(),
+    firstDayOfWeek: Int = java.util.Calendar.getInstance().firstDayOfWeek,
 ) {
     val pro = LocalProAccess.current
     Box(Modifier.fillMaxSize()) {
@@ -132,7 +133,7 @@ fun StatsScreen(
                     .padding(horizontal = 20.dp)
                     .padding(top = 8.dp, bottom = 32.dp)
             ) {
-                StatsContent(history, workouts, unitSystem, exerciseName, deloadWeeks, deloadPeriods, supplementEntries)
+                StatsContent(history, workouts, unitSystem, exerciseName, deloadWeeks, deloadPeriods, supplementEntries, firstDayOfWeek)
             }
         }
         if (!pro.isPro) {
@@ -177,11 +178,12 @@ private fun StatsContent(
     exerciseName: (String) -> String,
     deloadWeeks: Set<String>,
     deloadPeriods: List<com.FreeRave.shredzilla.utils.DeloadPeriod>,
-    supplementEntries: List<com.FreeRave.shredzilla.supplements.Entry>
+    supplementEntries: List<com.FreeRave.shredzilla.supplements.Entry>,
+    firstDayOfWeek: Int
 ) {
     val heatmap = remember(history) { muscleHeatmap(history) }
-    val muscles = remember(history) { muscleWeeks(history) }
-    val weeks = remember(history, workouts) { weeklyTotals(history, workouts) }
+    val muscles = remember(history, firstDayOfWeek) { muscleWeeks(history, firstDayOfWeek = firstDayOfWeek) }
+    val weeks = remember(history, workouts, firstDayOfWeek) { weeklyTotals(history, workouts, firstDayOfWeek = firstDayOfWeek) }
     val trends = remember(history) { strengthTrends(history) }
     val monthly = remember(history, workouts) { monthlySummary(history, workouts) }
     val thisWeek = weeks.last()
@@ -206,7 +208,7 @@ private fun StatsContent(
     MuscleHeatmapCard(heatmap)
     MuscleCard(muscles)
     StrengthCard(trends, unitSystem, exerciseName)
-    WeeksCard(weeks, unitSystem, deloadWeeks, deloadPeriods)
+    WeeksCard(weeks, unitSystem, deloadWeeks, deloadPeriods, firstDayOfWeek)
     MonthlyWrappedCard(monthly, unitSystem)
     ExportCsvCard(
         hasData = history.values.any { it.isNotEmpty() } || supplementEntries.isNotEmpty(),
@@ -357,7 +359,8 @@ private fun WeeksCard(
     weeks: List<com.FreeRave.shredzilla.utils.WeekTotals>,
     unitSystem: UnitSystem,
     deloadWeeks: Set<String> = emptySet(),
-    deloadPeriods: List<com.FreeRave.shredzilla.utils.DeloadPeriod> = emptyList()
+    deloadPeriods: List<com.FreeRave.shredzilla.utils.DeloadPeriod> = emptyList(),
+    firstDayOfWeek: Int = java.util.Calendar.getInstance().firstDayOfWeek
 ) {
     val palette = MaterialTheme.glass
     var metric by rememberSaveable { mutableStateOf(WeekMetric.SETS) }
@@ -371,12 +374,12 @@ private fun WeeksCard(
     fun valueLabel(v: Double) = if (metric == WeekMetric.TIME) formatTrainingTime((v * 60_000).toLong()) else compact(v)
     val max = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
     val fmt = remember { SimpleDateFormat("d/M", AppText.locale) }
-    val deloadFlags = remember(weeks, deloadWeeks, deloadPeriods) {
+    val deloadFlags = remember(weeks, deloadWeeks, deloadPeriods, firstDayOfWeek) {
         weeks.map { wk ->
-            val wkKey = weekKeyOf(wk.weekStartMillis)
-            wkKey in deloadWeeks || deloadPeriods.any { p ->
-                com.FreeRave.shredzilla.utils.weekKeyForDayKey(p.startDate) == wkKey ||
-                    com.FreeRave.shredzilla.utils.weekKeyForDayKey(p.endDate) == wkKey
+            val wkKey = weekKeyOf(wk.weekStartMillis, firstDayOfWeek)
+            deloadWeeks.any { com.FreeRave.shredzilla.utils.legacyDeloadWeekKey(it, firstDayOfWeek) == wkKey } || deloadPeriods.any { p ->
+                com.FreeRave.shredzilla.utils.weekKeyForDayKey(p.startDate, firstDayOfWeek) == wkKey ||
+                    com.FreeRave.shredzilla.utils.weekKeyForDayKey(p.endDate, firstDayOfWeek) == wkKey
             }
         }
     }

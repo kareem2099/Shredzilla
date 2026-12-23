@@ -42,9 +42,13 @@ private fun Map<String, List<LoggedSet>>.workingSetsIn(fromMillis: Long, toMilli
     }
 
 /** Sets per muscle this week and last week; muscles trained in neither week are left out. */
-fun muscleWeeks(history: Map<String, List<LoggedSet>>, now: Long = System.currentTimeMillis()): List<MuscleWeek> {
-    val thisStart = weekStartOf(now)
-    val lastStart = weekStartOf(thisStart - 1)
+fun muscleWeeks(
+    history: Map<String, List<LoggedSet>>,
+    now: Long = System.currentTimeMillis(),
+    firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
+): List<MuscleWeek> {
+    val thisStart = weekStartOf(now, firstDayOfWeek)
+    val lastStart = weekStartOf(thisStart - 1, firstDayOfWeek)
     fun byMuscle(counts: Map<String, Int>) = counts.entries.groupBy({ muscleOf(it.key) }, { it.value }).mapValues { it.value.sum() }
     val thisWeek = byMuscle(history.workingSetsIn(thisStart, Long.MAX_VALUE))
     val lastWeek = byMuscle(history.workingSetsIn(lastStart, thisStart))
@@ -57,8 +61,17 @@ fun muscleWeeks(history: Map<String, List<LoggedSet>>, now: Long = System.curren
 }
 
 /** The last [weeks] weeks, oldest first, including the current one. */
-fun weeklyTotals(history: Map<String, List<LoggedSet>>, workouts: List<WorkoutLog> = emptyList(), weeks: Int = 8, now: Long = System.currentTimeMillis()): List<WeekTotals> {
-    val starts = generateSequence(weekStartOf(now)) { weekStartOf(it - 1) }.take(weeks).toList().reversed()
+fun weeklyTotals(
+    history: Map<String, List<LoggedSet>>,
+    workouts: List<WorkoutLog> = emptyList(),
+    weeks: Int = 8,
+    now: Long = System.currentTimeMillis(),
+    firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
+): List<WeekTotals> {
+    val starts = generateSequence(weekStartOf(now, firstDayOfWeek)) { weekStartOf(it - 1, firstDayOfWeek) }
+        .take(weeks)
+        .toList()
+        .reversed()
     val all = history.values.flatten()
     return starts.mapIndexed { i, start ->
         val end = starts.getOrNull(i + 1) ?: Long.MAX_VALUE

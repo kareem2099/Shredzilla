@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -108,13 +109,8 @@ fun GlassSelectionIndicator(selected: Boolean, modifier: Modifier = Modifier, si
 fun GlassChip(text: String, modifier: Modifier = Modifier, highlighted: Boolean = false) {
     val palette = MaterialTheme.glass
     val shape = RoundedCornerShape(50)
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = if (highlighted) palette.onAccent else palette.content,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(shape)
             .then(
@@ -122,7 +118,17 @@ fun GlassChip(text: String, modifier: Modifier = Modifier, highlighted: Boolean 
                 else Modifier.glassSurface(palette, shape)
             )
             .padding(horizontal = 10.dp, vertical = 4.dp)
-    )
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = if (highlighted) palette.onAccent else palette.content,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 /** Single-choice option with an icon, e.g. a unit system or theme. */
@@ -192,11 +198,8 @@ fun GlassNumberRow(
 fun GlassFilterChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val palette = MaterialTheme.glass
     val shape = RoundedCornerShape(50)
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = if (selected) palette.onAccent else palette.contentMuted,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(shape)
             .then(
@@ -205,5 +208,13 @@ fun GlassFilterChip(text: String, selected: Boolean, onClick: () -> Unit, modifi
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp)
-    )
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) palette.onAccent else palette.contentMuted,
+            textAlign = TextAlign.Center
+        )
+    }
 }

@@ -53,7 +53,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         Log.d(TAG, "onCreate started")
 
-        // MobileAds.initialize removed from here — it's already in MyApplication
 
         NotificationUtils.createNotificationChannels(applicationContext)
         com.FreeRave.shredzilla.notifications.AppNotifications.createChannels(applicationContext)

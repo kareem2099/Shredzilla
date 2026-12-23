@@ -2,12 +2,7 @@ package com.FreeRave.shredzilla
 
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
-import android.annotation.SuppressLint
 import android.app.Application
-import android.provider.Settings
-import com.google.android.gms.ads.MobileAds
-import com.google.android.gms.ads.RequestConfiguration
-import java.security.MessageDigest
 
 /** No forced ads anywhere: AdMob only serves the optional rewarded ads that earn Pro time. */
 class MyApplication : Application() {
@@ -16,15 +11,7 @@ class MyApplication : Application() {
         com.FreeRave.shredzilla.localization.AppText.initialize(this)
         resetUnusableAuthKey()
         installAppCheck()
-        // Debug builds use the real ad unit, so the server-side reward callback can be tested end to
-        // end, but always mark this device as a test device: AdMob then serves labelled test ads and
-        // a developer's own views never count as real impressions.
-        if (BuildConfig.AD_TEST_DEVICE) {
-            MobileAds.setRequestConfiguration(
-                RequestConfiguration.Builder().setTestDeviceIds(listOf(adMobTestDeviceId())).build()
-            )
-        }
-        MobileAds.initialize(this) {}
+        // AdMob is deliberately not started here: see RewardedAds
     }
 
     /**
@@ -36,6 +23,8 @@ class MyApplication : Application() {
     private fun installAppCheck() {
         FirebaseApp.initializeApp(this)
         FirebaseAppCheck.getInstance().installAppCheckProviderFactory(appCheckProviderFactory())
+        // Crash reports and usage stats: store builds only, and only while the user's switch is on
+        com.FreeRave.shredzilla.services.Diagnostics.apply(this)
     }
 
     /**
@@ -54,13 +43,5 @@ class MyApplication : Application() {
             deleteSharedPreferences(crypto)
             android.util.Log.i("MyApplication", "No saved sign-in; reset Firebase Auth's keyset")
         }
-    }
-
-    /** AdMob's test-device id: the MD5 of this app's ANDROID_ID, upper-case hex. */
-    @SuppressLint("HardwareIds")
-    private fun adMobTestDeviceId(): String {
-        val androidId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
-        return MessageDigest.getInstance("MD5").digest(androidId.toByteArray())
-            .joinToString("") { "%02X".format(it) }
     }
 }

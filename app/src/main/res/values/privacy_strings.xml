@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One switch for crash reports and usage stats (services/Diagnostics.kt). -->
+<resources>
+    <string name="privacy_group">Privacy</string>
+    <string name="diagnostics_title">Share crash reports</string>
+    <string name="diagnostics_subtitle">Crash reports and usage stats help fix problems. Never your weights, measurements or name.</string>
+    <string name="ad_privacy_note">AdMob starts only when you tap. Google then gets device and ad data, your approximate location, and your user ID to credit the hour. Never your training data.</string>
+</resources>

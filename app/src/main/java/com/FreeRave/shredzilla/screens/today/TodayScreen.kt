@@ -125,6 +125,8 @@ fun TodayScreen(
     onReadinessChange: (ReadinessLevel?) -> Unit = {},
     deloadOutcome: DeloadOutcomeSummary? = null,
     onOpenTraining: () -> Unit = {},
+    onEditWeeklyGoal: () -> Unit = {},
+    firstDayOfWeek: Int = java.util.Calendar.getInstance().firstDayOfWeek,
     todayKey: String = com.FreeRave.shredzilla.utils.dateKeyOf(System.currentTimeMillis()),
     supplements: (@Composable () -> Unit)? = null
 ) {
@@ -154,7 +156,8 @@ fun TodayScreen(
                 select(day)
                 showCalendar = false
             },
-            onDismiss = { showCalendar = false }
+            onDismiss = { showCalendar = false },
+            firstDayOfWeek = firstDayOfWeek
         )
     }
 
@@ -212,7 +215,8 @@ fun TodayScreen(
                         outcomeSummary = deloadOutcome,
                         recommendation = deloadRecommendation,
                         todayKey = todayKey,
-                        onOpenTraining = onOpenTraining
+                        onOpenTraining = onOpenTraining,
+                        onEditWeeklyGoal = onEditWeeklyGoal
                     )
                 }
                 supplements?.let { card ->

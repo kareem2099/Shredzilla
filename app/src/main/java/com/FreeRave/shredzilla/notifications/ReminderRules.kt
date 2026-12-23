@@ -2,18 +2,18 @@ package com.FreeRave.shredzilla.notifications
 
 import com.FreeRave.shredzilla.utils.DeloadPeriod
 import com.FreeRave.shredzilla.utils.DeloadReturnMode
+import com.FreeRave.shredzilla.utils.WeekStartDay
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
-import java.time.temporal.WeekFields
-import java.util.Locale
 
 /** What the background check knows about the user's training, mirrored from the app (see [ReminderStore]). */
 data class TrainingSnapshot(
     /** Date keys ("yyyy-MM-dd") of recent days with at least one working set. */
     val trainingDays: Set<String> = emptySet(),
     val weeklyGoal: Int? = null,
+    val weekStartDay: WeekStartDay = WeekStartDay.AUTO,
     /** Week keys (first day of the week) marked as deload weeks (legacy fallback). */
     val deloadWeeks: Set<String> = emptySet(),
     /** Explicit date-range deload periods (startDate..endDate), including scheduled future ones. */
@@ -71,7 +71,7 @@ object ReminderRules {
         choices: NotificationChoices,
         sent: SentLog,
         today: LocalDate,
-        firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek,
+        firstDayOfWeek: DayOfWeek = snapshot.weekStartDay.resolveJavaDayOfWeek(),
     ): List<Reminder> = listOfNotNull(
         inactivity(snapshot, choices, sent, today),
         goalAtRisk(snapshot, choices, sent, today, firstDayOfWeek),

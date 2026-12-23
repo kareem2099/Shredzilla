@@ -43,4 +43,12 @@
     <string name="unit_cm">"см"</string>
     <string name="unit_in">"дюйм"</string>
     <string name="unit_feet_inches">"фут/дюйм"</string>
+    <string name="week_start_title">"Начало недели"</string>
+    <string name="week_start_subtitle">"Используется для цели недели, серии, календаря и статистики."</string>
+    <string name="week_start_auto">"Авто"</string>
+    <string name="week_start_saturday">"Суббота"</string>
+    <string name="week_start_sunday">"Воскресенье"</string>
+    <string name="week_start_monday">"Понедельник"</string>
+    <string name="week_start_auto_hint">"Сейчас используется настройка устройства (%1$s)."</string>
+    <string name="weekly_goal_edit_action">"Изменить цель недели"</string>
 </resources>

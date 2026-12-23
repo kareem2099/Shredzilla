@@ -1,0 +1,4 @@
+• Choose the day your week starts: Saturday, Sunday, Monday or automatic. Your weekly goal, streak, calendar, stats and reminders follow it.
+• Ads stay off until you ask: AdMob starts only when you tap Watch ad on the Pro page.
+• Crash reports help us fix problems faster. Turn them off anytime in Settings → Privacy.
+• Fixed how older deload weeks count toward goals and streaks.

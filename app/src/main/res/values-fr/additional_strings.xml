@@ -43,4 +43,12 @@
     <string name="unit_cm">"cm"</string>
     <string name="unit_in">"po"</string>
     <string name="unit_feet_inches">"pi/po"</string>
+    <string name="week_start_title">"Début de semaine"</string>
+    <string name="week_start_subtitle">"Utilisé pour l’objectif hebdomadaire, la série, le calendrier et les statistiques."</string>
+    <string name="week_start_auto">"Auto"</string>
+    <string name="week_start_saturday">"Samedi"</string>
+    <string name="week_start_sunday">"Dimanche"</string>
+    <string name="week_start_monday">"Lundi"</string>
+    <string name="week_start_auto_hint">"Suit actuellement le réglage de votre appareil (%1$s)."</string>
+    <string name="weekly_goal_edit_action">"Modifier l’objectif hebdomadaire"</string>
 </resources>

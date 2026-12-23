@@ -25,11 +25,13 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -87,8 +89,12 @@ fun SettingsScreen(
     aboutYouSummary: String? = null,
     onNavigateToAboutYou: () -> Unit = {},
     weeklyGoalDays: Int? = null,
+    weekStartDay: com.FreeRave.shredzilla.utils.WeekStartDay = com.FreeRave.shredzilla.utils.WeekStartDay.AUTO,
     onNavigateToWeeklyGoal: () -> Unit = {},
-    onNavigateToHelpFeedback: () -> Unit = {}
+    onNavigateToHelpFeedback: () -> Unit = {},
+    /** Crash reports and usage stats; see [com.FreeRave.shredzilla.services.Diagnostics]. */
+    shareDiagnostics: Boolean = true,
+    onShareDiagnosticsChange: (Boolean) -> Unit = {}
 ) {
     val palette = MaterialTheme.glass
     Column(modifier = Modifier.fillMaxSize()) {
@@ -134,7 +140,17 @@ fun SettingsScreen(
                 GlassSettingsRow(
                     icon = Icons.Filled.Flag,
                     title = AppText.text(R.string.text_weekly_goal),
-                    value = weeklyGoalDays?.let { if (it == 7) catalogText("Every day") else AppText.text(R.string.text_value_days_a_week, it) } ?: AppText.text(R.string.text_not_set),
+                    value = buildString {
+                        append(
+                            weeklyGoalDays?.let {
+                                if (it == 7) catalogText("Every day") else AppText.text(R.string.text_value_days_a_week, it)
+                            } ?: AppText.text(R.string.text_not_set)
+                        )
+                        if (weekStartDay != com.FreeRave.shredzilla.utils.WeekStartDay.AUTO) {
+                            append(" · ")
+                            append(weekStartDay.localizedLabel())
+                        }
+                    },
                     onClick = onNavigateToWeeklyGoal
                 )
                 GlassSettingsRow(
@@ -165,6 +181,19 @@ fun SettingsScreen(
                     value = themeSetting.displayName,
                     onClick = onNavigateToThemeSettings
                 )
+            }
+
+            GlassSettingsGroup(title = AppText.text(R.string.privacy_group)) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Icon(Icons.Filled.Shield, contentDescription = null, tint = palette.accent)
+                    Spacer(Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(AppText.text(R.string.diagnostics_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = palette.content)
+                        Text(AppText.text(R.string.diagnostics_subtitle), style = MaterialTheme.typography.bodySmall, color = palette.contentMuted)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Switch(checked = shareDiagnostics, onCheckedChange = onShareDiagnosticsChange, colors = com.FreeRave.shredzilla.ui.glass.glassSwitchColors())
+                }
             }
 
             GlassSettingsGroup(title = AppText.text(R.string.text_about)) {

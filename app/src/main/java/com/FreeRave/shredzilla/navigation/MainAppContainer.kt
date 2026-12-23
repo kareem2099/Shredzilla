@@ -227,9 +227,11 @@ fun MainAppContainer(
         upcomingDeloadPeriod(userDataManager.deloadPeriods, todayKey)
     }
     val todayReadiness = userDataManager.readinessLevel.takeIf { userDataManager.readinessDate == todayKey }
+    val firstDayOfWeek = userDataManager.weekStartDay.resolveCalendarDay()
     val weeklyProgress = remember(
         exerciseHistory,
         userDataManager.userWeeklyGoalDays,
+        userDataManager.weekStartDay,
         userDataManager.deloadWeeks,
         userDataManager.deloadPeriods,
         userDataManager.deloadCycleWeeks,
@@ -243,7 +245,8 @@ fun MainAppContainer(
             goal = userDataManager.userWeeklyGoalDays,
             deloadWeeks = userDataManager.deloadWeeks,
             deloadCycleWeeks = cycleWeeks,
-            deloadPeriods = userDataManager.deloadPeriods
+            deloadPeriods = userDataManager.deloadPeriods,
+            firstDayOfWeek = firstDayOfWeek
         )
     }
     val deloadRecommendation = remember(
@@ -252,6 +255,7 @@ fun MainAppContainer(
         todayReadiness,
         userDataManager.deloadPeriods,
         userDataManager.deloadWeeks,
+        userDataManager.weekStartDay,
         todayKey
     ) {
         analyzeDeloadNeed(
@@ -259,7 +263,8 @@ fun MainAppContainer(
             weeklyProgress = weeklyProgress,
             readiness = todayReadiness,
             periods = userDataManager.deloadPeriods,
-            legacyDeloadWeeks = userDataManager.deloadWeeks
+            legacyDeloadWeeks = userDataManager.deloadWeeks,
+            firstDayOfWeek = firstDayOfWeek
         )
     }
     val deloadOutcome = remember(exerciseHistory, userDataManager.deloadPeriods, todayKey) {
@@ -384,13 +389,14 @@ fun MainAppContainer(
         ReminderScheduler.syncProEnding(context)
     }
     LaunchedEffect(exerciseHistory, trainingHistory.workoutLogs, userDataManager.userExerciseLists, userDataManager.userWeeklyGoalDays,
-        userDataManager.deloadWeeks, userDataManager.deloadPeriods, trainingHistory.measurements, userDataManager.measurementCadence) {
+        userDataManager.weekStartDay, userDataManager.deloadWeeks, userDataManager.deloadPeriods, trainingHistory.measurements, userDataManager.measurementCadence) {
         val lists = userDataManager.userExerciseLists
         val nextList = nextListAfter(trainingHistory.workoutLogs.firstOrNull()?.listName, lists)
         reminderStore.saveSnapshot(
             TrainingSnapshot(
                 trainingDays = exerciseHistory.values.flatten().filter { it.setType != SetType.WARMUP }.map { it.dateKey }.toSet(),
                 weeklyGoal = userDataManager.userWeeklyGoalDays,
+                weekStartDay = userDataManager.weekStartDay,
                 deloadWeeks = userDataManager.deloadWeeks,
                 deloadPeriods = userDataManager.deloadPeriods,
                 lastMeasurementMillis = trainingHistory.measurements.maxOfOrNull { it.takenAtMillis },
@@ -532,6 +538,8 @@ fun MainAppContainer(
                         onReadinessChange = { level -> userDataManager.updateTodayReadiness(level, todayKey, currentUser) },
                         deloadOutcome = deloadOutcome,
                         onOpenTraining = { bottomBarNavController.navigate(BottomNavItem.Sets.route) { launchSingleTop = true } },
+                        onEditWeeklyGoal = { bottomBarNavController.navigate(AppRoutes.WEEKLY_GOAL_SETTINGS) },
+                        firstDayOfWeek = firstDayOfWeek,
                         todayKey = todayKey,
                         supplements = {
                             currentUser?.uid?.let { uid ->
@@ -616,6 +624,7 @@ fun MainAppContainer(
                     )
                 }
                 composable(AppRoutes.SETTINGS) {
+                    var shareDiagnostics by remember { mutableStateOf(com.FreeRave.shredzilla.services.Diagnostics.isShared(context)) }
                     val currentGender = ThemeManager.currentGenderTheme ?: "Male"
                     val effectiveThemeSetting = ThemeManager.getEffectiveThemeSetting(currentGender, userDataManager.themePreferenceMale, userDataManager.themePreferenceFemale)
                     SettingsScreen(
@@ -646,8 +655,14 @@ fun MainAppContainer(
                         ),
                         onNavigateToAboutYou = { bottomBarNavController.navigate(AppRoutes.ABOUT_YOU_SETTINGS) },
                         weeklyGoalDays = userDataManager.userWeeklyGoalDays,
+                        weekStartDay = userDataManager.weekStartDay,
                         onNavigateToWeeklyGoal = { bottomBarNavController.navigate(AppRoutes.WEEKLY_GOAL_SETTINGS) },
-                        onNavigateToHelpFeedback = { bottomBarNavController.navigate(AppRoutes.HELP_FEEDBACK) }
+                        onNavigateToHelpFeedback = { bottomBarNavController.navigate(AppRoutes.HELP_FEEDBACK) },
+                        shareDiagnostics = shareDiagnostics,
+                        onShareDiagnosticsChange = { shared ->
+                            shareDiagnostics = shared
+                            com.FreeRave.shredzilla.services.Diagnostics.setShared(context, shared)
+                        }
                     )
                 }
                 composable(AppRoutes.HELP_FEEDBACK) {
@@ -759,8 +774,9 @@ fun MainAppContainer(
                 composable(AppRoutes.WEEKLY_GOAL_SETTINGS) {
                     WeeklyGoalSettingsScreen(
                         daysPerWeek = userDataManager.userWeeklyGoalDays,
-                        onSave = { days, nudgeDays ->
-                            userDataManager.updateWeeklyGoal(days, nudgeDays, currentUser)
+                        weekStartDay = userDataManager.weekStartDay,
+                        onSave = { days, nudgeDays, weekStart ->
+                            userDataManager.updateWeeklyGoal(days, nudgeDays, currentUser, weekStart)
                             bottomBarNavController.popBackStack()
                         },
                         onNavigateBack = { bottomBarNavController.popBackStack() }
@@ -1042,7 +1058,8 @@ fun MainAppContainer(
                         workouts = trainingHistory.workoutLogs,
                         deloadWeeks = userDataManager.deloadWeeks,
                         deloadPeriods = userDataManager.deloadPeriods,
-                        supplementEntries = supplementEntries
+                        supplementEntries = supplementEntries,
+                        firstDayOfWeek = firstDayOfWeek
                     )
                 }
                 composable(AppRoutes.SUPPLEMENTS + "?item={item}", arguments = listOf(
@@ -1155,7 +1172,7 @@ fun MainAppContainer(
                 ), android.widget.Toast.LENGTH_LONG).show()
             },
             onEndActiveDeload = {
-                userDataManager.endActiveDeloadEarly(todayKey, weeklyProgress.thisWeekKey, currentUser)
+                userDataManager.endActiveDeloadEarly(todayKey, currentUser)
                 android.widget.Toast.makeText(context, AppText.text(R.string.deload_saved_ended), android.widget.Toast.LENGTH_LONG).show()
             },
             onCancelUpcomingDeload = { startDate ->
@@ -1163,7 +1180,8 @@ fun MainAppContainer(
                 android.widget.Toast.makeText(context, AppText.text(R.string.deload_saved_cancelled), android.widget.Toast.LENGTH_LONG).show()
             },
             onDeloadCycleChange = { weeks -> userDataManager.updateDeloadCycleWeeks(weeks, currentUser) },
-            onDismiss = { showDeloadPlanSheet = false }
+            onDismiss = { showDeloadPlanSheet = false },
+            firstDayOfWeek = firstDayOfWeek
         )
     }
     if (showNotificationExplainer) {

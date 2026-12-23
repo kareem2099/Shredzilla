@@ -1,6 +1,8 @@
 package com.FreeRave.shredzilla.utils
 
 import java.text.SimpleDateFormat
+import java.time.DayOfWeek
+import java.time.temporal.WeekFields
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -11,14 +13,46 @@ const val DELOAD_EVERY_WEEKS = 6
 /** How far back the streak can see: the loaded history covers about 90 days. */
 private const val MAX_WEEKS_BACK = 12
 
-/** Midnight of the first day of the week containing [millis], by the device's locale (Saturday in Egypt). */
-fun weekStartOf(millis: Long): Long = Calendar.getInstance().apply {
+/**
+ * Which day starts the user's training week for weekly goals, streaks, calendar, stats, and reminders.
+ * [AUTO] follows the device locale's default first day of week.
+ */
+enum class WeekStartDay(
+    val storedValue: String,
+    val calendarDay: Int?,
+    val javaDayOfWeek: DayOfWeek?
+) {
+    AUTO("auto", null, null),
+    SATURDAY("saturday", Calendar.SATURDAY, DayOfWeek.SATURDAY),
+    SUNDAY("sunday", Calendar.SUNDAY, DayOfWeek.SUNDAY),
+    MONDAY("monday", Calendar.MONDAY, DayOfWeek.MONDAY);
+
+    fun resolveCalendarDay(): Int = calendarDay ?: Calendar.getInstance().firstDayOfWeek
+
+    fun resolveJavaDayOfWeek(): DayOfWeek =
+        javaDayOfWeek ?: WeekFields.of(Locale.getDefault()).firstDayOfWeek
+
+    companion object {
+        fun fromStored(value: String?): WeekStartDay =
+            entries.firstOrNull { it.storedValue.equals(value, ignoreCase = true) } ?: AUTO
+    }
+}
+
+/** Midnight of the first day of the week containing [millis], using [firstDayOfWeek] (defaults to device locale). */
+fun weekStartOf(
+    millis: Long,
+    firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
+): Long = Calendar.getInstance().apply {
+    this.firstDayOfWeek = firstDayOfWeek
     timeInMillis = startOfDay(Date(millis))
     while (get(Calendar.DAY_OF_WEEK) != firstDayOfWeek) add(Calendar.DAY_OF_MONTH, -1)
 }.timeInMillis
 
 /** Week id stored for deload weeks: the date key of its first day. */
-fun weekKeyOf(millis: Long): String = dateKeyOf(weekStartOf(millis))
+fun weekKeyOf(
+    millis: Long,
+    firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
+): String = dateKeyOf(weekStartOf(millis, firstDayOfWeek))
 
 data class WeeklyProgress(
     val thisWeekKey: String,
@@ -46,14 +80,18 @@ fun weeklyProgress(
     deloadWeeks: Set<String>,
     now: Long = System.currentTimeMillis(),
     deloadCycleWeeks: Int = DELOAD_EVERY_WEEKS,
-    deloadPeriods: List<DeloadPeriod> = emptyList()
+    deloadPeriods: List<DeloadPeriod> = emptyList(),
+    firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
 ): WeeklyProgress {
     val parser = SimpleDateFormat("yyyy-MM-dd", Locale.US)
     val workoutsPerWeek = trainingDayKeys
-        .mapNotNull { key -> parser.parse(key)?.time?.let(::weekKeyOf) }
+        .mapNotNull { key -> parser.parse(key)?.time?.let { weekKeyOf(it, firstDayOfWeek) } }
         .groupingBy { it }.eachCount()
     val weekKeys = (0..MAX_WEEKS_BACK).map { weeksAgo ->
-        weekKeyOf(Calendar.getInstance().apply { timeInMillis = now; add(Calendar.WEEK_OF_YEAR, -weeksAgo) }.timeInMillis)
+        weekKeyOf(
+            Calendar.getInstance().apply { timeInMillis = now; add(Calendar.WEEK_OF_YEAR, -weeksAgo) }.timeInMillis,
+            firstDayOfWeek
+        )
     }
     val thisWeek = weekKeys.first()
     val todayKey = dateKeyOf(now)
@@ -63,8 +101,11 @@ fun weeklyProgress(
     val hardWeekThreshold = if (goal != null) minOf(needed, 2) else 2
 
     fun isWeekDeload(weekKey: String): Boolean {
-        if (weekKey in deloadWeeks) return true
-        return deloadPeriods.any { p -> weekKeyForDayKey(p.startDate) == weekKey || weekKeyForDayKey(p.endDate) == weekKey }
+        if (deloadWeeks.any { legacyDeloadWeekKey(it, firstDayOfWeek) == weekKey }) return true
+        return deloadPeriods.any { p ->
+            weekKeyForDayKey(p.startDate, firstDayOfWeek) == weekKey ||
+                weekKeyForDayKey(p.endDate, firstDayOfWeek) == weekKey
+        }
     }
 
     // The current week is still in progress: it adds to the streak once met, but never breaks it
