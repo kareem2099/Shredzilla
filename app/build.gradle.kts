@@ -21,8 +21,8 @@ android {
         applicationId = "com.FreeRave.shredzilla"
         minSdk = 29
         targetSdk = 37
-        versionCode = 17
-        versionName = "1.10.0"
+        versionCode = 18
+        versionName = "1.11.0"
 
         testInstrumentationRunner = if (storeListingCapture) {
             "com.FreeRave.shredzilla.review.StoreCaptureRunner"
@@ -66,9 +66,6 @@ android {
         debug {
             // Registers the device as an AdMob test device, so real ad units only serve test ads
             buildConfigField("Boolean", "AD_TEST_DEVICE", "true")
-            // Keep Firebase Analytics & Crashlytics clean for real Play Store users (no debug test installs)
-            manifestPlaceholders["firebaseAnalyticsEnabled"] = "false"
-            manifestPlaceholders["firebaseCrashlyticsEnabled"] = "false"
             configure<CrashlyticsExtension> {
                 mappingFileUploadEnabled = false
             }
@@ -86,8 +83,6 @@ android {
             )
             signingConfig = signingConfigs.getByName("release")
             buildConfigField("Boolean", "AD_TEST_DEVICE", "false")
-            manifestPlaceholders["firebaseAnalyticsEnabled"] = "true"
-            manifestPlaceholders["firebaseCrashlyticsEnabled"] = "true"
         }
         // The release build (R8 on) signed with the debug key: installs over a debug build to test
         // R8 rules on a device without losing data. Never uploaded.
@@ -96,8 +91,6 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             buildConfigField("Boolean", "AD_TEST_DEVICE", "true")
-            manifestPlaceholders["firebaseAnalyticsEnabled"] = "false"
-            manifestPlaceholders["firebaseCrashlyticsEnabled"] = "false"
             configure<CrashlyticsExtension> {
                 mappingFileUploadEnabled = false
             }
@@ -159,6 +152,7 @@ dependencies {
     implementation(libs.androidx.credentials.play.services) // Credential Manager + Play Services bridge
     implementation(libs.googleid)                         // GetGoogleIdOption
     implementation(libs.play.services.ads)      // Google AdMob
+    implementation(libs.user.messaging.platform) // Google's ad consent message for the EEA, the UK and Switzerland
     // AdMob pulls in WorkManager 2.7 with Room 2.2, whose database is created by reflection and
     // stripped by R8 (release crash on launch); a current WorkManager brings Room's keep rules
     implementation(libs.androidx.work.runtime)

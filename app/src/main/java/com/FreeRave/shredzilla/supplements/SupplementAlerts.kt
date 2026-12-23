@@ -10,6 +10,7 @@ import com.FreeRave.shredzilla.R
 import com.FreeRave.shredzilla.localization.AppText
 import com.FreeRave.shredzilla.navigation.AppRoutes
 import com.FreeRave.shredzilla.notifications.AppNotifications
+import com.FreeRave.shredzilla.services.HealthData
 import com.google.firebase.auth.FirebaseAuth
 import java.time.*
 
@@ -58,6 +59,7 @@ internal object SupplementAlerts {
     }
 
     fun sync(c: Context, uid: String, deliver: Boolean = false) {
+        if (HealthData.isOff(c, uid)) return stop(c, uid)
         val store = SupplementStore(c,uid)
         val plan = store.read()
         val today = LocalDate.now()
@@ -199,6 +201,7 @@ internal object SupplementAlerts {
      * fresh second device can never overwrite cloud items during startup.
      */
     fun syncWorkoutFinish(c: Context, uid: String, millis: Long, deliver: Boolean = false, pushCloud: Boolean = false) {
+        if (HealthData.isOff(c, uid)) return
         val instant = Instant.ofEpochMilli(millis)
         val day = instant.atZone(ZoneId.systemDefault()).toLocalDate()
         val store = SupplementStore(c, uid)

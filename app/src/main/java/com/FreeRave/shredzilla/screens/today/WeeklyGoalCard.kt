@@ -86,7 +86,8 @@ fun WeeklyGoalCard(
     activePeriod: DeloadPeriod? = null,
     upcomingPeriod: DeloadPeriod? = null,
     todayReadiness: ReadinessLevel? = null,
-    onReadinessChange: (ReadinessLevel?) -> Unit = {},
+    /** Null hides the check-in: body data isn't allowed on this account. */
+    onReadinessChange: ((ReadinessLevel?) -> Unit)? = {},
     outcomeSummary: DeloadOutcomeSummary? = null,
     recommendation: DeloadRecommendation? = null,
     todayKey: String = com.FreeRave.shredzilla.utils.dateKeyOf(System.currentTimeMillis()),
@@ -226,8 +227,8 @@ fun WeeklyGoalCard(
         }
 
         // Quick optional readiness check-in so subjective fatigue pairs with training metrics
-        HorizontalDivider(color = palette.border.copy(alpha = 0.22f))
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (onReadinessChange != null) HorizontalDivider(color = palette.border.copy(alpha = 0.22f))
+        if (onReadinessChange != null) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 AppText.text(R.string.readiness_checkin_title),
                 style = MaterialTheme.typography.labelMedium,

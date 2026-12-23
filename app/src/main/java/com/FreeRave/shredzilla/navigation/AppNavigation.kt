@@ -1,5 +1,8 @@
 package com.FreeRave.shredzilla.navigation
 
+import com.FreeRave.shredzilla.services.HealthData
+import com.FreeRave.shredzilla.services.PrivacyRegion
+import com.google.firebase.firestore.FieldValue
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.*
@@ -232,16 +235,27 @@ fun AppNavigationHost(
                         )
                     }
                     composable(AppRoutes.PHYSICAL_DETAILS) {
+                        val mustAskHealth = remember { PrivacyRegion.mustAskFirst(context) }
                         PhysicalDetailsScreen(
                             isLoading = isLoading,
+                            mustAskHealth = mustAskHealth,
                             onBack = { navigateBackOnboarding(AppRoutes.PHYSICAL_DETAILS, AppRoutes.GENDER_SELECTION) },
-                            onDetailsSubmitted = { age, heightCm, weightKg, weightUnit, lengthUnit ->
+                            onDetailsSubmitted = { age, heightCm, weightKg, weightUnit, lengthUnit, healthAnswer ->
                                 // Height/weight have always been stored as doubles, in cm and kg; the
                                 // units picked here become the account's units
-                                val details = mapOf(
-                                    "age" to age, "height" to heightCm.toDouble(), "weight" to weightKg.toDouble(),
-                                    "unitSystem" to weightUnit.name, "lengthUnit" to lengthUnit.storedValue,
-                                )
+                                val details = buildMap<String, Any> {
+                                    put("age", age)
+                                    // Null means not allowed: coming back to say no, or to a younger age,
+                                    // also removes what an earlier yes on this page saved
+                                    put("height", heightCm?.toDouble() ?: FieldValue.delete())
+                                    put("weight", weightKg?.toDouble() ?: FieldValue.delete())
+                                    put("unitSystem", weightUnit.name)
+                                    put("lengthUnit", lengthUnit.storedValue)
+                                    if (mustAskHealth) {
+                                        put(HealthData.FIELD_CONSENT, healthAnswer ?: FieldValue.delete())
+                                        put(HealthData.FIELD_CONSENT_AT, if (healthAnswer != null) FieldValue.serverTimestamp() else FieldValue.delete())
+                                    }
+                                }
                                 saveOnboardingStep(details) { navController.navigate(AppRoutes.REST_TIME_SELECTION) }
                             }
                         )

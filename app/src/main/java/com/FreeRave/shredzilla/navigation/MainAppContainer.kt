@@ -52,6 +52,7 @@ import com.FreeRave.shredzilla.utils.inferredDeloadTargetSetsForExercise
 import com.FreeRave.shredzilla.utils.upcomingDeloadPeriod
 import com.FreeRave.shredzilla.screens.today.DeloadPlanSheet
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -104,7 +105,17 @@ import com.FreeRave.shredzilla.screens.pro.SupportScreen
 import com.FreeRave.shredzilla.screens.stats.StatsScreen
 import com.FreeRave.shredzilla.pro.BillingEvent
 import com.FreeRave.shredzilla.pro.LocalProAccess
+import com.FreeRave.shredzilla.pro.AdConsent
 import com.FreeRave.shredzilla.pro.findActivity
+import com.FreeRave.shredzilla.screens.settings.DiagnosticsQuestion
+import com.FreeRave.shredzilla.screens.settings.HealthDataDialogs
+import com.FreeRave.shredzilla.screens.settings.HealthGate
+import com.FreeRave.shredzilla.screens.settings.HealthLockedCard
+import com.FreeRave.shredzilla.screens.settings.HealthStep
+import com.FreeRave.shredzilla.services.Diagnostics
+import com.FreeRave.shredzilla.services.HealthAccess
+import com.FreeRave.shredzilla.services.HealthData
+import com.FreeRave.shredzilla.services.PrivacyRegion
 import com.FreeRave.shredzilla.pro.rememberProAccess
 import com.FreeRave.shredzilla.ui.theme.AccentTheme
 import com.FreeRave.shredzilla.ui.glass.GlassDialog
@@ -154,13 +165,75 @@ fun MainAppContainer(
     }
 
     val currentUser = firebaseEmailAuthManager.getCurrentUser()
-    LaunchedEffect(currentUser?.uid) {
-        currentUser?.uid?.let { uid ->
-            com.FreeRave.shredzilla.supplements.SupplementAlerts.sync(context, uid)
-            com.FreeRave.shredzilla.supplements.SupplementStore(context, uid).syncWithCloud {
-                com.FreeRave.shredzilla.supplements.SupplementAlerts.sync(context, uid)
+
+    // --- Body data (height, weight, measurements, readiness, supplements): off until allowed where that's needed ---
+    val healthRegion = remember { PrivacyRegion.mustAskFirst(context) }
+    // Null while the account loads, but only where people must be asked: elsewhere nothing waits
+    val healthAccess = if (userDataManager.badgesLoaded || !healthRegion) {
+        HealthData.access(userDataManager.healthChoice, healthRegion, userDataManager.userAge)
+    } else null
+    val healthOn = healthAccess == HealthAccess.ALLOWED
+    var healthStep by remember(currentUser?.uid) { mutableStateOf(HealthStep.NONE) }
+    var healthAsked by rememberSaveable(currentUser?.uid) { mutableStateOf(false) }
+    var healthBusy by remember { mutableStateOf(false) }
+    LaunchedEffect(healthOn, trainingHistory.healthAllowed) { trainingHistory.healthAllowed = healthOn }
+    LaunchedEffect(currentUser?.uid, healthAccess) {
+        val uid = currentUser?.uid ?: return@LaunchedEffect
+        val access = healthAccess ?: return@LaunchedEffect
+        HealthData.rememberOff(context, uid, access != HealthAccess.ALLOWED)
+        val supplements = com.FreeRave.shredzilla.supplements.SupplementStore(context, uid)
+        com.FreeRave.shredzilla.supplements.SupplementAlerts.sync(context, uid) // stops the reminders when it's off
+        when (access) {
+            HealthAccess.ALLOWED -> supplements.syncWithCloud { com.FreeRave.shredzilla.supplements.SupplementAlerts.sync(context, uid) }
+            // A no is only saved once the account's body data is gone, maybe from another phone
+            HealthAccess.REFUSED -> supplements.clearLocal()
+            HealthAccess.ASK -> if (!healthAsked) {
+                healthAsked = true
+                healthStep = HealthStep.QUESTION
+            }
+            HealthAccess.TOO_YOUNG -> Unit
+        }
+    }
+    fun openHealthChoice() {
+        healthStep = when (healthAccess) {
+            HealthAccess.ALLOWED -> HealthStep.CONFIRM_DELETE
+            HealthAccess.TOO_YOUNG -> HealthStep.TOO_YOUNG
+            HealthAccess.ASK, HealthAccess.REFUSED -> HealthStep.QUESTION
+            null -> HealthStep.NONE
+        }
+    }
+    fun healthTask(failure: Int, task: suspend (uid: String) -> Unit) {
+        val uid = currentUser?.uid ?: return
+        if (healthBusy) return
+        healthBusy = true
+        mainViewModel.viewModelScope.launch {
+            try {
+                task(uid)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) throw e
+                Log.w("HealthData", "Body data change failed", e)
+                Toast.makeText(context, AppText.text(failure), Toast.LENGTH_LONG).show()
+            } finally {
+                healthBusy = false
             }
         }
+    }
+    // A no with body data already saved deletes it, so that's confirmed first
+    fun refuseHealthData() = healthTask(R.string.health_save_failed) { uid ->
+        val local = com.FreeRave.shredzilla.supplements.SupplementStore(context, uid).read()
+        if (local.items.isNotEmpty() || local.entries.isNotEmpty() || userDataManager.hasHealthData(uid)) {
+            healthStep = HealthStep.CONFIRM_DELETE
+        } else {
+            userDataManager.saveHealthChoice(false, currentUser)
+            healthStep = HealthStep.NONE
+        }
+    }
+    fun deleteHealthData() = healthTask(R.string.health_delete_failed) { uid ->
+        userDataManager.deleteHealthData(uid, recordNo = healthAccess != HealthAccess.TOO_YOUNG)
+        com.FreeRave.shredzilla.supplements.SupplementStore(context, uid).clearLocal()
+        com.FreeRave.shredzilla.supplements.SupplementAlerts.stop(context, uid)
+        healthStep = HealthStep.NONE
+        Toast.makeText(context, AppText.text(R.string.health_deleted), Toast.LENGTH_SHORT).show()
     }
     val billing = mainViewModel.billing
 
@@ -226,7 +299,7 @@ fun MainAppContainer(
     val upcomingDeloadPeriod = remember(userDataManager.deloadPeriods, todayKey) {
         upcomingDeloadPeriod(userDataManager.deloadPeriods, todayKey)
     }
-    val todayReadiness = userDataManager.readinessLevel.takeIf { userDataManager.readinessDate == todayKey }
+    val todayReadiness = userDataManager.readinessLevel.takeIf { healthOn && userDataManager.readinessDate == todayKey }
     val firstDayOfWeek = userDataManager.weekStartDay.resolveCalendarDay()
     val weeklyProgress = remember(
         exerciseHistory,
@@ -372,7 +445,8 @@ fun MainAppContainer(
 
     val workout = mainViewModel.workout
     val badges = mainViewModel.badges
-    val allBadgeStatuses = badges.statuses + com.FreeRave.shredzilla.supplements.accountSupplementBadges(currentUser?.uid)
+    val healthUid = currentUser?.uid?.takeIf { healthOn }
+    val allBadgeStatuses = badges.statuses + com.FreeRave.shredzilla.supplements.accountSupplementBadges(healthUid)
     val badgeCount = allBadgeStatuses.filter { it.badge.category != com.FreeRave.shredzilla.badges.BadgeCategory.EVENTS || it.isEarned }
     val earnedBadgeEmojis = allBadgeStatuses.filter { it.isEarned }
         .sortedWith(compareByDescending<com.FreeRave.shredzilla.badges.BadgeStatus> { it.badge.tier.ordinal }.thenByDescending { it.earnedAtMillis ?: 0L })
@@ -382,6 +456,21 @@ fun MainAppContainer(
     val reminderStore = remember { ReminderStore(context) }
     val notificationPermission = rememberNotificationPermission()
     var showNotificationExplainer by remember { mutableStateOf(false) }
+
+    // --- Privacy choices: crash reports and usage stats, and Google's ad consent ---
+    var shareDiagnostics by remember { mutableStateOf(Diagnostics.isShared(context)) }
+    var askDiagnostics by remember { mutableStateOf(Diagnostics.needsAnswer(context)) }
+    fun setShareDiagnostics(shared: Boolean) {
+        shareDiagnostics = shared
+        askDiagnostics = false
+        Diagnostics.setShared(context, shared)
+    }
+    fun openAdChoices() {
+        val activity = context.findActivity() ?: return
+        AdConsent.showChoices(activity, userDataManager.userAge) { shown ->
+            if (!shown) Toast.makeText(context, AppText.text(R.string.ad_choices_failed), Toast.LENGTH_LONG).show()
+        }
+    }
 
     LaunchedEffect(userDataManager.notificationChoices) {
         reminderStore.saveChoices(userDataManager.notificationChoices)
@@ -535,18 +624,26 @@ fun MainAppContainer(
                         activeDeloadPeriod = activeDeloadPeriod,
                         upcomingDeloadPeriod = upcomingDeloadPeriod,
                         todayReadiness = todayReadiness,
-                        onReadinessChange = { level -> userDataManager.updateTodayReadiness(level, todayKey, currentUser) },
+                        onReadinessChange = if (healthOn) { level -> userDataManager.updateTodayReadiness(level, todayKey, currentUser) } else null,
                         deloadOutcome = deloadOutcome,
                         onOpenTraining = { bottomBarNavController.navigate(BottomNavItem.Sets.route) { launchSingleTop = true } },
                         onEditWeeklyGoal = { bottomBarNavController.navigate(AppRoutes.WEEKLY_GOAL_SETTINGS) },
                         firstDayOfWeek = firstDayOfWeek,
                         todayKey = todayKey,
-                        supplements = {
-                            currentUser?.uid?.let { uid ->
-                                com.FreeRave.shredzilla.supplements.SupplementSummaryCard(uid) {
-                                    bottomBarNavController.navigate(AppRoutes.SUPPLEMENTS) { launchSingleTop = true }
+                        supplements = when (healthAccess) {
+                            HealthAccess.ALLOWED -> {
+                                {
+                                    currentUser?.uid?.let { uid ->
+                                        com.FreeRave.shredzilla.supplements.SupplementSummaryCard(uid) {
+                                            bottomBarNavController.navigate(AppRoutes.SUPPLEMENTS) { launchSingleTop = true }
+                                        }
+                                    }
                                 }
                             }
+                            HealthAccess.ASK, HealthAccess.REFUSED -> {
+                                { HealthLockedCard(AppText.text(R.string.sup_title), ::openHealthChoice) }
+                            }
+                            HealthAccess.TOO_YOUNG, null -> null
                         }
                     )
                 }
@@ -624,7 +721,6 @@ fun MainAppContainer(
                     )
                 }
                 composable(AppRoutes.SETTINGS) {
-                    var shareDiagnostics by remember { mutableStateOf(com.FreeRave.shredzilla.services.Diagnostics.isShared(context)) }
                     val currentGender = ThemeManager.currentGenderTheme ?: "Male"
                     val effectiveThemeSetting = ThemeManager.getEffectiveThemeSetting(currentGender, userDataManager.themePreferenceMale, userDataManager.themePreferenceFemale)
                     SettingsScreen(
@@ -650,8 +746,8 @@ fun MainAppContainer(
                         badgeCountLabel = "${earnedBadgeEmojis.size}/${badgeCount.size}",
                         onNavigateToBadges = { bottomBarNavController.navigate(AppRoutes.BADGES) },
                         aboutYouSummary = aboutYouSummary(
-                            ThemeManager.currentGenderTheme, userDataManager.userAge, userDataManager.userHeightCm,
-                            userDataManager.userBodyWeightKg, userDataManager.userUnitSystem, userDataManager.userLengthUnit
+                            ThemeManager.currentGenderTheme, userDataManager.userAge, userDataManager.userHeightCm.takeIf { healthOn },
+                            userDataManager.userBodyWeightKg.takeIf { healthOn }, userDataManager.userUnitSystem, userDataManager.userLengthUnit
                         ),
                         onNavigateToAboutYou = { bottomBarNavController.navigate(AppRoutes.ABOUT_YOU_SETTINGS) },
                         weeklyGoalDays = userDataManager.userWeeklyGoalDays,
@@ -659,10 +755,10 @@ fun MainAppContainer(
                         onNavigateToWeeklyGoal = { bottomBarNavController.navigate(AppRoutes.WEEKLY_GOAL_SETTINGS) },
                         onNavigateToHelpFeedback = { bottomBarNavController.navigate(AppRoutes.HELP_FEEDBACK) },
                         shareDiagnostics = shareDiagnostics,
-                        onShareDiagnosticsChange = { shared ->
-                            shareDiagnostics = shared
-                            com.FreeRave.shredzilla.services.Diagnostics.setShared(context, shared)
-                        }
+                        onShareDiagnosticsChange = ::setShareDiagnostics,
+                        onOpenAdChoices = if (AdConsent.hasChoices(context)) ::openAdChoices else null,
+                        healthDataOn = healthOn.takeIf { healthAccess != null && (healthRegion || userDataManager.healthChoice != null) },
+                        onOpenHealthChoice = ::openHealthChoice
                     )
                 }
                 composable(AppRoutes.HELP_FEEDBACK) {
@@ -761,6 +857,7 @@ fun MainAppContainer(
                         weightKg = userDataManager.userBodyWeightKg,
                         weightUnit = userDataManager.userUnitSystem,
                         lengthUnit = userDataManager.userLengthUnit,
+                        bodyAllowed = healthOn,
                         onSave = { gender, age, heightCm, weightKg ->
                             userDataManager.updateAboutYou(gender, age, heightCm, weightKg, currentUser)
                             // The palette follows the gender, and the device copy used at startup must too
@@ -1002,16 +1099,18 @@ fun MainAppContainer(
                 }
                 composable(AppRoutes.BODY_MEASUREMENTS) {
                     fun openEntry(id: String) = bottomBarNavController.navigate(AppRoutes.MEASUREMENT_ENTRY.replace("{measurementId}", id))
-                    BodyMeasurementsScreen(
-                        measurements = trainingHistory.measurements,
-                        unitSystem = userDataManager.userUnitSystem,
-                        lengthUnit = userDataManager.userLengthUnit,
-                        cadence = userDataManager.measurementCadence,
-                        onCadenceChange = { userDataManager.updateMeasurementCadence(it, currentUser) },
-                        onNew = { openEntry("new") },
-                        onOpen = ::openEntry,
-                        onBack = { bottomBarNavController.popBackStack() }
-                    )
+                    HealthGate(healthAccess, AppText.text(R.string.text_body), ::openHealthChoice, { bottomBarNavController.popBackStack() }) {
+                        BodyMeasurementsScreen(
+                            measurements = trainingHistory.measurements,
+                            unitSystem = userDataManager.userUnitSystem,
+                            lengthUnit = userDataManager.userLengthUnit,
+                            cadence = userDataManager.measurementCadence,
+                            onCadenceChange = { userDataManager.updateMeasurementCadence(it, currentUser) },
+                            onNew = { openEntry("new") },
+                            onOpen = ::openEntry,
+                            onBack = { bottomBarNavController.popBackStack() }
+                        )
+                    }
                 }
                 composable(
                     route = AppRoutes.MEASUREMENT_ENTRY,
@@ -1019,35 +1118,38 @@ fun MainAppContainer(
                 ) { backStackEntry ->
                     val measurementId = backStackEntry.arguments?.getString("measurementId")
                     val existing = trainingHistory.measurements.find { it.id == measurementId }
-                    MeasurementEntryScreen(
-                        existing = existing,
-                        // Hints come from the session before this one, or the latest when adding a new one
-                        previous = trainingHistory.measurements.firstOrNull {
-                            it.id != measurementId && (existing == null || it.takenAtMillis < existing.takenAtMillis)
-                        },
-                        unitSystem = userDataManager.userUnitSystem,
-                        lengthUnit = userDataManager.userLengthUnit,
-                        cadence = userDataManager.measurementCadence,
-                        onSave = { measurement ->
-                            // About you's weight follows the newest body weight logged here
-                            bodyWeightAfterSave(trainingHistory.measurements, measurement)
-                                ?.let { userDataManager.updateBodyWeight(it, currentUser) }
-                            trainingHistory.saveMeasurement(measurement)
-                            bottomBarNavController.popBackStack()
-                        },
-                        onDelete = existing?.let { entry ->
-                            {
-                                bodyWeightAfterDelete(trainingHistory.measurements, entry)
+                    HealthGate(healthAccess, AppText.text(R.string.text_body), ::openHealthChoice, { bottomBarNavController.popBackStack() }) {
+                        MeasurementEntryScreen(
+                            existing = existing,
+                            // Hints come from the session before this one, or the latest when adding a new one
+                            previous = trainingHistory.measurements.firstOrNull {
+                                it.id != measurementId && (existing == null || it.takenAtMillis < existing.takenAtMillis)
+                            },
+                            unitSystem = userDataManager.userUnitSystem,
+                            lengthUnit = userDataManager.userLengthUnit,
+                            cadence = userDataManager.measurementCadence,
+                            onSave = { measurement ->
+                                // About you's weight follows the newest body weight logged here
+                                bodyWeightAfterSave(trainingHistory.measurements, measurement)
                                     ?.let { userDataManager.updateBodyWeight(it, currentUser) }
-                                trainingHistory.deleteMeasurement(entry.id)
+                                trainingHistory.saveMeasurement(measurement)
                                 bottomBarNavController.popBackStack()
-                            }
-                        },
-                        onBack = { bottomBarNavController.popBackStack() }
-                    )
+                            },
+                            onDelete = existing?.let { entry ->
+                                {
+                                    bodyWeightAfterDelete(trainingHistory.measurements, entry)
+                                        ?.let { userDataManager.updateBodyWeight(it, currentUser) }
+                                    trainingHistory.deleteMeasurement(entry.id)
+                                    bottomBarNavController.popBackStack()
+                                }
+                            },
+                            onBack = { bottomBarNavController.popBackStack() }
+                        )
+                    }
                 }
                 composable(AppRoutes.STATS) {
                     val supplementEntries = currentUser?.uid
+                        ?.takeIf { healthOn }
                         ?.let { com.FreeRave.shredzilla.supplements.rememberPlanner(it).second.entries }
                         .orEmpty()
                     StatsScreen(
@@ -1065,7 +1167,9 @@ fun MainAppContainer(
                 composable(AppRoutes.SUPPLEMENTS + "?item={item}", arguments = listOf(
                     androidx.navigation.navArgument("item") { type = androidx.navigation.NavType.StringType; nullable = true; defaultValue = null }
                 )) { entry ->
-                    currentUser?.uid?.let { uid -> com.FreeRave.shredzilla.supplements.SupplementScreen(uid,entry.arguments?.getString("item")) { bottomBarNavController.popBackStack() } }
+                    HealthGate(healthAccess, AppText.text(R.string.sup_title), ::openHealthChoice, { bottomBarNavController.popBackStack() }) {
+                        currentUser?.uid?.let { uid -> com.FreeRave.shredzilla.supplements.SupplementScreen(uid,entry.arguments?.getString("item")) { bottomBarNavController.popBackStack() } }
+                    }
                 }
                 composable(AppRoutes.PRO) {
                     ProScreen(
@@ -1080,13 +1184,14 @@ fun MainAppContainer(
                             Toast.makeText(context, AppText.text(R.string.text_checking_google_play_for_your_purchases), Toast.LENGTH_SHORT).show()
                         },
                         userId = currentUser?.uid,
+                        userAge = userDataManager.userAge,
                         onBack = { bottomBarNavController.popBackStack() },
                         onOpenSupport = { bottomBarNavController.navigate(AppRoutes.SUPPORT) { launchSingleTop = true } }
                     )
                 }
                 composable(AppRoutes.BADGES) {
                     BadgesScreen(
-                        statuses = badges.statuses + com.FreeRave.shredzilla.supplements.accountSupplementBadges(currentUser?.uid),
+                        statuses = badges.statuses + com.FreeRave.shredzilla.supplements.accountSupplementBadges(healthUid),
                         unitSystem = userDataManager.userUnitSystem,
                         onBack = { bottomBarNavController.popBackStack() }
                     )
@@ -1128,7 +1233,7 @@ fun MainAppContainer(
                         onCreateNewListWithExercise = ::createNewListWithExercise,
                         customRestSeconds = userDataManager.exerciseRestTimes[exerciseId],
                         onSetCustomRestSeconds = { secs -> userDataManager.setExerciseRestTime(exerciseId, secs, currentUser) },
-                        bodyWeightKg = userDataManager.userBodyWeightKg,
+                        bodyWeightKg = userDataManager.userBodyWeightKg.takeIf { healthOn },
                         gender = ThemeManager.currentGenderTheme,
                         onLogWarmUp = { entry -> logSet(exerciseName, entry, startRest = false) },
                         deloadWeeks = userDataManager.deloadWeeks,
@@ -1183,6 +1288,21 @@ fun MainAppContainer(
             onDismiss = { showDeloadPlanSheet = false },
             firstDayOfWeek = firstDayOfWeek
         )
+    }
+    HealthDataDialogs(
+        step = healthStep,
+        busy = healthBusy,
+        onAllow = {
+            userDataManager.saveHealthChoice(true, currentUser)
+            healthStep = HealthStep.NONE
+        },
+        onRefuse = ::refuseHealthData,
+        onDelete = ::deleteHealthData,
+        onDismiss = { healthStep = HealthStep.NONE }
+    )
+    // Waits for the profile: someone too young to agree isn't asked, and reporting stays off for them
+    if (askDiagnostics && healthStep == HealthStep.NONE && userDataManager.badgesLoaded && !AdConsent.isUnderAgeOfConsent(userDataManager.userAge)) {
+        DiagnosticsQuestion(onAnswer = ::setShareDiagnostics)
     }
     if (showNotificationExplainer) {
         GlassDialog(

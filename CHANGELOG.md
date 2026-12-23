@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.11.0] — 2026-12-23
+
+### Added
+- **Ad consent**: in the EEA, the UK and Switzerland, Google's consent message (UMP) appears after "Watch ad" is tapped and before any ad is requested. Settings → Privacy → **Ad choices** reopens it.
+- **Asked first**: in the same places, crash reports and usage stats stay off until you say yes. Elsewhere they stay on until you turn them off.
+- **Body data permission**: in the same places, height, weight, measurements, readiness and supplements are only saved after a separate yes, asked in onboarding (or once for existing accounts). Without it, workouts, the timer and records work as usual. Settings → Privacy → **Body and health data** changes the answer; turning it off deletes that data after a confirmation. Not available there under 16.
+
+### Changed
+- Ads are requested with an age setting: restricted treatment under 16, teen treatment at 16–17.
+- Crashlytics and Analytics are off in the manifest and only start once the saved choice has been read. Crashes stored while reporting is off are deleted, not sent later.
+
+### Fixed
+- Settings: the "Weekly goal" title no longer breaks over three lines when a week start day is chosen.
+- Unit suite expanded to **132 passing tests**.
+- Version name **1.11.0**, version code **18**.
+
+---
+
 ## [1.10.0] — 2026-12-23
 
 ### Added

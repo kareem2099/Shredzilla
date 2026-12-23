@@ -1,0 +1,4 @@
+• In Europa fragt die App jetzt, bevor sie Körperdaten speichert, Absturzberichte teilt oder Werbung zeigt. Auch bei Nein funktionieren Trainings, Pausentimer und Rekorde.
+• Dort kannst du Körperdaten auch jederzeit unter Einstellungen → Datenschutz ausschalten und so löschen.
+• Werbung berücksichtigt jetzt das Alter: unter 16 nur eingeschränkt und nicht personalisiert.
+• Gequetschter Titel beim Wochenziel in den Einstellungen behoben.

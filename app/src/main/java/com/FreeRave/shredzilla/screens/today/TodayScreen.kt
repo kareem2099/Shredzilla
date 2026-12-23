@@ -122,7 +122,7 @@ fun TodayScreen(
     activeDeloadPeriod: DeloadPeriod? = null,
     upcomingDeloadPeriod: DeloadPeriod? = null,
     todayReadiness: ReadinessLevel? = null,
-    onReadinessChange: (ReadinessLevel?) -> Unit = {},
+    onReadinessChange: ((ReadinessLevel?) -> Unit)? = {},
     deloadOutcome: DeloadOutcomeSummary? = null,
     onOpenTraining: () -> Unit = {},
     onEditWeeklyGoal: () -> Unit = {},

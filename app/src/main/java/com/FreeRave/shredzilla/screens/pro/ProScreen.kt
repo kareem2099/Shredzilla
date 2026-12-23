@@ -122,6 +122,8 @@ fun ProScreen(
     onRestore: () -> Unit,
     /** Firebase uid the server credits the ad hour to. */
     userId: String?,
+    /** Decides which ads may be shown; see [com.FreeRave.shredzilla.pro.AdConsent]. */
+    userAge: Int? = null,
     onBack: () -> Unit,
     onOpenSupport: () -> Unit = {},
 ) {
@@ -146,7 +148,7 @@ fun ProScreen(
             OwnedCard()
         } else {
             LifetimeCard(price = prices[ProCatalog.PRO_LIFETIME] ?: ProCatalog.PRO_FALLBACK_PRICE, storeAvailable, onBuy = { onBuy(ProCatalog.PRO_LIFETIME) })
-            AdTimeCard(adTimeBank, now, userId)
+            AdTimeCard(adTimeBank, now, userId, userAge)
         }
 
         SupportLinkCard(onOpenSupport)
@@ -304,7 +306,7 @@ private fun OwnedCard() {
 
 /** Ad hours: a bank of up to 8 one-hour cells, filling as ads are watched and draining in real time. */
 @Composable
-private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?) {
+private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?, userAge: Int?) {
     val palette = MaterialTheme.glass
     val context = LocalContext.current
     val block = AdHours.blockReason(bank, now)
@@ -369,7 +371,7 @@ private fun AdTimeCard(bank: AdTimeBank, now: Long, userId: String?) {
                 val uid = userId ?: return@GlassPrimaryButton
                 playing = true
                 val before = bank.untilMillis
-                RewardedAds.watch(activity, uid, onRewarded = { awaitingFrom = before }, onClosed = { playing = false })
+                RewardedAds.watch(activity, uid, userAge, onRewarded = { awaitingFrom = before }, onClosed = { playing = false })
             }
         )
         if (slow && awaitingFrom != null) {

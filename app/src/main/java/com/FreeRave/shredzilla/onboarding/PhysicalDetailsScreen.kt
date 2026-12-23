@@ -5,7 +5,10 @@ import com.FreeRave.shredzilla.R
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.mutableStateOf
+import com.FreeRave.shredzilla.screens.settings.HealthQuestionCard
 import com.FreeRave.shredzilla.screens.settings.LengthUnit
+import com.FreeRave.shredzilla.services.HealthAccess
+import com.FreeRave.shredzilla.services.HealthData
 import com.FreeRave.shredzilla.screens.settings.UnitSystem
 import com.FreeRave.shredzilla.ui.glass.GlassFilterChip
 import com.FreeRave.shredzilla.utils.formatHeight
@@ -59,12 +62,17 @@ internal const val LB_PER_KG = 2.20462
 internal fun defaultHeightCm(gender: String?) = if (gender == "Female") 163 else 176
 internal fun defaultWeightKg(gender: String?) = if (gender == "Female") 60 else 75
 
-/** Step 2 — age, height and weight on snapping rulers instead of free-text fields. */
+/**
+ * Step 2 — age, height and weight on snapping rulers instead of free-text fields. Where [mustAskHealth]
+ * is true, height and weight only show after a yes to saving body data, and never under 16; they're
+ * then null, and so is the answer when it wasn't asked.
+ */
 @Composable
 fun PhysicalDetailsScreen(
-    onDetailsSubmitted: (age: Int, heightCm: Int, weightKg: Int, weightUnit: UnitSystem, lengthUnit: LengthUnit) -> Unit,
+    onDetailsSubmitted: (age: Int, heightCm: Int?, weightKg: Int?, weightUnit: UnitSystem, lengthUnit: LengthUnit, healthAnswer: Boolean?) -> Unit,
     onBack: () -> Unit,
-    isLoading: Boolean = false
+    isLoading: Boolean = false,
+    mustAskHealth: Boolean = false
 ) {
     val gender = ThemeManager.currentGenderTheme
     var age      by rememberSaveable { mutableIntStateOf(25) }
@@ -75,6 +83,10 @@ fun PhysicalDetailsScreen(
     var weightUnit by rememberSaveable { mutableStateOf(UnitSystem.forLocale()) }
     val inches = lengthUnit == LengthUnit.INCHES
     val pounds = weightUnit == UnitSystem.IMPERIAL
+    var healthAnswer by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val access = HealthData.access(healthAnswer, mustAskHealth, age)
+    val askHealth = mustAskHealth && access != HealthAccess.TOO_YOUNG
+    val bodyAllowed = access == HealthAccess.ALLOWED
 
     OnboardingScaffold(
         step = 2,
@@ -83,36 +95,45 @@ fun PhysicalDetailsScreen(
         ctaText = AppText.text(R.string.text_continue),
         ctaLoading = isLoading,
         onBack = onBack,
-        onCta = { onDetailsSubmitted(age, heightCm, weightKg, weightUnit, lengthUnit) }
+        ctaEnabled = access != HealthAccess.ASK,
+        onCta = {
+            onDetailsSubmitted(
+                age, heightCm.takeIf { bodyAllowed }, weightKg.takeIf { bodyAllowed }, weightUnit, lengthUnit,
+                healthAnswer.takeIf { askHealth }
+            )
+        }
     ) {
         MetricCard(Icons.Filled.Cake, AppText.text(R.string.text_age), age, AppText.text(R.string.text_years), AgeRange) { age = it }
-        MetricCard(
-            icon = Icons.Filled.Height,
-            label = AppText.text(R.string.text_height),
-            value = if (inches) Math.round(heightCm / CM_PER_INCH).toInt() else heightCm,
-            unit = if (inches) "" else LengthUnit.CENTIMETRES.symbol,
-            range = if (inches) HeightRangeIn else HeightRangeCm,
-            display = { if (inches) formatHeight(Math.round(it * CM_PER_INCH).toInt(), LengthUnit.INCHES) else it.toString() },
-            units = listOf(LengthUnit.CENTIMETRES.symbol, AppText.text(R.string.unit_feet_inches)),
-            selectedUnit = if (inches) 1 else 0,
-            onUnitChange = { lengthUnit = if (it == 1) LengthUnit.INCHES else LengthUnit.CENTIMETRES },
-        ) { heightCm = if (inches) Math.round(it * CM_PER_INCH).toInt() else it }
-        MetricCard(
-            icon = Icons.Filled.MonitorWeight,
-            label = AppText.text(R.string.text_weight),
-            value = if (pounds) Math.round(weightKg * LB_PER_KG).toInt() else weightKg,
-            unit = weightUnit.symbol,
-            range = if (pounds) WeightRangeLb else WeightRangeKg,
-            units = listOf(UnitSystem.METRIC.symbol, UnitSystem.IMPERIAL.symbol),
-            selectedUnit = if (pounds) 1 else 0,
-            onUnitChange = { weightUnit = if (it == 1) UnitSystem.IMPERIAL else UnitSystem.METRIC },
-        ) { weightKg = if (pounds) Math.round(it / LB_PER_KG).toInt() else it }
-        Text(
-            AppText.text(R.string.text_you_can_change_units_any_time_in_settings_units),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.glass.contentMuted,
-            modifier = Modifier.padding(horizontal = 8.dp)
-        )
+        if (askHealth) HealthQuestionCard(answer = healthAnswer, onAnswer = { healthAnswer = it })
+        if (bodyAllowed) {
+            MetricCard(
+                icon = Icons.Filled.Height,
+                label = AppText.text(R.string.text_height),
+                value = if (inches) Math.round(heightCm / CM_PER_INCH).toInt() else heightCm,
+                unit = if (inches) "" else LengthUnit.CENTIMETRES.symbol,
+                range = if (inches) HeightRangeIn else HeightRangeCm,
+                display = { if (inches) formatHeight(Math.round(it * CM_PER_INCH).toInt(), LengthUnit.INCHES) else it.toString() },
+                units = listOf(LengthUnit.CENTIMETRES.symbol, AppText.text(R.string.unit_feet_inches)),
+                selectedUnit = if (inches) 1 else 0,
+                onUnitChange = { lengthUnit = if (it == 1) LengthUnit.INCHES else LengthUnit.CENTIMETRES },
+            ) { heightCm = if (inches) Math.round(it * CM_PER_INCH).toInt() else it }
+            MetricCard(
+                icon = Icons.Filled.MonitorWeight,
+                label = AppText.text(R.string.text_weight),
+                value = if (pounds) Math.round(weightKg * LB_PER_KG).toInt() else weightKg,
+                unit = weightUnit.symbol,
+                range = if (pounds) WeightRangeLb else WeightRangeKg,
+                units = listOf(UnitSystem.METRIC.symbol, UnitSystem.IMPERIAL.symbol),
+                selectedUnit = if (pounds) 1 else 0,
+                onUnitChange = { weightUnit = if (it == 1) UnitSystem.IMPERIAL else UnitSystem.METRIC },
+            ) { weightKg = if (pounds) Math.round(it / LB_PER_KG).toInt() else it }
+            Text(
+                AppText.text(R.string.text_you_can_change_units_any_time_in_settings_units),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.glass.contentMuted,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+        }
     }
 }
 
@@ -189,6 +210,6 @@ internal fun MetricCard(
 @Composable
 private fun PhysicalDetailsPreview() {
     ShredzillaTheme {
-        PhysicalDetailsScreen(onDetailsSubmitted = { _, _, _, _, _ -> }, onBack = {})
+        PhysicalDetailsScreen(onDetailsSubmitted = { _, _, _, _, _, _ -> }, onBack = {})
     }
 }

@@ -49,6 +49,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import com.FreeRave.shredzilla.services.HealthData
 import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -87,6 +89,10 @@ class UserDataManager(
         private set
     /** Onboarding's "about you" answers, in years, centimetres and kilograms; null until known. */
     var userAge by mutableStateOf<Int?>(null)
+        private set
+
+    /** Whether body data may be saved: yes, no, or null while never answered (see HealthData). */
+    var healthChoice by mutableStateOf<Boolean?>(null)
         private set
     var userHeightCm by mutableStateOf<Int?>(null)
         private set
@@ -184,6 +190,7 @@ class UserDataManager(
         userWeeklyGoalDays = null
         weekStartDay = com.FreeRave.shredzilla.utils.WeekStartDay.AUTO
         userAge = null
+        healthChoice = null
         userHeightCm = null
         userBodyWeightKg = null
         deloadWeeks = emptySet()
@@ -277,6 +284,7 @@ class UserDataManager(
                             userDocSnapshot.getString("weekStartDay")
                         )
                         userAge = userDocSnapshot.getLong("age")?.toInt()
+                        healthChoice = userDocSnapshot.getBoolean(HealthData.FIELD_CONSENT)
                         userHeightCm = (userDocSnapshot.get("height") as? Number)?.toDouble()?.let { Math.round(it).toInt() }
                         userBodyWeightKg = (userDocSnapshot.get("weight") as? Number)?.toDouble()?.let { Math.round(it).toInt() }
                         userDocSnapshot.getString("workoutReminder")
@@ -934,15 +942,21 @@ class UserDataManager(
 
     /**
      * Saves gender, age, height (cm) and weight (kg) the way onboarding stores them: height and
-     * weight as doubles. The gender also picks the app's palette.
+     * weight as doubles, left alone when null (body data not allowed). The gender also picks the
+     * app's palette.
      */
-    fun updateAboutYou(gender: String, age: Int, heightCm: Int, weightKg: Int, currentUser: FirebaseUser?) {
+    fun updateAboutYou(gender: String, age: Int, heightCm: Int?, weightKg: Int?, currentUser: FirebaseUser?) {
         userAge = age
-        userHeightCm = heightCm
-        userBodyWeightKg = weightKg
+        heightCm?.let { userHeightCm = it }
+        weightKg?.let { userBodyWeightKg = it }
         val uid = currentUser?.uid ?: return
         db.collection("users").document(uid).set(
-            mapOf("gender" to gender, "age" to age, "height" to heightCm.toDouble(), "weight" to weightKg.toDouble()),
+            buildMap {
+                put("gender", gender)
+                put("age", age)
+                heightCm?.let { put("height", it.toDouble()) }
+                weightKg?.let { put("weight", it.toDouble()) }
+            },
             SetOptions.merge()
         ).addOnFailureListener { e -> Log.e("Firestore", "Failed to save profile details", e) }
     }
@@ -954,6 +968,48 @@ class UserDataManager(
         db.collection("users").document(uid).set(mapOf("weight" to weightKg), SetOptions.merge())
             .addOnFailureListener { e -> Log.e("Firestore", "Failed to save body weight", e) }
     }
+
+    /** Records the answer to "may we save your body data?" with its time. */
+    fun saveHealthChoice(allowed: Boolean, currentUser: FirebaseUser?) {
+        healthChoice = allowed
+        val uid = currentUser?.uid ?: return
+        db.collection("users").document(uid).set(healthChoiceFields(allowed), SetOptions.merge())
+            .addOnFailureListener { e -> Log.e("Firestore", "Failed to save the body data choice", e) }
+    }
+
+    /** Whether the account holds any body data. Asks the server, so a stale cache can't say no; throws when offline. */
+    suspend fun hasHealthData(uid: String): Boolean = withTimeout(HEALTH_TIMEOUT_MS) {
+        val userDoc = db.collection("users").document(uid)
+        val profile = userDoc.get(Source.SERVER).await()
+        HEALTH_FIELDS.any { profile.get(it) != null } ||
+            !userDoc.collection(TrainingHistoryStore.MEASUREMENTS).limit(1).get(Source.SERVER).await().isEmpty ||
+            userDoc.collection("supplements").document("planner").get(Source.SERVER).await().exists()
+    }
+
+    /**
+     * Deletes height, weight, readiness, every measurement and the supplement planner, then saves
+     * the no in the same write as the profile fields. [recordNo] is false for someone too young to
+     * answer. Throws when the server can't be reached; running it again finishes the job.
+     */
+    suspend fun deleteHealthData(uid: String, recordNo: Boolean) = withTimeout(HEALTH_TIMEOUT_MS) {
+        val userDoc = db.collection("users").document(uid)
+        val measurements = userDoc.collection(TrainingHistoryStore.MEASUREMENTS).get(Source.SERVER).await().documents
+        measurements.chunked(400).forEach { part ->
+            db.batch().apply { part.forEach { delete(it.reference) } }.commit().await()
+        }
+        db.batch()
+            .delete(userDoc.collection("supplements").document("planner"))
+            .set(
+                userDoc,
+                HEALTH_FIELDS.associateWith { FieldValue.delete() } + if (recordNo) healthChoiceFields(false) else emptyMap(),
+                SetOptions.merge()
+            )
+            .commit().await()
+        Unit
+    }
+
+    private fun healthChoiceFields(allowed: Boolean): Map<String, Any> =
+        mapOf(HealthData.FIELD_CONSENT to allowed, HealthData.FIELD_CONSENT_AT to FieldValue.serverTimestamp())
 
     /** Saves the weekly goal as onboarding does: the label ("3 times per week"), nudge days, and week start day. */
     fun updateWeeklyGoal(
@@ -1069,5 +1125,9 @@ class UserDataManager(
 
     companion object {
         private const val LIBRARY_SEEDED_FIELD = "exerciseLibrarySeeded"
+        private const val HEALTH_TIMEOUT_MS = 20_000L
+
+        /** Profile fields that count as body data; measurements and supplements have their own documents. */
+        private val HEALTH_FIELDS = listOf("height", "weight", "readinessDate", "readinessLevel")
     }
 }

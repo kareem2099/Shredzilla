@@ -99,6 +99,9 @@ internal class SupplementStore(private val context: Context, private val uid: St
         }
     }
 
+    /** Forgets the planner, dose log and reminder marks on this phone; the cloud copy is separate. */
+    fun clearLocal() = synchronized(lock) { prefs.edit().clear().apply() }
+
     fun deleteCloudCopy() {
         if (!canUseCloud()) return
         runCatching { cloudDoc().delete() }

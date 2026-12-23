@@ -1,10 +1,10 @@
 {
-  "latestVersion": "1.10.0",
-  "latestVersionCode": 17,
+  "latestVersion": "1.11.0",
+  "latestVersionCode": 18,
   "url": "https://play.google.com/store/apps/details?id=com.FreeRave.shredzilla",
   "releaseNotes": [
-    "Choose the day your week starts: Saturday, Sunday, Monday or automatic. Your weekly goal, streak, calendar, stats and reminders follow it.",
-    "Ads stay off until you ask: AdMob starts only when you tap Watch ad on the Pro page.",
-    "Crash reports help us fix problems faster, and you can turn them off in Settings → Privacy."
+    "In Europe, the app now asks before it saves body data, shares crash reports or shows an ad. Say no and your workouts, rest timer and records still work.",
+    "There, you can also turn body data off anytime in Settings → Privacy, which deletes it from your account.",
+    "Ads now take age into account: under 16 they're restricted and not personalized."
   ]
 }

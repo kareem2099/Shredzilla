@@ -36,9 +36,13 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
         private set
     var personalRecords by mutableStateOf<Map<String, PersonalRecord>>(emptyMap())
         private set
-    /** Newest first. */
-    var measurements by mutableStateOf<List<BodyMeasurement>>(emptyList())
-        private set
+    private var storedMeasurements by mutableStateOf<List<BodyMeasurement>>(emptyList())
+
+    /** Body data may be used on this account; see [com.FreeRave.shredzilla.services.HealthData]. */
+    var healthAllowed by mutableStateOf(false)
+
+    /** Newest first; empty while body data isn't allowed. */
+    val measurements: List<BodyMeasurement> get() = if (healthAllowed) storedMeasurements else emptyList()
     /** False until the first records snapshot, so nobody mistakes "not loaded" for "no records". */
     var recordsLoaded by mutableStateOf(false)
         private set
@@ -77,7 +81,7 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
                     Log.w("Firestore", "Measurements listen failed", e)
                     return@addSnapshotListener
                 }
-                measurements = snapshot?.documents?.mapNotNull(::measurementOf).orEmpty()
+                storedMeasurements = snapshot?.documents?.mapNotNull(::measurementOf).orEmpty()
             }
     }
 
@@ -87,7 +91,8 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
         userId = null
         workoutLogs = emptyList()
         personalRecords = emptyMap()
-        measurements = emptyList()
+        storedMeasurements = emptyList()
+        healthAllowed = false
         recordsLoaded = false
     }
 
@@ -132,7 +137,7 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
 
     /** New entries get an id; editing an existing one replaces it. */
     fun saveMeasurement(measurement: BodyMeasurement) {
-        val uid = userId ?: return
+        val uid = userId?.takeIf { healthAllowed } ?: return
         val data = mapOf(
             "takenAt" to Timestamp(Date(measurement.takenAtMillis)),
             "values" to measurement.valuesCm,

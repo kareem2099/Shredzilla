@@ -1,0 +1,4 @@
+• En Europe, l’app demande maintenant votre accord avant d’enregistrer vos données corporelles, de partager des rapports de plantage ou d’afficher une pub. Si vous refusez, entraînements, minuteur et records fonctionnent toujours.
+• Vous pouvez y désactiver les données corporelles dans Paramètres → Confidentialité, ce qui les supprime.
+• Les pubs tiennent compte de l’âge : limitées et non personnalisées avant 16 ans.
+• Titre de l’objectif hebdomadaire corrigé.

@@ -1,0 +1,4 @@
+• In Europe, the app now asks before it saves body data, shares crash reports or shows an ad. Say no and your workouts, rest timer and records still work.
+• There, you can also turn body data off anytime in Settings → Privacy, which deletes it from your account.
+• Ads now take age into account: under 16 they're restricted and not personalized.
+• Fixed the squeezed Weekly goal title in Settings.

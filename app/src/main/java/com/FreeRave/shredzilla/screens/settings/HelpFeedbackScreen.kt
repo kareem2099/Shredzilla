@@ -73,7 +73,7 @@ private val SUPPORTED_DOC_LANGS = setOf("en", "ar", "de", "fr", "ru")
 
 private fun docLang(): String = AppText.locale.language.lowercase().takeIf { it in SUPPORTED_DOC_LANGS } ?: "en"
 private fun termsUrl(): String = "https://dotsuite.dev/${docLang()}/dotshredzilla/terms"
-private fun privacyUrl(): String = "https://dotsuite.dev/${docLang()}/privacy#dotshredzilla"
+internal fun privacyUrl(): String = "https://dotsuite.dev/${docLang()}/privacy#dotshredzilla"
 
 private enum class FeedbackCategory(val wireValue: String, val labelRes: Int) {
     BUG("bug", R.string.help_cat_bug),

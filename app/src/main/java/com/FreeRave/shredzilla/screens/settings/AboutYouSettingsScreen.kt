@@ -63,7 +63,9 @@ fun AboutYouSettingsScreen(
     weightKg: Int?,
     weightUnit: UnitSystem,
     lengthUnit: LengthUnit,
-    onSave: (gender: String, age: Int, heightCm: Int, weightKg: Int) -> Unit,
+    /** False hides height and weight, and saves them as null (left alone). */
+    bodyAllowed: Boolean = true,
+    onSave: (gender: String, age: Int, heightCm: Int?, weightKg: Int?) -> Unit,
     onNavigateBack: () -> Unit
 ) {
     var chosenGender by rememberSaveable { mutableStateOf(gender ?: Genders.first()) }
@@ -79,7 +81,7 @@ fun AboutYouSettingsScreen(
         eyebrow = AppText.text(R.string.text_settings),
         onBack = onNavigateBack,
         bottomBar = {
-            GlassPrimaryButton(text = AppText.text(R.string.text_save), onClick = { onSave(chosenGender, chosenAge, chosenHeightCm, chosenWeightKg) })
+            GlassPrimaryButton(text = AppText.text(R.string.text_save), onClick = { onSave(chosenGender, chosenAge, chosenHeightCm.takeIf { bodyAllowed }, chosenWeightKg.takeIf { bodyAllowed }) })
         }
     ) {
         GlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -94,21 +96,23 @@ fun AboutYouSettingsScreen(
             }
         }
         MetricCard(Icons.Filled.Cake, AppText.text(R.string.text_age), chosenAge, AppText.text(R.string.text_years), AgeRange) { chosenAge = it }
-        MetricCard(
-            icon = Icons.Filled.Height,
-            label = AppText.text(R.string.text_height),
-            value = if (inches) Math.round(chosenHeightCm / CM_PER_INCH).toInt() else chosenHeightCm,
-            unit = if (inches) "" else LengthUnit.CENTIMETRES.symbol,
-            range = if (inches) HeightRangeIn else HeightRangeCm,
-            display = { if (inches) formatHeight(Math.round(it * CM_PER_INCH).toInt(), LengthUnit.INCHES) else it.toString() },
-        ) { chosenHeightCm = if (inches) Math.round(it * CM_PER_INCH).toInt() else it }
-        MetricCard(
-            icon = Icons.Filled.MonitorWeight,
-            label = AppText.text(R.string.text_weight),
-            value = if (pounds) Math.round(chosenWeightKg * LB_PER_KG).toInt() else chosenWeightKg,
-            unit = weightUnit.symbol,
-            range = if (pounds) WeightRangeLb else WeightRangeKg,
-        ) { chosenWeightKg = if (pounds) Math.round(it / LB_PER_KG).toInt() else it }
+        if (bodyAllowed) {
+            MetricCard(
+                icon = Icons.Filled.Height,
+                label = AppText.text(R.string.text_height),
+                value = if (inches) Math.round(chosenHeightCm / CM_PER_INCH).toInt() else chosenHeightCm,
+                unit = if (inches) "" else LengthUnit.CENTIMETRES.symbol,
+                range = if (inches) HeightRangeIn else HeightRangeCm,
+                display = { if (inches) formatHeight(Math.round(it * CM_PER_INCH).toInt(), LengthUnit.INCHES) else it.toString() },
+            ) { chosenHeightCm = if (inches) Math.round(it * CM_PER_INCH).toInt() else it }
+            MetricCard(
+                icon = Icons.Filled.MonitorWeight,
+                label = AppText.text(R.string.text_weight),
+                value = if (pounds) Math.round(chosenWeightKg * LB_PER_KG).toInt() else chosenWeightKg,
+                unit = weightUnit.symbol,
+                range = if (pounds) WeightRangeLb else WeightRangeKg,
+            ) { chosenWeightKg = if (pounds) Math.round(it / LB_PER_KG).toInt() else it }
+        }
         GlassFootnote(AppText.text(R.string.text_units_are_in_settings_units_to_track_your_weight_over_time_log_it))
     }
 }

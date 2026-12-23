@@ -24,10 +24,12 @@ import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.MilitaryTech
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
@@ -94,7 +96,12 @@ fun SettingsScreen(
     onNavigateToHelpFeedback: () -> Unit = {},
     /** Crash reports and usage stats; see [com.FreeRave.shredzilla.services.Diagnostics]. */
     shareDiagnostics: Boolean = true,
-    onShareDiagnosticsChange: (Boolean) -> Unit = {}
+    onShareDiagnosticsChange: (Boolean) -> Unit = {},
+    /** Reopens Google's ad consent message; null where nobody has to be asked. */
+    onOpenAdChoices: (() -> Unit)? = null,
+    /** Whether body data may be saved; null hides the row, where nobody has to be asked. */
+    healthDataOn: Boolean? = null,
+    onOpenHealthChoice: () -> Unit = {}
 ) {
     val palette = MaterialTheme.glass
     Column(modifier = Modifier.fillMaxSize()) {
@@ -140,7 +147,8 @@ fun SettingsScreen(
                 GlassSettingsRow(
                     icon = Icons.Filled.Flag,
                     title = AppText.text(R.string.text_weekly_goal),
-                    value = buildString {
+                    // Under the title: with a week start this is too long to sit beside it
+                    subtitle = buildString {
                         append(
                             weeklyGoalDays?.let {
                                 if (it == 7) catalogText("Every day") else AppText.text(R.string.text_value_days_a_week, it)
@@ -193,6 +201,22 @@ fun SettingsScreen(
                     }
                     Spacer(Modifier.width(8.dp))
                     Switch(checked = shareDiagnostics, onCheckedChange = onShareDiagnosticsChange, colors = com.FreeRave.shredzilla.ui.glass.glassSwitchColors())
+                }
+                if (healthDataOn != null) {
+                    GlassSettingsRow(
+                        icon = Icons.Filled.MonitorHeart,
+                        title = AppText.text(R.string.health_row_title),
+                        subtitle = AppText.text(if (healthDataOn) R.string.health_row_on else R.string.health_row_off),
+                        onClick = onOpenHealthChoice
+                    )
+                }
+                if (onOpenAdChoices != null) {
+                    GlassSettingsRow(
+                        icon = Icons.Filled.Tune,
+                        title = AppText.text(R.string.ad_choices_title),
+                        subtitle = AppText.text(R.string.ad_choices_subtitle),
+                        onClick = onOpenAdChoices
+                    )
                 }
             }
 
