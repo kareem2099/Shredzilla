@@ -186,7 +186,10 @@ fun MainAppContainer(
         when (access) {
             HealthAccess.ALLOWED -> supplements.syncWithCloud { com.FreeRave.shredzilla.supplements.SupplementAlerts.sync(context, uid) }
             // A no is only saved once the account's body data is gone, maybe from another phone
-            HealthAccess.REFUSED -> supplements.clearLocal()
+            HealthAccess.REFUSED -> {
+                supplements.clearLocal()
+                supplements.dropRefusedCloudCopy()
+            }
             HealthAccess.ASK -> if (!healthAsked) {
                 healthAsked = true
                 healthStep = HealthStep.QUESTION
@@ -1129,11 +1132,15 @@ fun MainAppContainer(
                             lengthUnit = userDataManager.userLengthUnit,
                             cadence = userDataManager.measurementCadence,
                             onSave = { measurement ->
-                                // About you's weight follows the newest body weight logged here
-                                bodyWeightAfterSave(trainingHistory.measurements, measurement)
-                                    ?.let { userDataManager.updateBodyWeight(it, currentUser) }
-                                trainingHistory.saveMeasurement(measurement)
-                                bottomBarNavController.popBackStack()
+                                val newWeight = bodyWeightAfterSave(trainingHistory.measurements, measurement)
+                                if (trainingHistory.saveMeasurement(measurement)) {
+                                    // About you's weight follows the newest body weight logged here
+                                    newWeight?.let { userDataManager.updateBodyWeight(it, currentUser) }
+                                    bottomBarNavController.popBackStack()
+                                } else {
+                                    // Stays open, so the typed numbers aren't lost
+                                    Toast.makeText(context, AppText.text(R.string.measurement_save_failed), Toast.LENGTH_LONG).show()
+                                }
                             },
                             onDelete = existing?.let { entry ->
                                 {

@@ -90,4 +90,20 @@
     <string name="sup_save_hint_training">Choisis au moins un jour d’entraînement</string>
     <string name="sup_save_hint_rest">Laisse au moins un jour de repos libre</string>
     <string name="sup_save_hint_stock">Saisis un stock supérieur à 0</string>
+    <string name="sup_check_channel">Question du soir sur les compléments</string>
+    <string name="sup_check_title">Avez-vous pris vos compléments aujourd’hui ?</string>
+    <string name="sup_check_open">Pas encore notés : %1$s</string>
+    <string name="sup_check_streak">Votre série (%1$d j) se termine à minuit.</string>
+    <string name="sup_past_open">Noter un jour passé</string>
+    <string name="sup_past_none">Rien n’était prévu ce jour-là</string>
+    <string name="sup_previous_day">Jour précédent</string>
+    <string name="sup_next_day">Jour suivant</string>
+    <string name="sup_last_taken">Dernière prise : %1$s</string>
+    <string name="sup_never_logged">Pas encore noté</string>
+    <string name="sup_stopped">Retirés de votre liste</string>
+    <plurals name="sup_days_ago">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="many">il y a %1$d jours</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
 </resources>

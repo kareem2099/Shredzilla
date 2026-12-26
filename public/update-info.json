@@ -1,10 +1,11 @@
 {
-  "latestVersion": "1.11.0",
-  "latestVersionCode": 18,
+  "latestVersion": "1.11.1",
+  "latestVersionCode": 19,
   "url": "https://play.google.com/store/apps/details?id=com.FreeRave.shredzilla",
   "releaseNotes": [
-    "In Europe, the app now asks before it saves body data, shares crash reports or shows an ad. Say no and your workouts, rest timer and records still work.",
-    "There, you can also turn body data off anytime in Settings → Privacy, which deletes it from your account.",
-    "Ads now take age into account: under 16 they're restricted and not personalized."
+    "Fixed: in 1.11.0, body measurements could disappear and new ones weren't saved. Your earlier ones are safe and show again. If one you added is missing, please enter it again.",
+    "Supplements: an evening reminder if you haven't logged today's.",
+    "Forgot to log a day? Tap it on the supplements page and tick what you took.",
+    "See when you last took each supplement."
   ]
 }

@@ -26,6 +26,7 @@
     <string name="health_delete_confirm">Löschen und ausschalten</string>
     <string name="health_delete_failed">Deine Körperdaten konnten nicht vollständig gelöscht werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="health_save_failed">Deine Antwort konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="measurement_save_failed">Deine Messwerte wurden nicht gespeichert. Schließe die App, öffne sie wieder und versuche es erneut.</string>
     <string name="health_deleted">Körperdaten gelöscht</string>
     <string name="health_young_title">Ab 16 Jahren verfügbar</string>
     <string name="health_young_message">An deinem Standort sind Funktionen mit Körperdaten ab 16 Jahren verfügbar. Deine Trainings, der Pausentimer und deine Rekorde funktionieren wie gewohnt.</string>

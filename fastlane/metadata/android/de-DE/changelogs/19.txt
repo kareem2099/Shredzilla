@@ -1,0 +1,4 @@
+• Behoben: In 1.11.0 konnten Körpermaße verschwinden, neue wurden nicht gespeichert. Frühere Werte sind sicher und erscheinen wieder. Fehlt ein Eintrag, gib ihn bitte erneut ein.
+• Supplements: Erinnerung am Abend, wenn heute noch etwas fehlt.
+• Tag vergessen? Tippe ihn auf der Supplement-Seite an und trage nach, was du genommen hast.
+• Sieh, wann du jedes Supplement zuletzt genommen hast.

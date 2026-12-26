@@ -23,7 +23,8 @@ import java.util.Date
  * Finished workouts, all-time personal records and body measurements. Both are live listeners, so they work from the
  * cache offline and writes sync later like everything else.
  */
-class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore.getInstance()) {
+class TrainingHistoryStore(firestore: () -> FirebaseFirestore = { FirebaseFirestore.getInstance() }) {
+    private val db by lazy(firestore)
 
     companion object {
         const val WORKOUTS = "workouts"
@@ -38,7 +39,11 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
         private set
     private var storedMeasurements by mutableStateOf<List<BodyMeasurement>>(emptyList())
 
-    /** Body data may be used on this account; see [com.FreeRave.shredzilla.services.HealthData]. */
+    /**
+     * Body data may be used on this account; see [com.FreeRave.shredzilla.services.HealthData].
+     * Set by the main screen, and cleared only on sign-out: [start] runs right after the screen
+     * sets it, so clearing it there would leave it off and hide every measurement.
+     */
     var healthAllowed by mutableStateOf(false)
 
     /** Newest first; empty while body data isn't allowed. */
@@ -53,9 +58,7 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
     private fun userDoc(uid: String) = db.collection("users").document(uid)
 
     fun start(uid: String?) {
-        if (uid == userId) return
-        reset()
-        userId = uid ?: return
+        if (!switchTo(uid) || uid == null) return
         listeners += userDoc(uid).collection(WORKOUTS)
             .orderBy("startedAt", Query.Direction.DESCENDING)
             .limit(WORKOUT_HISTORY_LIMIT)
@@ -85,14 +88,27 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
             }
     }
 
+    /** Drops the last account's data when [uid] is another one; false when it's the same. Leaves [healthAllowed] alone. */
+    internal fun switchTo(uid: String?): Boolean {
+        if (uid == userId) return false
+        clearAccount()
+        userId = uid
+        return true
+    }
+
+    /** On sign-out. */
     fun reset() {
+        clearAccount()
+        healthAllowed = false
+    }
+
+    private fun clearAccount() {
         listeners.forEach { it.remove() }
         listeners.clear()
         userId = null
         workoutLogs = emptyList()
         personalRecords = emptyMap()
         storedMeasurements = emptyList()
-        healthAllowed = false
         recordsLoaded = false
     }
 
@@ -135,9 +151,9 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
         userDoc(uid).collection(RECORDS).document(exerciseId).delete()
     }
 
-    /** New entries get an id; editing an existing one replaces it. */
-    fun saveMeasurement(measurement: BodyMeasurement) {
-        val uid = userId?.takeIf { healthAllowed } ?: return
+    /** New entries get an id; editing an existing one replaces it. False when it wasn't saved. */
+    fun saveMeasurement(measurement: BodyMeasurement): Boolean {
+        val uid = userId?.takeIf { healthAllowed } ?: return false
         val data = mapOf(
             "takenAt" to Timestamp(Date(measurement.takenAtMillis)),
             "values" to measurement.valuesCm,
@@ -147,6 +163,7 @@ class TrainingHistoryStore(private val db: FirebaseFirestore = FirebaseFirestore
         val collection = userDoc(uid).collection(MEASUREMENTS)
         val doc = if (measurement.id.isEmpty()) collection.document() else collection.document(measurement.id)
         doc.set(data).addOnFailureListener { e -> Log.e("Firestore", "Error saving measurement", e) }
+        return true
     }
 
     fun deleteMeasurement(id: String) {

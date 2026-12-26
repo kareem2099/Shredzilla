@@ -1,0 +1,4 @@
+• Corrigé : dans la 1.11.0, les mesures pouvaient disparaître et les nouvelles n’étaient pas enregistrées. Les anciennes sont intactes et réapparaissent. S’il en manque une, saisissez-la à nouveau.
+• Compléments : un rappel le soir si rien n’est noté.
+• Un jour oublié ? Touchez-le dans la page des compléments et cochez ce que vous avez pris.
+• Voyez la dernière prise de chaque complément.

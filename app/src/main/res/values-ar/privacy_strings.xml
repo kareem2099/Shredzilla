@@ -26,6 +26,7 @@
     <string name="health_delete_confirm">حذف وإيقاف</string>
     <string name="health_delete_failed">تعذّر إكمال حذف بيانات جسمك. تحقق من اتصالك وحاول مرة أخرى.</string>
     <string name="health_save_failed">تعذّر حفظ إجابتك. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="measurement_save_failed">لم تُحفظ قياساتك. أغلق التطبيق وافتحه ثم حاول مرة أخرى.</string>
     <string name="health_deleted">حُذفت بيانات الجسم</string>
     <string name="health_young_title">متاح من عمر 16 عامًا</string>
     <string name="health_young_message">في مكانك، تتوفر ميزات بيانات الجسم من عمر 16 عامًا. تمارينك ومؤقت الراحة وأرقامك القياسية تعمل كالمعتاد.</string>

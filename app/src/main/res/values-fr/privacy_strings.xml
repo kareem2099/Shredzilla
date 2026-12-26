@@ -26,6 +26,7 @@
     <string name="health_delete_confirm">Supprimer et désactiver</string>
     <string name="health_delete_failed">Impossible de terminer la suppression de vos données corporelles. Vérifiez votre connexion et réessayez.</string>
     <string name="health_save_failed">Impossible d\'enregistrer votre réponse. Vérifiez votre connexion et réessayez.</string>
+    <string name="measurement_save_failed">Vos mesures n\'ont pas été enregistrées. Fermez l\'application, rouvrez-la et réessayez.</string>
     <string name="health_deleted">Données corporelles supprimées</string>
     <string name="health_young_title">Disponible à partir de 16 ans</string>
     <string name="health_young_message">Là où vous êtes, les fonctions liées aux données corporelles sont disponibles à partir de 16 ans. Vos entraînements, le minuteur de repos et vos records fonctionnent normalement.</string>

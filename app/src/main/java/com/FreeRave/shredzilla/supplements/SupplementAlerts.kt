@@ -22,6 +22,19 @@ private fun Occurrence.signature() =
 
 internal object SupplementAlerts {
     private const val CHANNEL = "supplements"
+    /** Its own channel, so the evening question can be turned off without losing the reminders. */
+    private const val CHECK_CHANNEL = "supplements_check"
+    private val CHECK_FROM = LocalTime.of(21, 0)
+    private val CHECK_UNTIL = LocalTime.of(23, 30)
+
+    /** When to ask about a day's unlogged doses: 9 PM, or an hour after the last one, but never past 11:30 PM. */
+    fun checkTime(times: List<Instant>, day: LocalDate, zone: ZoneId): Instant? {
+        val last = times.maxOrNull() ?: return null
+        return minOf(
+            maxOf(day.atTime(CHECK_FROM).atZone(zone).toInstant(), last.plusSeconds(3600)),
+            day.atTime(CHECK_UNTIL).atZone(zone).toInstant()
+        )
+    }
     fun user(): String? = runCatching { FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()
 
     fun occurrences(plan: Planner, day: LocalDate): List<Occurrence> {
@@ -85,6 +98,24 @@ internal object SupplementAlerts {
                 next = time
             }
         }
+        // One question in the evening when something is still unlogged: reminders are easy to swipe away
+        val open = onCalendarDay(plan, today).filter { it.dose !in completed }
+        for (day in listOf(today, today.plusDays(1))) {
+            val key = "check/$day"
+            val doses = onCalendarDay(plan, day)
+            if (doses.all { it.dose in completed } || store.prefs.getBoolean(key, false)) continue
+            val time = checkTime(doses.map { it.time }, day, ZoneId.systemDefault()) ?: continue
+            val wake = when {
+                time > now -> time
+                deliver -> {
+                    // Only what's already due: a bedtime dose close to midnight has its own reminder
+                    if (notifyCheck(c, uid, plan, today, open.filter { it.time <= now })) store.prefs.edit().putBoolean(key, true).apply()
+                    continue
+                }
+                else -> now.plusSeconds(600) // the app is open: leave time to log it first
+            }
+            if (next == null || wake < next) next = wake
+        }
         // Cancel orphan notifications for deleted, paused, completed, edited, or refilled supplements
         val validStockTags = plan.items.filterNot { it.paused }.mapNotNull { item ->
             val threshold = item.capacity?.movePointLeft(1)?.times(2.toBigDecimal())
@@ -94,14 +125,15 @@ internal object SupplementAlerts {
             val nm = c.getSystemService(NotificationManager::class.java)
             nm.activeNotifications.filter { it.tag?.startsWith("$uid/") == true }.forEach { sbn ->
                 val tag = sbn.tag ?: return@forEach
-                val keep = (sbn.id == 1 && tag in validDoseTags) || (sbn.id == 2 && tag in validStockTags)
+                val keep = (sbn.id == 1 && tag in validDoseTags) || (sbn.id == 2 && tag in validStockTags) ||
+                    (sbn.id == CHECK_ID && open.isNotEmpty() && tag == checkTag(uid, today))
                 if (!keep) nm.cancel(tag, sbn.id)
             }
         }
         // Prune stale sent/ & later/ keys older than 7 days
         val cutoff = today.minusDays(7)
         val staleKeys = store.prefs.all.keys.filter { k ->
-            (k.startsWith("sent/") || k.startsWith("later/")) &&
+            (k.startsWith("sent/") || k.startsWith("later/") || k.startsWith("check/")) &&
                 runCatching { LocalDate.parse(k.substringAfterLast('/')).isBefore(cutoff) }.getOrDefault(false)
         }
         if (staleKeys.isNotEmpty()) {
@@ -143,6 +175,49 @@ internal object SupplementAlerts {
         } catch (_: SecurityException) {
             false
         }
+    }
+    private const val CHECK_ID = 3
+    private fun checkTag(uid: String, day: LocalDate) = "$uid/check/$day"
+
+    /** "Did you take your supplements today?", naming the unlogged ones and the streak when it's about to end. */
+    private fun notifyCheck(c: Context, uid: String, plan: Planner, day: LocalDate, open: List<Occurrence>): Boolean {
+        if (open.isEmpty() || !AppNotifications.enabled(c)) return false
+        val manager = c.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(CHECK_CHANNEL,AppText.text(R.string.sup_check_channel),NotificationManager.IMPORTANCE_DEFAULT))
+        val base = Uri.Builder().scheme("supplement").authority("check").appendPath(uid).appendPath(day.toString()).build()
+        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        val openApp = PendingIntent.getActivity(c,0,Intent(c,MainActivity::class.java).setData(base)
+            .putExtra(AppNotifications.EXTRA_OPEN_ROUTE,AppRoutes.SUPPLEMENTS)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),flags)
+        val streak = plan.streakDays(day)
+        val atRisk = streak >= 2 && plan.entries.none { it.taken && it.dose.day == day }
+        val text = listOfNotNull(
+            AppText.text(R.string.sup_check_open, open.map { it.item.name }.distinct().joinToString(", ")),
+            if (atRisk) AppText.text(R.string.sup_check_streak, streak) else null
+        ).joinToString("\n")
+        val builder = NotificationCompat.Builder(c,CHECK_CHANNEL).setSmallIcon(R.drawable.ic_dumbbell)
+            .setContentTitle(AppText.text(R.string.sup_check_title)).setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openApp).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+        listOf("takeAll" to R.string.sup_take,"skipAll" to R.string.sup_skip).forEach { (action,label) ->
+            val intent = Intent(c,SupplementReceiver::class.java).setData(base).setAction(action)
+                .putExtra("doses",open.map { it.dose.key }.toTypedArray())
+            builder.addAction(0,AppText.text(label),PendingIntent.getBroadcast(c,0,intent,flags))
+        }
+        return try {
+            manager.notify(checkTag(uid,day),CHECK_ID,builder.build())
+            true
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+
+    /** The evening question's buttons: only the doses it named, and only those still unlogged. */
+    fun answerCheck(c: Context, uid: String, day: LocalDate, keys: Set<String>, taken: Boolean) {
+        val plan = SupplementStore(c,uid).read()
+        val logged = plan.entries.mapTo(hashSetOf()) { it.dose }
+        recordAll(c, uid, onCalendarDay(plan,day).map { it.dose }.filter { it.key in keys && it !in logged }, taken)
+        NotificationManagerCompat.from(c).cancel(checkTag(uid,day),CHECK_ID)
     }
     fun record(c: Context,uid: String,dose: Dose,taken: Boolean) = recordAll(c, uid, listOf(dose), taken)
 
@@ -240,6 +315,13 @@ class SupplementReceiver : BroadcastReceiver() {
                     if (intent.action == "later") store.prefs.edit().putLong("later/${dose.key}",System.currentTimeMillis()+900000).apply()
                     else SupplementAlerts.record(appContext,uid,dose,intent.action == "take")
                     SupplementAlerts.clear(appContext,uid,dose)
+                }
+                if (intent.action in listOf("takeAll","skipAll")) {
+                    val parts = intent.data?.pathSegments ?: return@Thread
+                    if (parts.size != 2 || parts[0] != uid) return@Thread
+                    val day = runCatching { LocalDate.parse(parts[1]) }.getOrNull() ?: return@Thread
+                    SupplementAlerts.answerCheck(appContext,uid,day,
+                        intent.getStringArrayExtra("doses").orEmpty().toSet(),intent.action == "takeAll")
                 }
                 SupplementAlerts.sync(appContext,uid,deliver = intent.action == "tick")
             } finally {

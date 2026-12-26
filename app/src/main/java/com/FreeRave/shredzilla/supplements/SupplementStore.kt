@@ -5,10 +5,12 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import com.FreeRave.shredzilla.services.HealthData
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.firestore
 import java.math.BigDecimal
 import java.time.*
@@ -31,11 +33,10 @@ internal class SupplementStore(private val context: Context, private val uid: St
         val changed = change(old)
         if (old == changed) return@synchronized
         val today = LocalDate.now()
-        val entryCutoff = today.minusDays(400)
-        val finishCutoff = today.minusDays(14)
+        val cutoff = today.minusDays(400) // finishes too: streaks need to know which days had a workout
         val plan = changed.copy(
-            entries = changed.entries.filter { !it.dose.day.isBefore(entryCutoff) },
-            finishes = changed.finishes.filterKeys { !it.isBefore(finishCutoff) }
+            entries = changed.entries.filter { !it.dose.day.isBefore(cutoff) },
+            finishes = changed.finishes.filterKeys { !it.isBefore(cutoff) }
         )
         val serialized = serializePlanner(plan)
         val existingUpdated = prefs.getLong("updatedAt", 0L)
@@ -105,6 +106,19 @@ internal class SupplementStore(private val context: Context, private val uid: St
     fun deleteCloudCopy() {
         if (!canUseCloud()) return
         runCatching { cloudDoc().delete() }
+    }
+
+    /**
+     * After a no to body data, removes a copy this phone may have uploaded again before it heard
+     * about it. Asks the server first: a cached no could be older than a new yes.
+     */
+    fun dropRefusedCloudCopy() {
+        if (!canUseCloud()) return
+        runCatching {
+            Firebase.firestore.collection("users").document(uid).get(Source.SERVER).addOnSuccessListener { profile ->
+                if (profile.getBoolean(HealthData.FIELD_CONSENT) == false) cloudDoc().delete()
+            }.addOnFailureListener { e -> Log.w("Supplements", "Refused copy check failed", e) }
+        }
     }
 
     private fun canUseCloud(): Boolean = runCatching {

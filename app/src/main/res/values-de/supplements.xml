@@ -90,4 +90,19 @@
     <string name="sup_save_hint_training">Wähle mindestens einen Trainingstag</string>
     <string name="sup_save_hint_rest">Lasse mindestens einen Ruhetag frei</string>
     <string name="sup_save_hint_stock">Gib einen Vorrat größer als 0 ein</string>
+    <string name="sup_check_channel">Abendliche Supplement-Frage</string>
+    <string name="sup_check_title">Hast du heute deine Supplements genommen?</string>
+    <string name="sup_check_open">Noch nicht eingetragen: %1$s</string>
+    <string name="sup_check_streak">Deine Serie (%1$d Tage) endet um Mitternacht.</string>
+    <string name="sup_past_open">Früheren Tag eintragen</string>
+    <string name="sup_past_none">Für diesen Tag war nichts geplant</string>
+    <string name="sup_previous_day">Vorheriger Tag</string>
+    <string name="sup_next_day">Nächster Tag</string>
+    <string name="sup_last_taken">Zuletzt genommen: %1$s</string>
+    <string name="sup_never_logged">Noch nicht eingetragen</string>
+    <string name="sup_stopped">Nicht mehr auf deiner Liste</string>
+    <plurals name="sup_days_ago">
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
+    </plurals>
 </resources>

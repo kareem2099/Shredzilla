@@ -43,6 +43,13 @@ data class Slot(
         }.toInstant()
     }
 
+    /** Whether [day] is one of this slot's days, whatever the time and even before a workout finishes. */
+    fun isScheduled(day: LocalDate, finish: Instant?, trainingDays: Set<DayOfWeek> = emptySet()): Boolean = when (rule) {
+        DayRule.CUSTOM -> day.dayOfWeek in days
+        DayRule.TRAINING -> day.dayOfWeek in trainingDays || finish != null
+        DayRule.REST -> day.dayOfWeek !in trainingDays
+    }
+
     /** True when this post-workout slot is scheduled for [day] and still waiting for a workout to finish. */
     fun isWaitingPostWorkout(day: LocalDate, finish: Instant?, trainingDays: Set<DayOfWeek> = emptySet()): Boolean {
         if (timing != Timing.AFTER || finish != null) return false
@@ -110,6 +117,35 @@ data class Planner(
         )
     }
 
+    /** Every dose planned for [day], for logging one that was taken but never ticked. Paused ones too: they may have run then. */
+    fun scheduledOn(day: LocalDate): List<Pair<Supplement, Slot>> = items.flatMap { item ->
+        item.slots.filter { it.isScheduled(day, finishes[day], trainingDays) }.map { item to it }
+    }
+
+    /** Logs a dose of an earlier day. It's dated to that day, not to now, so streaks and history stay right. */
+    fun recordPast(dose: Dose, taken: Boolean, zone: ZoneId): Planner {
+        val item = items.find { it.id == dose.item } ?: return this
+        val slot = item.slots.find { it.id == dose.slot } ?: return this
+        val at = slot.due(dose.day, finishes[dose.day], zone, trainingDays) ?: dose.day.atTime(slot.time).atZone(zone).toInstant()
+        val logged = copy(items = items.map { if (it.id == item.id) it.copy(paused = false) else it })
+            .record(dose, taken, at.toEpochMilli())
+        return logged.copy(items = logged.items.map { if (it.id == item.id) it.copy(paused = item.paused) else it })
+    }
+
+    /** The last day [item] was taken. Matches the name too, so deleting and adding it again keeps the date. */
+    fun lastTaken(item: Supplement): LocalDate? = entries
+        .filter { it.taken && (it.dose.item == item.id || sameName(it.name, item.name)) }
+        .maxOfOrNull { it.dose.day }
+
+    /** Supplements in the log that aren't on the list anymore, with the day each was last taken; latest first. */
+    fun stopped(): List<Pair<String, LocalDate>> = entries
+        .filter { e -> e.taken && items.none { it.id == e.dose.item || sameName(it.name, e.name) } }
+        .groupBy { it.name.trim().lowercase() }
+        .map { (_, log) -> log.maxBy { it.dose.day }.let { it.name.trim() to it.dose.day } }
+        .sortedByDescending { it.second }
+
+    private fun sameName(a: String, b: String) = a.trim().equals(b.trim(), ignoreCase = true)
+
     fun undo(dose: Dose): Planner {
         val entry = entries.find { it.dose == dose } ?: return this
         return copy(
@@ -121,15 +157,31 @@ data class Planner(
     /** Removes a supplement from the active schedule while keeping past logged history intact for badges. */
     fun deleteItem(itemId: String): Planner = copy(items = items.filterNot { it.id == itemId })
 
-    /** Consecutive days with at least one taken dose, ending today (or yesterday if today isn't logged yet). */
+    /** Whether any active supplement was planned for [day]. */
+    private fun isPlanned(day: LocalDate, today: LocalDate): Boolean = items.filterNot { it.paused }.any { item ->
+        item.slots.any { s ->
+            s.isScheduled(day, finishes[day], trainingDays) &&
+                // Past rest days with no workout never had a post-workout dose due.
+                (s.timing != Timing.AFTER || !day.isBefore(today) || day in finishes)
+        }
+    }
+
+    /**
+     * Days with at least one taken dose, ending today (or before it if today isn't logged yet). A day
+     * with nothing planned neither counts nor breaks it, so training-day supplements can have a
+     * streak too; [MAX_FREE_DAYS] such days in a row is a real stop.
+     */
     fun streakDays(today: LocalDate): Int {
         val takenDays = entries.filter { it.taken }.mapTo(hashSetOf()) { it.dose.day }
-        if (takenDays.isEmpty()) return 0
+        val first = takenDays.minOrNull() ?: return 0
         var cursor = if (today in takenDays) today else today.minusDays(1)
-        if (cursor !in takenDays) return 0
         var count = 0
-        while (cursor in takenDays) {
-            count++
+        var free = 0
+        while (cursor >= first) {
+            if (cursor in takenDays) {
+                count++
+                free = 0
+            } else if (isPlanned(cursor, today) || ++free >= MAX_FREE_DAYS) break
             cursor = cursor.minusDays(1)
         }
         return count
@@ -139,24 +191,11 @@ data class Planner(
     fun sevenDayAdherence(today: LocalDate): SevenDayAdherence {
         val takenDays = entries.filter { it.taken }.mapTo(hashSetOf()) { it.dose.day }
         val firstEntryDay = entries.minOfOrNull { it.dose.day }
-        val activeItems = items.filterNot { it.paused }
         var scheduledCount = 0
         var takenCount = 0
         val days = (6L downTo 0L).map { offset ->
             val d = today.minusDays(offset)
-            val hasSchedule = activeItems.any { item ->
-                item.slots.any { s ->
-                    val dayMatches = when (s.rule) {
-                        DayRule.CUSTOM -> d.dayOfWeek in s.days
-                        DayRule.TRAINING -> d.dayOfWeek in trainingDays || d in finishes
-                        DayRule.REST -> d.dayOfWeek !in trainingDays
-                    }
-                    if (!dayMatches) false
-                    // Past rest days with no workout never had a post-workout dose due.
-                    else if (s.timing == Timing.AFTER && d.isBefore(today)) d in finishes
-                    else true
-                }
-            }
+            val hasSchedule = isPlanned(d, today)
             val status = when {
                 d in takenDays -> {
                     scheduledCount++
@@ -192,5 +231,10 @@ data class Planner(
             .min(BigDecimal.valueOf(9999))
             .toInt()
             .coerceAtLeast(0)
+    }
+
+    private companion object {
+        /** A weekly supplement has six free days in a row. */
+        const val MAX_FREE_DAYS = 7
     }
 }

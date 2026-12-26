@@ -6,9 +6,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -189,6 +193,7 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var stockId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pastDay by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun update(change: (Planner) -> Planner) {
         store.update(change = change)
@@ -270,7 +275,7 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
             if (activeFocus == null) {
                 val streak = remember(plan.entries, today) { plan.streakDays(today) }
                 val adherence = remember(plan, today) { plan.sevenDayAdherence(today) }
-                ConsistencyCard(streak = streak, adherence = adherence)
+                ConsistencyCard(streak = streak, adherence = adherence, today = today, onDay = { pastDay = it.toString() })
             }
 
             // Section 1: Today's doses
@@ -458,6 +463,12 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
                             },
                             note = item.note
                         )
+                        Text(
+                            plan.lastTaken(item)?.let { AppText.text(R.string.sup_last_taken, dayAndAge(it, today)) }
+                                ?: AppText.text(R.string.sup_never_logged),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.content
+                        )
                         item.balance?.let { balance ->
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
@@ -511,7 +522,39 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
             }
         }
 
+        val stopped = remember(plan) { plan.stopped() }
+        if (stopped.isNotEmpty() && focus == null) {
+            GlassCard(Modifier.fillMaxWidth()) {
+                Text(AppText.text(R.string.sup_stopped), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = palette.content)
+                stopped.forEach { (name, day) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = palette.content)
+                        Text(
+                            AppText.text(R.string.sup_last_taken, dayAndAge(day, today)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.contentMuted
+                        )
+                    }
+                }
+            }
+        }
+
         GlassPrimaryButton(AppText.text(R.string.sup_add), { editing = "new" })
+    }
+
+    pastDay?.let(LocalDate::parse)?.let { day ->
+        PastDayDialog(
+            day = day,
+            today = today,
+            plan = plan,
+            onDay = { pastDay = it.toString() },
+            onRecord = { dose, taken -> update { it.recordPast(dose, taken, ZoneId.systemDefault()) } },
+            onUndo = { dose ->
+                SupplementAlerts.clearDoseMarkers(context, uid, dose)
+                update { it.undo(dose) }
+            },
+            onDismiss = { pastDay = null }
+        )
     }
 
     // Glass stock refill dialog
@@ -607,7 +650,106 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
     }
 }
 
-@Composable private fun ConsistencyCard(streak: Int, adherence: SevenDayAdherence) {
+private const val PAST_DAYS = 30L
+
+private fun dateLabel(day: LocalDate): String =
+    day.format(DateTimeFormatter.ofPattern("EEE d MMM", AppText.locale))
+
+/** "Sat 12 Dec · 14 days ago", for working out how long a break has been. */
+private fun dayAndAge(day: LocalDate, today: LocalDate): String {
+    val days = java.time.temporal.ChronoUnit.DAYS.between(day, today).toInt()
+    val age = when {
+        days <= 0 -> AppText.text(R.string.text_today)
+        days == 1 -> AppText.text(R.string.text_yesterday)
+        else -> AppText.quantity(R.plurals.sup_days_ago, days)
+    }
+    return dateLabel(day) + " · " + age
+}
+
+/** Logs doses of an earlier day that were taken but never ticked; the arrows go back up to [PAST_DAYS] days. */
+@Composable private fun PastDayDialog(
+    day: LocalDate,
+    today: LocalDate,
+    plan: Planner,
+    onDay: (LocalDate) -> Unit,
+    onRecord: (Dose, Boolean) -> Unit,
+    onUndo: (Dose) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = MaterialTheme.glass
+    val doses = plan.scheduledOn(day)
+    Dialog(onDismissRequest = onDismiss) {
+        GlassCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(GlassDefaults.CardShape)
+                .background(Brush.verticalGradient(listOf(palette.backgroundTop, palette.backgroundBottom))),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val canGoBack = day > today.minusDays(PAST_DAYS)
+                val canGoOn = day < today.minusDays(1)
+                IconButton(onClick = { onDay(day.minusDays(1)) }, enabled = canGoBack) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, AppText.text(R.string.sup_previous_day),
+                        tint = palette.accent.copy(alpha = if (canGoBack) 1f else .3f))
+                }
+                Text(
+                    dayAndAge(day, today),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.content,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { onDay(day.plusDays(1)) }, enabled = canGoOn) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, AppText.text(R.string.sup_next_day),
+                        tint = palette.accent.copy(alpha = if (canGoOn) 1f else .3f))
+                }
+            }
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                if (doses.isEmpty()) {
+                    Text(AppText.text(R.string.sup_past_none), style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
+                }
+                doses.forEach { (item, slot) ->
+                    val dose = Dose(item.id, slot.id, day)
+                    val entry = plan.entries.find { it.dose == dose }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = palette.content)
+                        Text(
+                            portion(slot.quantity, item.unit) + " · " + AppText.text(slot.timing.label),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.contentMuted
+                        )
+                        if (entry == null) {
+                            Chips {
+                                GlassFilterChip(AppText.text(R.string.sup_take), selected = true, onClick = { onRecord(dose, true) })
+                                GlassFilterChip(AppText.text(R.string.sup_skip), selected = false, onClick = { onRecord(dose, false) })
+                            }
+                        } else {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                GlassChip(
+                                    text = (if (entry.taken) "✓ " else "– ") + AppText.text(if (entry.taken) R.string.sup_take else R.string.sup_skipped),
+                                    highlighted = entry.taken
+                                )
+                                TextButton(onClick = { onUndo(dose) }) {
+                                    Text(AppText.text(R.string.sup_undo), color = palette.contentMuted)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
+                Text(AppText.text(R.string.text_close), color = palette.accent)
+            }
+        }
+    }
+}
+
+@Composable private fun ConsistencyCard(streak: Int, adherence: SevenDayAdherence, today: LocalDate, onDay: (LocalDate) -> Unit) {
     val palette = MaterialTheme.glass
     GlassCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -625,7 +767,14 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             adherence.days.forEach { d ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(enabled = d.day < today, onClickLabel = AppText.text(R.string.sup_past_open)) { onDay(d.day) }
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                ) {
                     Text(
                         d.day.dayOfWeek.getDisplayName(TextStyle.NARROW, AppText.locale),
                         style = MaterialTheme.typography.labelSmall,
@@ -654,6 +803,7 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
                 }
             }
         }
+        GlassFilterChip(AppText.text(R.string.sup_past_open), selected = false, onClick = { onDay(today.minusDays(1)) })
     }
 }
 

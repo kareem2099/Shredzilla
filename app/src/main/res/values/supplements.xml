@@ -90,4 +90,19 @@
     <string name="sup_save_hint_training">Pick at least one training day</string>
     <string name="sup_save_hint_rest">Leave at least one rest day unselected</string>
     <string name="sup_save_hint_stock">Enter a pack amount greater than 0</string>
+    <string name="sup_check_channel">Evening supplement check</string>
+    <string name="sup_check_title">Did you take your supplements today?</string>
+    <string name="sup_check_open">Not logged yet: %1$s</string>
+    <string name="sup_check_streak">Your %1$d-day streak ends at midnight.</string>
+    <string name="sup_past_open">Log a past day</string>
+    <string name="sup_past_none">Nothing was planned for this day</string>
+    <string name="sup_previous_day">Previous day</string>
+    <string name="sup_next_day">Next day</string>
+    <string name="sup_last_taken">Last taken: %1$s</string>
+    <string name="sup_never_logged">Not logged yet</string>
+    <string name="sup_stopped">No longer on your list</string>
+    <plurals name="sup_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 </resources>

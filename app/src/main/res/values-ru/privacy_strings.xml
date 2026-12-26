@@ -26,6 +26,7 @@
     <string name="health_delete_confirm">Удалить и отключить</string>
     <string name="health_delete_failed">Не удалось полностью удалить данные о теле. Проверьте подключение и попробуйте снова.</string>
     <string name="health_save_failed">Не удалось сохранить ответ. Проверьте подключение и попробуйте снова.</string>
+    <string name="measurement_save_failed">Измерения не сохранены. Закройте приложение, откройте его и попробуйте снова.</string>
     <string name="health_deleted">Данные о теле удалены</string>
     <string name="health_young_title">Доступно с 16 лет</string>
     <string name="health_young_message">В вашем регионе функции с данными о теле доступны с 16 лет. Тренировки, таймер отдыха и рекорды работают как обычно.</string>

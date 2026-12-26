@@ -26,6 +26,7 @@
     <string name="health_delete_confirm">Delete and turn off</string>
     <string name="health_delete_failed">Couldn\'t finish deleting your body data. Check your connection and try again.</string>
     <string name="health_save_failed">Couldn\'t save your answer. Check your connection and try again.</string>
+    <string name="measurement_save_failed">Your measurements weren\'t saved. Close the app, open it and try again.</string>
     <string name="health_deleted">Body data deleted</string>
     <string name="health_young_title">Available from age 16</string>
     <string name="health_young_message">Where you are, body data features are available from age 16. Your workouts, rest timer and records work as usual.</string>

@@ -90,4 +90,21 @@
     <string name="sup_save_hint_training">Выберите хотя бы один день тренировки</string>
     <string name="sup_save_hint_rest">Оставьте хотя бы один день отдыха свободным</string>
     <string name="sup_save_hint_stock">Введите запас больше 0</string>
+    <string name="sup_check_channel">Вечерний вопрос о добавках</string>
+    <string name="sup_check_title">Вы приняли добавки сегодня?</string>
+    <string name="sup_check_open">Ещё не отмечено: %1$s</string>
+    <string name="sup_check_streak">Ваша серия (%1$d дн.) закончится в полночь.</string>
+    <string name="sup_past_open">Отметить прошлый день</string>
+    <string name="sup_past_none">На этот день ничего не запланировано</string>
+    <string name="sup_previous_day">Предыдущий день</string>
+    <string name="sup_next_day">Следующий день</string>
+    <string name="sup_last_taken">Последний приём: %1$s</string>
+    <string name="sup_never_logged">Ещё не отмечено</string>
+    <string name="sup_stopped">Больше не в списке</string>
+    <plurals name="sup_days_ago">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
 </resources>

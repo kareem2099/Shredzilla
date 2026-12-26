@@ -90,4 +90,23 @@
     <string name="sup_save_hint_training">اختر يوم تمرين واحد على الأقل</string>
     <string name="sup_save_hint_rest">اترك يوم راحة واحد على الأقل بدون تحديد</string>
     <string name="sup_save_hint_stock">أدخل رصيد عبوة أكبر من صفر</string>
+    <string name="sup_check_channel">سؤال المساء عن المكمّلات</string>
+    <string name="sup_check_title">هل أخذت مكمّلاتك اليوم؟</string>
+    <string name="sup_check_open">لم تُسجَّل بعد: %1$s</string>
+    <string name="sup_check_streak">سلسلتك (%1$d يوم) تنتهي عند منتصف الليل.</string>
+    <string name="sup_past_open">تسجيل يوم سابق</string>
+    <string name="sup_past_none">لا شيء مجدول في هذا اليوم</string>
+    <string name="sup_previous_day">اليوم السابق</string>
+    <string name="sup_next_day">اليوم التالي</string>
+    <string name="sup_last_taken">آخر مرة: %1$s</string>
+    <string name="sup_never_logged">لم يُسجَّل بعد</string>
+    <string name="sup_stopped">لم تعد في قائمتك</string>
+    <plurals name="sup_days_ago">
+        <item quantity="zero">اليوم</item>
+        <item quantity="one">منذ يوم</item>
+        <item quantity="two">منذ يومين</item>
+        <item quantity="few">منذ %1$d أيام</item>
+        <item quantity="many">منذ %1$d يومًا</item>
+        <item quantity="other">منذ %1$d يوم</item>
+    </plurals>
 </resources>

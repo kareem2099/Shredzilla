@@ -6,7 +6,7 @@
 
 An open-source Android workout tracker built with Kotlin, Jetpack Compose, and Firebase — designed for fast one-handed logging on the gym floor, lock-screen set logging, honest rest-pause tracking, and deep training analytics across **5 languages**.
 
-[![Version](https://img.shields.io/badge/Release-v1.11.0%20(18)-a6f74d?style=for-the-badge&logo=android&logoColor=071409)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Release-v1.11.1%20(19)-a6f74d?style=for-the-badge&logo=android&logoColor=071409)](CHANGELOG.md)
 [![Google Play](https://img.shields.io/badge/Google_Play-Download-01875f?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.FreeRave.shredzilla)
 [![Landing Page](https://img.shields.io/badge/DotSuite-Landing_Page-6b48b0?style=for-the-badge&logo=vercel&logoColor=white)](https://dotsuite.dev/en/product/dotshredzilla)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-2563eb?style=for-the-badge)](LICENSE)
@@ -48,7 +48,7 @@ An open-source Android workout tracker built with Kotlin, Jetpack Compose, and F
 - **Unified CSV Export**: RFC-4180 CSV spreadsheet export now covers both workouts and supplement intake logs in one file.
 - **Release Hardening & 5-Language Polish**: DST-safe deload calculations, R8 full-mode state-saving stability, 108 passing JUnit 4 unit tests, and full 5-language (`EN · AR · DE · FR · RU`) UI + legal updates.
 
-See [CHANGELOG.md](CHANGELOG.md) for the complete version history (including v1.8.0's 7-Day Muscle Heatmap, Smart Warm-Up Generator, Strength Standards, Honest Rest-Pause Coach, and Monthly Wrapped).
+See [CHANGELOG.md](CHANGELOG.md) for the complete version history (including v1.8.0's 7-Day Muscle Heatmap, Smart Warm-Up Generator, Strength Standards, Honest Rest-Pause Coach, and Monthly Wrapped). Open problems are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ---
 

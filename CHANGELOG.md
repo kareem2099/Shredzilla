@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.11.1] — 2026-12-26
+
+### Added
+- **Evening supplement check**: if something is still unlogged, one notification asks "Did you take your supplements today?" at 9 PM, or an hour after the last dose (11:30 PM at the latest). It names what's missing, warns when a streak is about to end, and logs everything with one tap. It has its own notification channel, so it can be turned off separately.
+- **Log a past day**: tap an earlier day on the supplements page, or "Log a past day", to tick doses you took and forgot, up to 30 days back. They count for that day, so the streak is repaired.
+- **Last taken**: every supplement shows the day it was last taken and how long ago. Ones removed from the list keep their date under "No longer on your list".
+
+### Fixed
+- **Body measurements were hidden in 1.11.0** outside the EEA, the UK and Switzerland: the Body page looked empty, and new measurements weren't saved. Loading the account switched body data off right after the app allowed it. Measurements saved before 1.11.0 were never deleted and show again; ones entered in 1.11.0 while the page was empty weren't stored.
+- **Supplement streak**: days with nothing planned no longer break it, so training-day or weekly supplements can have one too. Missing a planned day still ends it.
+- After a no to body data on one phone, a second phone could upload its old supplement list again; that copy is now removed.
+- A measurement that can't be saved now shows a message and keeps the page open with the typed numbers, instead of closing as if it had saved.
+- Unit suite expanded to **141 passing tests**.
+- Version name **1.11.1**, version code **19**.
+
+---
+
 ## [1.11.0] — 2026-12-23
 
 ### Added

@@ -341,4 +341,66 @@ class SupplementPlanTest {
         assertEquals(1, afterDelete.streakDays(day))
         assertEquals(1, afterDelete.entries.size)
     }
+
+    @Test fun aForgottenDayCanBeLoggedLaterAndRepairsTheStreak() {
+        val daily = slot.copy(days = DayOfWeek.entries.toSet())
+        val creatine = item.copy(slots = listOf(daily), balance = BigDecimal("5"))
+        val gapped = Planner(items = listOf(creatine))
+            .record(Dose(creatine.id, daily.id, day.minusDays(3)), true, 1)
+            .record(Dose(creatine.id, daily.id, day.minusDays(1)), true, 3)
+        assertEquals(1, gapped.streakDays(day))
+        val forgotten = Dose(creatine.id, daily.id, day.minusDays(2))
+        val fixed = gapped.recordPast(forgotten, true, ZoneOffset.UTC)
+        assertEquals(3, fixed.streakDays(day))
+        // Dated to its own day, not to the moment it was logged
+        assertEquals(Instant.parse("2026-12-04T12:00:00Z").toEpochMilli(), fixed.entries.last().at)
+        assertEquals(gapped, fixed.undo(forgotten))
+        assertSame(fixed.entries, fixed.recordPast(forgotten, false, ZoneOffset.UTC).entries)
+    }
+    @Test fun aPausedSupplementCanStillBeLoggedForAnEarlierDay() {
+        val paused = item.copy(paused = true)
+        val plan = Planner(items = listOf(paused))
+        assertEquals(listOf(paused to slot), plan.scheduledOn(day))
+        assertTrue(plan.scheduledOn(day.minusDays(1)).isEmpty())
+        val logged = plan.recordPast(dose, true, ZoneOffset.UTC)
+        assertEquals(day, logged.lastTaken(paused))
+        assertTrue(logged.items.single().paused)
+    }
+    @Test fun lastTakenIgnoresSkipsAndSurvivesDeletingAndAddingAgain() {
+        val daily = slot.copy(days = DayOfWeek.entries.toSet())
+        val ash = item.copy(name = "Ashwagandha", slots = listOf(daily), balance = null)
+        val plan = Planner(items = listOf(ash))
+            .record(Dose(ash.id, daily.id, day.minusDays(12)), true, 1)
+            .record(Dose(ash.id, daily.id, day.minusDays(2)), false, 2)
+        assertEquals(day.minusDays(12), plan.lastTaken(ash))
+        assertTrue(plan.stopped().isEmpty())
+        val deleted = plan.deleteItem(ash.id)
+        assertEquals(listOf("Ashwagandha" to day.minusDays(12)), deleted.stopped())
+        val again = ash.copy(id = "new", name = " ashwagandha")
+        val readded = deleted.copy(items = listOf(again))
+        assertEquals(day.minusDays(12), readded.lastTaken(again))
+        assertTrue(readded.stopped().isEmpty())
+    }
+    @Test fun theEveningCheckWaitsForTheLastDoseButStaysBeforeMidnight() {
+        fun at(time: String) = Instant.parse("2026-12-06T${time}:00Z")
+        fun check(vararg times: String) = SupplementAlerts.checkTime(times.map(::at), day, ZoneOffset.UTC)
+        assertNull(check())
+        assertEquals(at("21:00"), check("08:00", "13:00"))
+        assertEquals(at("22:30"), check("08:00", "21:30"))
+        assertEquals(at("23:30"), check("23:15"))
+    }
+    @Test fun daysWithNothingPlannedNeitherBreakNorExtendTheStreak() {
+        // day is a Sunday: planned on Sundays and Wednesdays only
+        val twice = slot.copy(days = setOf(DayOfWeek.SUNDAY, DayOfWeek.WEDNESDAY))
+        val pre = item.copy(slots = listOf(twice), balance = null)
+        fun Planner.take(ago: Long) = record(Dose(pre.id, twice.id, day.minusDays(ago)), true, ago)
+        val steady = Planner(items = listOf(pre)).take(11).take(7).take(4)
+        assertEquals(3, steady.streakDays(day))
+        assertEquals(4, steady.take(0).streakDays(day))
+        // Missing a planned Wednesday still ends it
+        assertEquals(1, Planner(items = listOf(pre)).take(7).take(0).streakDays(day))
+        // A paused supplement plans nothing, but a whole week off isn't a streak
+        val stopped = steady.copy(items = listOf(pre.copy(paused = true)))
+        assertEquals(0, stopped.streakDays(day.plusDays(10)))
+    }
 }
