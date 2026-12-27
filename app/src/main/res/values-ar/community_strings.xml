@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="badge_contributor_title">"مساهم"</string>
+    <string name="badge_contributor_desc">"الحصول على موافقة لتمرين مقترح للمجتمع"</string>
+
+    <string name="community_create_title">"تمرين جديد"</string>
+    <string name="community_exercise_name_label">"اسم التمرين"</string>
+    <string name="community_muscle_label">"العضلة الأساسية"</string>
+    <string name="community_load_label">"نوع الحمل"</string>
+    <string name="community_load_weight">"وزن"</string>
+    <string name="community_load_plates">"ألواح"</string>
+    <string name="community_load_bodyweight">"وزن الجسم"</string>
+    <string name="community_load_per_side">"لكل جانب"</string>
+    <string name="community_suggest_toggle_title">"اقترحه للجميع"</string>
+    <string name="community_suggest_toggle_subtitle">"التمارين المقبولة تظهر للجميع مباشرة وتمنحك شارة مساهم + 6 ساعات Pro مجانًا."</string>
+    <string name="community_suggest_sent">"تم حفظ التمرين وإرساله للمراجعة! التمارين المقبولة تمنحك شارة مساهم + 6 ساعات Pro."</string>
+    <string name="community_suggest_failed">"تم حفظه في مكتبتك، لكن تعذر إرسال اقتراح المجتمع الآن."</string>
+
+    <string name="split_share_title">"مشاركة الجدول"</string>
+    <string name="split_share_error">"تعذر إنشاء رابط المشاركة الآن. تحقق من الاتصال وحاول مجددًا."</string>
+    <string name="split_share_retry">"حاول مجددًا"</string>
+    <string name="split_copy_code">"نسخ الكود"</string>
+    <string name="split_code_copied">"تم نسخ كود الجدول"</string>
+    <string name="split_share_link">"مشاركة الرابط"</string>
+    <string name="split_share_message">"جرّب جدول %1$s على DotShredzilla! الكود: %2$s\n%3$s"</string>
+    <string name="split_show_name_title">"إظهار اسمي"</string>
+    <string name="split_show_name_subtitle">"يظهر %1$s على الجدول المشارك"</string>
+    <string name="split_privacy_note">"تُشارك أسماء التمارين والمجموعات المستهدفة فقط — بدون أوزانك أو ملاحظاتك أبدًا."</string>
+
+    <string name="split_import_title">"استيراد جدول"</string>
+    <string name="split_import_short">"استيراد"</string>
+    <string name="split_code_input_label">"كود الجدول أو الرابط"</string>
+    <string name="split_lookup_action">"معاينة الجدول"</string>
+    <string name="split_invalid_code">"أدخل كودًا من 6 أحرف أو رابط dotsuite.dev/split."</string>
+    <string name="split_not_found">"لم يتم العثور على جدول بهذا الكود. راجعه وحاول مجددًا."</string>
+    <string name="split_shared_by">"بواسطة %1$s"</string>
+    <string name="split_shared_by_community">"بواسطة أحد متدربي DotShredzilla"</string>
+    <string name="split_target_sets_hint">"المستهدف: %1$s مجموعات لكل تمرين"</string>
+    <string name="split_import_action">"إضافة إلى قوائمي"</string>
+    <string name="split_imported_toast">"تم استيراد %1$s!"</string>
+    <string name="split_report_action">"الإبلاغ عن الجدول"</string>
+    <string name="split_report_dialog_title">"الإبلاغ عن هذا الجدول؟"</string>
+    <string name="split_report_dialog_body">"أبلغ عن هذا الجدول المشارك إذا احتوى على محتوى غير لائق أو مزعج لنراجعه ونزيله."</string>
+    <string name="split_report_sent">"تم إرسال البلاغ. شكرًا لمساعدتك في الحفاظ على جودة المجتمع."</string>
+</resources>

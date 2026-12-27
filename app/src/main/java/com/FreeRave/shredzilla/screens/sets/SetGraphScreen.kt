@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
@@ -77,7 +78,8 @@ fun SetGraphScreen(
     activeWorkoutName: String? = null,
     activeWorkoutStartedAt: Long? = null,
     activeWorkoutCurrentExercise: String? = null,
-    onResumeWorkout: () -> Unit = {}
+    onResumeWorkout: () -> Unit = {},
+    onOpenImportSplit: () -> Unit = {}
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
@@ -102,7 +104,12 @@ fun SetGraphScreen(
                     )
                 }
             }
-            item(key = "listsHeader") { ListsHeader(onCreateList = onNavigateToCreateNewList) }
+            item(key = "listsHeader") {
+                ListsHeader(
+                    onCreateList = onNavigateToCreateNewList,
+                    onImportSplit = onOpenImportSplit
+                )
+            }
             if (userExerciseLists.isEmpty()) {
                 item(key = "emptyLists") {
                     NavigationCard(
@@ -210,7 +217,7 @@ private fun ActiveWorkoutBanner(
 }
 
 @Composable
-private fun ListsHeader(onCreateList: () -> Unit) {
+private fun ListsHeader(onCreateList: () -> Unit, onImportSplit: () -> Unit = {}) {
     val palette = MaterialTheme.glass
     Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -220,8 +227,13 @@ private fun ListsHeader(onCreateList: () -> Unit) {
             color = palette.content,
             modifier = Modifier.weight(1f)
         )
+        TextButton(onClick = onImportSplit) {
+            Icon(Icons.Filled.Download, contentDescription = null, tint = palette.contentMuted, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(AppText.text(R.string.split_import_short), color = palette.contentMuted, fontWeight = FontWeight.SemiBold)
+        }
         TextButton(onClick = onCreateList) {
-            Icon(Icons.Filled.Add, contentDescription = null, tint = palette.accent)
+            Icon(Icons.Filled.Add, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
             Text(AppText.text(R.string.text_new_list), color = palette.accent, fontWeight = FontWeight.SemiBold)
         }

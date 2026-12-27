@@ -1,5 +1,10 @@
 package com.FreeRave.shredzilla.supplements
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -194,6 +199,15 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
     var stockId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
     var pastDay by rememberSaveable { mutableStateOf<String?>(null) }
+    var batteryTipDismissed by remember(store) {
+        mutableStateOf(store.prefs.getBoolean("battery_tip_dismissed", false))
+    }
+    val batteryRestricted = remember(context, now) {
+        runCatching {
+            val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            pm != null && !pm.isIgnoringBatteryOptimizations(context.packageName)
+        }.getOrDefault(false)
+    }
 
     fun update(change: (Planner) -> Planner) {
         store.update(change = change)
@@ -244,6 +258,37 @@ private fun timeOf(o: Occurrence) = clockLabel(o.time.atZone(ZoneId.systemDefaul
                         modifier = Modifier.weight(1f)
                     )
                     GlassFilterChip(AppText.text(R.string.text_turn_on), selected = true, onClick = permission::request)
+                }
+            }
+        } else if (plan.items.isNotEmpty() && batteryRestricted && !batteryTipDismissed) {
+            GlassCard(Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        AppText.text(R.string.sup_battery_tip_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.content
+                    )
+                    Text(
+                        AppText.text(R.string.sup_battery_tip_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.contentMuted
+                    )
+                    Chips {
+                        GlassFilterChip(
+                            text = AppText.text(R.string.sup_battery_tip_open),
+                            selected = true,
+                            onClick = { openBatterySettings(context) }
+                        )
+                        GlassFilterChip(
+                            text = AppText.text(R.string.text_not_now),
+                            selected = false,
+                            onClick = {
+                                batteryTipDismissed = true
+                                store.prefs.edit().putBoolean("battery_tip_dismissed", true).apply()
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -819,4 +864,15 @@ private fun dayAndAge(day: LocalDate, today: LocalDate): String {
             }
         }
     }
+}
+
+private fun openBatterySettings(context: Context) {
+    val batteryIntent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val fallbackIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        data = Uri.fromParts("package", context.packageName, null)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    runCatching { context.startActivity(batteryIntent) }
+        .onFailure { runCatching { context.startActivity(fallbackIntent) } }
 }

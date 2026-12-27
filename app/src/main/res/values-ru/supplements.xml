@@ -107,4 +107,7 @@
         <item quantity="many">%1$d дней назад</item>
         <item quantity="other">%1$d дня назад</item>
     </plurals>
+    <string name="sup_battery_tip_title">Напоминания приходят с задержкой?</string>
+    <string name="sup_battery_tip_body">Некоторые телефоны ограничивают работу в фоне. Выберите для DotShredzilla режим «Без ограничений», чтобы напоминания приходили вовремя.</string>
+    <string name="sup_battery_tip_open">Настройки батареи</string>
 </resources>

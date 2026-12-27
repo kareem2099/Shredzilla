@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.RemoveCircleOutline
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -94,7 +95,8 @@ fun ExerciseListDetailScreen(
     onAddExercises: (exerciseNames: List<String>) -> Unit = {},
     onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null,
     /** Per-exercise fallback set targets (e.g. inferred deload targets for lists without saved targetSets). */
-    exerciseTargetSets: Map<String, IntRange> = emptyMap()
+    exerciseTargetSets: Map<String, IntRange> = emptyMap(),
+    onShareList: (() -> Unit)? = null
 ) {
     // Moved live while dragging, saved on release; a fresh list from Firestore replaces it
     var order by remember(exercises) { mutableStateOf(exercises) }
@@ -119,6 +121,9 @@ fun ExerciseListDetailScreen(
                 eyebrow = AppText.quantity(R.plurals.count_exercises, exercises.size),
                 onBack = onNavigateBack,
                 actions = {
+                    if (onShareList != null && exercises.isNotEmpty()) {
+                        GlassIconButton(Icons.Filled.Share, contentDescription = AppText.text(R.string.split_share_title), onClick = onShareList)
+                    }
                     GlassIconButton(Icons.Filled.Edit, contentDescription = AppText.text(R.string.text_edit_list), onClick = onEditList)
                     GlassIconButton(Icons.Filled.DeleteOutline, contentDescription = AppText.text(R.string.text_delete_list), onClick = { dialog = ListDialog.DELETE_LIST })
                 }

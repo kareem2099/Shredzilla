@@ -20,7 +20,40 @@ class SupplementPlanTest {
         val taken = original.record(dose,true,10)
         assertEquals(0,taken.items.single().balance!!.signum())
         assertSame(taken,taken.record(dose,true,11))
-        assertEquals(original,taken.undo(dose))
+        val undone = taken.undo(dose, at = 20)
+        assertEquals(original.items, undone.items)
+        assertEquals(original.entries, undone.entries)
+        assertEquals(20L, undone.deletedDoses[dose.key])
+    }
+
+    @Test fun twoPhonesOfflineMergePerDoseAndRespectUndoAndDeleteTombstones() {
+        val slotA = Slot(id = "sA", quantity = BigDecimal("5"), timing = Timing.CLOCK, time = LocalTime.of(9, 0), offset = 0, days = DayOfWeek.entries.toSet())
+        val slotB = Slot(id = "sB", quantity = BigDecimal("1"), timing = Timing.CLOCK, time = LocalTime.of(21, 0), offset = 0, days = DayOfWeek.entries.toSet())
+        val creatine = Supplement(id = "creatine", name = "Creatine", unit = PortionUnit.G, slots = listOf(slotA), balance = null, capacity = null)
+        val magnesium = Supplement(id = "mag", name = "Magnesium", unit = PortionUnit.CAPSULE, slots = listOf(slotB), balance = null, capacity = null)
+        val base = Planner(items = listOf(creatine, magnesium))
+
+        // Phone 1 logs Creatine at t=100; Phone 2 logs Magnesium offline at t=200
+        val doseCreatine = Dose(creatine.id, slotA.id, day)
+        val doseMag = Dose(magnesium.id, slotB.id, day)
+        val phone1 = base.record(doseCreatine, true, 100)
+        val phone2 = base.record(doseMag, true, 200)
+
+        val merged = SupplementStore.mergePlanners(phone1, localUpdated = 100, remote = phone2, remoteUpdated = 200)
+        assertEquals(2, merged.planner.entries.size)
+        assertTrue(merged.planner.entries.any { it.dose == doseCreatine })
+        assertTrue(merged.planner.entries.any { it.dose == doseMag })
+        assertTrue(merged.shouldPushLocal)
+
+        // Phone 1 undoes Creatine at t=300; merging with older remote that still has Creatine at t=100 keeps it undone
+        val undonePhone1 = phone1.undo(doseCreatine, at = 300)
+        val afterUndoMerge = SupplementStore.mergePlanners(undonePhone1, localUpdated = 300, remote = phone1, remoteUpdated = 100)
+        assertTrue(afterUndoMerge.planner.entries.none { it.dose == doseCreatine })
+
+        // Phone 1 deletes Magnesium at t=400; merging with Phone 2 keeps Magnesium deleted
+        val deletedPhone1 = base.deleteItem(magnesium.id, at = 400)
+        val afterDeleteMerge = SupplementStore.mergePlanners(deletedPhone1, localUpdated = 400, remote = phone2, remoteUpdated = 500)
+        assertEquals(listOf(creatine.id), afterDeleteMerge.planner.items.map { it.id })
     }
     @Test fun skippingNeverConsumesStockAndPausedSchedulesIgnoreActions() {
         val plan = Planner(items = listOf(item))
@@ -354,7 +387,10 @@ class SupplementPlanTest {
         assertEquals(3, fixed.streakDays(day))
         // Dated to its own day, not to the moment it was logged
         assertEquals(Instant.parse("2026-12-04T12:00:00Z").toEpochMilli(), fixed.entries.last().at)
-        assertEquals(gapped, fixed.undo(forgotten))
+        val undone = fixed.undo(forgotten)
+        assertEquals(gapped.items, undone.items)
+        assertEquals(gapped.entries, undone.entries)
+        assertTrue(forgotten.key in undone.deletedDoses)
         assertSame(fixed.entries, fixed.recordPast(forgotten, false, ZoneOffset.UTC).entries)
     }
     @Test fun aPausedSupplementCanStillBeLoggedForAnEarlierDay() {

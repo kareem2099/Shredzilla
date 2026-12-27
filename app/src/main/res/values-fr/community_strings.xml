@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="badge_contributor_title">"Contributeur"</string>
+    <string name="badge_contributor_desc">"Faire approuver un exercice communautaire"</string>
+
+    <string name="community_create_title">"Nouvel exercice"</string>
+    <string name="community_exercise_name_label">"Nom de l\'exercice"</string>
+    <string name="community_muscle_label">"Muscle principal"</string>
+    <string name="community_load_label">"Type de charge"</string>
+    <string name="community_load_weight">"Poids"</string>
+    <string name="community_load_plates">"Disques"</string>
+    <string name="community_load_bodyweight">"Poids du corps"</string>
+    <string name="community_load_per_side">"Par côté"</string>
+    <string name="community_suggest_toggle_title">"Proposer à la communauté"</string>
+    <string name="community_suggest_toggle_subtitle">"Les exercices approuvés s\'affichent en direct pour tous et vous offrent le badge Contributeur + 6 h Pro gratuites."</string>
+    <string name="community_suggest_sent">"Exercice enregistré et envoyé pour validation ! Une approbation offre Contributeur + 6 h Pro."</string>
+    <string name="community_suggest_failed">"Enregistré dans votre bibliothèque, mais l\'envoi à la communauté a échoué."</string>
+
+    <string name="split_share_title">"Partager le programme"</string>
+    <string name="split_share_error">"Impossible de créer un lien maintenant. Vérifiez votre connexion et réessayez."</string>
+    <string name="split_share_retry">"Réessayer"</string>
+    <string name="split_copy_code">"Copier le code"</string>
+    <string name="split_code_copied">"Code copié"</string>
+    <string name="split_share_link">"Partager le lien"</string>
+    <string name="split_share_message">"Essaie ma séance %1$s sur DotShredzilla ! Code : %2$s\n%3$s"</string>
+    <string name="split_show_name_title">"Afficher mon nom"</string>
+    <string name="split_show_name_subtitle">"Affiche %1$s sur le programme partagé"</string>
+    <string name="split_privacy_note">"Seuls les noms d\'exercices et les séries cibles sont partagés — jamais vos charges ni vos notes."</string>
+
+    <string name="split_import_title">"Importer un programme"</string>
+    <string name="split_import_short">"Importer"</string>
+    <string name="split_code_input_label">"Code ou lien du programme"</string>
+    <string name="split_lookup_action">"Aperçu"</string>
+    <string name="split_invalid_code">"Saisissez un code à 6 caractères ou un lien dotsuite.dev/split."</string>
+    <string name="split_not_found">"Aucun programme trouvé pour ce code. Vérifiez-le et réessayez."</string>
+    <string name="split_shared_by">"Partagé par %1$s"</string>
+    <string name="split_shared_by_community">"Partagé par un athlète DotShredzilla"</string>
+    <string name="split_target_sets_hint">"Objectif : %1$s séries par exercice"</string>
+    <string name="split_import_action">"Importer dans mes listes"</string>
+    <string name="split_imported_toast">"%1$s importé !"</string>
+    <string name="split_report_action">"Signaler"</string>
+    <string name="split_report_dialog_title">"Signaler ce programme ?"</string>
+    <string name="split_report_dialog_body">"Signalez ce programme partagé s\'il contient du spam ou du contenu inapproprié afin que nous puissions le vérifier."</string>
+    <string name="split_report_sent">"Signalement envoyé. Merci de votre aide."</string>
+</resources>

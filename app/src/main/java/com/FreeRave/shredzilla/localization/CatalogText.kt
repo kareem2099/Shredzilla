@@ -327,7 +327,10 @@ fun catalogText(value: String?): String {
         "3 or 6 days" -> R.string.program_three_six_days
         "left" -> R.string.catalog_left
         "right" -> R.string.catalog_right
-        else -> return value
+        "Contributor" -> R.string.badge_contributor_title
+        "Get a community exercise approved" -> R.string.badge_contributor_desc
+        else -> return com.FreeRave.shredzilla.community.ExerciseCatalogRegistry
+            .localizedCommunityName(value, AppText.locale.language) ?: value
     }
     return AppText.catalog(resource, value)
 }

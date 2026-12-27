@@ -91,19 +91,22 @@ fun CreateNewListScreen(
         selectedIds.isEmpty() && !isEditing -> AppText.text(R.string.text_pick_at_least_one_exercise)
         else -> null
     }
+    val catalogGroups = remember(com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.revision) {
+        com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.allCatalogGroups()
+    }
     val typed = query.trim()
-    val sections = remember(typed, selectedMuscle, mine, mineIds, AppText.locale) {
+    val sections = remember(typed, selectedMuscle, mine, mineIds, catalogGroups, AppText.locale) {
         fun matches(n: String) = typed.isEmpty() || n.contains(typed, ignoreCase = true) || catalogText(n).contains(typed, ignoreCase = true)
         when {
             typed.isNotEmpty() -> listOf(AppText.text(R.string.list_your_exercises) to mine.filter(::matches)) +
-                exerciseCatalog.map { group -> catalogText(group.muscle) to group.exercises.filter { exerciseIdOf(it) !in mineIds && matches(it) } }
-            selectedMuscle != null -> exerciseCatalog.filter { it.muscle == selectedMuscle }.map { catalogText(it.muscle) to it.exercises }
+                catalogGroups.map { group -> catalogText(group.muscle) to group.exercises.filter { exerciseIdOf(it) !in mineIds && matches(it) } }
+            selectedMuscle != null -> catalogGroups.filter { it.muscle == selectedMuscle }.map { catalogText(it.muscle) to it.exercises }
             else -> listOf(AppText.text(R.string.list_your_exercises) to mine) +
-                exerciseCatalog.map { group -> catalogText(group.muscle) to group.exercises.filter { exerciseIdOf(it) !in mineIds } }
+                catalogGroups.map { group -> catalogText(group.muscle) to group.exercises.filter { exerciseIdOf(it) !in mineIds } }
         }.filter { it.second.isNotEmpty() }
     }
-    val canCreate = remember(typed, mine, AppText.locale) {
-        typed.isNotEmpty() && (mine + exerciseCatalog.flatMap { it.exercises }).none {
+    val canCreate = remember(typed, mine, catalogGroups, AppText.locale) {
+        typed.isNotEmpty() && (mine + catalogGroups.flatMap { it.exercises }).none {
             it.equals(typed, ignoreCase = true) || catalogText(it).equals(typed, ignoreCase = true)
         }
     }

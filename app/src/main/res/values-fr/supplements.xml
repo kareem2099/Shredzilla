@@ -106,4 +106,7 @@
         <item quantity="many">il y a %1$d jours</item>
         <item quantity="other">il y a %1$d jours</item>
     </plurals>
+    <string name="sup_battery_tip_title">Rappels en retard sur ce téléphone ?</string>
+    <string name="sup_battery_tip_body">Certains téléphones mettent en pause les applis en arrière-plan. Définissez DotShredzilla sur Non restreint pour recevoir vos rappels à l\'heure.</string>
+    <string name="sup_battery_tip_open">Paramètres batterie</string>
 </resources>

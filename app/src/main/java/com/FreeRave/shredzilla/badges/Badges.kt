@@ -101,6 +101,7 @@ data class BadgeInput(
     /** Badges already on the account; badges earned by an action (not by data) only live here. */
     val earned: Map<String, Long>,
     val firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek,
+    val approvedContributions: Int = 0,
 )
 
 data class BadgeStatus(val badge: Badge, val current: Int, val earnedAtMillis: Long?) {
@@ -173,6 +174,7 @@ fun badgeCatalog(unit: UnitSystem, events: List<BadgeEvent>): List<Badge> {
         add(Badge("measure_90", "Three months on record", "Keep measuring for 90 days", "🗓️", BadgeCategory.BODY, BadgeTier.GOLD, 90))
 
         add(Badge(FOUNDING, "Founding member", "One of the first 100 people to join DotShredzilla", "⭐", BadgeCategory.COMMUNITY, BadgeTier.SPECIAL))
+        add(Badge("contributor", "Contributor", "Get a community exercise approved", "🏅", BadgeCategory.COMMUNITY, BadgeTier.GOLD))
         add(Badge("pro_life", "Pro for life", "Own DotShredzilla Pro for life", "👑", BadgeCategory.COMMUNITY, BadgeTier.GOLD))
         add(Badge("supporter_1", "Supporter", "Send a tip", "❤️", BadgeCategory.COMMUNITY, BadgeTier.BRONZE))
         add(Badge("supporter_3", "Big supporter", "Send 3 tips", "💜", BadgeCategory.COMMUNITY, BadgeTier.SILVER, 3))
@@ -237,6 +239,7 @@ fun evaluateBadges(input: BadgeInput): List<BadgeStatus> {
         put("measure_10", input.measurements.size)
         put("measure_90", measureSpanDays)
         put(FOUNDING, has(input.foundingNumber != null))
+        put("contributor", has(input.approvedContributions > 0))
         put("pro_life", has(input.ownsLifetime))
         put("supporter_1", input.supporterTips); put("supporter_3", input.supporterTips); put("supporter_10", input.supporterTips)
         input.events.forEach { e -> put("event_${e.id}", eventProgress(e, working, input.now)) }

@@ -105,4 +105,7 @@
         <item quantity="one">vor %1$d Tag</item>
         <item quantity="other">vor %1$d Tagen</item>
     </plurals>
+    <string name="sup_battery_tip_title">Erinnerungen kommen verzögert an?</string>
+    <string name="sup_battery_tip_body">Manche Smartphones drosseln Hintergrund-Apps. Stelle DotShredzilla auf „Nicht eingeschränkt“, damit Supplement-Erinnerungen pünktlich ankommen.</string>
+    <string name="sup_battery_tip_open">Akku-Einstellungen</string>
 </resources>

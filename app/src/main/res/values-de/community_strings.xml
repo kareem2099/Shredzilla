@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="badge_contributor_title">"Mitwirkender"</string>
+    <string name="badge_contributor_desc">"Eine vorgeschlagene Community-Übung freigeschaltet"</string>
+
+    <string name="community_create_title">"Neue Übung"</string>
+    <string name="community_exercise_name_label">"Übungsname"</string>
+    <string name="community_muscle_label">"Hauptmuskel"</string>
+    <string name="community_load_label">"Belastungsart"</string>
+    <string name="community_load_weight">"Gewicht"</string>
+    <string name="community_load_plates">"Scheiben"</string>
+    <string name="community_load_bodyweight">"Körpergewicht"</string>
+    <string name="community_load_per_side">"Pro Seite"</string>
+    <string name="community_suggest_toggle_title">"Für alle vorschlagen"</string>
+    <string name="community_suggest_toggle_subtitle">"Freigegebene Übungen erscheinen live für alle und bringen dir das Mitwirkender-Abzeichen + 6 Std. Pro gratis."</string>
+    <string name="community_suggest_sent">"Übung gespeichert und zur Prüfung gesendet! Bei Freigabe erhältst du Mitwirkender + 6 Std. Pro."</string>
+    <string name="community_suggest_failed">"In deiner Bibliothek gespeichert, aber der Vorschlag konnte gerade nicht gesendet werden."</string>
+
+    <string name="split_share_title">"Plan teilen"</string>
+    <string name="split_share_error">"Link konnte gerade nicht erstellt werden. Prüfe deine Verbindung und versuche es erneut."</string>
+    <string name="split_share_retry">"Erneut versuchen"</string>
+    <string name="split_copy_code">"Code kopieren"</string>
+    <string name="split_code_copied">"Plan-Code kopiert"</string>
+    <string name="split_share_link">"Link teilen"</string>
+    <string name="split_share_message">"Trainiere meinen Plan „%1$s“ in DotShredzilla! Code: %2$s\n%3$s"</string>
+    <string name="split_show_name_title">"Meinen Namen anzeigen"</string>
+    <string name="split_show_name_subtitle">"Zeigt %1$s auf dem geteilten Plan an"</string>
+    <string name="split_privacy_note">"Es werden nur Übungsnamen und Zielsätze geteilt — niemals deine Gewichte oder Notizen."</string>
+
+    <string name="split_import_title">"Plan importieren"</string>
+    <string name="split_import_short">"Import"</string>
+    <string name="split_code_input_label">"Plan-Code oder Link"</string>
+    <string name="split_lookup_action">"Plan ansehen"</string>
+    <string name="split_invalid_code">"Gib einen 6-stelligen Code oder einen dotsuite.dev/split-Link ein."</string>
+    <string name="split_not_found">"Kein Plan für diesen Code gefunden. Prüfe ihn und versuche es erneut."</string>
+    <string name="split_shared_by">"Geteilt von %1$s"</string>
+    <string name="split_shared_by_community">"Geteilt von einem DotShredzilla-Mitglied"</string>
+    <string name="split_target_sets_hint">"Ziel: %1$s Sätze pro Übung"</string>
+    <string name="split_import_action">"In meine Listen importieren"</string>
+    <string name="split_imported_toast">"„%1$s“ importiert!"</string>
+    <string name="split_report_action">"Plan melden"</string>
+    <string name="split_report_dialog_title">"Diesen Plan melden?"</string>
+    <string name="split_report_dialog_body">"Melde diesen geteilten Plan, wenn er Spam oder unangebrachte Inhalte enthält, damit wir ihn prüfen können."</string>
+    <string name="split_report_sent">"Meldung gesendet. Danke für deine Hilfe!"</string>
+</resources>

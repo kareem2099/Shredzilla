@@ -105,4 +105,7 @@
         <item quantity="one">%1$d day ago</item>
         <item quantity="other">%1$d days ago</item>
     </plurals>
+    <string name="sup_battery_tip_title">Reminders delayed on this phone?</string>
+    <string name="sup_battery_tip_body">Some phones pause background apps to save battery. Set DotShredzilla to Unrestricted so supplement alerts arrive on time.</string>
+    <string name="sup_battery_tip_open">Battery settings</string>
 </resources>

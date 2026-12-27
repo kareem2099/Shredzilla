@@ -77,17 +77,20 @@ fun ExercisePickerSheet(
     var pickedNames by remember { mutableStateOf(listOf<String>()) }
     var createdNames by remember { mutableStateOf(listOf<String>()) }
 
-    val everything = remember(myExercises, createdNames) {
-        (createdNames + myExercises + exerciseCatalog.flatMap { it.exercises }).distinctBy(::exerciseIdOf)
+    val catalogGroups = remember(com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.revision) {
+        com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.allCatalogGroups()
+    }
+    val everything = remember(myExercises, createdNames, catalogGroups) {
+        (createdNames + myExercises + catalogGroups.flatMap { it.exercises }).distinctBy(::exerciseIdOf)
     }
     val pickedIds = remember(pickedNames) { pickedNames.map(::exerciseIdOf).toSet() }
     val typed = query.trim()
-    val shown = remember(typed, filter, everything, myExercises, createdNames, AppText.locale) {
+    val shown = remember(typed, filter, everything, myExercises, createdNames, catalogGroups, AppText.locale) {
         val collator = java.text.Collator.getInstance(AppText.locale)
         when {
             typed.isNotEmpty() -> everything.filter { it.contains(typed, ignoreCase = true) || catalogText(it).contains(typed, ignoreCase = true) }
             filter == PickerFilter.Mine -> (createdNames + myExercises).distinctBy(::exerciseIdOf)
-            filter is PickerFilter.Muscle -> exerciseCatalog.find { it.muscle == (filter as PickerFilter.Muscle).name }?.exercises.orEmpty()
+            filter is PickerFilter.Muscle -> catalogGroups.find { it.muscle == (filter as PickerFilter.Muscle).name }?.exercises.orEmpty()
             else -> everything
         }.sortedWith { a, b -> collator.compare(catalogText(a), catalogText(b)) }
     }

@@ -89,7 +89,7 @@ class BadgeTracker(
     private fun inputsKey(): List<Any?> = listOf(
         userDataManager.badgesLoaded, userDataManager.earnedBadges, userDataManager.badgeStats, userDataManager.userUnitSystem,
         userDataManager.userWeeklyGoalDays, userDataManager.weekStartDay, userDataManager.deloadWeeks, userDataManager.deloadPeriods, userDataManager.userExerciseLists, userDataManager.supporterTips,
-        userDataManager.foundingNumber, trainingHistory.workoutLogs, trainingHistory.personalRecords, trainingHistory.measurements, billing.ownsProLifetime,
+        userDataManager.foundingNumber, userDataManager.approvedContributions, trainingHistory.workoutLogs, trainingHistory.personalRecords, trainingHistory.measurements, billing.ownsProLifetime,
     )
 
     private fun judge(h: Map<String, List<LoggedSet>>) {
@@ -139,6 +139,7 @@ class BadgeTracker(
             events = events,
             earned = userDataManager.earnedBadges,
             firstDayOfWeek = firstDayOfWeek,
+            approvedContributions = userDataManager.approvedContributions,
         )
         // Past events that left Remote Config still show from the details saved with the badge
         val shownEvents = events.map { "event_${it.id}" }.toSet()

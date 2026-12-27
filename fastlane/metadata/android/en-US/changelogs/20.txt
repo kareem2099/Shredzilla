@@ -1,0 +1,3 @@
+• Share Your Split: share any workout list with a 6-character code, QR code, or dotsuite.dev/split link — friends import it in their own language with one tap.
+• Community Exercise Catalog: tag custom exercises by muscle group for Muscle Heatmap & Stats, and suggest exercises for everyone to earn the Contributor badge + 6 free Pro hours.
+• Improved multi-device supplement sync (per-dose merge) and a battery settings tip for delayed reminders.

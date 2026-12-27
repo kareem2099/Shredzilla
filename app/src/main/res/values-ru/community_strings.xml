@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="badge_contributor_title">"Участник"</string>
+    <string name="badge_contributor_desc">"Получите одобрение предложенного упражнения"</string>
+
+    <string name="community_create_title">"Новое упражнение"</string>
+    <string name="community_exercise_name_label">"Название упражнения"</string>
+    <string name="community_muscle_label">"Основная мышца"</string>
+    <string name="community_load_label">"Тип нагрузки"</string>
+    <string name="community_load_weight">"Вес"</string>
+    <string name="community_load_plates">"Блины"</string>
+    <string name="community_load_bodyweight">"Свой вес"</string>
+    <string name="community_load_per_side">"На сторону"</string>
+    <string name="community_suggest_toggle_title">"Предложить сообществу"</string>
+    <string name="community_suggest_toggle_subtitle">"Одобренные упражнения появляются у всех сразу и приносят значок «Участник» + 6 часов Pro бесплатно."</string>
+    <string name="community_suggest_sent">"Упражнение сохранено и отправлено на проверку! После одобрения вы получите значок и 6 ч Pro."</string>
+    <string name="community_suggest_failed">"Сохранено в вашей библиотеке, но отправить предложение сейчас не удалось."</string>
+
+    <string name="split_share_title">"Поделиться программой"</string>
+    <string name="split_share_error">"Не удалось создать ссылку. Проверьте подключение и попробуйте снова."</string>
+    <string name="split_share_retry">"Повторить"</string>
+    <string name="split_copy_code">"Копировать код"</string>
+    <string name="split_code_copied">"Код скопирован"</string>
+    <string name="split_share_link">"Поделиться ссылкой"</string>
+    <string name="split_share_message">"Попробуй мою тренировку «%1$s» в DotShredzilla! Код: %2$s\n%3$s"</string>
+    <string name="split_show_name_title">"Показывать моё имя"</string>
+    <string name="split_show_name_subtitle">"Покажет «%1$s» на общей программе"</string>
+    <string name="split_privacy_note">"Передаются только названия упражнений и целевые подходы — ваши веса и заметки всегда приватны."</string>
+
+    <string name="split_import_title">"Импорт программы"</string>
+    <string name="split_import_short">"Импорт"</string>
+    <string name="split_code_input_label">"Код или ссылка программы"</string>
+    <string name="split_lookup_action">"Предпросмотр"</string>
+    <string name="split_invalid_code">"Введите 6-значный код или ссылку dotsuite.dev/split."</string>
+    <string name="split_not_found">"Программа с таким кодом не найдена. Проверьте код и попробуйте снова."</string>
+    <string name="split_shared_by">"Автор: %1$s"</string>
+    <string name="split_shared_by_community">"От участника DotShredzilla"</string>
+    <string name="split_target_sets_hint">"Цель: %1$s подх. на упражнение"</string>
+    <string name="split_import_action">"Добавить в мои списки"</string>
+    <string name="split_imported_toast">"Импортировано: %1$s!"</string>
+    <string name="split_report_action">"Пожаловаться"</string>
+    <string name="split_report_dialog_title">"Пожаловаться на программу?"</string>
+    <string name="split_report_dialog_body">"Отправьте жалобу, если программа содержит спам или неприемлемый контент, и мы проверим её."</string>
+    <string name="split_report_sent">"Жалоба отправлена. Спасибо за помощь!"</string>
+</resources>

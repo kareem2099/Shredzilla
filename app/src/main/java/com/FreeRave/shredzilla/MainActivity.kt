@@ -111,11 +111,16 @@ class MainActivity : AppCompatActivity() {
         readNotificationRoute(intent)
     }
 
-    /** A tapped reminder carries the screen to open; the main app picks it up. */
+    /** A tapped reminder or App Link carries the destination to open; the main app picks it up. */
     private fun readNotificationRoute(intent: Intent?) {
         if (intent?.getBooleanExtra(com.FreeRave.shredzilla.workout.WorkoutNotifier.EXTRA_FINISH, false) == true) {
             com.FreeRave.shredzilla.notifications.PendingNavigation.finishWorkout = true
             intent.removeExtra(com.FreeRave.shredzilla.workout.WorkoutNotifier.EXTRA_FINISH)
+        }
+        val deepLinkSplit = com.FreeRave.shredzilla.community.extractSplitCode(intent?.dataString)
+        if (deepLinkSplit != null) {
+            com.FreeRave.shredzilla.notifications.PendingNavigation.splitCode = deepLinkSplit
+            intent?.data = null
         }
         val route = intent?.getStringExtra(com.FreeRave.shredzilla.notifications.AppNotifications.EXTRA_OPEN_ROUTE) ?: return
         com.FreeRave.shredzilla.notifications.PendingNavigation.route = route

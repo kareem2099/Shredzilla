@@ -26,7 +26,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.SearchOff
+import com.FreeRave.shredzilla.community.CreateExerciseSheet
+import com.FreeRave.shredzilla.community.ExerciseCatalogRegistry
+import com.FreeRave.shredzilla.community.ExerciseLoadMode
+import com.FreeRave.shredzilla.models.CatalogGroup
+import com.FreeRave.shredzilla.ui.glass.GlassIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,14 +100,17 @@ fun ExercisesScreen(
     userLists: List<UserExerciseList> = emptyList(),
     onToggleExerciseInList: (listId: String, exerciseName: String, currentlyInList: Boolean) -> Unit = { _, _, _ -> },
     onCreateNewListWithExercise: (exerciseName: String) -> Unit = {},
-    onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null
+    onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null,
+    onCreateExerciseWithMeta: ((name: String, muscle: String, loadMode: ExerciseLoadMode, shareWithCommunity: Boolean) -> Unit)? = null
 ) {
+    val catalogGroups = remember(ExerciseCatalogRegistry.revision) { ExerciseCatalogRegistry.allCatalogGroups() }
     var sortOption by rememberSaveable { mutableStateOf(SortOption.MOST_RECENTLY_DONE) }
     var showAll by rememberSaveable { mutableStateOf(exercisesDisplayInfo.isEmpty() && searchQuery.isBlank()) }
     var muscle by rememberSaveable { mutableStateOf<String?>(null) }
     var exerciseToRecord by remember { mutableStateOf<String?>(null) }
     var exerciseToDelete by remember { mutableStateOf<String?>(null) }
     var exerciseForList by remember { mutableStateOf<String?>(null) }
+    var createSheetInitialName by remember { mutableStateOf<String?>(null) }
     val focusManager = LocalFocusManager.current
     val trimmedQuery = searchQuery.trim()
     val isSearching = trimmedQuery.isNotEmpty()
@@ -132,7 +141,14 @@ fun ExercisesScreen(
             GlassTopBar(
                 title = AppText.text(R.string.text_exercises),
                 eyebrow = AppText.quantity(R.plurals.count_exercises, exercisesDisplayInfo.size),
-                onBack = onNavigateBack
+                onBack = onNavigateBack,
+                actions = {
+                    GlassIconButton(
+                        icon = Icons.Filled.Add,
+                        contentDescription = AppText.text(R.string.community_create_title),
+                        onClick = { createSheetInitialName = trimmedQuery }
+                    )
+                }
             )
             if (isTimerRunning) {
                 RestTimerBar(remainingSeconds = timerRemainingSeconds, totalSeconds = timerTotalSeconds, onClose = onCloseTimer)
@@ -157,7 +173,7 @@ fun ExercisesScreen(
                     } else {
                         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             GlassFilterChip(text = AppText.text(R.string.text_all), selected = muscle == null, onClick = { muscle = null })
-                            exerciseCatalog.forEach { group ->
+                            catalogGroups.forEach { group ->
                                 GlassFilterChip(text = catalogText(group.muscle), selected = muscle == group.muscle, onClick = { muscle = group.muscle })
                             }
                         }
@@ -169,20 +185,26 @@ fun ExercisesScreen(
                 isSearching -> UnifiedSearchList(
                     query = trimmedQuery,
                     myExercises = sortedExercises,
+                    catalogGroups = catalogGroups,
                     listCountByExerciseId = listCountByExerciseId,
                     onOpen = onOpenExercise,
                     onRecord = { exerciseToRecord = it },
                     onAddToList = { exerciseForList = it },
                     onHide = { exerciseToDelete = it },
                     onCreate = { name ->
-                        onCreateExercise(name)
-                        onSearchQueryChange("")
-                        showAll = false
+                        if (onCreateExerciseWithMeta != null) {
+                            createSheetInitialName = name
+                        } else {
+                            onCreateExercise(name)
+                            onSearchQueryChange("")
+                            showAll = false
+                        }
                     },
                     onScroll = { focusManager.clearFocus() }
                 )
                 showAll -> AllExercisesList(
                     muscle = muscle,
+                    catalogGroups = catalogGroups,
                     mine = exercisesDisplayInfo.associateBy { it.id },
                     listCountByExerciseId = listCountByExerciseId,
                     onOpen = onOpenExercise,
@@ -253,6 +275,24 @@ fun ExercisesScreen(
             onDismiss = { exerciseToDelete = null }
         )
     }
+
+    createSheetInitialName?.let { initial ->
+        CreateExerciseSheet(
+            initialName = initial,
+            initialMuscle = muscle,
+            onDismiss = { createSheetInitialName = null },
+            onConfirm = { name, chosenMuscle, loadMode, share ->
+                if (onCreateExerciseWithMeta != null) {
+                    onCreateExerciseWithMeta(name, chosenMuscle, loadMode, share)
+                } else {
+                    onCreateExercise(name)
+                }
+                createSheetInitialName = null
+                onSearchQueryChange("")
+                showAll = false
+            }
+        )
+    }
 }
 
 /** Unified search across My exercises first, then the rest of the catalog, plus instant creation. */
@@ -260,6 +300,7 @@ fun ExercisesScreen(
 private fun UnifiedSearchList(
     query: String,
     myExercises: List<ExerciseDisplayInfo>,
+    catalogGroups: List<CatalogGroup>,
     listCountByExerciseId: Map<String, Int>,
     onOpen: (String) -> Unit,
     onRecord: (String) -> Unit,
@@ -276,14 +317,14 @@ private fun UnifiedSearchList(
     val matchingMine = remember(query, myExercises, AppText.locale) {
         myExercises.filter { matches(it.name) }
     }
-    val matchingCatalog = remember(query, myIds, AppText.locale) {
-        exerciseCatalog.flatMap { it.exercises }
+    val matchingCatalog = remember(query, myIds, catalogGroups, AppText.locale) {
+        catalogGroups.flatMap { it.exercises }
             .distinctBy(::exerciseIdOf)
             .filter { exerciseIdOf(it) !in myIds && matches(it) }
             .sortedWith { a, b -> collator.compare(catalogText(a), catalogText(b)) }
     }
-    val allKnownNames = remember(myExercises) {
-        (myExercises.map { it.name } + exerciseCatalog.flatMap { it.exercises }).distinctBy(::exerciseIdOf)
+    val allKnownNames = remember(myExercises, catalogGroups) {
+        (myExercises.map { it.name } + catalogGroups.flatMap { it.exercises }).distinctBy(::exerciseIdOf)
     }
     val canCreate = allKnownNames.none { it.equals(query, ignoreCase = true) || catalogText(it).equals(query, ignoreCase = true) }
 
@@ -354,6 +395,7 @@ private fun UnifiedSearchList(
 @Composable
 private fun AllExercisesList(
     muscle: String?,
+    catalogGroups: List<CatalogGroup>,
     mine: Map<String, ExerciseDisplayInfo>,
     listCountByExerciseId: Map<String, Int>,
     onOpen: (String) -> Unit,
@@ -363,12 +405,19 @@ private fun AllExercisesList(
 ) {
     val palette = MaterialTheme.glass
     val collator = remember(AppText.locale) { java.text.Collator.getInstance(AppText.locale) }
-    val groups: List<Pair<String, List<String>>> = remember(muscle, mine, AppText.locale) {
+    val groups: List<Pair<String, List<String>>> = remember(muscle, catalogGroups, mine, AppText.locale) {
+        val catalogIds = catalogGroups.flatMap { it.exercises }.mapTo(hashSetOf(), ::exerciseIdOf)
+        val customByMuscle = mine.values
+            .filter { it.id !in catalogIds }
+            .groupBy { ExerciseCatalogRegistry.muscleForExercise(it.id) }
+        val mergedGroups = catalogGroups.map { group ->
+            val extras = customByMuscle[group.muscle].orEmpty().map { it.name }
+            group.muscle to (group.exercises + extras).distinctBy(::exerciseIdOf)
+        }
         when {
-            muscle != null -> exerciseCatalog.filter { it.muscle == muscle }.map { catalogText(it.muscle) to it.exercises }
-            else -> exerciseCatalog.map { catalogText(it.muscle) to it.exercises } +
-                // Exercises the user created themselves aren't in any muscle group
-                listOf(AppText.text(R.string.exercises_custom) to mine.values.map { it.name }.filter { catalogNameForId(exerciseIdOf(it)) == null })
+            muscle != null -> mergedGroups.filter { it.first == muscle }.map { catalogText(it.first) to it.second }
+            else -> mergedGroups.map { catalogText(it.first) to it.second } +
+                listOf(AppText.text(R.string.exercises_custom) to customByMuscle[null].orEmpty().map { it.name })
         }.map { (title, names) -> title to names.sortedWith { a, b -> collator.compare(catalogText(a), catalogText(b)) } }
             .filter { it.second.isNotEmpty() }
     }

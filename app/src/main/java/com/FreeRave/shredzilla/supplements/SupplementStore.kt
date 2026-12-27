@@ -34,9 +34,12 @@ internal class SupplementStore(private val context: Context, private val uid: St
         if (old == changed) return@synchronized
         val today = LocalDate.now()
         val cutoff = today.minusDays(400) // finishes too: streaks need to know which days had a workout
+        val tombstoneCutoff = System.currentTimeMillis() - 400L * 86_400_000L
         val plan = changed.copy(
             entries = changed.entries.filter { !it.dose.day.isBefore(cutoff) },
-            finishes = changed.finishes.filterKeys { !it.isBefore(cutoff) }
+            finishes = changed.finishes.filterKeys { !it.isBefore(cutoff) },
+            deletedDoses = changed.deletedDoses.filterValues { it >= tombstoneCutoff },
+            deletedItems = changed.deletedItems.filterValues { it >= tombstoneCutoff }
         )
         val serialized = serializePlanner(plan)
         val existingUpdated = prefs.getLong("updatedAt", 0L)
@@ -82,8 +85,8 @@ internal class SupplementStore(private val context: Context, private val uid: St
                                 .putLong("updatedAt", merged.updatedAt)
                                 .apply()
                             appliedRemote = true
-                            // If local device contributed new workout finishes, persist the union up too.
-                            if (merged.planner.finishes != remotePlan.finishes) {
+                            // If local device contributed doses, items, tombstones, or finishes, push the merged copy up too.
+                            if (merged.shouldPushLocal || merged.planner != remotePlan) {
                                 toPush = mergedJson to merged.updatedAt
                             }
                         } else if (merged.shouldPushLocal) {
@@ -150,8 +153,9 @@ internal class SupplementStore(private val context: Context, private val uid: St
         )
 
         /**
-         * Safely resolves local vs remote planners without losing cross-device workout finishes or
-         * letting an uninitialized second device overwrite cloud items.
+         * Merges local and remote planners per dose (item/slot/day) and per supplement item using
+         * undo/delete tombstones, so two phones on the same account never lose logged doses or
+         * resurrect undone/deleted entries.
          */
         internal fun mergePlanners(
             local: Planner,
@@ -166,23 +170,68 @@ internal class SupplementStore(private val context: Context, private val uid: St
                     if (existing == null || instant.isBefore(existing)) put(day, instant)
                 }
             }
-            val localUninitialized = localUpdated <= 0L && local.items.isEmpty() && local.entries.isEmpty()
-            return if (localUninitialized || remoteUpdated > localUpdated) {
-                MergeResult(
-                    planner = remote.copy(finishes = mergedFinishes),
-                    updatedAt = remoteUpdated,
-                    appliedRemote = true,
-                    shouldPushLocal = false
-                )
-            } else {
-                val mergedLocal = local.copy(finishes = mergedFinishes)
-                MergeResult(
-                    planner = mergedLocal,
-                    updatedAt = localUpdated,
-                    appliedRemote = mergedFinishes != local.finishes,
-                    shouldPushLocal = localUpdated > remoteUpdated || mergedFinishes != remote.finishes
-                )
+            val mergedDeletedDoses = buildMap {
+                putAll(remote.deletedDoses)
+                local.deletedDoses.forEach { (k, ts) ->
+                    val existing = this[k]
+                    if (existing == null || ts > existing) put(k, ts)
+                }
             }
+            val mergedDeletedItems = buildMap {
+                putAll(remote.deletedItems)
+                local.deletedItems.forEach { (k, ts) ->
+                    val existing = this[k]
+                    if (existing == null || ts > existing) put(k, ts)
+                }
+            }
+            val localUninitialized = localUpdated <= 0L && local.items.isEmpty() && local.entries.isEmpty()
+            val remoteWinsHeader = localUninitialized || remoteUpdated > localUpdated
+            val primary = if (remoteWinsHeader) remote else local
+            val secondary = if (remoteWinsHeader) local else remote
+            val secondaryUpdated = if (remoteWinsHeader) localUpdated else remoteUpdated
+
+            // Per-dose entry merge: keep the newest entry per dose unless a newer undo tombstone exists.
+            val entriesByDose = LinkedHashMap<String, Entry>()
+            (primary.entries + secondary.entries).forEach { entry ->
+                val key = entry.dose.key
+                val deletedAt = mergedDeletedDoses[key]
+                if (deletedAt != null && deletedAt >= entry.at) return@forEach
+                val existing = entriesByDose[key]
+                if (existing == null || entry.at > existing.at) {
+                    entriesByDose[key] = entry
+                }
+            }
+            val mergedEntries = entriesByDose.values.toList()
+
+            // Merge supplement schedules: every new supplement has a fresh UUID, so any id in
+            // mergedDeletedItems was deliberately deleted on one of the user's devices.
+            val primaryIds = primary.items.mapTo(hashSetOf()) { it.id }
+            val mergedItems = buildList {
+                primary.items.forEach { item ->
+                    if (item.id !in mergedDeletedItems) add(item)
+                }
+                secondary.items.forEach { item ->
+                    if (item.id !in primaryIds && item.id !in mergedDeletedItems) add(item)
+                }
+            }
+
+            val mergedPlanner = Planner(
+                items = mergedItems,
+                entries = mergedEntries,
+                finishes = mergedFinishes,
+                trainingDays = primary.trainingDays,
+                deletedDoses = mergedDeletedDoses,
+                deletedItems = mergedDeletedItems
+            )
+            val mergedUpdatedAt = maxOf(localUpdated, remoteUpdated)
+            val appliedRemote = localUninitialized || mergedPlanner != local || mergedUpdatedAt > localUpdated
+            val shouldPushLocal = !localUninitialized && (mergedPlanner != remote || localUpdated > remoteUpdated)
+            return MergeResult(
+                planner = mergedPlanner,
+                updatedAt = mergedUpdatedAt,
+                appliedRemote = appliedRemote,
+                shouldPushLocal = shouldPushLocal
+            )
         }
 
         internal fun serializePlanner(plan: Planner): String {
@@ -221,10 +270,16 @@ internal class SupplementStore(private val context: Context, private val uid: St
             }
             val finishes = JSONObject()
             plan.finishes.forEach { (d, t) -> finishes.put(d.toString(), t.toEpochMilli()) }
+            val deletedDoses = JSONObject()
+            plan.deletedDoses.forEach { (k, ts) -> deletedDoses.put(k, ts) }
+            val deletedItems = JSONObject()
+            plan.deletedItems.forEach { (k, ts) -> deletedItems.put(k, ts) }
             return JSONObject()
                 .put("items", array(items))
                 .put("entries", array(entries))
                 .put("finishes", finishes)
+                .put("deletedDoses", deletedDoses)
+                .put("deletedItems", deletedItems)
                 .put("trainingDays", plan.trainingDays.joinToString(",") { it.value.toString() })
                 .toString()
         }
@@ -280,11 +335,25 @@ internal class SupplementStore(private val context: Context, private val uid: St
                     runCatching { put(LocalDate.parse(k), Instant.ofEpochMilli(finishesObj.getLong(k))) }
                 }
             }
+            val deletedDosesObj = root.optJSONObject("deletedDoses")
+            val deletedDoses = buildMap {
+                deletedDosesObj?.keys()?.forEach { k ->
+                    runCatching { put(k, deletedDosesObj.getLong(k)) }
+                }
+            }
+            val deletedItemsObj = root.optJSONObject("deletedItems")
+            val deletedItems = buildMap {
+                deletedItemsObj?.keys()?.forEach { k ->
+                    runCatching { put(k, deletedItemsObj.getLong(k)) }
+                }
+            }
             Planner(
                 items = items,
                 entries = entries,
                 finishes = finishes,
-                trainingDays = root.optString("trainingDays").split(",").mapNotNull { it.toIntOrNull()?.let(DayOfWeek::of) }.toSet()
+                trainingDays = root.optString("trainingDays").split(",").mapNotNull { it.toIntOrNull()?.let(DayOfWeek::of) }.toSet(),
+                deletedDoses = deletedDoses,
+                deletedItems = deletedItems
             )
         }.getOrNull()
     }

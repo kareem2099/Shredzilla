@@ -104,7 +104,11 @@ data class Planner(
     val items: List<Supplement> = emptyList(),
     val entries: List<Entry> = emptyList(),
     val finishes: Map<LocalDate, Instant> = emptyMap(),
-    val trainingDays: Set<DayOfWeek> = emptySet()
+    val trainingDays: Set<DayOfWeek> = emptySet(),
+    /** Tombstones (`dose.key` -> millis) so an undo on one phone isn't resurrected by another phone's sync. */
+    val deletedDoses: Map<String, Long> = emptyMap(),
+    /** Tombstones (`item.id` -> millis) so a deleted supplement isn't resurrected by another phone's sync. */
+    val deletedItems: Map<String, Long> = emptyMap()
 ) {
     fun record(dose: Dose, taken: Boolean, at: Long): Planner {
         if (entries.any { it.dose == dose }) return this
@@ -113,7 +117,8 @@ data class Planner(
         val debit = if (taken) item.balance?.min(slot.quantity) ?: BigDecimal.ZERO else BigDecimal.ZERO
         return copy(
             items = items.map { if (it == item) it.copy(balance = it.balance?.minus(debit)) else it },
-            entries = entries + Entry(dose, taken, slot.quantity, debit, item.name, item.unit, at)
+            entries = entries + Entry(dose, taken, slot.quantity, debit, item.name, item.unit, at),
+            deletedDoses = deletedDoses - dose.key
         )
     }
 
@@ -146,16 +151,21 @@ data class Planner(
 
     private fun sameName(a: String, b: String) = a.trim().equals(b.trim(), ignoreCase = true)
 
-    fun undo(dose: Dose): Planner {
+    fun undo(dose: Dose, at: Long = System.currentTimeMillis()): Planner {
         val entry = entries.find { it.dose == dose } ?: return this
+        val tombstoneAt = maxOf(at, entry.at + 1L)
         return copy(
             items = items.map { if (it.id == dose.item) it.copy(balance = it.balance?.plus(entry.debited)) else it },
-            entries = entries - entry
+            entries = entries - entry,
+            deletedDoses = deletedDoses + (dose.key to tombstoneAt)
         )
     }
 
     /** Removes a supplement from the active schedule while keeping past logged history intact for badges. */
-    fun deleteItem(itemId: String): Planner = copy(items = items.filterNot { it.id == itemId })
+    fun deleteItem(itemId: String, at: Long = System.currentTimeMillis()): Planner = copy(
+        items = items.filterNot { it.id == itemId },
+        deletedItems = deletedItems + (itemId to at)
+    )
 
     /** Whether any active supplement was planned for [day]. */
     private fun isPlanned(day: LocalDate, today: LocalDate): Boolean = items.filterNot { it.paused }.any { item ->

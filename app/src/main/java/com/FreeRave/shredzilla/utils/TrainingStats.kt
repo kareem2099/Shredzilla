@@ -16,7 +16,10 @@ private const val OTHER_MUSCLE = "Other"
 private val muscleByExerciseId: Map<String, String> =
     exerciseCatalog.flatMap { group -> group.exercises.map { exerciseIdOf(it) to group.muscle } }.toMap()
 
-fun muscleOf(exerciseId: String): String = muscleByExerciseId[exerciseId] ?: OTHER_MUSCLE
+fun muscleOf(exerciseId: String): String =
+    com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.muscleForExercise(exerciseId)
+        ?: muscleByExerciseId[exerciseId]
+        ?: OTHER_MUSCLE
 
 data class MuscleWeek(val muscle: String, val thisWeek: Int, val lastWeek: Int)
 

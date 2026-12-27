@@ -57,6 +57,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.FreeRave.shredzilla.utils.RecoveryStatus
 import com.FreeRave.shredzilla.utils.SetPrefill
 import com.FreeRave.shredzilla.utils.deloadTargetSets
@@ -347,6 +348,16 @@ fun MainAppContainer(
         computeDeloadOutcome(exerciseHistory, userDataManager.deloadPeriods, todayKey)
     }
     var showDeloadPlanSheet by remember { mutableStateOf(false) }
+    var sharingList by remember { mutableStateOf<UserExerciseList?>(null) }
+    var showImportSplitSheet by remember { mutableStateOf(false) }
+    var importSplitInitialCode by remember { mutableStateOf<String?>(null) }
+    val communityScope = rememberCoroutineScope()
+
+    LaunchedEffect(currentUser?.uid) {
+        if (currentUser != null) {
+            com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.syncCommunityCatalog(context)
+        }
+    }
 
     val searchQuery by mainViewModel.searchQuery.collectAsState()
 
@@ -539,6 +550,13 @@ fun MainAppContainer(
         runCatching { bottomBarNavController.navigate(route) { launchSingleTop = true } }
             .onFailure { Log.w("Notifications", "Can't open $route", it) }
     }
+    // A tapped dotsuite.dev/split/{code} App Link or dotshredzilla://split/{code} deep link
+    LaunchedEffect(PendingNavigation.splitCode) {
+        val code = PendingNavigation.splitCode ?: return@LaunchedEffect
+        PendingNavigation.splitCode = null
+        importSplitInitialCode = code
+        showImportSplitSheet = true
+    }
 
     // The first rest is when the lock-screen timer matters, so that's when to ask for notifications
     fun afterRestStarted(rested: Boolean) {
@@ -682,6 +700,10 @@ fun MainAppContainer(
                                     launchSingleTop = true
                                 }
                             }
+                        },
+                        onOpenImportSplit = {
+                            importSplitInitialCode = null
+                            showImportSplitSheet = true
                         }
                     )
                 }
@@ -720,7 +742,33 @@ fun MainAppContainer(
                         userLists = userDataManager.userExerciseLists,
                         onToggleExerciseInList = ::toggleExerciseInList,
                         onCreateNewListWithExercise = ::createNewListWithExercise,
-                        onLogWarmUp = logWarmUpAction
+                        onLogWarmUp = logWarmUpAction,
+                        onCreateExerciseWithMeta = { name, chosenMuscle, loadMode, shareWithCommunity ->
+                            userDataManager.saveCustomExercise(name, chosenMuscle, loadMode, currentUser)
+                            if (shareWithCommunity) {
+                                val uid = currentUser?.uid
+                                if (uid != null) {
+                                    communityScope.launch {
+                                        com.FreeRave.shredzilla.community.ExerciseCatalogRegistry
+                                            .submitExerciseSuggestion(uid, name, chosenMuscle, loadMode, AppText.locale.toLanguageTag())
+                                            .onSuccess {
+                                                android.widget.Toast.makeText(
+                                                    context,
+                                                    AppText.text(R.string.community_suggest_sent),
+                                                    android.widget.Toast.LENGTH_LONG
+                                                ).show()
+                                            }
+                                            .onFailure {
+                                                android.widget.Toast.makeText(
+                                                    context,
+                                                    AppText.text(R.string.community_suggest_failed),
+                                                    android.widget.Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                    }
+                                }
+                            }
+                        }
                     )
                 }
                 composable(AppRoutes.SETTINGS) {
@@ -964,7 +1012,8 @@ fun MainAppContainer(
                             }
                         },
                         onLogWarmUp = logWarmUpAction,
-                        exerciseTargetSets = inferredDeloadTargets
+                        exerciseTargetSets = inferredDeloadTargets,
+                        onShareList = selectedList?.let { list -> { sharingList = list } }
                     )
                 }
                 composable(
@@ -1294,6 +1343,62 @@ fun MainAppContainer(
             onDeloadCycleChange = { weeks -> userDataManager.updateDeloadCycleWeeks(weeks, currentUser) },
             onDismiss = { showDeloadPlanSheet = false },
             firstDayOfWeek = firstDayOfWeek
+        )
+    }
+    sharingList?.let { listToShare ->
+        val splitExercises = remember(listToShare, userDataManager.masterExerciseList) {
+            listToShare.exerciseIds.map { exId ->
+                val exName = exerciseNameFor(exId)
+                val muscle = com.FreeRave.shredzilla.utils.muscleOf(exId)
+                    .takeIf { it in com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.validMuscles }
+                com.FreeRave.shredzilla.community.SharedSplitExercise(id = exId, name = exName, muscle = muscle)
+            }
+        }
+        com.FreeRave.shredzilla.community.ShareSplitSheet(
+            uid = currentUser?.uid,
+            splitTitle = listToShare.name,
+            exercises = splitExercises,
+            targetSets = targetSetsOf(listToShare),
+            creatorName = currentUser?.displayName,
+            onDismiss = { sharingList = null }
+        )
+    }
+    if (showImportSplitSheet) {
+        com.FreeRave.shredzilla.community.ImportSplitSheet(
+            uid = currentUser?.uid,
+            initialCode = importSplitInitialCode,
+            onImport = { split ->
+                split.exercises.forEach { ex ->
+                    val muscle = ex.muscle
+                    if (muscle != null && com.FreeRave.shredzilla.models.catalogNameForId(ex.id) == null) {
+                        userDataManager.saveCustomExercise(
+                            ex.name,
+                            muscle,
+                            com.FreeRave.shredzilla.community.ExerciseLoadMode.WEIGHT,
+                            currentUser
+                        )
+                    } else {
+                        userDataManager.ensureInLibrary(listOf(ex.name))
+                    }
+                }
+                userDataManager.createNewList(
+                    listName = split.title,
+                    selectedExerciseIds = split.exercises.map { it.id },
+                    currentUser = currentUser,
+                    targetSets = split.targetSetsRange
+                )
+                showImportSplitSheet = false
+                importSplitInitialCode = null
+                android.widget.Toast.makeText(
+                    context,
+                    AppText.text(R.string.split_imported_toast, split.title),
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            },
+            onDismiss = {
+                showImportSplitSheet = false
+                importSplitInitialCode = null
+            }
         )
     }
     HealthDataDialogs(

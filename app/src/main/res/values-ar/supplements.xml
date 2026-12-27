@@ -109,4 +109,7 @@
         <item quantity="many">منذ %1$d يومًا</item>
         <item quantity="other">منذ %1$d يوم</item>
     </plurals>
+    <string name="sup_battery_tip_title">التنبيهات تتأخر على هاتفك؟</string>
+    <string name="sup_battery_tip_body">بعض الهواتف توقف التطبيقات في الخلفية لتوفير البطارية. اجعل DotShredzilla غير مقيّد حتى تصلك تنبيهات المكملات في موعدها.</string>
+    <string name="sup_battery_tip_open">إعدادات البطارية</string>
 </resources>

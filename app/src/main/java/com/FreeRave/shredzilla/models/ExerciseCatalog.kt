@@ -53,4 +53,6 @@ val exerciseCatalog = listOf(
 )
 
 /** The catalog's spelling of an exercise id, e.g. "leg_press" -> "Leg Press", or null for custom ones. */
-fun catalogNameForId(id: String): String? = exerciseCatalog.asSequence().flatMap { it.exercises }.find { exerciseIdOf(it) == id }
+fun catalogNameForId(id: String): String? =
+    exerciseCatalog.asSequence().flatMap { it.exercises }.find { exerciseIdOf(it) == id }
+        ?: com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.catalogNameForId(id)

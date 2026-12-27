@@ -64,9 +64,23 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Shredzilla">
-
+            <!-- Android App Links for Shareable Splits (https://dotsuite.dev/split/{code}) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="dotsuite.dev" android:pathPrefix="/split/" />
+            </intent-filter>
+            <!-- Custom deep link fallback (dotshredzilla://split/{code}) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="dotshredzilla" android:host="split" />
+            </intent-filter>
         </activity>
 
         <service

@@ -12,6 +12,15 @@ const { GoogleAuth } = require("google-auth-library");
 const { PACKAGE_NAME, validTipRequest, tipCounts } = require("./tips");
 const { grantAdHour } = require("./adHours");
 const { DEFAULT_FROM_EMAIL, buildFeedbackEmail, sendViaResend } = require("./feedback");
+const {
+  grantContributorProHours,
+  buildCatalogExerciseEntry,
+  mergeCatalogExercises,
+  buildSubmissionEmail,
+  buildContentReportEmail,
+  normalizeSplitCode,
+  sanitizePublicSplit,
+} = require("./community");
 
 initializeApp();
 const db = getFirestore();
@@ -124,8 +133,19 @@ exports.deleteAccountData = functionsV1.region("us-central1").runWith({ timeoutS
     await db.recursiveDelete(db.collection("users").doc(user.uid));
     await founderRef(user.uid).delete();
     const feedbackSnap = await db.collection("feedback").where("uid", "==", user.uid).get();
-    await Promise.all(feedbackSnap.docs.map((doc) => doc.ref.delete()));
-    logger.info("account data deleted", { uid: user.uid, feedbackDeleted: feedbackSnap.size });
+    const submissionsSnap = await db.collection("exerciseSubmissions").where("uid", "==", user.uid).get();
+    const splitsSnap = await db.collection("sharedSplits").where("creatorUid", "==", user.uid).get();
+    await Promise.all([
+      ...feedbackSnap.docs.map((doc) => doc.ref.delete()),
+      ...submissionsSnap.docs.map((doc) => doc.ref.delete()),
+      ...splitsSnap.docs.map((doc) => doc.ref.delete()),
+    ]);
+    logger.info("account data deleted", {
+      uid: user.uid,
+      feedbackDeleted: feedbackSnap.size,
+      submissionsDeleted: submissionsSnap.size,
+      splitsDeleted: splitsSnap.size,
+    });
   });
 
 // --- Supporter tips -------------------------------------------------------------------------------
@@ -197,4 +217,119 @@ exports.notifyFeedback = onDocumentCreated(
     logger.info("feedback notified", { feedbackId, category: snap.data()?.category, resendId: result?.id });
   },
 );
+
+// --- Community Exercise Catalog & UGC Moderation (v2.0.0) ---------------------------------------
+
+/** Alerts support@dotsuite.dev whenever a user suggests a new exercise for the community catalog. */
+exports.notifyExerciseSubmission = onDocumentCreated(
+  { document: "exerciseSubmissions/{submissionId}", region: "us-central1", secrets: [resendApiKey], maxInstances: 5 },
+  async (event) => {
+    const snap = event.data;
+    if (!snap) return;
+    const submissionId = event.params.submissionId;
+    const email = buildSubmissionEmail(submissionId, snap.data());
+    const from = process.env.FEEDBACK_FROM_EMAIL || DEFAULT_FROM_EMAIL;
+    const result = await sendViaResend({ apiKey: resendApiKey.value(), from, email });
+    await snap.ref.set({ notifiedAt: Timestamp.now(), resendId: result?.id ?? null }, { merge: true });
+    logger.info("exercise submission notified", { submissionId, name: snap.data()?.name });
+  },
+);
+
+/**
+ * When an admin approves an exercise suggestion (sets status = "approved"), publishes it live to
+ * catalog/community_exercises and awards the contributor: Contributor badge + 6 free Pro hours.
+ */
+exports.onExerciseSubmissionApproved = onDocumentWritten(
+  { document: "exerciseSubmissions/{submissionId}", region: "us-central1", maxInstances: 5 },
+  async (event) => {
+    const before = event.data?.before?.data();
+    const after = event.data?.after?.data();
+    if (!after || after.status !== "approved" || before?.status === "approved" || after.rewardedAt) return;
+
+    const entry = buildCatalogExerciseEntry(after);
+    if (!entry) {
+      logger.warn("approved submission invalid", { id: event.params.submissionId });
+      return;
+    }
+
+    const catalogRef = db.collection("catalog").doc("community_exercises");
+    const subRef = event.data.after.ref;
+    const uid = after.uid;
+    const userRef = uid ? db.collection("users").doc(String(uid)) : null;
+
+    await db.runTransaction(async (tx) => {
+      const subSnap = await tx.get(subRef);
+      if (subSnap.data()?.rewardedAt) return;
+
+      const catSnap = await tx.get(catalogRef);
+      const currentList = catSnap.exists ? catSnap.data().exercises || [] : [];
+      const updatedList = mergeCatalogExercises(currentList, entry);
+      tx.set(catalogRef, { exercises: updatedList, updatedAt: Timestamp.now() }, { merge: true });
+
+      if (userRef) {
+        const userSnap = await tx.get(userRef);
+        if (userSnap.exists) {
+          const currentUntil = userSnap.data().proUntil?.toMillis?.() ?? 0;
+          const nextUntil = grantContributorProHours(currentUntil, Date.now());
+          tx.set(userRef, {
+            approvedContributions: FieldValue.increment(1),
+            proUntil: Timestamp.fromMillis(nextUntil),
+          }, { merge: true });
+        }
+      }
+
+      tx.set(subRef, { rewardedAt: Timestamp.now(), publishedId: entry.id }, { merge: true });
+    });
+
+    logger.info("exercise submission approved and rewarded", {
+      submissionId: event.params.submissionId,
+      exerciseId: entry.id,
+      uid,
+    });
+  },
+);
+
+/** Google Play UGC compliance: alerts support@dotsuite.dev when a user reports a shared split or exercise. */
+exports.notifyContentReport = onDocumentCreated(
+  { document: "contentReports/{reportId}", region: "us-central1", secrets: [resendApiKey], maxInstances: 5 },
+  async (event) => {
+    const snap = event.data;
+    if (!snap) return;
+    const reportId = event.params.reportId;
+    const email = buildContentReportEmail(reportId, snap.data());
+    const from = process.env.FEEDBACK_FROM_EMAIL || DEFAULT_FROM_EMAIL;
+    const result = await sendViaResend({ apiKey: resendApiKey.value(), from, email });
+    await snap.ref.set({ notifiedAt: Timestamp.now(), resendId: result?.id ?? null }, { merge: true });
+    logger.info("content report notified", { reportId, targetId: snap.data()?.targetId });
+  },
+);
+
+/**
+ * Public read-only preview endpoint for `https://dotsuite.dev/split/{code}` so web visitors
+ * without the app see a clean Glass preview of the split without exposing creatorUid or needing
+ * Firebase credentials on Railway.
+ */
+exports.getSharedSplit = onRequest({ region: "us-central1", invoker: "public", cors: true, maxInstances: 10 }, async (req, res) => {
+  if (req.method !== "GET") {
+    res.status(405).json({ error: "method_not_allowed" });
+    return;
+  }
+  const code = normalizeSplitCode(req.query.code || req.path.replace(/^\/+/, ""));
+  if (!code) {
+    res.status(400).json({ error: "invalid_code" });
+    return;
+  }
+  const snap = await db.collection("sharedSplits").doc(code).get();
+  if (!snap.exists) {
+    res.status(404).json({ error: "not_found" });
+    return;
+  }
+  const clean = sanitizePublicSplit(code, snap.data());
+  if (!clean) {
+    res.status(404).json({ error: "not_found" });
+    return;
+  }
+  res.set("Cache-Control", "public, max-age=60, s-maxage=300");
+  res.status(200).json(clean);
+});
 

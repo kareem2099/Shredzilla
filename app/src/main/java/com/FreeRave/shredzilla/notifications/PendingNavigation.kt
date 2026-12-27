@@ -9,4 +9,6 @@ object PendingNavigation {
     var route: String? by mutableStateOf(null)
     /** The workout notification's Finish: save the running workout once the app is up. */
     var finishWorkout: Boolean by mutableStateOf(false)
+    /** A shared split code opened from `https://dotsuite.dev/split/{code}` or `dotshredzilla://split/{code}`. */
+    var splitCode: String? by mutableStateOf(null)
 }

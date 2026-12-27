@@ -132,6 +132,11 @@ class UserDataManager(
     /** How many tips (consumable purchases) this account has sent; any tip shows the supporter badge. */
     var supporterTips by mutableIntStateOf(0)
         private set
+    /** How many community exercise suggestions were approved for this account (server-owned). */
+    var approvedContributions by mutableIntStateOf(0)
+        private set
+    /** User's custom exercises with muscle & load tags so Muscle Heatmap and Stats classify them. */
+    val customExercisesMeta = mutableStateMapOf<String, com.FreeRave.shredzilla.community.CustomExerciseMeta>()
     /** Founding member number (1 to 100), given by the server in sign-up order; null for everyone else. */
     var foundingNumber by mutableStateOf<Int?>(null)
         private set
@@ -205,6 +210,9 @@ class UserDataManager(
         measurementCadence = MeasurementCadence.WEEKLY
         adTimeBank = AdTimeBank()
         supporterTips = 0
+        approvedContributions = 0
+        customExercisesMeta.clear()
+        com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.clearCustomExerciseMeta()
         foundingNumber = null
         notificationChoices = NotificationChoices()
         earnedBadges = emptyMap()
@@ -316,6 +324,20 @@ class UserDataManager(
                                 .mapNotNull { (it as? Timestamp)?.toDate()?.time },
                         )
                         supporterTips = userDocSnapshot.getLong("supporterTips")?.toInt() ?: 0
+                        approvedContributions = userDocSnapshot.getLong("approvedContributions")?.toInt() ?: 0
+                        val loadedMeta = (userDocSnapshot.get("customExercises") as? Map<*, *>).orEmpty()
+                            .mapNotNull { (k, v) ->
+                                val id = (k as? String)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                                val m = v as? Map<*, *> ?: return@mapNotNull null
+                                val name = (m["name"] as? String)?.trim()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                                val muscle = (m["muscle"] as? String)?.trim() ?: return@mapNotNull null
+                                if (muscle !in com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.validMuscles) return@mapNotNull null
+                                val loadMode = com.FreeRave.shredzilla.community.ExerciseLoadMode.fromStored(m["loadMode"] as? String)
+                                id to com.FreeRave.shredzilla.community.CustomExerciseMeta(id, name, muscle, loadMode)
+                            }.toMap()
+                        customExercisesMeta.clear()
+                        customExercisesMeta.putAll(loadedMeta)
+                        com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.setCustomExerciseMeta(loadedMeta)
                         accentThemeKey = userDocSnapshot.getString("accentTheme")
                         earnedBadges = (userDocSnapshot.get("badges") as? Map<*, *>).orEmpty()
                             .mapNotNull { (k, v) -> (k as? String)?.let { id -> (v as? Timestamp)?.toDate()?.time?.let { id to it } } }.toMap()
@@ -532,6 +554,37 @@ class UserDataManager(
         val known = masterExerciseList.map(::exerciseIdOf).toSet()
         names.map { it.trim() }.filter { it.isNotBlank() && exerciseIdOf(it) !in known }.distinctBy(::exerciseIdOf)
             .forEach(::addExerciseToCommonExercises)
+    }
+
+    /** Saves a custom exercise into the user's library along with its muscle group and load style. */
+    fun saveCustomExercise(
+        name: String,
+        muscle: String,
+        loadMode: com.FreeRave.shredzilla.community.ExerciseLoadMode,
+        currentUser: FirebaseUser?
+    ) {
+        val cleanName = name.trim()
+        if (cleanName.isBlank()) return
+        val id = exerciseIdOf(cleanName)
+        ensureInLibrary(listOf(cleanName))
+        if (muscle in com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.validMuscles) {
+            val meta = com.FreeRave.shredzilla.community.CustomExerciseMeta(id, cleanName, muscle, loadMode)
+            customExercisesMeta[id] = meta
+            com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.putCustomExerciseMeta(meta)
+            val uid = currentUser?.uid ?: return
+            db.collection("users").document(uid).set(
+                mapOf(
+                    "customExercises" to mapOf(
+                        id to mapOf(
+                            "name" to cleanName,
+                            "muscle" to muscle,
+                            "loadMode" to loadMode.key
+                        )
+                    )
+                ),
+                SetOptions.merge()
+            ).addOnFailureListener { e -> Log.w("Firestore", "Failed to save custom exercise metadata", e) }
+        }
     }
 
     // Hides from "My exercises" (the signed-in user's library) only; sets and records stay.
@@ -1053,12 +1106,21 @@ class UserDataManager(
     // DRY Helper for unit conversion
     private fun convertToStorageWeight(displayWeight: Double): Double = displayToKg(displayWeight, userUnitSystem)
 
-    fun createNewList(listName: String, selectedExerciseIds: List<String>, currentUser: FirebaseUser?) {
-        val newListData = hashMapOf(
+    fun createNewList(
+        listName: String,
+        selectedExerciseIds: List<String>,
+        currentUser: FirebaseUser?,
+        targetSets: IntRange? = null
+    ) {
+        val newListData = hashMapOf<String, Any>(
             "name" to listName,
             "exerciseIds" to selectedExerciseIds,
             "createdAt" to FieldValue.serverTimestamp()
         )
+        targetSets?.let {
+            newListData["targetSetsMin"] = it.first
+            newListData["targetSetsMax"] = it.last
+        }
         currentUser?.uid?.let { userId ->
             db.collection("users").document(userId).collection("exerciseLists").add(newListData)
                 .addOnSuccessListener { Log.d("Firestore", "New list '$listName' saved.") }

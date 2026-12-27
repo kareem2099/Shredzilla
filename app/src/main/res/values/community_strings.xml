@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="badge_contributor_title">"Contributor"</string>
+    <string name="badge_contributor_desc">"Get a community exercise approved"</string>
+
+    <string name="community_create_title">"New exercise"</string>
+    <string name="community_exercise_name_label">"Exercise name"</string>
+    <string name="community_muscle_label">"Primary muscle"</string>
+    <string name="community_load_label">"Load type"</string>
+    <string name="community_load_weight">"Weight"</string>
+    <string name="community_load_plates">"Plates"</string>
+    <string name="community_load_bodyweight">"Bodyweight"</string>
+    <string name="community_load_per_side">"Per side"</string>
+    <string name="community_suggest_toggle_title">"Suggest for everyone"</string>
+    <string name="community_suggest_toggle_subtitle">"Approved exercises appear live for all lifters and earn you the Contributor badge + 6 free Pro hours."</string>
+    <string name="community_suggest_sent">"Exercise saved and sent for review! Approved picks earn Contributor + 6h Pro."</string>
+    <string name="community_suggest_failed">"Saved to your library, but couldn\'t send the community suggestion right now."</string>
+
+    <string name="split_share_title">"Share split"</string>
+    <string name="split_share_error">"Couldn\'t create a share link right now. Check your connection and try again."</string>
+    <string name="split_share_retry">"Try again"</string>
+    <string name="split_copy_code">"Copy code"</string>
+    <string name="split_code_copied">"Split code copied"</string>
+    <string name="split_share_link">"Share link"</string>
+    <string name="split_share_message">"Train my %1$s split on DotShredzilla! Code: %2$s\n%3$s"</string>
+    <string name="split_show_name_title">"Show my name"</string>
+    <string name="split_show_name_subtitle">"Displays %1$s on the shared split"</string>
+    <string name="split_privacy_note">"Only exercise names and set targets are shared — never your weights or notes."</string>
+
+    <string name="split_import_title">"Import split"</string>
+    <string name="split_import_short">"Import"</string>
+    <string name="split_code_input_label">"Split code or link"</string>
+    <string name="split_lookup_action">"Preview split"</string>
+    <string name="split_invalid_code">"Enter a 6-character code or a dotsuite.dev/split link."</string>
+    <string name="split_not_found">"No split found for that code. Double-check it and try again."</string>
+    <string name="split_shared_by">"Shared by %1$s"</string>
+    <string name="split_shared_by_community">"Shared by a DotShredzilla lifter"</string>
+    <string name="split_target_sets_hint">"Target: %1$s sets per exercise"</string>
+    <string name="split_import_action">"Import to my lists"</string>
+    <string name="split_imported_toast">"Imported %1$s!"</string>
+    <string name="split_report_action">"Report split"</string>
+    <string name="split_report_dialog_title">"Report this split?"</string>
+    <string name="split_report_dialog_body">"Flag this shared split if it contains spam or inappropriate content so we can review and remove it."</string>
+    <string name="split_report_sent">"Report sent. Thank you for keeping DotShredzilla clean."</string>
+</resources>
