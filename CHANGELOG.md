@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [2.0.2] — Unreleased
+## [2.0.2] — 2026-12-28
 
 ### Added
 - **200 built-in exercises** instead of 73, each named in the five languages and counted for its muscle. `scripts/export-exercises.py` checks the names and gives DotSuite's review page the same list.

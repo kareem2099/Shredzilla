@@ -31,20 +31,20 @@
     },
     "update_message": {
       "defaultValue": {
-        "value": "DotShredzilla 2.0 is live! Share any workout split with a 6-letter code or offline QR (auto-translated, zero weights leaked), plus suggest new gym machines to the live Community Catalog to earn the Contributor badge + 6 free Pro hours."
+        "value": "DotShredzilla 2.0.2 is here: 200 built-in exercises, more reliable reminders, and sharing that starts only when you tap. Your account now works on one phone at a time, so your data never gets mixed up."
       },
       "conditionalValues": {
         "Arabic": {
-          "value": "تحديث DotShredzilla 2.0 وصل! شارك أي جدول تمرين بكود من 6 أحرف أو QR (مترجم تلقائيًا وبدون إظهار أوزانك)، واقترح تمارين جديدة لكتالوج المجتمع لتربح شارة مساهم + 6 ساعات Pro مجانًا."
+          "value": "DotShredzilla 2.0.2 وصل: 200 تمرين جاهز، وتذكيرات أدق، ومشاركة لا تبدأ إلا عندما تضغط. ويعمل حسابك الآن على هاتف واحد في كل مرة حتى لا تختلط بياناتك."
         },
         "German": {
-          "value": "DotShredzilla 2.0 ist da! Teile Trainingspläne per 6-stelligem Code oder Offline-QR (automatisch übersetzt, ohne Gewichte) und schlage neue Übungen für den Community-Katalog vor — für das Mitwirkender-Abzeichen + 6 Std. Pro gratis."
+          "value": "DotShredzilla 2.0.2 ist da: 200 Übungen, zuverlässigere Erinnerungen und Teilen nur auf deinen Tipp. Dein Konto läuft jetzt auf einem Handy zugleich, damit sich deine Daten nie vermischen."
         },
         "French": {
-          "value": "DotShredzilla 2.0 est disponible ! Partagez vos programmes par code à 6 caractères ou QR hors ligne (traduit automatiquement, sans partager vos poids) et proposez des exercices au catalogue communautaire pour gagner Contributeur + 6 h Pro."
+          "value": "DotShredzilla 2.0.2 est là : 200 exercices, des rappels plus fiables et un partage seulement quand vous appuyez. Votre compte fonctionne désormais sur un téléphone à la fois, pour ne jamais mélanger vos données."
         },
         "Russian": {
-          "value": "Вышел DotShredzilla 2.0! Делитесь программами по 6-значному коду или офлайн QR-коду (с автопереводом и без передачи весов) и предлагайте упражнения в каталог сообщества, чтобы получить значок «Участник» + 6 ч Pro бесплатно."
+          "value": "Вышел DotShredzilla 2.0.2: 200 упражнений, более надёжные напоминания и доступ к программам только по вашему нажатию. Аккаунт теперь работает на одном телефоне, чтобы данные не смешивались."
         }
       },
       "description": "What's new shown on the Google Play in-app update prompt (localized across EN/AR/DE/FR/RU).",
