@@ -5,6 +5,7 @@ import com.FreeRave.shredzilla.utils.DeloadReturnMode
 import com.FreeRave.shredzilla.utils.WeekStartDay
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 
@@ -65,6 +66,26 @@ sealed interface Reminder {
  * follows the device locale like the rest of the app.
  */
 object ReminderRules {
+    private const val DAY_STARTS = 8
+    private const val LAST_LOUD_HOUR = 22
+
+    /** Night, when nothing should make a sound. Someone who chose an earlier reminder hour is up by then. */
+    fun isQuiet(hour: Int, chosenHour: Int = DAY_STARTS): Boolean = hour !in minOf(DAY_STARTS, chosenHour)..LAST_LOUD_HOUR
+
+    /**
+     * When the next daily check belongs: always at the chosen [hour], never "24 hours after the last
+     * one", which gets later with every delay. A check the system hasn't run yet today, though it was
+     * [promised] for an hour that has passed, comes in a few minutes instead of being lost.
+     */
+    fun nextCheck(now: LocalDateTime, hour: Int, lastCheck: LocalDate?, promised: Boolean): LocalDateTime {
+        val today = now.toLocalDate()
+        val atHour = today.atTime(hour, 0)
+        return when {
+            atHour.isAfter(now) -> atHour
+            promised && lastCheck != null && lastCheck < today && !isQuiet(now.hour, hour) -> now.plusMinutes(OVERDUE_CHECK_MINUTES)
+            else -> atHour.plusDays(1)
+        }
+    }
 
     fun dueToday(
         snapshot: TrainingSnapshot,
@@ -173,6 +194,7 @@ object ReminderRules {
     }
 
     private const val DELOAD_END_GRACE_DAYS = 3L
+    private const val OVERDUE_CHECK_MINUTES = 5L
     private fun parse(key: String): LocalDate? = runCatching { LocalDate.parse(key) }.getOrNull()
     private fun days(from: LocalDate, to: LocalDate): Long = ChronoUnit.DAYS.between(from, to)
 }

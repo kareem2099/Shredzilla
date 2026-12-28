@@ -71,4 +71,33 @@
     <string name="community_approved_gift_pill">"شارة المساهم + 6 ساعات Pro"</string>
     <string name="community_approved_view_cta">"شوفه في التمارين"</string>
     <string name="community_approved_dismiss_cta">"تمام، شكرًا!"</string>
+
+    <string name="community_duplicate_use_cta">"اختار ده"</string>
+    <string name="split_create_body">"هيتعمل لينك وكود عام. أي حد معاه واحد فيهم يقدر يشوف اسم الجدول وتمارينه، وتقدر توقف المشاركة في أي وقت."</string>
+    <string name="split_create_link">"اعمل لينك المشاركة"</string>
+    <string name="split_changed">"إنت عدّلت القائمة بعد ما شاركتها، واللينك لسه بيعرض النسخة القديمة."</string>
+    <string name="split_update_link">"حدّث النسخة المشاركة"</string>
+    <string name="split_updated">"اتحدّثت النسخة المشاركة"</string>
+    <string name="split_stop">"إيقاف المشاركة"</string>
+    <string name="split_stop_title">"توقف مشاركة الجدول ده؟"</string>
+    <string name="split_stop_body">"اللينك والكود هيبطلوا يشتغلوا خلال دقايق. اللي استورد الجدول قبل كده هتفضل نسخته معاه."</string>
+    <string name="split_stopped">"المشاركة اتوقفت"</string>
+    <string name="community_note_title">"ملاحظة ليك"</string>
+    <string name="community_renamed">"إنت اقترحت \"%1$s\"، واتنشر باسم \"%2$s\"."</string>
+    <string name="community_reviewed_title">"بخصوص اقتراحك"</string>
+    <string name="community_reviewed_body">"شكرًا إنك اقترحت \"%1$s\". ما اتضافش المرة دي، بس هيفضل موجود في تمارينك."</string>
+    <string name="account_moved_title">"الحساب اتفتح على موبايل تاني"</string>
+    <string name="account_moved_body">"DotShredzilla بيشتغل على موبايل واحد في المرة عشان بياناتك ما تدخلش في بعضها. ولا حاجة سجلتها هنا ضاعت. عايز ترجع تستخدم الموبايل ده؟ سجّل دخول بس."</string>
+    <string name="account_moved_saving">"بنحفظ اللي سجلته هنا قبل تسجيل الخروج…"</string>
+    <string name="account_took_over_title">"خرجنا حسابك من الموبايل التاني"</string>
+    <string name="account_took_over_body">"حسابك كان مفتوح على موبايل تاني كمان، فبيتعمله تسجيل خروج هناك. DotShredzilla بيشتغل على موبايل واحد في المرة عشان بياناتك ما تدخلش في بعضها، واللي اتسجل هناك بيتحفظ الأول.\n\nلسه منزّل التطبيق من جديد؟ يبقى المقصود النسخة القديمة بس.\n\nمش عارف الموبايل التاني ده؟ غيّر كلمة السر."</string>
+    <string name="google_no_account">"مفيش حساب Google على الموبايل ده. ضيف حساب من إعدادات الموبايل، أو ادخل بالإيميل."</string>
+    <string name="report_action">"إبلاغ"</string>
+    <string name="report_exercise_title">"الإبلاغ عن %1$s؟"</string>
+    <string name="report_exercise_body">"ما المشكلة فيه؟ نراجع كل بلاغ، ثم نصحّح التمرين أو نزيله."</string>
+    <string name="report_reason_offensive">"مسيء أو مزعج"</string>
+    <string name="report_reason_wrong">"الاسم أو العضلة خطأ"</string>
+    <string name="report_reason_duplicate">"مكرر لتمرين آخر"</string>
+    <string name="report_queued">"لا يوجد اتصال. بلاغك محفوظ وسيُرسل عند عودة الإنترنت."</string>
+    <string name="report_failed">"لم يُرسل البلاغ. حاول مرة أخرى."</string>
 </resources>

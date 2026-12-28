@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Legs -->
+    <string name="exercise_front_squat" formatted="false">"Frontkniebeuge"</string>
+    <string name="exercise_goblet_squat" formatted="false">"Goblet-Kniebeuge"</string>
+    <string name="exercise_smith_machine_squat" formatted="false">"Kniebeuge an der Multipresse"</string>
+    <string name="exercise_box_squat" formatted="false">"Box-Kniebeuge"</string>
+    <string name="exercise_sumo_squat" formatted="false">"Sumo-Kniebeuge"</string>
+    <string name="exercise_dumbbell_squat" formatted="false">"Kurzhantel-Kniebeuge"</string>
+    <string name="exercise_bodyweight_squat" formatted="false">"Kniebeuge ohne Gewicht"</string>
+    <string name="exercise_jump_squat" formatted="false">"Sprungkniebeuge"</string>
+    <string name="exercise_pistol_squat" formatted="false">"Einbeinige Kniebeuge"</string>
+    <string name="exercise_split_squat" formatted="false">"Split-Kniebeuge"</string>
+    <string name="exercise_walking_lunge" formatted="false">"Ausfallschritte im Gehen"</string>
+    <string name="exercise_reverse_lunge" formatted="false">"Ausfallschritt rückwärts"</string>
+    <string name="exercise_dumbbell_lunge" formatted="false">"Kurzhantel-Ausfallschritt"</string>
+    <string name="exercise_side_lunge" formatted="false">"Seitlicher Ausfallschritt"</string>
+    <string name="exercise_step_up" formatted="false">"Aufsteiger"</string>
+    <string name="exercise_sumo_deadlift" formatted="false">"Sumo-Kreuzheben"</string>
+    <string name="exercise_stiff_leg_deadlift" formatted="false">"Kreuzheben mit gestreckten Beinen"</string>
+    <string name="exercise_dumbbell_romanian_deadlift" formatted="false">"Rumänisches Kreuzheben mit Kurzhanteln"</string>
+    <string name="exercise_single_leg_romanian_deadlift" formatted="false">"Einbeiniges rumänisches Kreuzheben"</string>
+    <string name="exercise_lying_leg_curl" formatted="false">"Liegendes Beinbeugen"</string>
+    <string name="exercise_nordic_curl" formatted="false">"Nordic Curl"</string>
+    <string name="exercise_cable_pull_through" formatted="false">"Kabelzug durch die Beine"</string>
+    <string name="exercise_cable_glute_kickback" formatted="false">"Glute Kickback am Kabel"</string>
+    <string name="exercise_leg_press_calf_raise" formatted="false">"Wadenheben an der Beinpresse"</string>
+    <string name="exercise_single_leg_calf_raise" formatted="false">"Einbeiniges Wadenheben"</string>
+    <string name="exercise_wall_sit" formatted="false">"Wandsitzen"</string>
+    <string name="exercise_good_morning" formatted="false">"Good Morning"</string>
+    <!-- Chest -->
+    <string name="exercise_decline_bench_press" formatted="false">"Negativbankdrücken"</string>
+    <string name="exercise_smith_machine_bench_press" formatted="false">"Bankdrücken an der Multipresse"</string>
+    <string name="exercise_smith_machine_incline_press" formatted="false">"Schrägbankdrücken an der Multipresse"</string>
+    <string name="exercise_pec_deck" formatted="false">"Butterfly-Maschine"</string>
+    <string name="exercise_dumbbell_fly" formatted="false">"Kurzhantel-Fliegende"</string>
+    <string name="exercise_incline_dumbbell_fly" formatted="false">"Schrägbank-Fliegende mit Kurzhanteln"</string>
+    <string name="exercise_low_to_high_cable_fly" formatted="false">"Kabel-Fliegende von unten nach oben"</string>
+    <string name="exercise_high_to_low_cable_fly" formatted="false">"Kabel-Fliegende von oben nach unten"</string>
+    <string name="exercise_cable_chest_press" formatted="false">"Brustdrücken am Kabel"</string>
+    <string name="exercise_dumbbell_floor_press" formatted="false">"Bodendrücken mit Kurzhanteln"</string>
+    <string name="exercise_assisted_dips" formatted="false">"Dips mit Unterstützung"</string>
+    <string name="exercise_weighted_dips" formatted="false">"Dips mit Zusatzgewicht"</string>
+    <string name="exercise_incline_push_up" formatted="false">"Liegestütz mit erhöhten Händen"</string>
+    <string name="exercise_decline_push_up" formatted="false">"Liegestütz mit erhöhten Füßen"</string>
+    <string name="exercise_knee_push_up" formatted="false">"Liegestütz auf den Knien"</string>
+    <!-- Back -->
+    <string name="exercise_chin_up" formatted="false">"Klimmzug im Untergriff"</string>
+    <string name="exercise_assisted_pull_up" formatted="false">"Klimmzug mit Unterstützung"</string>
+    <string name="exercise_neutral_grip_pull_up" formatted="false">"Klimmzug im Parallelgriff"</string>
+    <string name="exercise_weighted_pull_up" formatted="false">"Klimmzug mit Zusatzgewicht"</string>
+    <string name="exercise_wide_grip_lat_pulldown" formatted="false">"Breiter Latzug"</string>
+    <string name="exercise_reverse_grip_lat_pulldown" formatted="false">"Latzug im Untergriff"</string>
+    <string name="exercise_single_arm_lat_pulldown" formatted="false">"Einarmiger Latzug"</string>
+    <string name="exercise_chest_supported_row" formatted="false">"Rudern mit Brustauflage"</string>
+    <string name="exercise_machine_row" formatted="false">"Rudern an der Maschine"</string>
+    <string name="exercise_pendlay_row" formatted="false">"Pendlay-Rudern"</string>
+    <string name="exercise_inverted_row" formatted="false">"Umgekehrtes Rudern"</string>
+    <string name="exercise_dumbbell_row" formatted="false">"Kurzhantelrudern"</string>
+    <string name="exercise_single_arm_cable_row" formatted="false">"Einarmiges Kabelrudern"</string>
+    <string name="exercise_seal_row" formatted="false">"Bankziehen"</string>
+    <string name="exercise_dumbbell_pullover" formatted="false">"Kurzhantel-Überzüge"</string>
+    <string name="exercise_rack_pull" formatted="false">"Kreuzheben vom Rack"</string>
+    <string name="exercise_trap_bar_deadlift" formatted="false">"Kreuzheben mit Trap-Bar"</string>
+    <string name="exercise_superman" formatted="false">"Superman"</string>
+    <string name="exercise_reverse_hyperextension" formatted="false">"Umgekehrtes Rückenstrecken"</string>
+    <!-- Shoulders -->
+    <string name="exercise_arnold_press" formatted="false">"Arnold-Drücken"</string>
+    <string name="exercise_seated_barbell_shoulder_press" formatted="false">"Sitzendes Schulterdrücken mit Langhantel"</string>
+    <string name="exercise_smith_machine_shoulder_press" formatted="false">"Schulterdrücken an der Multipresse"</string>
+    <string name="exercise_push_press" formatted="false">"Schulterdrücken mit Beinschwung"</string>
+    <string name="exercise_landmine_press" formatted="false">"Landmine-Drücken"</string>
+    <string name="exercise_pike_push_up" formatted="false">"Pike-Liegestütz"</string>
+    <string name="exercise_handstand_push_up" formatted="false">"Handstand-Liegestütz"</string>
+    <string name="exercise_machine_lateral_raise" formatted="false">"Seitheben an der Maschine"</string>
+    <string name="exercise_cable_front_raise" formatted="false">"Kabel-Frontheben"</string>
+    <string name="exercise_plate_front_raise" formatted="false">"Frontheben mit Hantelscheibe"</string>
+    <string name="exercise_reverse_pec_deck" formatted="false">"Umgekehrte Butterfly-Maschine"</string>
+    <string name="exercise_cable_rear_delt_fly" formatted="false">"Reverse Fly am Kabel"</string>
+    <string name="exercise_upright_row" formatted="false">"Aufrechtes Rudern"</string>
+    <string name="exercise_barbell_shrug" formatted="false">"Langhantel-Schulterheben"</string>
+    <string name="exercise_y_raise" formatted="false">"Y-Heben"</string>
+    <string name="exercise_cable_external_rotation" formatted="false">"Außenrotation am Kabel"</string>
+    <!-- Biceps -->
+    <string name="exercise_dumbbell_curl" formatted="false">"Kurzhantelcurl"</string>
+    <string name="exercise_barbell_curl" formatted="false">"Langhantelcurl"</string>
+    <string name="exercise_ez_bar_curl" formatted="false">"SZ-Curl"</string>
+    <string name="exercise_bayesian_curl" formatted="false">"Bayesian Curl"</string>
+    <string name="exercise_spider_curl" formatted="false">"Spider Curl"</string>
+    <string name="exercise_cable_hammer_curl" formatted="false">"Hammercurl am Kabel"</string>
+    <string name="exercise_cross_body_hammer_curl" formatted="false">"Hammercurl über Kreuz"</string>
+    <string name="exercise_machine_preacher_curl" formatted="false">"Scottcurl an der Maschine"</string>
+    <string name="exercise_dumbbell_preacher_curl" formatted="false">"Scottcurl mit Kurzhantel"</string>
+    <string name="exercise_high_cable_curl" formatted="false">"Curl am hohen Kabel"</string>
+    <string name="exercise_zottman_curl" formatted="false">"Zottman-Curl"</string>
+    <string name="exercise_single_arm_cable_curl" formatted="false">"Einarmiger Kabelcurl"</string>
+    <!-- Triceps -->
+    <string name="exercise_rope_pushdown" formatted="false">"Trizepsdrücken am Seil"</string>
+    <string name="exercise_cable_overhead_extension" formatted="false">"Trizepsstrecken über Kopf am Kabel"</string>
+    <string name="exercise_dumbbell_kickback" formatted="false">"Trizeps-Kickback mit Kurzhantel"</string>
+    <string name="exercise_cable_tricep_kickback" formatted="false">"Trizeps-Kickback am Kabel"</string>
+    <string name="exercise_bench_dips" formatted="false">"Dips an der Bank"</string>
+    <string name="exercise_jm_press" formatted="false">"JM Press"</string>
+    <string name="exercise_diamond_push_up" formatted="false">"Diamant-Liegestütz"</string>
+    <string name="exercise_dumbbell_skull_crusher" formatted="false">"Liegendes Trizepsstrecken mit Kurzhanteln"</string>
+    <string name="exercise_reverse_grip_pushdown" formatted="false">"Trizepsdrücken im Untergriff"</string>
+    <string name="exercise_machine_tricep_extension" formatted="false">"Trizepsstrecken an der Maschine"</string>
+    <string name="exercise_machine_dips" formatted="false">"Dips an der Maschine"</string>
+    <!-- Forearms -->
+    <string name="exercise_reverse_curl" formatted="false">"Curl im Obergriff"</string>
+    <string name="exercise_dead_hang" formatted="false">"Aushängen an der Stange"</string>
+    <string name="exercise_wrist_roller" formatted="false">"Handgelenkroller"</string>
+    <string name="exercise_behind_the_back_wrist_curl" formatted="false">"Handgelenkcurl hinter dem Rücken"</string>
+    <string name="exercise_cable_wrist_curl" formatted="false">"Handgelenkcurl am Kabel"</string>
+    <string name="exercise_hand_gripper" formatted="false">"Handtrainer"</string>
+    <string name="exercise_suitcase_carry" formatted="false">"Koffertragen"</string>
+    <!-- Core -->
+    <string name="exercise_side_plank" formatted="false">"Seitstütz"</string>
+    <string name="exercise_lying_leg_raise" formatted="false">"Liegendes Beinheben"</string>
+    <string name="exercise_hanging_knee_raise" formatted="false">"Hängendes Knieheben"</string>
+    <string name="exercise_captains_chair_leg_raise" formatted="false">"Beinheben am Kniehebegerät"</string>
+    <string name="exercise_sit_up" formatted="false">"Sit-up"</string>
+    <string name="exercise_decline_sit_up" formatted="false">"Sit-up auf der Negativbank"</string>
+    <string name="exercise_bicycle_crunch" formatted="false">"Fahrrad-Crunch"</string>
+    <string name="exercise_reverse_crunch" formatted="false">"Umgekehrter Crunch"</string>
+    <string name="exercise_machine_crunch" formatted="false">"Crunch an der Maschine"</string>
+    <string name="exercise_oblique_crunch" formatted="false">"Seitlicher Crunch"</string>
+    <string name="exercise_v_up" formatted="false">"Klappmesser"</string>
+    <string name="exercise_dead_bug" formatted="false">"Dead Bug"</string>
+    <string name="exercise_bird_dog" formatted="false">"Bird Dog"</string>
+    <string name="exercise_hollow_hold" formatted="false">"Hollow Hold"</string>
+    <string name="exercise_mountain_climber" formatted="false">"Bergsteiger"</string>
+    <string name="exercise_flutter_kicks" formatted="false">"Beinschlag im Liegen"</string>
+    <string name="exercise_toes_to_bar" formatted="false">"Zehen zur Stange"</string>
+    <string name="exercise_cable_woodchopper" formatted="false">"Holzhacker am Kabel"</string>
+    <string name="exercise_dumbbell_side_bend" formatted="false">"Seitbeugen mit Kurzhantel"</string>
+    <string name="exercise_heel_taps" formatted="false">"Fersentipper"</string>
+</resources>

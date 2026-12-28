@@ -26,7 +26,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         val uid = runCatching { FirebaseAuth.getInstance().currentUser?.uid }.getOrNull() ?: return
-        CommunityApprovalNotifier.saveFcmToken(uid, token)
+        ActiveDevice.savePushToken(applicationContext, uid, token)
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
@@ -44,6 +44,21 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
                 ?: "${AppRoutes.EXERCISE_LIST_SCREEN}?tab=community"
             if (submissionId.isBlank() || CommunityApprovalNotifier.markNotificationShown(applicationContext, submissionId)) {
                 AppNotifications.show(applicationContext, AppNotifications.Kind.COMMUNITY, title, body, route)
+            }
+            return
+        }
+
+        if (data["type"] == "exercise_note") {
+            val alreadyShown = data["noteKey"]?.takeIf { it.isNotBlank() }
+                ?.let { !CommunityApprovalNotifier.markNotificationShown(applicationContext, it) } ?: false
+            val body = remoteMessage.notification?.body
+            if (!alreadyShown && !body.isNullOrBlank()) {
+                val title = remoteMessage.notification?.title
+                    ?: com.FreeRave.shredzilla.localization.AppText.text(R.string.community_reviewed_title)
+                AppNotifications.show(
+                    applicationContext, AppNotifications.Kind.COMMUNITY, title, body,
+                    data["openRoute"]?.takeIf { it.isNotBlank() } ?: "${AppRoutes.EXERCISE_LIST_SCREEN}?tab=community"
+                )
             }
             return
         }
@@ -68,7 +83,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val channelId = getString(R.string.default_notification_channel_id)
         val defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val notificationBuilder = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(R.mipmap.ic_launcher) // Replace with your app's icon
+            .setSmallIcon(R.drawable.ic_dumbbell)
+            .setColor(getColor(R.color.notification_accent))
             .setContentTitle(messageTitle ?: getString(R.string.app_name))
             .setContentText(messageBody)
             .setAutoCancel(true)

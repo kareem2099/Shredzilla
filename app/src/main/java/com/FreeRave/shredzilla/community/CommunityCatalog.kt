@@ -48,7 +48,9 @@ data class CommunityExercise(
     /** Optional localized names keyed by ISO 639-1 code (`ar`, `de`, `fr`, `ru`, `en`). */
     val names: Map<String, String> = emptyMap(),
     /** Optional contributor display name shown to motivate other lifters to contribute. */
-    val addedBy: String = ""
+    val addedBy: String = "",
+    /** Ids this exercise had before it was renamed, so sets logged under them still find it. */
+    val formerIds: List<String> = emptyList()
 ) {
     fun localizedName(languageCode: String): String {
         val code = languageCode.substringBefore('-').lowercase()
@@ -74,8 +76,22 @@ data class ExerciseSubmissionSummary(
     val loadMode: ExerciseLoadMode = ExerciseLoadMode.WEIGHT,
     /** `"pending"`, `"approved"`, or `"rejected"`. */
     val status: String = "pending",
-    val createdAtMillis: Long = 0L
-)
+    val createdAtMillis: Long = 0L,
+    /** What the reviewer wrote to this person, in their own words; blank when there's no note. */
+    val note: String = "",
+    /** When the note was written: a new note on an old suggestion is shown again. */
+    val noteAtMillis: Long = 0L,
+    /** The name the user typed when it was published under a different one, otherwise null. */
+    val renamedFrom: String? = null,
+    val reviewedAtMillis: Long = 0L
+) {
+    /** One note, one alert: editing it makes a new key. The server puts the same key in the push. */
+    val noteKey: String get() = "$id:note:$noteAtMillis"
+    val newsAtMillis: Long get() = maxOf(reviewedAtMillis, noteAtMillis)
+}
+
+/** Longest reviewer note, the same as in functions/community.js. */
+internal const val MAX_NOTE_LENGTH = 400
 
 /**
  * Runtime registry merging the built-in catalog, live OTA community exercises (cached 24h locally),
@@ -100,13 +116,18 @@ object ExerciseCatalogRegistry {
         private set
 
     fun setCommunityExercises(entries: List<CommunityExercise>) {
+        // The app finds everything by exerciseIdOf(name). Older catalog entries carry a different id
+        // for names with a hyphen or brackets, or keep the one from before a rename.
         val cleaned = entries
             .filter { it.name.isNotBlank() && it.muscle in validMuscles }
-            .distinctBy { it.id.ifBlank { exerciseIdOf(it.name) } }
-            .map { it.copy(id = it.id.ifBlank { exerciseIdOf(it.name) }) }
+            .map {
+                val id = exerciseIdOf(it.name)
+                it.copy(id = id, formerIds = (it.formerIds + it.id).filter { old -> old.isNotBlank() && old != id }.distinct())
+            }
+            .distinctBy { it.id }
         synchronized(lock) {
             communityList = cleaned
-            communityById = cleaned.associateBy { it.id }
+            communityById = cleaned.flatMap { e -> e.formerIds.map { it to e } }.toMap() + cleaned.associateBy { it.id }
         }
         revision++
     }
@@ -167,6 +188,11 @@ object ExerciseCatalogRegistry {
         return synchronized(lock) { communityById[id]?.localizedName(languageCode) }
     }
 
+    /** Every name a community exercise goes by; empty for any other. */
+    internal fun communityNames(canonicalName: String): List<String> = synchronized(lock) {
+        communityById[exerciseIdOf(canonicalName)]?.let { listOf(it.name) + it.names.values }.orEmpty()
+    }
+
     /** Returns the contributor's public display name if [exerciseId] came from the community catalog. */
     fun contributorForExercise(exerciseId: String): String? = synchronized(lock) {
         communityById[exerciseId]?.addedBy?.takeIf { it.isNotBlank() }
@@ -176,26 +202,25 @@ object ExerciseCatalogRegistry {
      * Checks whether [rawName] already exists in the built-in catalog, live community catalog, or
      * the user's own custom exercises (matching canonical English, localized names, and minor
      * punctuation/plural variations) so we can point the lifter right to it instead of duplicating.
+     * Only [customNames] counts as the user's own: one they removed from their library can be made again.
      */
     fun findExistingExerciseMatch(
         rawName: String,
         customNames: Collection<String> = emptyList(),
         languageCode: String = "en",
-        localizedBuiltinLookup: (String) -> String = { it }
+        localizedBuiltinLookup: (String) -> String = { it },
+        builtInKeys: (String) -> List<String> = ExerciseNames::keysOfBuiltIn
     ): ExistingExerciseMatch? {
         val targetKey = normalizeExerciseLookupKey(rawName)
         if (targetKey.length < 2) return null
 
-        // 1. Built-in catalog
+        // 1. Built-in catalog, by its name in every language and by what gyms call it
         for (group in exerciseCatalog) {
             for (exName in group.exercises) {
-                val localized = localizedBuiltinLookup(exName)
-                if (lookupKeysMatch(targetKey, normalizeExerciseLookupKey(exName)) ||
-                    lookupKeysMatch(targetKey, normalizeExerciseLookupKey(localized))
-                ) {
+                if (builtInKeys(exName).any { lookupKeysMatch(targetKey, it) }) {
                     return ExistingExerciseMatch(
                         canonicalName = exName,
-                        displayName = localized,
+                        displayName = localizedBuiltinLookup(exName),
                         muscle = group.muscle,
                         source = ExerciseSource.BUILT_IN
                     )
@@ -221,17 +246,6 @@ object ExerciseCatalogRegistry {
         }
 
         // 3. User's own custom exercises
-        val customSnapshot = synchronized(lock) { customMetaById }
-        for (meta in customSnapshot.values) {
-            if (lookupKeysMatch(targetKey, normalizeExerciseLookupKey(meta.name))) {
-                return ExistingExerciseMatch(
-                    canonicalName = meta.name,
-                    displayName = meta.name,
-                    muscle = meta.muscle,
-                    source = ExerciseSource.CUSTOM
-                )
-            }
-        }
         for (ownName in customNames) {
             if (lookupKeysMatch(targetKey, normalizeExerciseLookupKey(ownName))) {
                 val id = exerciseIdOf(ownName)
@@ -247,7 +261,8 @@ object ExerciseCatalogRegistry {
     }
 
     fun catalogNameForId(id: String): String? = synchronized(lock) {
-        communityById[id]?.name ?: customMetaById[id]?.name
+        // Not for a former id: sets logged under the old name must keep that name (and id)
+        communityById[id]?.takeIf { it.id == id }?.name ?: customMetaById[id]?.name
     }
 
     /** Approved exercises contributed by the community (live OTA). */
@@ -279,13 +294,21 @@ object ExerciseCatalogRegistry {
                         val loadMode = ExerciseLoadMode.fromStored(doc.getString("loadMode"))
                         val status = doc.getString("status")?.trim()?.lowercase().orEmpty().ifBlank { "pending" }
                         val created = doc.getTimestamp("createdAt")?.toDate()?.time ?: 0L
+                        val published = status == "approved" && approvedName != null
                         ExerciseSubmissionSummary(
                             id = doc.id,
                             name = displayName,
                             muscle = muscle,
                             loadMode = loadMode,
                             status = status,
-                            createdAtMillis = created
+                            createdAtMillis = created,
+                            note = doc.getString("adminNote")?.trim().orEmpty().take(MAX_NOTE_LENGTH),
+                            noteAtMillis = doc.getTimestamp("adminNoteAt")?.toDate()?.time ?: 0L,
+                            reviewedAtMillis = listOf("reviewedAt", "rewardedAt").maxOf { doc.getTimestamp(it)?.toDate()?.time ?: 0L },
+                            renamedFrom = rawName.takeIf {
+                                published && normalizeExerciseLookupKey(it) != normalizeExerciseLookupKey(approvedName.orEmpty()) &&
+                                    normalizeExerciseLookupKey(it) != normalizeExerciseLookupKey(displayName)
+                            }
                         )
                     }.sortedByDescending { it.createdAtMillis }
                     onUpdate(items)
@@ -367,7 +390,7 @@ object ExerciseCatalogRegistry {
 
 internal fun sanitizeExerciseName(raw: String): String? {
     val cleaned = raw.trim().replace(Regex("\\s+"), " ")
-    return cleaned.takeIf { it.length in 2..80 }
+    return cleaned.takeIf { it.length in 2..80 && it.any(Char::isLetterOrDigit) }
 }
 
 internal fun sanitizeContributorName(raw: String?): String {
@@ -377,17 +400,20 @@ internal fun sanitizeContributorName(raw: String?): String {
     return clean.take(40)
 }
 
+private val lookupMarks = Regex("\\p{Mn}+|\u0640")
+private val lookupSeparators = Regex("[^\\p{L}\\p{N}]+")
+
 internal fun normalizeExerciseLookupKey(raw: String): String {
-    val lowered = raw.trim().lowercase()
-        .replace('أ', 'ا')
-        .replace('إ', 'ا')
-        .replace('آ', 'ا')
+    // Split into letters and marks, then drop the marks: hamza, tashkeel, umlauts and accents
+    val plain = java.text.Normalizer.normalize(raw.trim().lowercase(), java.text.Normalizer.Form.NFD)
+        .replace(lookupMarks, "")
         .replace('ة', 'ه')
         .replace('ى', 'ي')
-    return lowered
-        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
-        .trim()
-        .replace(Regex("\\s+"), " ")
+    return plain
+        .split(lookupSeparators)
+        .filter { it.isNotEmpty() }
+        // "The" in Arabic is part of the word: ضغط الصدر and ضغط صدر are the same exercise
+        .joinToString(" ") { if (it.startsWith("ال") && it.length > 4) it.drop(2) else it }
 }
 
 private fun lookupKeysMatch(a: String, b: String): Boolean {
@@ -412,7 +438,8 @@ internal fun parseCommunityCatalogMaps(rawList: List<*>): List<CommunityExercise
             ks to vs
         }?.toMap().orEmpty()
         val addedBy = sanitizeContributorName(map["addedBy"] as? String)
-        CommunityExercise(id = id, name = name, muscle = muscle, loadMode = loadMode, names = namesMap, addedBy = addedBy)
+        val formerIds = (map["formerIds"] as? List<*>)?.filterIsInstance<String>().orEmpty()
+        CommunityExercise(id = id, name = name, muscle = muscle, loadMode = loadMode, names = namesMap, addedBy = addedBy, formerIds = formerIds)
     }
 
 internal fun serializeCommunityCatalogJson(entries: List<CommunityExercise>): String =
@@ -424,6 +451,7 @@ internal fun serializeCommunityCatalogJson(entries: List<CommunityExercise>): St
             .put("loadMode", e.loadMode.key)
             .put("names", JSONObject(e.names))
             .put("addedBy", e.addedBy)
+            .put("formerIds", JSONArray(e.formerIds))
     }).toString()
 
 internal fun parseCommunityCatalogJson(raw: String): List<CommunityExercise> = runCatching {
@@ -443,6 +471,7 @@ internal fun parseCommunityCatalogJson(raw: String): List<CommunityExercise> = r
             }
         }
         val addedBy = sanitizeContributorName(obj.optString("addedBy"))
-        CommunityExercise(id = id, name = name, muscle = muscle, loadMode = loadMode, names = names, addedBy = addedBy)
+        val formerIds = obj.optJSONArray("formerIds")?.let { ids -> (0 until ids.length()).map(ids::optString) }.orEmpty()
+        CommunityExercise(id = id, name = name, muscle = muscle, loadMode = loadMode, names = names, addedBy = addedBy, formerIds = formerIds)
     }
 }.getOrDefault(emptyList())

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Legs -->
+    <string name="exercise_front_squat" formatted="false">"Фронтальные приседания"</string>
+    <string name="exercise_goblet_squat" formatted="false">"Гоблет-приседания"</string>
+    <string name="exercise_smith_machine_squat" formatted="false">"Приседания в тренажёре Смита"</string>
+    <string name="exercise_box_squat" formatted="false">"Приседания на ящик"</string>
+    <string name="exercise_sumo_squat" formatted="false">"Приседания сумо"</string>
+    <string name="exercise_dumbbell_squat" formatted="false">"Приседания с гантелями"</string>
+    <string name="exercise_bodyweight_squat" formatted="false">"Приседания без веса"</string>
+    <string name="exercise_jump_squat" formatted="false">"Приседания с прыжком"</string>
+    <string name="exercise_pistol_squat" formatted="false">"Приседания «пистолет»"</string>
+    <string name="exercise_split_squat" formatted="false">"Сплит-приседания"</string>
+    <string name="exercise_walking_lunge" formatted="false">"Выпады в ходьбе"</string>
+    <string name="exercise_reverse_lunge" formatted="false">"Обратные выпады"</string>
+    <string name="exercise_dumbbell_lunge" formatted="false">"Выпады с гантелями"</string>
+    <string name="exercise_side_lunge" formatted="false">"Боковые выпады"</string>
+    <string name="exercise_step_up" formatted="false">"Зашагивания на платформу"</string>
+    <string name="exercise_sumo_deadlift" formatted="false">"Становая тяга сумо"</string>
+    <string name="exercise_stiff_leg_deadlift" formatted="false">"Становая тяга на прямых ногах"</string>
+    <string name="exercise_dumbbell_romanian_deadlift" formatted="false">"Румынская тяга с гантелями"</string>
+    <string name="exercise_single_leg_romanian_deadlift" formatted="false">"Румынская тяга на одной ноге"</string>
+    <string name="exercise_lying_leg_curl" formatted="false">"Сгибание ног лёжа"</string>
+    <string name="exercise_nordic_curl" formatted="false">"Нордические сгибания"</string>
+    <string name="exercise_cable_pull_through" formatted="false">"Протяжка троса между ног"</string>
+    <string name="exercise_cable_glute_kickback" formatted="false">"Отведение ноги назад в кроссовере"</string>
+    <string name="exercise_leg_press_calf_raise" formatted="false">"Подъёмы на носки в тренажёре для жима ногами"</string>
+    <string name="exercise_single_leg_calf_raise" formatted="false">"Подъёмы на носок на одной ноге"</string>
+    <string name="exercise_wall_sit" formatted="false">"Стульчик у стены"</string>
+    <string name="exercise_good_morning" formatted="false">"Наклоны со штангой на плечах"</string>
+    <!-- Chest -->
+    <string name="exercise_decline_bench_press" formatted="false">"Жим лёжа с наклоном вниз"</string>
+    <string name="exercise_smith_machine_bench_press" formatted="false">"Жим лёжа в тренажёре Смита"</string>
+    <string name="exercise_smith_machine_incline_press" formatted="false">"Жим на наклонной скамье в тренажёре Смита"</string>
+    <string name="exercise_pec_deck" formatted="false">"Бабочка в тренажёре"</string>
+    <string name="exercise_dumbbell_fly" formatted="false">"Разведения гантелей лёжа"</string>
+    <string name="exercise_incline_dumbbell_fly" formatted="false">"Разведения гантелей на наклонной скамье"</string>
+    <string name="exercise_low_to_high_cable_fly" formatted="false">"Сведение рук в кроссовере снизу вверх"</string>
+    <string name="exercise_high_to_low_cable_fly" formatted="false">"Сведение рук в кроссовере сверху вниз"</string>
+    <string name="exercise_cable_chest_press" formatted="false">"Жим от груди в кроссовере"</string>
+    <string name="exercise_dumbbell_floor_press" formatted="false">"Жим гантелей с пола"</string>
+    <string name="exercise_assisted_dips" formatted="false">"Отжимания на брусьях с поддержкой"</string>
+    <string name="exercise_weighted_dips" formatted="false">"Отжимания на брусьях с весом"</string>
+    <string name="exercise_incline_push_up" formatted="false">"Отжимания с руками на возвышении"</string>
+    <string name="exercise_decline_push_up" formatted="false">"Отжимания с ногами на возвышении"</string>
+    <string name="exercise_knee_push_up" formatted="false">"Отжимания с колен"</string>
+    <!-- Back -->
+    <string name="exercise_chin_up" formatted="false">"Подтягивания обратным хватом"</string>
+    <string name="exercise_assisted_pull_up" formatted="false">"Подтягивания с поддержкой"</string>
+    <string name="exercise_neutral_grip_pull_up" formatted="false">"Подтягивания нейтральным хватом"</string>
+    <string name="exercise_weighted_pull_up" formatted="false">"Подтягивания с весом"</string>
+    <string name="exercise_wide_grip_lat_pulldown" formatted="false">"Тяга верхнего блока широким хватом"</string>
+    <string name="exercise_reverse_grip_lat_pulldown" formatted="false">"Тяга верхнего блока обратным хватом"</string>
+    <string name="exercise_single_arm_lat_pulldown" formatted="false">"Тяга верхнего блока одной рукой"</string>
+    <string name="exercise_chest_supported_row" formatted="false">"Тяга с упором грудью"</string>
+    <string name="exercise_machine_row" formatted="false">"Тяга в тренажёре"</string>
+    <string name="exercise_pendlay_row" formatted="false">"Тяга Пендли"</string>
+    <string name="exercise_inverted_row" formatted="false">"Австралийские подтягивания"</string>
+    <string name="exercise_dumbbell_row" formatted="false">"Тяга гантелей в наклоне"</string>
+    <string name="exercise_single_arm_cable_row" formatted="false">"Тяга нижнего блока одной рукой"</string>
+    <string name="exercise_seal_row" formatted="false">"Тяга лёжа на скамье"</string>
+    <string name="exercise_dumbbell_pullover" formatted="false">"Пуловер с гантелью"</string>
+    <string name="exercise_rack_pull" formatted="false">"Тяга со стоек"</string>
+    <string name="exercise_trap_bar_deadlift" formatted="false">"Становая тяга с трэп-грифом"</string>
+    <string name="exercise_superman" formatted="false">"Супермен"</string>
+    <string name="exercise_reverse_hyperextension" formatted="false">"Обратная гиперэкстензия"</string>
+    <!-- Shoulders -->
+    <string name="exercise_arnold_press" formatted="false">"Жим Арнольда"</string>
+    <string name="exercise_seated_barbell_shoulder_press" formatted="false">"Жим штанги сидя над головой"</string>
+    <string name="exercise_smith_machine_shoulder_press" formatted="false">"Жим над головой в тренажёре Смита"</string>
+    <string name="exercise_push_press" formatted="false">"Жимовой швунг"</string>
+    <string name="exercise_landmine_press" formatted="false">"Жим лэндмайн"</string>
+    <string name="exercise_pike_push_up" formatted="false">"Отжимания уголком"</string>
+    <string name="exercise_handstand_push_up" formatted="false">"Отжимания в стойке на руках"</string>
+    <string name="exercise_machine_lateral_raise" formatted="false">"Махи в стороны в тренажёре"</string>
+    <string name="exercise_cable_front_raise" formatted="false">"Подъёмы перед собой в кроссовере"</string>
+    <string name="exercise_plate_front_raise" formatted="false">"Подъёмы диска перед собой"</string>
+    <string name="exercise_reverse_pec_deck" formatted="false">"Обратная бабочка в тренажёре"</string>
+    <string name="exercise_cable_rear_delt_fly" formatted="false">"Разведения на заднюю дельту в кроссовере"</string>
+    <string name="exercise_upright_row" formatted="false">"Тяга к подбородку"</string>
+    <string name="exercise_barbell_shrug" formatted="false">"Шраги со штангой"</string>
+    <string name="exercise_y_raise" formatted="false">"Подъёмы рук буквой Y"</string>
+    <string name="exercise_cable_external_rotation" formatted="false">"Внешнее вращение плеча в кроссовере"</string>
+    <!-- Biceps -->
+    <string name="exercise_dumbbell_curl" formatted="false">"Сгибания рук с гантелями"</string>
+    <string name="exercise_barbell_curl" formatted="false">"Сгибания рук со штангой"</string>
+    <string name="exercise_ez_bar_curl" formatted="false">"Сгибания рук с EZ-грифом"</string>
+    <string name="exercise_bayesian_curl" formatted="false">"Байесовские сгибания"</string>
+    <string name="exercise_spider_curl" formatted="false">"Паучьи сгибания"</string>
+    <string name="exercise_cable_hammer_curl" formatted="false">"Молотковые сгибания в кроссовере"</string>
+    <string name="exercise_cross_body_hammer_curl" formatted="false">"Молотковые сгибания поперёк корпуса"</string>
+    <string name="exercise_machine_preacher_curl" formatted="false">"Сгибания Скотта в тренажёре"</string>
+    <string name="exercise_dumbbell_preacher_curl" formatted="false">"Сгибания Скотта с гантелью"</string>
+    <string name="exercise_high_cable_curl" formatted="false">"Сгибания на верхнем блоке"</string>
+    <string name="exercise_zottman_curl" formatted="false">"Сгибания Зоттмана"</string>
+    <string name="exercise_single_arm_cable_curl" formatted="false">"Сгибание одной руки в кроссовере"</string>
+    <!-- Triceps -->
+    <string name="exercise_rope_pushdown" formatted="false">"Разгибания рук с канатом"</string>
+    <string name="exercise_cable_overhead_extension" formatted="false">"Разгибание рук над головой в кроссовере"</string>
+    <string name="exercise_dumbbell_kickback" formatted="false">"Разгибание руки назад с гантелью"</string>
+    <string name="exercise_cable_tricep_kickback" formatted="false">"Разгибание руки назад в кроссовере"</string>
+    <string name="exercise_bench_dips" formatted="false">"Обратные отжимания от скамьи"</string>
+    <string name="exercise_jm_press" formatted="false">"Жим JM"</string>
+    <string name="exercise_diamond_push_up" formatted="false">"Алмазные отжимания"</string>
+    <string name="exercise_dumbbell_skull_crusher" formatted="false">"Французский жим с гантелями"</string>
+    <string name="exercise_reverse_grip_pushdown" formatted="false">"Разгибания рук обратным хватом на блоке"</string>
+    <string name="exercise_machine_tricep_extension" formatted="false">"Разгибания рук в тренажёре"</string>
+    <string name="exercise_machine_dips" formatted="false">"Отжимания на брусьях в тренажёре"</string>
+    <!-- Forearms -->
+    <string name="exercise_reverse_curl" formatted="false">"Сгибания рук обратным хватом"</string>
+    <string name="exercise_dead_hang" formatted="false">"Вис на перекладине"</string>
+    <string name="exercise_wrist_roller" formatted="false">"Накрутка троса на валик"</string>
+    <string name="exercise_behind_the_back_wrist_curl" formatted="false">"Сгибания кистей за спиной"</string>
+    <string name="exercise_cable_wrist_curl" formatted="false">"Сгибания кистей в кроссовере"</string>
+    <string name="exercise_hand_gripper" formatted="false">"Кистевой эспандер"</string>
+    <string name="exercise_suitcase_carry" formatted="false">"Прогулка с гирей в одной руке"</string>
+    <!-- Core -->
+    <string name="exercise_side_plank" formatted="false">"Боковая планка"</string>
+    <string name="exercise_lying_leg_raise" formatted="false">"Подъём ног лёжа"</string>
+    <string name="exercise_hanging_knee_raise" formatted="false">"Подъём коленей в висе"</string>
+    <string name="exercise_captains_chair_leg_raise" formatted="false">"Подъём ног в упоре на локтях"</string>
+    <string name="exercise_sit_up" formatted="false">"Подъём корпуса"</string>
+    <string name="exercise_decline_sit_up" formatted="false">"Подъём корпуса на наклонной скамье"</string>
+    <string name="exercise_bicycle_crunch" formatted="false">"Скручивания «велосипед»"</string>
+    <string name="exercise_reverse_crunch" formatted="false">"Обратные скручивания"</string>
+    <string name="exercise_machine_crunch" formatted="false">"Скручивания в тренажёре"</string>
+    <string name="exercise_oblique_crunch" formatted="false">"Косые скручивания"</string>
+    <string name="exercise_v_up" formatted="false">"Складка лёжа"</string>
+    <string name="exercise_dead_bug" formatted="false">"Мёртвый жук"</string>
+    <string name="exercise_bird_dog" formatted="false">"Птица-собака"</string>
+    <string name="exercise_hollow_hold" formatted="false">"Удержание «лодочка»"</string>
+    <string name="exercise_mountain_climber" formatted="false">"Скалолаз"</string>
+    <string name="exercise_flutter_kicks" formatted="false">"Махи ногами лёжа"</string>
+    <string name="exercise_toes_to_bar" formatted="false">"Носки к перекладине"</string>
+    <string name="exercise_cable_woodchopper" formatted="false">"Дровосек в кроссовере"</string>
+    <string name="exercise_dumbbell_side_bend" formatted="false">"Боковые наклоны с гантелью"</string>
+    <string name="exercise_heel_taps" formatted="false">"Касания пяток"</string>
+</resources>

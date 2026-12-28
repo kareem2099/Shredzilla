@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.2] — Unreleased
+
+### Added
+- **200 built-in exercises** instead of 73, each named in the five languages and counted for its muscle. `scripts/export-exercises.py` checks the names and gives DotSuite's review page the same list.
+- **One phone per account**: signing in on another phone signs the first one out, so two phones never mix their data. The phone being signed out first saves a running workout, uploads what it still has, then explains why. The new phone says that the other one was signed out. Only the server's answer can sign a phone out; being offline never does. Phones still on 2.0.1 or older don't follow this rule.
+- **A note from the reviewer**: every exercise suggestion can come back with a personal note, whether it was approved or not, or later on. It arrives as a notification, in the dialog when the app opens, and stays under "Your suggestions". If the exercise was published under another name, the app says so.
+- **Report a community exercise** from the Community tab, with a reason (offensive, wrong, or a duplicate).
+- **Stop sharing** a split, and update what an existing link shows after changing the list.
+
+### Changed
+- **Nothing is shared before you say so**: opening "Share split" no longer publishes a link by itself, and "Show my name" is off until you turn it on. A list keeps one link instead of getting a new one each time; "Stop sharing" also removes the older ones.
+- **Credit for a suggested exercise is a choice**: your name is sent only if you turn on "Show my name", and the account name is never used otherwise.
+- **"Already in DotShredzilla"** now shows everywhere an exercise can be typed (search, new list, add to list, in a workout), in any of the five languages whatever the app is set to, and by common gym names ("بنش", "RDL"), with a button that opens or picks the existing one.
+
+### Fixed
+- An exercise typed in another language than the app's ("سكوات" with the app in English) wasn't recognized and could be added twice. The exercise search finds names in every language too.
+- An exercise name with `/` (like "Push/Pull Sled") made an invalid database path; a list name with `/`, `?` or `#`, and exercise names with `?`, `#` or `%`, broke the screen they open.
+- An approved suggestion with an Arabic-only name was marked approved but never published or rewarded. Approval and publishing now happen together or not at all, and the review asks for an English name.
+- Community exercises with a hyphen or brackets in their name, or renamed after approval, lost their muscle, load type, contributor and translation in the app.
+- An exercise removed from "My exercises" couldn't be created again.
+- A past supplement dose that was logged, undone and logged again could disappear at the next sync.
+- "Sign in with Google" on a phone without a Google account asked to try again; it now says there's no account and suggests the email instead.
+- **Reminders at 7 AM never arrived**: the app treated 7 as night. The chosen hour now always counts.
+- **The daily reminder drifted later** with every delay, until it reached the night and went silent. It now returns to the chosen hour each day, also after a trip or a clock change, and opening the app around that hour no longer skips the day.
+- **A supplement reminder could be lost** when the app was opened, or the phone turned on, between the dose's time and the alarm. It now comes a minute later.
+- An approved exercise was announced twice, by the push and again when the app opened, and tapping the push with the app in the background didn't open Community.
+- Reporting a shared split said "Report sent" even when it wasn't, and showed nothing without a connection. It now says what happened, and a report made offline goes out later.
+- "Pro ends soon" makes no sound at night. Pushes show the app's icon instead of a plain shape.
+- A phone that was replaced but not opened since stops sending reminders based on old data, and can't take the account's pushes back.
+- Signing out removes this phone's notification token from the account; the notification for an approval no longer repeats months later on a new phone.
+- Database rules: a shared split can only be opened with its code, not listed, and every field users write is checked. Deleting an account takes its name off approved exercises and its ID off reports.
+- Version name **2.0.2**, version code **22**.
+
+---
+
 ## [2.0.1] — 2026-12-28
 
 ### Fixed

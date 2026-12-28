@@ -5,7 +5,18 @@ import com.FreeRave.shredzilla.R
 /** Display-only translations of canonical built-in data. Stored keys and user text are preserved. */
 fun catalogText(value: String?): String {
     if (value == null) return ""
-    val resource = when (value) {
+    val resource = catalogResource(value)
+        ?: return com.FreeRave.shredzilla.community.ExerciseCatalogRegistry
+            .localizedCommunityName(value, AppText.locale.language) ?: value
+    return AppText.catalog(resource, value)
+}
+
+/** A built-in name in every language the app has; empty for anything that isn't built in. */
+internal fun catalogTextInEveryLanguage(value: String): List<String> =
+    catalogResource(value)?.let(AppText::everyLanguage).orEmpty()
+
+internal fun catalogResource(value: String): Int? =
+    when (value) {
         "Sets" -> R.string.text_sets
         "Workout" -> R.string.text_workout
         "Today" -> R.string.text_today
@@ -329,8 +340,5 @@ fun catalogText(value: String?): String {
         "right" -> R.string.catalog_right
         "Contributor" -> R.string.badge_contributor_title
         "Get a community exercise approved" -> R.string.badge_contributor_desc
-        else -> return com.FreeRave.shredzilla.community.ExerciseCatalogRegistry
-            .localizedCommunityName(value, AppText.locale.language) ?: value
+        else -> exerciseNameResource(value)
     }
-    return AppText.catalog(resource, value)
-}

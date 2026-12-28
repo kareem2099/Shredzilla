@@ -21,7 +21,12 @@ const {
   grantContributorProHours,
   buildCatalogExerciseEntry,
   mergeCatalogExercises,
+  editCatalogExercise,
+  withoutContributor,
+  hasLatinLetters,
+  sanitizeAdminNote,
   buildApprovalPushMessage,
+  buildNotePushMessage,
   buildSubmissionEmail,
   buildContentReportEmail,
   normalizeSplitCode,
@@ -141,7 +146,18 @@ exports.deleteAccountData = functionsV1.region("us-central1").runWith({ timeoutS
     const feedbackSnap = await db.collection("feedback").where("uid", "==", user.uid).get();
     const submissionsSnap = await db.collection("exerciseSubmissions").where("uid", "==", user.uid).get();
     const splitsSnap = await db.collection("sharedSplits").where("creatorUid", "==", user.uid).get();
+    const reportsSnap = await db.collection("contentReports").where("reporterUid", "==", user.uid).get();
+    // Approved exercises stay for everyone, but no longer with this person's name on them
+    const publishedIds = submissionsSnap.docs.map((doc) => doc.data().publishedId).filter(Boolean);
+    if (publishedIds.length > 0) {
+      const catalogRef = db.collection("catalog").doc("community_exercises");
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(catalogRef);
+        if (snap.exists) tx.update(catalogRef, { exercises: withoutContributor(snap.data().exercises, publishedIds) });
+      });
+    }
     await Promise.all([
+      ...reportsSnap.docs.map((doc) => doc.ref.update({ reporterUid: FieldValue.delete() })),
       ...feedbackSnap.docs.map((doc) => doc.ref.delete()),
       ...submissionsSnap.docs.map((doc) => doc.ref.delete()),
       ...splitsSnap.docs.map((doc) => doc.ref.delete()),
@@ -256,8 +272,11 @@ exports.notifyExerciseSubmission = onDocumentCreated(
  * Atomically publishes an approved exercise into `catalog/community_exercises`, increments the
  * contributor's `approvedContributions`, grants +6 free Pro hours, stamps `rewardedAt` (idempotent),
  * and sends a localized FCM push notification thanking the contributor.
+ *
+ * [review] is what the admin decided (name, muscle, note...). It is saved in the same transaction as
+ * the catalog entry, so a suggestion is never marked approved without being published.
  */
-async function publishAndRewardApprovedSubmission(subRef, submissionData) {
+async function publishAndRewardApprovedSubmission(subRef, submissionData, review = {}) {
   const catalogRef = db.collection("catalog").doc("community_exercises");
   const uid = submissionData.uid;
   const userRef = uid ? db.collection("users").doc(String(uid)) : null;
@@ -275,8 +294,7 @@ async function publishAndRewardApprovedSubmission(subRef, submissionData) {
     const userSnap = userRef ? await tx.get(userRef) : null;
 
     const userData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
-    const fallbackContributor = sanitizeContributorName(userData.name || userData.displayName || "");
-    const entry = buildCatalogExerciseEntry(submissionData, fallbackContributor);
+    const entry = buildCatalogExerciseEntry(submissionData);
     if (!entry) return;
     publishedEntry = entry;
 
@@ -284,7 +302,7 @@ async function publishAndRewardApprovedSubmission(subRef, submissionData) {
     const updatedList = mergeCatalogExercises(currentList, entry);
     tx.set(catalogRef, { exercises: updatedList, updatedAt: Timestamp.now() }, { merge: true });
 
-    const subUpdate = { publishedId: entry.id };
+    const subUpdate = { ...review, publishedId: entry.id };
     if (entry.addedBy) subUpdate.addedBy = entry.addedBy;
 
     if (!liveData.rewardedAt) {
@@ -316,6 +334,7 @@ async function publishAndRewardApprovedSubmission(subRef, submissionData) {
         name: publishedEntry.name,
         names: publishedEntry.names,
         locale: notifyLocale,
+        note: submissionData.adminNote,
       });
       await getMessaging().send({
         token: notifyToken,
@@ -348,6 +367,41 @@ async function publishAndRewardApprovedSubmission(subRef, submissionData) {
     exerciseId: publishedEntry.id,
     addedBy: publishedEntry.addedBy || null,
   };
+}
+
+/**
+ * Sends a reviewer's note to the person who suggested the exercise. noteKey matches
+ * ExerciseSubmissionSummary.noteKey in the app, so the same note never alerts twice.
+ */
+async function sendNotePush(submissionId, submission, note, noteAt) {
+  if (!note || !submission.uid) return false;
+  const userSnap = await db.collection("users").doc(String(submission.uid)).get();
+  const user = userSnap.exists ? (userSnap.data() || {}) : {};
+  const token = typeof user.fcmToken === "string" ? user.fcmToken.trim() : "";
+  if (!token) return false;
+  try {
+    const msg = buildNotePushMessage({
+      name: submission.approvedName || submission.name,
+      names: submission.names,
+      locale: user.appLocale || submission.locale || "en",
+      note,
+    });
+    await getMessaging().send({
+      token,
+      notification: { title: msg.title, body: msg.body },
+      data: {
+        type: "exercise_note",
+        submissionId,
+        noteKey: `${submissionId}:note:${noteAt.toMillis()}`,
+        openRoute: "exercise_list_screen?tab=community",
+      },
+      android: { priority: "high", notification: { channelId: "community_rewards", color: "#7C4DFF" } },
+    });
+    return true;
+  } catch (e) {
+    logger.warn("note push failed", { submissionId, message: e.message });
+    return false;
+  }
 }
 
 /**
@@ -410,7 +464,8 @@ exports.getSharedSplit = onRequest({ region: "us-central1", invoker: "public", c
     res.status(404).json({ error: "not_found" });
     return;
   }
-  res.set("Cache-Control", "public, max-age=60, s-maxage=300");
+  // Short, so a split its owner stops sharing disappears within a couple of minutes
+  res.set("Cache-Control", "public, max-age=60, s-maxage=60");
   res.status(200).json(clean);
 });
 
@@ -444,7 +499,9 @@ exports.adminShredzillaModeration = onRequest(
           loadMode: d.loadMode || "weight",
           locale: d.locale || "",
           uid: d.uid || "",
-          contributorName: d.addedBy || d.contributorName || "",
+          contributorName: d.addedBy ?? d.contributorName ?? "",
+          adminNote: d.adminNote || "",
+          adminNoteAt: d.adminNoteAt?.toMillis?.() ?? null,
           status: d.status || "pending",
           names: d.names || {},
           createdAt: d.createdAt?.toMillis?.() ?? null,
@@ -486,6 +543,10 @@ exports.adminShredzillaModeration = onRequest(
         res.status(400).json({ error: "invalid_submission_fields" });
         return;
       }
+      if (!hasLatinLetters(approvedName)) {
+        res.status(400).json({ error: "english_name_required" });
+        return;
+      }
       const names = {};
       if (body.names && typeof body.names === "object") {
         for (const [k, v] of Object.entries(body.names)) {
@@ -501,28 +562,25 @@ exports.adminShredzillaModeration = onRequest(
         res.status(404).json({ error: "submission_not_found" });
         return;
       }
-      const mergedData = {
-        ...existing.data(),
+      const now = Timestamp.now();
+      const note = sanitizeAdminNote(body.note);
+      const review = {
         status: "approved",
         approvedName,
         muscle,
         loadMode,
         names,
-        ...(addedBy ? { addedBy } : {}),
+        // Always saved, empty too: the reviewer clearing it means nobody is credited
+        ...(typeof body.addedBy === "string" ? { addedBy } : {}),
+        ...(note ? { adminNote: note, adminNoteAt: now } : {}),
         reviewedBy,
-        reviewedAt: Timestamp.now(),
+        reviewedAt: now,
       };
-      await subRef.set({
-        status: "approved",
-        approvedName,
-        muscle,
-        loadMode,
-        names,
-        ...(addedBy ? { addedBy } : {}),
-        reviewedBy,
-        reviewedAt: Timestamp.now(),
-      }, { merge: true });
-      const pub = await publishAndRewardApprovedSubmission(subRef, mergedData);
+      const pub = await publishAndRewardApprovedSubmission(subRef, { ...existing.data(), ...review }, review);
+      if (!pub.published) {
+        res.status(422).json({ error: pub.reason });
+        return;
+      }
       logger.info("admin approved submission", { submissionId, reviewedBy, ...pub });
       res.status(200).json({ ok: true, submissionId, status: "approved", ...pub });
       return;
@@ -535,12 +593,46 @@ exports.adminShredzillaModeration = onRequest(
         return;
       }
       const subRef = db.collection("exerciseSubmissions").doc(submissionId);
-      await subRef.set({
+      const existing = await subRef.get();
+      if (!existing.exists) {
+        res.status(404).json({ error: "submission_not_found" });
+        return;
+      }
+      const now = Timestamp.now();
+      const note = sanitizeAdminNote(body.note);
+      await subRef.update({
         status: "rejected",
+        ...(note ? { adminNote: note, adminNoteAt: now } : {}),
         reviewedBy,
-        reviewedAt: Timestamp.now(),
-      }, { merge: true });
-      res.status(200).json({ ok: true, submissionId, status: "rejected" });
+        reviewedAt: now,
+      });
+      const pushSent = await sendNotePush(submissionId, existing.data(), note, now);
+      res.status(200).json({ ok: true, submissionId, status: "rejected", pushSent });
+      return;
+    }
+
+    // A note after the review: a thank-you, or something the reviewer remembered later
+    if (action === "send_note") {
+      const submissionId = String(body.submissionId || "").trim();
+      const note = sanitizeAdminNote(body.note);
+      if (!submissionId || !note) {
+        res.status(400).json({ error: "missing_note" });
+        return;
+      }
+      const subRef = db.collection("exerciseSubmissions").doc(submissionId);
+      const existing = await subRef.get();
+      if (!existing.exists) {
+        res.status(404).json({ error: "submission_not_found" });
+        return;
+      }
+      if (!["approved", "rejected"].includes(existing.data().status)) {
+        res.status(409).json({ error: "review_it_first" });
+        return;
+      }
+      const now = Timestamp.now();
+      await subRef.update({ adminNote: note, adminNoteAt: now, noteBy: reviewedBy });
+      const pushSent = await sendNotePush(submissionId, existing.data(), note, now);
+      res.status(200).json({ ok: true, submissionId, pushSent });
       return;
     }
 
@@ -553,6 +645,10 @@ exports.adminShredzillaModeration = onRequest(
         res.status(400).json({ error: "invalid_catalog_fields" });
         return;
       }
+      if (!hasLatinLetters(name)) {
+        res.status(400).json({ error: "english_name_required" });
+        return;
+      }
       const names = {};
       if (body.names && typeof body.names === "object") {
         for (const [k, v] of Object.entries(body.names)) {
@@ -563,23 +659,14 @@ exports.adminShredzillaModeration = onRequest(
       }
       const addedBy = sanitizeContributorName(body.addedBy || "");
       const catalogRef = db.collection("catalog").doc("community_exercises");
-      let found = false;
-      await db.runTransaction(async (tx) => {
+      const edit = await db.runTransaction(async (tx) => {
         const snap = await tx.get(catalogRef);
-        const list = snap.exists ? (snap.data()?.exercises || []) : [];
-        const updated = list.map((item) => {
-          if (!item || item.id !== exerciseId) return item;
-          found = true;
-          const next = { id: item.id, name, muscle, loadMode, names };
-          if (addedBy) next.addedBy = addedBy;
-          return next;
-        });
-        if (found) {
-          tx.set(catalogRef, { exercises: updated, updatedAt: Timestamp.now() }, { merge: true });
-        }
+        const result = editCatalogExercise(snap.data()?.exercises, exerciseId, { name, muscle, loadMode, names, addedBy });
+        if (result.list) tx.set(catalogRef, { exercises: result.list, updatedAt: Timestamp.now() }, { merge: true });
+        return result;
       });
-      if (!found) {
-        res.status(404).json({ error: "exercise_not_found" });
+      if (edit.error) {
+        res.status(edit.error === "exercise_not_found" ? 404 : 409).json({ error: edit.error });
         return;
       }
       logger.info("admin updated live catalog exercise", { exerciseId, reviewedBy, addedBy: addedBy || null });

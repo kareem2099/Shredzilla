@@ -1,6 +1,6 @@
 # DotShredzilla-Nutzungsbedingungen
 
-**Zuletzt aktualisiert: 8. Dezember 2026.**
+**Zuletzt aktualisiert: 28. Dezember 2026.**
 
 ## 1. Anbieter und Geltungsbereich
 
@@ -13,6 +13,7 @@ Konto- und Synchronisierungsdienste. Sie ersetzen nicht die separaten
 Bedingungen für andere DotSuite-Produkte. Sie müssen die rechtliche Fähigkeit
 haben, diese Bedingungen anzunehmen; wenn das anwendbare Recht die Zustimmung
 eines Elternteils oder Vormunds verlangt, holen Sie diese vor der Nutzung ein.
+Sie müssen mindestens 13 Jahre alt sein, um DotShredzilla zu nutzen.
 
 ## 2. Was die App bietet
 
@@ -74,6 +75,22 @@ bleiben für die Inhalte verantwortlich, die Sie eingeben, etwa Notizen,
 Übungsnamen und Feedback-Nachrichten, sowie für Trainingszusammenfassungen oder
 CSV-Exporte, die Sie teilen.
 
+Ab Version 2.0.2 funktioniert ein Konto immer nur auf einem Handy. Wenn Sie sich
+auf einem anderen Handy anmelden, wird das erste abgemeldet.
+
+Sie können Pläne über einen Link veröffentlichen und Übungen für alle
+vorschlagen. Teilen Sie nur Inhalte, die Sie teilen dürfen, ohne personenbezogene
+Daten anderer und nichts Rechtswidriges, Beleidigendes, Irreführendes oder
+Werbliches. Ihre Rechte daran behalten Sie. Sie erlauben uns, die Inhalte zu
+speichern, anzuzeigen, zu übersetzen und zu formatieren, damit diese Funktionen
+arbeiten, und eine freigegebene Übung mit Korrekturen an Namen oder Angaben im
+gemeinsamen Katalog zu behalten. Für einen geteilten Plan endet diese Erlaubnis,
+wenn Sie das Teilen beenden. Wir prüfen Vorschläge und Meldungen und können
+geteilte Inhalte ablehnen, bearbeiten oder entfernen. Sie können einen Plan oder
+eine Community-Übung in der App melden und sich an den Support wenden, wenn Sie mit einer Entscheidung nicht
+einverstanden sind. Ein freigegebener Vorschlag bringt ein Mitwirkender-Abzeichen
+und 6 Pro-Stunden; sie sind nicht übertragbar und haben keinen Geldwert.
+
 ## 5. Pausentimer und Benachrichtigungen
 
 Android-Berechtigungen, Benachrichtigungskanäle, Lautstärke, Bitte nicht stören,
@@ -127,6 +144,12 @@ eine Werbung mit Belohnung. Sie nutzt externe Dienste für Funktionen wie
 Anmeldung, Synchronisierung, Analyse, App-Updates, Support-E-Mail-Zustellung
 (Resend), Zahlungen (Google Play Billing) und Werbung mit Belohnung (Google
 AdMob). Deren Verfügbarkeit und Bedingungen können diese Funktionen beeinflussen.
+
+AdMob startet in Versionen nach 1.9.1 erst, wenn Sie zum Ansehen einer Werbung
+tippen. Wenn Sie nie eine ansehen, werden keine Daten an AdMob weitergegeben.
+Andernfalls erfasst AdMob Geräte- und Werbedaten sowie Ihren ungefähren Standort
+und gibt sie weiter, wie in den Datenschutzhinweisen beschrieben, nie aber Ihre
+Trainingsdaten.
 
 Lesen Sie die [Datenschutzhinweise zu DotShredzilla](https://dotsuite.dev/de/privacy#dotshredzilla)
 zu Datenverarbeitung einschließlich Gesundheits- und Fitnessdaten,

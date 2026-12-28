@@ -7,7 +7,13 @@ const {
   grantContributorProHours,
   buildCatalogExerciseEntry,
   mergeCatalogExercises,
+  editCatalogExercise,
+  withoutContributor,
+  hasLatinLetters,
+  normalizeExerciseId,
+  sanitizeAdminNote,
   buildApprovalPushMessage,
+  buildNotePushMessage,
   buildSubmissionEmail,
   buildContentReportEmail,
   normalizeSplitCode,
@@ -91,6 +97,10 @@ test("emails format submission and content report cleanly and work with sendViaR
   assert.match(repEmail.subject, /A7K9M2/);
   assert.match(repEmail.text, /sharedSplits\/A7K9M2/);
   assert.match(repEmail.html, /A7K9M2/);
+
+  const exEmail = buildContentReportEmail("rep2", { targetType: "exercise", targetId: "belt_squat", reason: "Wrong name or muscle", reporterUid: "u2" });
+  assert.match(exEmail.text, /Live Community Catalog \(belt_squat\)/);
+  assert.doesNotMatch(exEmail.text, /sharedSplits/);
 });
 
 test("normalizeSplitCode and sanitizePublicSplit strip creatorUid cleanly", () => {
@@ -130,11 +140,10 @@ test("sanitizeContributorName and addedBy attribution work cleanly", () => {
   );
   assert.equal(entry.addedBy, "Kareem");
 
-  const fromFallback = buildCatalogExerciseEntry(
-    { name: "Pendulum Squat", muscle: "Legs", loadMode: "plates" },
-    "Kareem",
-  );
-  assert.equal(fromFallback.addedBy, "Kareem");
+  // Nobody is credited unless they asked for it, and a reviewer can always take the name off
+  const base = { name: "Pendulum Squat", muscle: "Legs", loadMode: "plates" };
+  assert.equal("addedBy" in buildCatalogExerciseEntry(base), false);
+  assert.equal("addedBy" in buildCatalogExerciseEntry({ ...base, contributorName: "Kareem", addedBy: "" }), false);
 
   const merged = mergeCatalogExercises([entry], {
     id: "pendulum_squat",
@@ -163,5 +172,75 @@ test("buildApprovalPushMessage localizes across all 5 languages", () => {
     const msg = buildApprovalPushMessage({ name: "Pendulum Squat", names, locale: loc });
     assert.ok(msg.title.length > 5);
     assert.ok(msg.body.includes(expected));
+  }
+});
+
+test("exercise ids are the ones the app looks up", () => {
+  // The same names and ids are checked against exerciseIdOf() in CommunityAndSharingTest.kt
+  for (const [name, id] of [
+    ["Pendulum Squat", "pendulum_squat"],
+    ["T-Bar Row Machine", "t-bar_row_machine"],
+    ["Hip Thrust (Smith)", "hip_thrust_(smith)"],
+    ["Push/Pull Sled", "push_pull_sled"],
+    ["سكوات البندول", "سكوات_البندول"],
+    ["..", "x.."],
+    ["__a__", "x__a__"],
+  ]) assert.equal(normalizeExerciseId(name), id);
+  const arabic = buildCatalogExerciseEntry({ name: "سكوات البندول", muscle: "Legs" });
+  assert.equal(arabic.id, "سكوات_البندول");
+  assert.equal(hasLatinLetters("سكوات البندول"), false);
+  assert.equal(hasLatinLetters("Pendulum Squat"), true);
+});
+
+test("renaming a catalog exercise keeps its old ids and refuses a name that's taken", () => {
+  const list = [
+    { id: "belt_squat_machine", name: "Belt Squat Machine", muscle: "Legs", loadMode: "plates", names: {}, addedBy: "Kareem" },
+    { id: "t_bar_row", name: "T-Bar Row Machine", muscle: "Back", loadMode: "plates", names: {} },
+  ];
+  const fields = { muscle: "Legs", loadMode: "plates", names: { en: "Belt Squat" }, addedBy: "" };
+  const once = editCatalogExercise(list, "belt_squat_machine", { ...fields, name: "Belt Squat" }).list;
+  assert.equal(once[0].id, "belt_squat");
+  assert.deepEqual(once[0].formerIds, ["belt_squat_machine"]);
+  assert.equal("addedBy" in once[0], false);
+  const twice = editCatalogExercise(once, "belt_squat", { ...fields, name: "Hip Belt Squat" }).list;
+  assert.deepEqual(twice[0].formerIds, ["belt_squat_machine", "belt_squat"]);
+  const back = editCatalogExercise(twice, "hip_belt_squat", { ...fields, name: "Belt Squat" }).list;
+  assert.deepEqual(back[0].formerIds, ["belt_squat_machine", "hip_belt_squat"]);
+
+  assert.equal(editCatalogExercise(list, "nope", { ...fields, name: "X Y" }).error, "exercise_not_found");
+  assert.equal(editCatalogExercise(list, "belt_squat_machine", { ...fields, name: "T-Bar Row Machine" }).error, "name_already_exists");
+
+  // An entry saved with the old kind of id is found by name, not added twice
+  const merged = mergeCatalogExercises(list, { id: "t-bar_row_machine", name: "T-Bar Row Machine", muscle: "Back", loadMode: "plates", names: {} });
+  assert.equal(merged.length, 2);
+  assert.deepEqual(merged[1].formerIds, ["t_bar_row"]);
+});
+
+test("a deleted account's name leaves the catalog, its exercises stay", () => {
+  const list = [
+    { id: "belt_squat", formerIds: ["belt_squat_machine"], name: "Belt Squat", addedBy: "Kareem" },
+    { id: "ring_dip", name: "Ring Dip", addedBy: "Sam" },
+  ];
+  const cleaned = withoutContributor(list, ["belt_squat_machine"]);
+  assert.equal(cleaned.length, 2);
+  assert.equal("addedBy" in cleaned[0], false);
+  assert.equal(cleaned[1].addedBy, "Sam");
+});
+
+test("reviewer notes are plain, short text and reach the push", () => {
+  assert.equal(sanitizeAdminNote("  شكرًا!\r\n\r\n\r\n\r\nعدّلت الاسم\u0007 "), "شكرًا!\n\nعدّلت الاسم");
+  assert.equal(Array.from(sanitizeAdminNote("💪".repeat(500))).length, 400);
+  assert.equal(sanitizeAdminNote({ a: 1 }), "");
+  assert.equal(sanitizeAdminNote("   "), "");
+
+  const plain = buildApprovalPushMessage({ name: "Belt Squat", locale: "en" });
+  const withNote = buildApprovalPushMessage({ name: "Belt Squat", locale: "en", note: "Fixed the spelling, thanks!" });
+  assert.equal(withNote.title, plain.title);
+  assert.ok(withNote.body.startsWith(plain.body) && withNote.body.endsWith("Fixed the spelling, thanks!"));
+
+  for (const locale of ["en", "ar-EG", "de", "fr", "ru", "xx"]) {
+    const msg = buildNotePushMessage({ name: "Belt Squat", names: { ar: "سكوات بالحزام" }, locale, note: "Hello" });
+    assert.ok(msg.title.includes(locale.startsWith("ar") ? "سكوات بالحزام" : "Belt Squat"));
+    assert.equal(msg.body, "Hello");
   }
 });

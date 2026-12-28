@@ -87,6 +87,11 @@ class ReminderStore(context: Context) {
         get() = prefs.getInt(K_SCHEDULED_HOUR, -1)
         set(value) = prefs.edit { putInt(K_SCHEDULED_HOUR, value) }
 
+    /** The last day the daily check ran, so one the system is late with isn't dropped. */
+    var lastCheckDay: java.time.LocalDate?
+        get() = prefs.getString(K_LAST_CHECK, null)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
+        set(value) = prefs.edit { putString(K_LAST_CHECK, value?.toString()) }
+
     /** Asked once automatically; after that only from the notification settings. */
     var permissionPrompted: Boolean
         get() = prefs.getBoolean(K_PROMPTED, false)
@@ -119,6 +124,7 @@ class ReminderStore(context: Context) {
         const val K_PRO_UNTIL = "pro_until"
         const val K_LIFETIME = "owns_lifetime"
         const val K_SCHEDULED_HOUR = "scheduled_hour"
+        const val K_LAST_CHECK = "last_check_day"
     }
 }
 

@@ -1,0 +1,6 @@
+• 200 exercises built in, up from 73.
+• One phone at a time: sign in on a new phone and the old one signs out by itself, with everything saved.
+• Sharing is your choice: nothing is published until you tap, your name is off by default, and you can stop sharing any time.
+• Typing an exercise that already exists? We'll show you where it is.
+• Suggestions can come back with a personal note.
+• Fixes for late or missing reminders, exercise names with symbols and supplement sync.

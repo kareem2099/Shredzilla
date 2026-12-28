@@ -88,13 +88,14 @@ fun ExercisePickerSheet(
     val shown = remember(typed, filter, everything, myExercises, createdNames, catalogGroups, AppText.locale) {
         val collator = java.text.Collator.getInstance(AppText.locale)
         when {
-            typed.isNotEmpty() -> everything.filter { it.contains(typed, ignoreCase = true) || catalogText(it).contains(typed, ignoreCase = true) }
+            typed.isNotEmpty() -> everything.filter { com.FreeRave.shredzilla.community.ExerciseNames.matchesSearch(it, typed) }
             filter == PickerFilter.Mine -> (createdNames + myExercises).distinctBy(::exerciseIdOf)
             filter is PickerFilter.Muscle -> catalogGroups.find { it.muscle == (filter as PickerFilter.Muscle).name }?.exercises.orEmpty()
             else -> everything
         }.sortedWith { a, b -> collator.compare(catalogText(a), catalogText(b)) }
     }
-    val canCreate = typed.isNotEmpty() && everything.none { it.equals(typed, ignoreCase = true) || catalogText(it).equals(typed, ignoreCase = true) }
+    val existing = com.FreeRave.shredzilla.community.rememberExistingExercise(typed, remember(createdNames, myExercises) { createdNames + myExercises })
+    val newName = remember(typed) { com.FreeRave.shredzilla.community.sanitizeExerciseName(typed) }
 
     fun handleTap(name: String, isNew: Boolean = false) {
         if (!multiSelect) {
@@ -135,10 +136,23 @@ fun ExercisePickerSheet(
                 GlassFilterChip(text = AppText.text(R.string.workout_also_in_list), selected = alsoInList, onClick = { alsoInList = !alsoInList })
             }
             LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = if (multiSelect) 360.dp else 420.dp)) {
-                if (canCreate) {
+                if (existing != null) {
+                    item(key = "existing-card") {
+                        val id = exerciseIdOf(existing.canonicalName)
+                        com.FreeRave.shredzilla.community.ExistingExerciseCard(
+                            match = existing,
+                            actionText = if (id in alreadyIn || id in pickedIds) null else AppText.text(R.string.community_duplicate_use_cta),
+                            onAction = {
+                                handleTap(existing.canonicalName)
+                                query = ""
+                            },
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+                } else if (newName != null) {
                     item(key = "new") {
-                        TextButton(onClick = { handleTap(typed, isNew = true) }) {
-                            Text(AppText.text(R.string.workout_add_new_exercise, typed), color = palette.accent)
+                        TextButton(onClick = { handleTap(newName, isNew = true) }) {
+                            Text(AppText.text(R.string.workout_add_new_exercise, newName), color = palette.accent)
                         }
                     }
                 }

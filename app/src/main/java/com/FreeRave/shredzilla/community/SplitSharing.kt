@@ -4,6 +4,7 @@ import com.FreeRave.shredzilla.models.exerciseIdOf
 import com.google.firebase.Firebase
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.tasks.await
 import java.security.SecureRandom
@@ -24,8 +25,14 @@ data class SharedSplit(
     val targetSetsMax: Int? = null,
     val creatorName: String? = null,
     val creatorUid: String? = null,
-    val importCount: Int = 0
+    val importCount: Int = 0,
+    /** The creator's own list this came from, so sharing it again reuses the same link. */
+    val listId: String? = null
 ) {
+    /** Links made before 2.0.2 don't name their list; those are matched by title. */
+    fun isShareOf(listId: String, listTitle: String): Boolean =
+        if (this.listId != null) this.listId == listId else title == listTitle.trim().take(80)
+
     val formattedCode: String get() = formatShareCode(code)
     val shareUrl: String get() = shareUrlForCode(code)
     val targetSetsRange: IntRange?
@@ -36,6 +43,7 @@ data class SharedSplit(
 
 private const val CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 private const val CODE_LENGTH = 6
+private const val MAX_SPLIT_EXERCISES = 40
 private val RANDOM = SecureRandom()
 
 fun generateShareCode(): String = buildString(CODE_LENGTH) {
@@ -72,10 +80,10 @@ internal fun parseSharedSplitMap(code: String, data: Map<String, Any?>): SharedS
     val exercises = rawExercises.mapNotNull { entry ->
         val m = entry as? Map<*, *> ?: return@mapNotNull null
         val name = (m["name"] as? String)?.trim()?.takeIf { it.length in 1..80 } ?: return@mapNotNull null
-        val id = (m["id"] as? String)?.trim()?.takeIf { it.isNotBlank() } ?: exerciseIdOf(name)
         val muscle = (m["muscle"] as? String)?.trim()?.takeIf { it in ExerciseCatalogRegistry.validMuscles }
-        SharedSplitExercise(id = id, name = name, muscle = muscle)
-    }
+        // Someone else wrote this: the id always comes from the name, never from what they sent
+        SharedSplitExercise(id = exerciseIdOf(name), name = name, muscle = muscle)
+    }.distinctBy { it.id }.take(MAX_SPLIT_EXERCISES)
     if (exercises.isEmpty()) return null
     return SharedSplit(
         code = code,
@@ -83,16 +91,79 @@ internal fun parseSharedSplitMap(code: String, data: Map<String, Any?>): SharedS
         exercises = exercises,
         targetSetsMin = (data["targetSetsMin"] as? Number)?.toInt(),
         targetSetsMax = (data["targetSetsMax"] as? Number)?.toInt(),
-        creatorName = (data["creatorName"] as? String)?.trim()?.takeIf { it.isNotBlank() },
+        creatorName = (data["creatorName"] as? String)?.trim()?.take(40)?.takeIf { it.isNotBlank() },
         creatorUid = (data["creatorUid"] as? String)?.trim()?.takeIf { it.isNotBlank() },
-        importCount = (data["importCount"] as? Number)?.toInt() ?: 0
+        importCount = (data["importCount"] as? Number)?.toInt() ?: 0,
+        listId = (data["listId"] as? String)?.trim()?.takeIf { it.isNotBlank() }
     )
 }
 
 object SplitSharingRepository {
 
+    private fun splits() = Firebase.firestore.collection("sharedSplits")
+
+    private fun shareableExercises(exercises: List<SharedSplitExercise>) =
+        exercises.filter { it.name.isNotBlank() }.map { it.copy(name = it.name.trim().take(80)) }
+            .distinctBy { it.id }.take(MAX_SPLIT_EXERCISES)
+
+    private fun exerciseMaps(exercises: List<SharedSplitExercise>) = exercises.map { ex ->
+        buildMap<String, Any> {
+            put("id", ex.id)
+            put("name", ex.name)
+            ex.muscle?.let { put("muscle", it) }
+        }
+    }
+
+    /**
+     * Fails right away without a connection. A write alone would wait in the queue instead, and the
+     * sheet would say something about the public page that isn't true yet.
+     */
+    private suspend fun requireOnline(code: String) {
+        check(splits().document(code).get(Source.SERVER).await().exists()) { "This split isn't shared anymore." }
+    }
+
+    /** Every link [uid] has out for this list, newest first; 2.0.1 made a new one each time the sheet opened. */
+    private suspend fun linksFor(uid: String, listId: String, title: String): List<SharedSplit> =
+        splits().whereEqualTo("creatorUid", uid).get(Source.SERVER).await().documents
+            .sortedByDescending { it.getTimestamp("createdAt")?.toDate()?.time ?: 0L }
+            .mapNotNull { doc -> parseSharedSplitMap(doc.id, doc.data.orEmpty()) }
+            .filter { it.isShareOf(listId, title) }
+
+    /** The link this list is already shared with, or null when it isn't shared. */
+    suspend fun findShared(uid: String, listId: String, title: String): Result<SharedSplit?> =
+        runCatching { linksFor(uid, listId, title).firstOrNull() }
+
+    /** Puts the list as it is now behind the link people already have. */
+    suspend fun updateSplit(
+        split: SharedSplit,
+        title: String,
+        exercises: List<SharedSplitExercise>,
+        targetSets: IntRange?
+    ): Result<SharedSplit> = runCatching {
+        val cleanTitle = title.trim().take(80)
+        val cleanExercises = shareableExercises(exercises)
+        require(cleanTitle.isNotEmpty() && cleanExercises.isNotEmpty()) { "Nothing to share." }
+        requireOnline(split.code)
+        splits().document(split.code).update(
+            mapOf(
+                "title" to cleanTitle,
+                "exercises" to exerciseMaps(cleanExercises),
+                "targetSetsMin" to (targetSets?.first ?: FieldValue.delete()),
+                "targetSetsMax" to (targetSets?.last ?: FieldValue.delete())
+            )
+        ).await()
+        split.copy(title = cleanTitle, exercises = cleanExercises, targetSetsMin = targetSets?.first, targetSetsMax = targetSets?.last)
+    }
+
+    /** Takes the list offline: every link and code made for it stops working. */
+    suspend fun stopSharing(uid: String, listId: String, split: SharedSplit): Result<Unit> = runCatching {
+        val codes = (linksFor(uid, listId, split.title).map { it.code } + split.code).distinct()
+        codes.forEach { splits().document(it).delete().await() }
+    }
+
     suspend fun publishSplit(
         uid: String,
+        listId: String,
         title: String,
         exercises: List<SharedSplitExercise>,
         targetSets: IntRange?,
@@ -101,11 +172,11 @@ object SplitSharingRepository {
     ): Result<SharedSplit> = runCatching {
         val cleanTitle = title.trim().take(80)
         require(cleanTitle.isNotEmpty()) { "Split title is empty." }
-        val cleanExercises = exercises.take(40).filter { it.name.isNotBlank() }
+        val cleanExercises = shareableExercises(exercises)
         require(cleanExercises.isNotEmpty()) { "Split has no exercises." }
         val displayedCreator = if (showCreatorName) creatorName?.trim()?.take(40)?.ifBlank { null } else null
 
-        val col = Firebase.firestore.collection("sharedSplits")
+        val col = splits()
         var chosenCode = generateShareCode()
         for (attempt in 0 until 5) {
             val candidate = col.document(chosenCode).get().await()
@@ -117,13 +188,8 @@ object SplitSharingRepository {
         val payload = hashMapOf<String, Any>(
             "code" to chosenCode,
             "title" to cleanTitle,
-            "exercises" to cleanExercises.map { ex ->
-                buildMap<String, Any> {
-                    put("id", ex.id)
-                    put("name", ex.name.trim().take(80))
-                    ex.muscle?.let { put("muscle", it) }
-                }
-            },
+            "exercises" to exerciseMaps(cleanExercises),
+            "listId" to listId,
             "creatorUid" to uid,
             "importCount" to 0,
             "createdAt" to Timestamp.now()
@@ -143,12 +209,14 @@ object SplitSharingRepository {
             targetSetsMax = targetSets?.last,
             creatorName = displayedCreator,
             creatorUid = uid,
-            importCount = 0
+            importCount = 0,
+            listId = listId
         )
     }
 
     suspend fun updateCreatorVisibility(code: String, creatorName: String?, showCreatorName: Boolean): Result<Unit> =
         runCatching {
+            requireOnline(code)
             val value: Any = if (showCreatorName) {
                 creatorName?.trim()?.take(40)?.ifBlank { null } ?: FieldValue.delete()
             } else {
@@ -171,18 +239,5 @@ object SplitSharingRepository {
             Firebase.firestore.collection("sharedSplits").document(code)
                 .update("importCount", FieldValue.increment(1))
         }
-    }
-
-    /** Google Play UGC compliance: reports an inappropriate shared split for moderation. */
-    suspend fun reportSplit(uid: String, code: String, reason: String): Result<Unit> = runCatching {
-        val cleanReason = reason.trim().take(500).ifBlank { "Inappropriate content" }
-        val payload = hashMapOf(
-            "reporterUid" to uid,
-            "targetType" to "split",
-            "targetId" to code,
-            "reason" to cleanReason,
-            "createdAt" to Timestamp.now()
-        )
-        Firebase.firestore.collection("contentReports").add(payload).await()
     }
 }

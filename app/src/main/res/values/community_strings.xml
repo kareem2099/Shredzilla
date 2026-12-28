@@ -71,4 +71,33 @@
     <string name="community_approved_gift_pill">"Contributor badge + 6h Pro"</string>
     <string name="community_approved_view_cta">"See it in Exercises"</string>
     <string name="community_approved_dismiss_cta">"Awesome!"</string>
+
+    <string name="community_duplicate_use_cta">"Use this one"</string>
+    <string name="split_create_body">"Creates a public link and code. Anyone who has them can see this split\'s name and exercises. You can stop sharing whenever you like."</string>
+    <string name="split_create_link">"Create share link"</string>
+    <string name="split_changed">"You changed this list after sharing it. The link still shows the old version."</string>
+    <string name="split_update_link">"Update shared version"</string>
+    <string name="split_updated">"Shared version updated"</string>
+    <string name="split_stop">"Stop sharing"</string>
+    <string name="split_stop_title">"Stop sharing this split?"</string>
+    <string name="split_stop_body">"The link and code will stop working within a few minutes. People who already imported it keep their own copy."</string>
+    <string name="split_stopped">"Sharing stopped"</string>
+    <string name="community_note_title">"A note for you"</string>
+    <string name="community_renamed">"You suggested \"%1$s\". It was published as \"%2$s\"."</string>
+    <string name="community_reviewed_title">"About your suggestion"</string>
+    <string name="community_reviewed_body">"Thanks for suggesting \"%1$s\". It wasn\'t added this time, but it stays in your own exercises."</string>
+    <string name="account_moved_title">"Signed in on another phone"</string>
+    <string name="account_moved_body">"DotShredzilla works on one phone at a time, so your data never gets mixed up. Nothing you logged here is lost. To use this phone again, just sign in."</string>
+    <string name="account_moved_saving">"Saving what you logged here before signing out…"</string>
+    <string name="account_took_over_title">"Signed out on your other phone"</string>
+    <string name="account_took_over_body">"Your account was open on another phone too, so that phone is being signed out. DotShredzilla works on one phone at a time, so your data never gets mixed up. What was logged there is saved first.\n\nJust reinstalled the app? Then this is only about the old copy.\n\nDon\'t recognize another phone? Change your password."</string>
+    <string name="google_no_account">"There\'s no Google account on this phone. Add one in the phone\'s settings, or use your email instead."</string>
+    <string name="report_action">"Report"</string>
+    <string name="report_exercise_title">"Report %1$s?"</string>
+    <string name="report_exercise_body">"What\'s wrong with it? We look at every report, then fix or remove the exercise."</string>
+    <string name="report_reason_offensive">"Offensive or spam"</string>
+    <string name="report_reason_wrong">"Wrong name or muscle"</string>
+    <string name="report_reason_duplicate">"Same as another exercise"</string>
+    <string name="report_queued">"No connection. Your report is saved and goes out when you\'re back online."</string>
+    <string name="report_failed">"The report wasn\'t sent. Please try again."</string>
 </resources>

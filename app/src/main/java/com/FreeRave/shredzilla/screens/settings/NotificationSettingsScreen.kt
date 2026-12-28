@@ -68,7 +68,7 @@ import java.time.format.FormatStyle
 
 private const val REMINDER_OFF = "Never"
 private val ReminderDayRange = 1..8
-private val ReminderHours = listOf(7, 9, 12, 15, 17, 18, 19, 20, 21)
+internal val ReminderHours = listOf(7, 9, 12, 15, 17, 18, 19, 20, 21)
 
 /** The inactivity reminder is stored as "Never" or "N day(s) inactive" in Firestore ("workoutReminder"). */
 fun parseReminderDays(setting: String): Int? = setting.substringBefore(' ').toIntOrNull()

@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.airbnb.lottie.compose.*
+import com.FreeRave.shredzilla.notifications.AppNotifications
 import com.FreeRave.shredzilla.ui.glass.GlassBackground
 import com.FreeRave.shredzilla.ui.theme.ShredzillaTheme
 
@@ -20,6 +21,14 @@ class SplashActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (!isTaskRoot && intent.hasCategory(Intent.CATEGORY_LAUNCHER) && intent.action == Intent.ACTION_MAIN) {
+            // A tapped push starts here too: pass its screen on to the app already running underneath
+            intent.getStringExtra(AppNotifications.EXTRA_OPEN_ROUTE)?.let { route ->
+                startActivity(
+                    Intent(this, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        .putExtra(AppNotifications.EXTRA_OPEN_ROUTE, route)
+                )
+            }
             finish()
             return
         }

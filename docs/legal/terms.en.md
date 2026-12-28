@@ -1,6 +1,6 @@
 # DotShredzilla Terms of Use
 
-**Last updated: December 8, 2026.**
+**Last updated: December 28, 2026.**
 
 ## 1. Provider and scope
 
@@ -12,7 +12,8 @@ These terms cover DotShredzilla and the account and synchronization services
 provided for it. They do not replace the separate terms for unrelated DotSuite
 products. You must have the legal capacity required to accept these terms;
 where applicable law requires a parent or guardian's permission, obtain that
-permission before using the service.
+permission before using the service. You must be
+at least 13 years old to use DotShredzilla.
 
 ## 2. What the app provides
 
@@ -66,6 +67,21 @@ unauthorized access or interference with the service. You remain responsible
 for the content you enter, such as notes, exercise names and feedback
 submissions, and for workout summaries or CSV exports you choose to share.
 
+From version 2.0.2, an account works on one phone at a time. Signing in on
+another phone signs out the first one.
+
+You can publish splits through a link and suggest exercises for everyone. Share
+only content you have the right to share, without other people's personal
+information, and nothing unlawful, offensive, misleading or promotional. You
+keep your rights in it. You allow us to store, display, translate and format it
+so these features work, and to keep an approved exercise in the shared catalog
+with corrections to its name or details. That permission for a shared split
+ends when you stop sharing it. We review suggestions and reports and may
+decline, edit or remove shared content. You can report a split or a community
+exercise in the app, and you can contact support if you disagree with a decision. An approved suggestion
+adds a Contributor badge and 6 Pro hours; they cannot be transferred and have no
+cash value.
+
 ## 5. Rest timer and notifications
 
 Android permissions, notification channels, volume, Do Not Disturb, power
@@ -115,6 +131,11 @@ Pro page. It uses external services for functions such as authentication,
 synchronization, analytics, app updates, support email delivery (Resend),
 payments (Google Play Billing) and rewarded ads (Google AdMob). Their
 availability and applicable terms can affect those functions.
+
+AdMob starts only when you tap to watch an ad, in versions after 1.9.1. If you
+never watch one, no data is shared with AdMob. If you do, AdMob collects and
+shares device, ad and approximate location data as described in the privacy
+policy, never your training data.
 
 Read the [DotShredzilla privacy policy](https://dotsuite.dev/en/privacy#dotshredzilla)
 for data practices, including health and fitness information, permissions,

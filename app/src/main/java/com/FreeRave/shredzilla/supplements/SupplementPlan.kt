@@ -131,9 +131,11 @@ data class Planner(
     fun recordPast(dose: Dose, taken: Boolean, zone: ZoneId): Planner {
         val item = items.find { it.id == dose.item } ?: return this
         val slot = item.slots.find { it.id == dose.slot } ?: return this
-        val at = slot.due(dose.day, finishes[dose.day], zone, trainingDays) ?: dose.day.atTime(slot.time).atZone(zone).toInstant()
+        val planned = slot.due(dose.day, finishes[dose.day], zone, trainingDays) ?: dose.day.atTime(slot.time).atZone(zone).toInstant()
+        // Logged again after an undo: it has to be newer than that undo, or another phone's copy of the undo removes it
+        val at = maxOf(planned.toEpochMilli(), deletedDoses[dose.key]?.plus(1L) ?: Long.MIN_VALUE)
         val logged = copy(items = items.map { if (it.id == item.id) it.copy(paused = false) else it })
-            .record(dose, taken, at.toEpochMilli())
+            .record(dose, taken, at)
         return logged.copy(items = logged.items.map { if (it.id == item.id) it.copy(paused = item.paused) else it })
     }
 

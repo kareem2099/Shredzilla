@@ -1,6 +1,11 @@
 package com.FreeRave.shredzilla.navigation
 
+import com.FreeRave.shredzilla.services.ActiveDevice
 import com.FreeRave.shredzilla.services.HealthData
+import com.FreeRave.shredzilla.ui.glass.GlassDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PhonelinkLock
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import com.FreeRave.shredzilla.services.PrivacyRegion
 import com.google.firebase.firestore.FieldValue
 import android.widget.Toast
@@ -64,6 +69,7 @@ fun AppNavigationHost(
             try {
                 attempt()
                     .onSuccess { user ->
+                        ActiveDevice.signedIn(context, user.uid)
                         // Signed in: go in even if the profile can't be read yet. A brand-new account
                         // starts onboarding; a returning one opens the app and syncs when it can.
                         val isNew = user.metadata?.let { kotlin.math.abs(it.lastSignInTimestamp - it.creationTimestamp) < 10_000 } ?: false
@@ -123,6 +129,17 @@ fun AppNavigationHost(
             ) {
                 navigation(startDestination = AppRoutes.LOGIN, route = AppRoutes.AUTH) {
                     composable(AppRoutes.LOGIN) {
+                        if (ActiveDevice.movedAway) {
+                            GlassDialog(
+                                title = AppText.text(R.string.account_moved_title),
+                                message = AppText.text(R.string.account_moved_body),
+                                confirmText = AppText.text(R.string.text_ok),
+                                dismissText = null,
+                                icon = rememberVectorPainter(Icons.Filled.PhonelinkLock),
+                                onConfirm = { ActiveDevice.movedAway = false },
+                                onDismiss = { ActiveDevice.movedAway = false }
+                            )
+                        }
                         LoginScreen(
                             onLoginClick = { email, password ->
                                 signIn { firebaseEmailAuthManager.signInUser(email, password) }
@@ -147,6 +164,7 @@ fun AppNavigationHost(
                                 mainViewModel.viewModelScope.launch {
                                     val result = firebaseEmailAuthManager.createUser(name, email, password)
                                     if (result.isSuccess) {
+                                        result.getOrNull()?.let { ActiveDevice.signedIn(context, it.uid) }
                                         ThemeManager.currentGenderTheme = null
                                         navController.navigate(AppRoutes.ONBOARDING) {
                                             popUpTo(navController.graph.id) { inclusive = true }

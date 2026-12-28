@@ -1,6 +1,6 @@
 # Conditions d’utilisation de DotShredzilla
 
-**Dernière mise à jour : 8 décembre 2026.**
+**Dernière mise à jour : 28 décembre 2026.**
 
 ## 1. Fournisseur et champ d’application
 
@@ -13,7 +13,8 @@ de synchronisation fournis pour l’application. Elles ne remplacent pas les
 conditions distinctes des autres produits DotSuite. Vous devez avoir la
 capacité juridique requise pour accepter ces conditions ; lorsque la loi
 applicable exige l’autorisation d’un parent ou d’un tuteur, obtenez-la avant
-d’utiliser le service.
+d’utiliser le service. Vous devez avoir au moins 13 ans pour utiliser
+DotShredzilla.
 
 ## 2. Ce que propose l’application
 
@@ -76,6 +77,22 @@ restez responsable du contenu que vous saisissez, comme les notes, les noms
 d’exercices et les messages de retour, et des résumés de séance ou exports CSV
 que vous choisissez de partager.
 
+À partir de la version 2.0.2, un compte fonctionne sur un seul téléphone à la
+fois. Se connecter sur un autre téléphone déconnecte le premier.
+
+Vous pouvez publier des programmes par un lien et proposer des exercices à tous.
+Ne partagez que du contenu que vous avez le droit de partager, sans informations
+personnelles d’autrui, et rien d’illégal, d’offensant, de trompeur ou de
+publicitaire. Vous conservez vos droits sur ce contenu. Vous nous autorisez à le
+stocker, l’afficher, le traduire et le mettre en forme pour que ces fonctions
+marchent, et à garder un exercice approuvé dans le catalogue commun en corrigeant
+son nom ou ses détails. Pour un programme partagé, cette autorisation prend fin
+lorsque vous arrêtez le partage. Nous examinons les suggestions et les
+signalements et pouvons refuser, modifier ou retirer un contenu partagé. Vous
+pouvez signaler un programme ou un exercice de la communauté dans l’application et contacter l’assistance si vous
+contestez une décision. Une suggestion approuvée ajoute un badge Contributeur et
+6 heures Pro ; ils ne sont pas cessibles et n’ont aucune valeur monétaire.
+
 ## 5. Minuteur de repos et notifications
 
 Les autorisations Android, les canaux de notification, le volume, le mode Ne
@@ -135,6 +152,12 @@ statistiques, les mises à jour, l’envoi d’e-mails d’assistance (Resend), 
 paiements (Google Play Billing) et les publicités avec récompense (Google
 AdMob). Leur disponibilité et leurs conditions peuvent influer sur ces
 fonctions.
+
+Dans les versions postérieures à la 1.9.1, AdMob ne démarre que lorsque vous
+appuyez pour regarder une publicité. Si vous n’en regardez jamais, aucune donnée
+n’est partagée avec AdMob. Sinon, AdMob collecte et partage des données sur
+l’appareil, la publicité et votre position approximative, comme décrit dans la
+politique de confidentialité, jamais vos données d’entraînement.
 
 Consultez la [politique de confidentialité de DotShredzilla](https://dotsuite.dev/fr/privacy#dotshredzilla)
 pour les pratiques relatives aux données, y compris les informations de santé

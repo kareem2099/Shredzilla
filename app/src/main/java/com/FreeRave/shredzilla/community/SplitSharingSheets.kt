@@ -41,7 +41,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -63,13 +62,16 @@ import com.FreeRave.shredzilla.ui.theme.glass
 import kotlinx.coroutines.launch
 
 /**
- * Generates a privacy-safe public link + 6-character code + scannable QR code for one workout list.
+ * Shares one workout list as a public link + 6-character code + scannable QR code. Nothing goes
+ * online until the user taps to create the link, their name is added only if they turn it on, and
+ * they can stop sharing here at any time. A list keeps the same link however often this opens.
  * Never shares personal weights, reps, or private notes.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ShareSplitSheet(
     uid: String?,
+    listId: String,
     splitTitle: String,
     exercises: List<SharedSplitExercise>,
     targetSets: IntRange?,
@@ -79,38 +81,43 @@ fun ShareSplitSheet(
     val palette = MaterialTheme.glass
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var showName by rememberSaveable { mutableStateOf(!creatorName.isNullOrBlank()) }
+    var showName by rememberSaveable { mutableStateOf(false) }
     var sharedSplit by remember { mutableStateOf<SharedSplit?>(null) }
     var loading by remember { mutableStateOf(true) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
+    var retry by remember { mutableStateOf<() -> Unit>({}) }
+    var confirmStop by remember { mutableStateOf(false) }
 
-    fun publish() {
+    fun toast(res: Int) = Toast.makeText(context, AppText.text(res), Toast.LENGTH_SHORT).show()
+
+    /** Runs one request with the spinner on; if it fails, the sheet offers to try the same thing again. */
+    fun attempt(request: suspend (uid: String) -> Result<Unit>) {
+        retry = { attempt(request) }
+        errorMsg = null
         if (uid == null) {
             loading = false
             errorMsg = AppText.text(R.string.split_share_error)
             return
         }
         loading = true
-        errorMsg = null
         scope.launch {
-            SplitSharingRepository.publishSplit(
-                uid = uid,
-                title = splitTitle,
-                exercises = exercises,
-                targetSets = targetSets,
-                creatorName = creatorName,
-                showCreatorName = showName
-            ).onSuccess {
-                sharedSplit = it
-                loading = false
-            }.onFailure {
-                errorMsg = AppText.text(R.string.split_share_error)
-                loading = false
-            }
+            request(uid).onFailure { errorMsg = AppText.text(R.string.split_share_error) }
+            loading = false
         }
     }
 
-    LaunchedEffect(uid, splitTitle) { publish() }
+    fun publish() = attempt { me ->
+        SplitSharingRepository.publishSplit(me, listId, splitTitle, exercises, targetSets, creatorName, showName).map { sharedSplit = it }
+    }
+
+    LaunchedEffect(uid, listId) {
+        attempt { me ->
+            SplitSharingRepository.findShared(me, listId, splitTitle).map { found ->
+                sharedSplit = found
+                showName = found?.creatorName != null
+            }
+        }
+    }
 
     GlassBottomSheet(onDismiss = onDismiss) {
         Column(
@@ -145,11 +152,52 @@ fun ShareSplitSheet(
                 errorMsg != null -> {
                     GlassCard(modifier = Modifier.fillMaxWidth()) {
                         Text(errorMsg!!, style = MaterialTheme.typography.bodyMedium, color = palette.contentMuted)
-                        GlassPrimaryButton(text = AppText.text(R.string.split_share_retry), onClick = ::publish)
+                        GlassPrimaryButton(text = AppText.text(R.string.split_share_retry), onClick = { retry() })
                     }
                 }
-                sharedSplit != null -> {
+                sharedSplit == null -> {
+                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = AppText.text(R.string.split_create_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.contentMuted
+                        )
+                    }
+                    if (!creatorName.isNullOrBlank()) {
+                        ShowNameCard(creatorName = creatorName, checked = showName, onCheckedChange = { showName = it })
+                    }
+                    GlassPrimaryButton(
+                        text = AppText.text(R.string.split_create_link),
+                        enabled = exercises.isNotEmpty(),
+                        onClick = ::publish
+                    )
+                    PrivacyNote()
+                }
+                else -> {
                     val split = sharedSplit!!
+                    val listChanged = split.title != splitTitle.trim().take(80) || split.targetSetsRange != targetSets ||
+                        split.exercises.map { it.id } != exercises.map { it.id }.distinct().take(40)
+                    if (listChanged && exercises.isNotEmpty()) {
+                        GlassCard(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = AppText.text(R.string.split_changed),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = palette.content
+                            )
+                            GlassFilterChip(
+                                text = AppText.text(R.string.split_update_link),
+                                selected = true,
+                                onClick = {
+                                    attempt {
+                                        SplitSharingRepository.updateSplit(split, splitTitle, exercises, targetSets).map {
+                                            sharedSplit = it
+                                            toast(R.string.split_updated)
+                                        }
+                                    }
+                                }
+                            )
+                        }
+                    }
                     GlassQrCard(payload = split.shareUrl)
                     GlassCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
@@ -206,47 +254,87 @@ fun ShareSplitSheet(
                     }
 
                     if (!creatorName.isNullOrBlank()) {
-                        GlassCard(modifier = Modifier.fillMaxWidth()) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = AppText.text(R.string.split_show_name_title),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = palette.content
-                                    )
-                                    Text(
-                                        text = AppText.text(R.string.split_show_name_subtitle, creatorName),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = palette.contentMuted
-                                    )
+                        ShowNameCard(
+                            creatorName = creatorName,
+                            checked = showName,
+                            onCheckedChange = { checked ->
+                                showName = checked
+                                scope.launch {
+                                    SplitSharingRepository.updateCreatorVisibility(split.code, creatorName, checked).onFailure {
+                                        // Never let the switch say something the public page doesn't
+                                        showName = !checked
+                                        toast(R.string.split_share_error)
+                                    }
                                 }
-                                Switch(
-                                    checked = showName,
-                                    onCheckedChange = { checked ->
-                                        showName = checked
-                                        scope.launch {
-                                            SplitSharingRepository.updateCreatorVisibility(split.code, creatorName, checked)
-                                        }
-                                    },
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = palette.onAccent,
-                                        checkedTrackColor = palette.accent
-                                    )
-                                )
                             }
-                        }
+                        )
                     }
-
-                    Text(
-                        text = AppText.text(R.string.split_privacy_note),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.contentMuted,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    PrivacyNote()
+                    TextButton(onClick = { confirmStop = true }) {
+                        Text(AppText.text(R.string.split_stop), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
+        }
+    }
+
+    if (confirmStop) {
+        GlassDialog(
+            title = AppText.text(R.string.split_stop_title),
+            message = AppText.text(R.string.split_stop_body),
+            confirmText = AppText.text(R.string.split_stop),
+            destructive = true,
+            onConfirm = {
+                confirmStop = false
+                sharedSplit?.let { split ->
+                    attempt { me ->
+                        SplitSharingRepository.stopSharing(me, listId, split).map {
+                            sharedSplit = null
+                            showName = false
+                            toast(R.string.split_stopped)
+                        }
+                    }
+                }
+            },
+            onDismiss = { confirmStop = false }
+        )
+    }
+}
+
+@Composable
+private fun PrivacyNote() {
+    Text(
+        text = AppText.text(R.string.split_privacy_note),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.glass.contentMuted,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun ShowNameCard(creatorName: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val palette = MaterialTheme.glass
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = AppText.text(R.string.split_show_name_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.content
+                )
+                Text(
+                    text = AppText.text(R.string.split_show_name_subtitle, creatorName),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.contentMuted
+                )
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                colors = SwitchDefaults.colors(checkedThumbColor = palette.onAccent, checkedTrackColor = palette.accent)
+            )
         }
     }
 }
@@ -408,21 +496,8 @@ fun ImportSplitSheet(
         }
     }
 
-    if (showReportDialog && preview != null && uid != null) {
-        GlassDialog(
-            title = AppText.text(R.string.split_report_dialog_title),
-            message = AppText.text(R.string.split_report_dialog_body),
-            confirmText = AppText.text(R.string.split_report_action),
-            icon = rememberVectorPainter(Icons.Filled.Flag),
-            onConfirm = {
-                val targetCode = preview!!.code
-                showReportDialog = false
-                scope.launch {
-                    SplitSharingRepository.reportSplit(uid, targetCode, "User reported split from in-app preview")
-                    Toast.makeText(context, AppText.text(R.string.split_report_sent), Toast.LENGTH_SHORT).show()
-                }
-            },
-            onDismiss = { showReportDialog = false }
-        )
+    val reported = preview
+    if (showReportDialog && reported != null && uid != null) {
+        ReportSplitDialog(uid = uid, code = reported.code, onDismiss = { showReportDialog = false })
     }
 }

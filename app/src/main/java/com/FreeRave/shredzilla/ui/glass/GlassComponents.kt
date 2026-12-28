@@ -290,10 +290,12 @@ fun GlassDialog(
     confirmText: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    dismissText: String = AppText.text(R.string.text_cancel),
+    dismissText: String? = AppText.text(R.string.text_cancel), // null: only the main button
     icon: Painter? = null,
     destructive: Boolean = false,
-    confirmLoading: Boolean = false
+    confirmLoading: Boolean = false,
+    /** Choices between the message and the button. */
+    content: (@Composable () -> Unit)? = null
 ) {
     val palette = MaterialTheme.glass
     Dialog(onDismissRequest = { if (!confirmLoading) onDismiss() }) {
@@ -325,11 +327,12 @@ fun GlassDialog(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
+            content?.invoke()
             // Destructive actions swap the accent for the error colour so they can't be mistaken for "OK"
             CompositionLocalProvider(LocalGlassPalette provides if (destructive) palette.asDestructive() else palette) {
                 GlassPrimaryButton(text = confirmText, onClick = onConfirm, loading = confirmLoading)
             }
-            TextButton(
+            if (dismissText != null) TextButton(
                 onClick = onDismiss,
                 enabled = !confirmLoading,
                 modifier = Modifier.align(Alignment.CenterHorizontally)

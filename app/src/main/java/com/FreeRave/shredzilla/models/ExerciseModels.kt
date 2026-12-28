@@ -278,8 +278,16 @@ data class RecordedSet(
     val deload: Boolean = false
 )
 
-/** Firestore document id / analytics key for an exercise name, e.g. "Bench Press" -> "bench_press". */
-fun exerciseIdOf(name: String): String = name.lowercase().replace(" ", "_")
+/**
+ * Firestore document id / analytics key for an exercise name, e.g. "Bench Press" -> "bench_press".
+ * "/" would split the document path, and ".", ".." and "__x__" are reserved, so none of them may
+ * stay in an id. Names without those keep the id they always had.
+ * functions/community.js makes the same ids: change both together.
+ */
+fun exerciseIdOf(name: String): String =
+    name.lowercase().replace(" ", "_").replace("/", "_").let { id ->
+        if (id == "." || id == ".." || (id.startsWith("__") && id.endsWith("__"))) "x$id" else id
+    }
 
 // Data class for exercise display information
 data class ExerciseDisplayInfo(

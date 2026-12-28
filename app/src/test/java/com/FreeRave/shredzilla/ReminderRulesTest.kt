@@ -9,6 +9,7 @@ import com.FreeRave.shredzilla.notifications.SentLog
 import com.FreeRave.shredzilla.notifications.TrainingSnapshot
 import com.FreeRave.shredzilla.notifications.decodeDeloadPeriods
 import com.FreeRave.shredzilla.notifications.encodeDeloadPeriods
+import com.FreeRave.shredzilla.screens.settings.ReminderHours
 import com.FreeRave.shredzilla.utils.DeloadPeriod
 import com.FreeRave.shredzilla.utils.DeloadReturnMode
 import com.FreeRave.shredzilla.utils.DeloadStyle
@@ -17,6 +18,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 
 class ReminderRulesTest {
@@ -175,5 +177,30 @@ class ReminderRulesTest {
         )
         assertEquals("2026-11-14", reminder?.endDate)
         assertEquals(false, reminder?.startedToday)
+    }
+
+    private fun at(day: Int, hour: Int, minute: Int = 0) = LocalDateTime.of(2026, 12, day, hour, minute)
+
+    @Test fun `the daily check goes back to the chosen hour however late the last one was`() {
+        assertEquals(at(11, 18), ReminderRules.nextCheck(at(10, 19, 40), 18, LocalDate.of(2026, 12, 10), promised = true))
+        // Ran after midnight: still the same day's hour
+        assertEquals(at(11, 18), ReminderRules.nextCheck(at(11, 0, 30), 18, LocalDate.of(2026, 12, 11), promised = true))
+        assertEquals(at(10, 18), ReminderRules.nextCheck(at(10, 9), 18, LocalDate.of(2026, 12, 9), promised = true))
+    }
+
+    @Test fun `opening the app just after the hour doesn't lose the day's check`() {
+        assertEquals(at(10, 18, 8), ReminderRules.nextCheck(at(10, 18, 3), 18, LocalDate.of(2026, 12, 9), promised = true))
+        // Never promised: just turned on, or the hour was just changed
+        assertEquals(at(11, 18), ReminderRules.nextCheck(at(10, 20), 18, null, promised = true))
+        assertEquals(at(11, 18), ReminderRules.nextCheck(at(10, 20), 18, LocalDate.of(2026, 12, 9), promised = false))
+        // Too late at night to make up for it
+        assertEquals(at(11, 18), ReminderRules.nextCheck(at(10, 23, 30), 18, LocalDate.of(2026, 12, 9), promised = true))
+    }
+
+    @Test fun `every hour that can be chosen is loud enough to remind`() {
+        ReminderHours.forEach { assertEquals("$it:00", false, ReminderRules.isQuiet(it, it)) }
+        assertEquals(true, ReminderRules.isQuiet(7, 18))
+        assertEquals(true, ReminderRules.isQuiet(4))
+        assertEquals(true, ReminderRules.isQuiet(23, 7))
     }
 }

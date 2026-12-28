@@ -24,6 +24,10 @@ internal object SupplementAlerts {
     private const val CHANNEL = "supplements"
     /** Its own channel, so the evening question can be turned off without losing the reminders. */
     private const val CHECK_CHANNEL = "supplements_check"
+    /** The time the current alarm was set for, kept until it has gone off. */
+    private const val AWAITED = "awaited"
+    /** A reminder that missed its time comes this soon after the app or the phone starts. */
+    private const val OVERDUE_SECONDS = 60L
     private val CHECK_FROM = LocalTime.of(21, 0)
     private val CHECK_UNTIL = LocalTime.of(23, 30)
 
@@ -35,6 +39,15 @@ internal object SupplementAlerts {
             day.atTime(CHECK_UNTIL).atZone(zone).toInstant()
         )
     }
+
+    /**
+     * Whether the reminder for [due] was still on its way: the alarm set for [awaited], or earlier, hasn't
+     * gone off (alarms come late, and none while the phone is off). A dose added for a time that has
+     * already passed was never promised, so it doesn't ring.
+     */
+    fun isOverdue(due: Instant, now: Instant, awaited: Instant?): Boolean =
+        awaited != null && due <= now && due >= awaited
+
     fun user(): String? = runCatching { FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()
 
     fun occurrences(plan: Planner, day: LocalDate): List<Occurrence> {
@@ -81,6 +94,8 @@ internal object SupplementAlerts {
         val pending = alarm(c,uid)
         val completed = plan.entries.mapTo(hashSetOf()) { it.dose }
         val validDoseTags = hashSetOf<String>()
+        val awaited = store.prefs.getLong(AWAITED, 0L).takeIf { it > 0L }?.let(Instant::ofEpochMilli)
+        var overdue: Instant? = null
         var next: Instant? = null
         for (offset in -1L..8L) for (o in occurrences(plan,today.plusDays(offset))) {
             if (o.dose in completed) continue
@@ -94,8 +109,10 @@ internal object SupplementAlerts {
                 if (notify(c, uid, o)) {
                     store.prefs.edit().putLong("sent/$key", time.toEpochMilli()).apply()
                 }
-            } else if (time > now && (next == null || time < next)) {
-                next = time
+            } else if (time > now) {
+                if (next == null || time < next) next = time
+            } else if (!deliver && isOverdue(time, now, awaited)) {
+                if (overdue == null || time < overdue) overdue = time
             }
         }
         // One question in the evening when something is still unlogged: reminders are easy to swipe away
@@ -139,8 +156,13 @@ internal object SupplementAlerts {
         if (staleKeys.isNotEmpty()) {
             store.prefs.edit().apply { staleKeys.forEach(::remove) }.apply()
         }
-        if (next == null) manager.cancel(pending)
-        else manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,maxOf(now.toEpochMilli()+1000,next.toEpochMilli()),pending)
+        val wake = if (overdue != null) minOf(now.plusSeconds(OVERDUE_SECONDS), next ?: Instant.MAX) else next
+        store.prefs.edit().apply {
+            val waitingFor = overdue ?: next
+            if (waitingFor == null) remove(AWAITED) else putLong(AWAITED, waitingFor.toEpochMilli())
+        }.apply()
+        if (wake == null) manager.cancel(pending)
+        else manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,maxOf(now.toEpochMilli()+1000,wake.toEpochMilli()),pending)
     }
     fun stop(c: Context, uid: String) {
         c.getSystemService(AlarmManager::class.java).cancel(alarm(c,uid))
@@ -298,6 +320,10 @@ class SupplementReceiver : BroadcastReceiver() {
         if (intent.action == "tick" && uid != intent.getStringExtra("uid")) return
         val pendingResult = goAsync()
         val appContext = context.applicationContext
+        // The daily check is kept as a moment in time: after a trip or a clock change it moves back to the chosen hour
+        if (intent.action == Intent.ACTION_TIMEZONE_CHANGED || intent.action == Intent.ACTION_TIME_CHANGED) {
+            com.FreeRave.shredzilla.notifications.ReminderScheduler.syncDaily(appContext)
+        }
         Thread {
             try {
                 if (intent.action in listOf("take","later","skip")) {

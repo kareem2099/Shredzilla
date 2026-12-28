@@ -162,6 +162,6 @@ class ExerciseCatalogNamesTest {
     @Test fun `catalog ids map back to their spelling`() {
         org.junit.Assert.assertEquals("Leg Press", com.FreeRave.shredzilla.models.catalogNameForId("leg_press"))
         org.junit.Assert.assertEquals("Close-Grip Row", com.FreeRave.shredzilla.models.catalogNameForId("close-grip_row"))
-        org.junit.Assert.assertNull(com.FreeRave.shredzilla.models.catalogNameForId("bayesian_curl"))
+        org.junit.Assert.assertNull(com.FreeRave.shredzilla.models.catalogNameForId("my_own_machine"))
     }
 }

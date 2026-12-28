@@ -99,6 +99,10 @@ class FirebaseGoogleAuth(private val activity: Activity) {
         } catch (e: GetCredentialCancellationException) {
             // User dismissed the bottom sheet — keep typed exception so callers don't match translated text
             Result.failure(e)
+        } catch (e: NoCredentialException) {
+            // Neither request found one: trying again won't help until the phone has a Google account
+            Log.w("GoogleAuth", "No Google account on this phone", e)
+            Result.failure(Exception(AppText.text(R.string.google_no_account), e))
         } catch (e: com.google.firebase.auth.FirebaseAuthUserCollisionException) {
             Result.failure(
                 Exception(AppText.text(R.string.text_an_account_already_exists_with_this_email_please_log_in_with_your), e)

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Legs -->
+    <string name="exercise_front_squat" formatted="false">"Front Squat"</string>
+    <string name="exercise_goblet_squat" formatted="false">"Goblet Squat"</string>
+    <string name="exercise_smith_machine_squat" formatted="false">"Smith Machine Squat"</string>
+    <string name="exercise_box_squat" formatted="false">"Box Squat"</string>
+    <string name="exercise_sumo_squat" formatted="false">"Sumo Squat"</string>
+    <string name="exercise_dumbbell_squat" formatted="false">"Dumbbell Squat"</string>
+    <string name="exercise_bodyweight_squat" formatted="false">"Bodyweight Squat"</string>
+    <string name="exercise_jump_squat" formatted="false">"Jump Squat"</string>
+    <string name="exercise_pistol_squat" formatted="false">"Pistol Squat"</string>
+    <string name="exercise_split_squat" formatted="false">"Split Squat"</string>
+    <string name="exercise_walking_lunge" formatted="false">"Walking Lunge"</string>
+    <string name="exercise_reverse_lunge" formatted="false">"Reverse Lunge"</string>
+    <string name="exercise_dumbbell_lunge" formatted="false">"Dumbbell Lunge"</string>
+    <string name="exercise_side_lunge" formatted="false">"Side Lunge"</string>
+    <string name="exercise_step_up" formatted="false">"Step-Up"</string>
+    <string name="exercise_sumo_deadlift" formatted="false">"Sumo Deadlift"</string>
+    <string name="exercise_stiff_leg_deadlift" formatted="false">"Stiff-Leg Deadlift"</string>
+    <string name="exercise_dumbbell_romanian_deadlift" formatted="false">"Dumbbell Romanian Deadlift"</string>
+    <string name="exercise_single_leg_romanian_deadlift" formatted="false">"Single-Leg Romanian Deadlift"</string>
+    <string name="exercise_lying_leg_curl" formatted="false">"Lying Leg Curl"</string>
+    <string name="exercise_nordic_curl" formatted="false">"Nordic Curl"</string>
+    <string name="exercise_cable_pull_through" formatted="false">"Cable Pull-Through"</string>
+    <string name="exercise_cable_glute_kickback" formatted="false">"Cable Glute Kickback"</string>
+    <string name="exercise_leg_press_calf_raise" formatted="false">"Leg Press Calf Raise"</string>
+    <string name="exercise_single_leg_calf_raise" formatted="false">"Single-Leg Calf Raise"</string>
+    <string name="exercise_wall_sit" formatted="false">"Wall Sit"</string>
+    <string name="exercise_good_morning" formatted="false">"Good Morning"</string>
+    <!-- Chest -->
+    <string name="exercise_decline_bench_press" formatted="false">"Decline Bench Press"</string>
+    <string name="exercise_smith_machine_bench_press" formatted="false">"Smith Machine Bench Press"</string>
+    <string name="exercise_smith_machine_incline_press" formatted="false">"Smith Machine Incline Press"</string>
+    <string name="exercise_pec_deck" formatted="false">"Pec Deck"</string>
+    <string name="exercise_dumbbell_fly" formatted="false">"Dumbbell Fly"</string>
+    <string name="exercise_incline_dumbbell_fly" formatted="false">"Incline Dumbbell Fly"</string>
+    <string name="exercise_low_to_high_cable_fly" formatted="false">"Low-to-High Cable Fly"</string>
+    <string name="exercise_high_to_low_cable_fly" formatted="false">"High-to-Low Cable Fly"</string>
+    <string name="exercise_cable_chest_press" formatted="false">"Cable Chest Press"</string>
+    <string name="exercise_dumbbell_floor_press" formatted="false">"Dumbbell Floor Press"</string>
+    <string name="exercise_assisted_dips" formatted="false">"Assisted Dips"</string>
+    <string name="exercise_weighted_dips" formatted="false">"Weighted Dips"</string>
+    <string name="exercise_incline_push_up" formatted="false">"Incline Push-Up"</string>
+    <string name="exercise_decline_push_up" formatted="false">"Decline Push-Up"</string>
+    <string name="exercise_knee_push_up" formatted="false">"Knee Push-Up"</string>
+    <!-- Back -->
+    <string name="exercise_chin_up" formatted="false">"Chin-Up"</string>
+    <string name="exercise_assisted_pull_up" formatted="false">"Assisted Pull-Up"</string>
+    <string name="exercise_neutral_grip_pull_up" formatted="false">"Neutral-Grip Pull-Up"</string>
+    <string name="exercise_weighted_pull_up" formatted="false">"Weighted Pull-Up"</string>
+    <string name="exercise_wide_grip_lat_pulldown" formatted="false">"Wide-Grip Lat Pulldown"</string>
+    <string name="exercise_reverse_grip_lat_pulldown" formatted="false">"Reverse-Grip Lat Pulldown"</string>
+    <string name="exercise_single_arm_lat_pulldown" formatted="false">"Single-Arm Lat Pulldown"</string>
+    <string name="exercise_chest_supported_row" formatted="false">"Chest-Supported Row"</string>
+    <string name="exercise_machine_row" formatted="false">"Machine Row"</string>
+    <string name="exercise_pendlay_row" formatted="false">"Pendlay Row"</string>
+    <string name="exercise_inverted_row" formatted="false">"Inverted Row"</string>
+    <string name="exercise_dumbbell_row" formatted="false">"Dumbbell Row"</string>
+    <string name="exercise_single_arm_cable_row" formatted="false">"Single-Arm Cable Row"</string>
+    <string name="exercise_seal_row" formatted="false">"Seal Row"</string>
+    <string name="exercise_dumbbell_pullover" formatted="false">"Dumbbell Pullover"</string>
+    <string name="exercise_rack_pull" formatted="false">"Rack Pull"</string>
+    <string name="exercise_trap_bar_deadlift" formatted="false">"Trap Bar Deadlift"</string>
+    <string name="exercise_superman" formatted="false">"Superman"</string>
+    <string name="exercise_reverse_hyperextension" formatted="false">"Reverse Hyperextension"</string>
+    <!-- Shoulders -->
+    <string name="exercise_arnold_press" formatted="false">"Arnold Press"</string>
+    <string name="exercise_seated_barbell_shoulder_press" formatted="false">"Seated Barbell Shoulder Press"</string>
+    <string name="exercise_smith_machine_shoulder_press" formatted="false">"Smith Machine Shoulder Press"</string>
+    <string name="exercise_push_press" formatted="false">"Push Press"</string>
+    <string name="exercise_landmine_press" formatted="false">"Landmine Press"</string>
+    <string name="exercise_pike_push_up" formatted="false">"Pike Push-Up"</string>
+    <string name="exercise_handstand_push_up" formatted="false">"Handstand Push-Up"</string>
+    <string name="exercise_machine_lateral_raise" formatted="false">"Machine Lateral Raise"</string>
+    <string name="exercise_cable_front_raise" formatted="false">"Cable Front Raise"</string>
+    <string name="exercise_plate_front_raise" formatted="false">"Plate Front Raise"</string>
+    <string name="exercise_reverse_pec_deck" formatted="false">"Reverse Pec Deck"</string>
+    <string name="exercise_cable_rear_delt_fly" formatted="false">"Cable Rear Delt Fly"</string>
+    <string name="exercise_upright_row" formatted="false">"Upright Row"</string>
+    <string name="exercise_barbell_shrug" formatted="false">"Barbell Shrug"</string>
+    <string name="exercise_y_raise" formatted="false">"Y-Raise"</string>
+    <string name="exercise_cable_external_rotation" formatted="false">"Cable External Rotation"</string>
+    <!-- Biceps -->
+    <string name="exercise_dumbbell_curl" formatted="false">"Dumbbell Curl"</string>
+    <string name="exercise_barbell_curl" formatted="false">"Barbell Curl"</string>
+    <string name="exercise_ez_bar_curl" formatted="false">"EZ-Bar Curl"</string>
+    <string name="exercise_bayesian_curl" formatted="false">"Bayesian Curl"</string>
+    <string name="exercise_spider_curl" formatted="false">"Spider Curl"</string>
+    <string name="exercise_cable_hammer_curl" formatted="false">"Cable Hammer Curl"</string>
+    <string name="exercise_cross_body_hammer_curl" formatted="false">"Cross-Body Hammer Curl"</string>
+    <string name="exercise_machine_preacher_curl" formatted="false">"Machine Preacher Curl"</string>
+    <string name="exercise_dumbbell_preacher_curl" formatted="false">"Dumbbell Preacher Curl"</string>
+    <string name="exercise_high_cable_curl" formatted="false">"High Cable Curl"</string>
+    <string name="exercise_zottman_curl" formatted="false">"Zottman Curl"</string>
+    <string name="exercise_single_arm_cable_curl" formatted="false">"Single-Arm Cable Curl"</string>
+    <!-- Triceps -->
+    <string name="exercise_rope_pushdown" formatted="false">"Rope Pushdown"</string>
+    <string name="exercise_cable_overhead_extension" formatted="false">"Cable Overhead Extension"</string>
+    <string name="exercise_dumbbell_kickback" formatted="false">"Dumbbell Kickback"</string>
+    <string name="exercise_cable_tricep_kickback" formatted="false">"Cable Tricep Kickback"</string>
+    <string name="exercise_bench_dips" formatted="false">"Bench Dips"</string>
+    <string name="exercise_jm_press" formatted="false">"JM Press"</string>
+    <string name="exercise_diamond_push_up" formatted="false">"Diamond Push-Up"</string>
+    <string name="exercise_dumbbell_skull_crusher" formatted="false">"Dumbbell Skull Crusher"</string>
+    <string name="exercise_reverse_grip_pushdown" formatted="false">"Reverse-Grip Pushdown"</string>
+    <string name="exercise_machine_tricep_extension" formatted="false">"Machine Tricep Extension"</string>
+    <string name="exercise_machine_dips" formatted="false">"Machine Dips"</string>
+    <!-- Forearms -->
+    <string name="exercise_reverse_curl" formatted="false">"Reverse Curl"</string>
+    <string name="exercise_dead_hang" formatted="false">"Dead Hang"</string>
+    <string name="exercise_wrist_roller" formatted="false">"Wrist Roller"</string>
+    <string name="exercise_behind_the_back_wrist_curl" formatted="false">"Behind-the-Back Wrist Curl"</string>
+    <string name="exercise_cable_wrist_curl" formatted="false">"Cable Wrist Curl"</string>
+    <string name="exercise_hand_gripper" formatted="false">"Hand Gripper"</string>
+    <string name="exercise_suitcase_carry" formatted="false">"Suitcase Carry"</string>
+    <!-- Core -->
+    <string name="exercise_side_plank" formatted="false">"Side Plank"</string>
+    <string name="exercise_lying_leg_raise" formatted="false">"Lying Leg Raise"</string>
+    <string name="exercise_hanging_knee_raise" formatted="false">"Hanging Knee Raise"</string>
+    <string name="exercise_captains_chair_leg_raise" formatted="false">"Captain\'s Chair Leg Raise"</string>
+    <string name="exercise_sit_up" formatted="false">"Sit-Up"</string>
+    <string name="exercise_decline_sit_up" formatted="false">"Decline Sit-Up"</string>
+    <string name="exercise_bicycle_crunch" formatted="false">"Bicycle Crunch"</string>
+    <string name="exercise_reverse_crunch" formatted="false">"Reverse Crunch"</string>
+    <string name="exercise_machine_crunch" formatted="false">"Machine Crunch"</string>
+    <string name="exercise_oblique_crunch" formatted="false">"Oblique Crunch"</string>
+    <string name="exercise_v_up" formatted="false">"V-Up"</string>
+    <string name="exercise_dead_bug" formatted="false">"Dead Bug"</string>
+    <string name="exercise_bird_dog" formatted="false">"Bird Dog"</string>
+    <string name="exercise_hollow_hold" formatted="false">"Hollow Hold"</string>
+    <string name="exercise_mountain_climber" formatted="false">"Mountain Climber"</string>
+    <string name="exercise_flutter_kicks" formatted="false">"Flutter Kicks"</string>
+    <string name="exercise_toes_to_bar" formatted="false">"Toes-to-Bar"</string>
+    <string name="exercise_cable_woodchopper" formatted="false">"Cable Woodchopper"</string>
+    <string name="exercise_dumbbell_side_bend" formatted="false">"Dumbbell Side Bend"</string>
+    <string name="exercise_heel_taps" formatted="false">"Heel Taps"</string>
+</resources>

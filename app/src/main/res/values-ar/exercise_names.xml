@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Legs -->
+    <string name="exercise_front_squat" formatted="false">"سكوات أمامي"</string>
+    <string name="exercise_goblet_squat" formatted="false">"سكوات جوبلت"</string>
+    <string name="exercise_smith_machine_squat" formatted="false">"سكوات على جهاز سميث"</string>
+    <string name="exercise_box_squat" formatted="false">"سكوات على الصندوق"</string>
+    <string name="exercise_sumo_squat" formatted="false">"سكوات سومو"</string>
+    <string name="exercise_dumbbell_squat" formatted="false">"سكوات بالدمبل"</string>
+    <string name="exercise_bodyweight_squat" formatted="false">"سكوات بوزن الجسم"</string>
+    <string name="exercise_jump_squat" formatted="false">"سكوات بالقفز"</string>
+    <string name="exercise_pistol_squat" formatted="false">"سكوات على رجل واحدة"</string>
+    <string name="exercise_split_squat" formatted="false">"سكوات بقدم متقدمة"</string>
+    <string name="exercise_walking_lunge" formatted="false">"اندفاع بالمشي"</string>
+    <string name="exercise_reverse_lunge" formatted="false">"اندفاع للخلف"</string>
+    <string name="exercise_dumbbell_lunge" formatted="false">"اندفاع بالدمبل"</string>
+    <string name="exercise_side_lunge" formatted="false">"اندفاع جانبي"</string>
+    <string name="exercise_step_up" formatted="false">"صعود على الصندوق"</string>
+    <string name="exercise_sumo_deadlift" formatted="false">"رفعة ميتة سومو"</string>
+    <string name="exercise_stiff_leg_deadlift" formatted="false">"رفعة ميتة بأرجل مستقيمة"</string>
+    <string name="exercise_dumbbell_romanian_deadlift" formatted="false">"الرفعة الرومانية بالدمبل"</string>
+    <string name="exercise_single_leg_romanian_deadlift" formatted="false">"الرفعة الرومانية برجل واحدة"</string>
+    <string name="exercise_lying_leg_curl" formatted="false">"ثني الأرجل مستلقيًا"</string>
+    <string name="exercise_nordic_curl" formatted="false">"نورديك كيرل"</string>
+    <string name="exercise_cable_pull_through" formatted="false">"سحب الكابل بين الرجلين"</string>
+    <string name="exercise_cable_glute_kickback" formatted="false">"ركل خلفي للأرداف بالكابل"</string>
+    <string name="exercise_leg_press_calf_raise" formatted="false">"رفع السمانة على جهاز ضغط الأرجل"</string>
+    <string name="exercise_single_leg_calf_raise" formatted="false">"رفع السمانة برجل واحدة"</string>
+    <string name="exercise_wall_sit" formatted="false">"جلوس على الحائط"</string>
+    <string name="exercise_good_morning" formatted="false">"جود مورنينج"</string>
+    <!-- Chest -->
+    <string name="exercise_decline_bench_press" formatted="false">"ضغط صدر مائل لأسفل بالبار"</string>
+    <string name="exercise_smith_machine_bench_press" formatted="false">"ضغط صدر على جهاز سميث"</string>
+    <string name="exercise_smith_machine_incline_press" formatted="false">"ضغط صدر مائل على جهاز سميث"</string>
+    <string name="exercise_pec_deck" formatted="false">"جهاز الفراشة"</string>
+    <string name="exercise_dumbbell_fly" formatted="false">"تفتيح صدر بالدمبل"</string>
+    <string name="exercise_incline_dumbbell_fly" formatted="false">"تفتيح صدر مائل بالدمبل"</string>
+    <string name="exercise_low_to_high_cable_fly" formatted="false">"تفتيح بالكابل من أسفل لأعلى"</string>
+    <string name="exercise_high_to_low_cable_fly" formatted="false">"تفتيح بالكابل من أعلى لأسفل"</string>
+    <string name="exercise_cable_chest_press" formatted="false">"ضغط صدر بالكابل"</string>
+    <string name="exercise_dumbbell_floor_press" formatted="false">"ضغط صدر بالدمبل على الأرض"</string>
+    <string name="exercise_assisted_dips" formatted="false">"متوازي بمساعدة الجهاز"</string>
+    <string name="exercise_weighted_dips" formatted="false">"متوازي بوزن إضافي"</string>
+    <string name="exercise_incline_push_up" formatted="false">"ضغط أرضي بيدين مرتفعتين"</string>
+    <string name="exercise_decline_push_up" formatted="false">"ضغط أرضي بقدمين مرتفعتين"</string>
+    <string name="exercise_knee_push_up" formatted="false">"ضغط أرضي على الركبتين"</string>
+    <!-- Back -->
+    <string name="exercise_chin_up" formatted="false">"عقلة بقبضة عكسية"</string>
+    <string name="exercise_assisted_pull_up" formatted="false">"عقلة بمساعدة الجهاز"</string>
+    <string name="exercise_neutral_grip_pull_up" formatted="false">"عقلة بقبضة متوازية"</string>
+    <string name="exercise_weighted_pull_up" formatted="false">"عقلة بوزن إضافي"</string>
+    <string name="exercise_wide_grip_lat_pulldown" formatted="false">"سحب علوي بقبضة واسعة"</string>
+    <string name="exercise_reverse_grip_lat_pulldown" formatted="false">"سحب علوي بقبضة عكسية"</string>
+    <string name="exercise_single_arm_lat_pulldown" formatted="false">"سحب علوي بذراع واحدة"</string>
+    <string name="exercise_chest_supported_row" formatted="false">"تجديف مع سند الصدر"</string>
+    <string name="exercise_machine_row" formatted="false">"تجديف بالجهاز"</string>
+    <string name="exercise_pendlay_row" formatted="false">"تجديف بيندلاي"</string>
+    <string name="exercise_inverted_row" formatted="false">"تجديف معلّق بوزن الجسم"</string>
+    <string name="exercise_dumbbell_row" formatted="false">"تجديف بالدمبل"</string>
+    <string name="exercise_single_arm_cable_row" formatted="false">"سحب بالكابل بذراع واحدة"</string>
+    <string name="exercise_seal_row" formatted="false">"تجديف منبطح على البنش"</string>
+    <string name="exercise_dumbbell_pullover" formatted="false">"بول أوفر بالدمبل"</string>
+    <string name="exercise_rack_pull" formatted="false">"رفعة ميتة من الرف"</string>
+    <string name="exercise_trap_bar_deadlift" formatted="false">"رفعة ميتة بالبار السداسي"</string>
+    <string name="exercise_superman" formatted="false">"سوبرمان"</string>
+    <string name="exercise_reverse_hyperextension" formatted="false">"تمديد عكسي للظهر"</string>
+    <!-- Shoulders -->
+    <string name="exercise_arnold_press" formatted="false">"ضغط أرنولد"</string>
+    <string name="exercise_seated_barbell_shoulder_press" formatted="false">"ضغط أكتاف بالبار جالسًا"</string>
+    <string name="exercise_smith_machine_shoulder_press" formatted="false">"ضغط أكتاف على جهاز سميث"</string>
+    <string name="exercise_push_press" formatted="false">"ضغط فوق الرأس بدفع الرجلين"</string>
+    <string name="exercise_landmine_press" formatted="false">"ضغط لاندماين"</string>
+    <string name="exercise_pike_push_up" formatted="false">"ضغط أرضي للأكتاف"</string>
+    <string name="exercise_handstand_push_up" formatted="false">"ضغط أثناء الوقوف على اليدين"</string>
+    <string name="exercise_machine_lateral_raise" formatted="false">"رفرفة جانبية بالجهاز"</string>
+    <string name="exercise_cable_front_raise" formatted="false">"رفرفة أمامية بالكابل"</string>
+    <string name="exercise_plate_front_raise" formatted="false">"رفرفة أمامية بالطارة"</string>
+    <string name="exercise_reverse_pec_deck" formatted="false">"فراشة عكسية بالجهاز"</string>
+    <string name="exercise_cable_rear_delt_fly" formatted="false">"رفرفة خلفية بالكابل"</string>
+    <string name="exercise_upright_row" formatted="false">"سحب رأسي للذقن"</string>
+    <string name="exercise_barbell_shrug" formatted="false">"هزّ الأكتاف بالبار"</string>
+    <string name="exercise_y_raise" formatted="false">"رفع الذراعين بشكل حرف Y"</string>
+    <string name="exercise_cable_external_rotation" formatted="false">"دوران خارجي للكتف بالكابل"</string>
+    <!-- Biceps -->
+    <string name="exercise_dumbbell_curl" formatted="false">"بايسبس بالدمبل"</string>
+    <string name="exercise_barbell_curl" formatted="false">"بايسبس بالبار"</string>
+    <string name="exercise_ez_bar_curl" formatted="false">"بايسبس بالبار الزجزاج"</string>
+    <string name="exercise_bayesian_curl" formatted="false">"بايسيان كيرل"</string>
+    <string name="exercise_spider_curl" formatted="false">"سبايدر كيرل"</string>
+    <string name="exercise_cable_hammer_curl" formatted="false">"بايسبس مطرقة بالكابل"</string>
+    <string name="exercise_cross_body_hammer_curl" formatted="false">"بايسبس مطرقة عبر الجسم"</string>
+    <string name="exercise_machine_preacher_curl" formatted="false">"بايسبس على مسند بالجهاز"</string>
+    <string name="exercise_dumbbell_preacher_curl" formatted="false">"بايسبس على مسند بالدمبل"</string>
+    <string name="exercise_high_cable_curl" formatted="false">"بايسبس بالكابل العالي"</string>
+    <string name="exercise_zottman_curl" formatted="false">"زوتمان كيرل"</string>
+    <string name="exercise_single_arm_cable_curl" formatted="false">"بايسبس بالكابل بذراع واحدة"</string>
+    <!-- Triceps -->
+    <string name="exercise_rope_pushdown" formatted="false">"دفع الترايسبس بالحبل"</string>
+    <string name="exercise_cable_overhead_extension" formatted="false">"تمديد الترايسبس فوق الرأس بالكابل"</string>
+    <string name="exercise_dumbbell_kickback" formatted="false">"ركل خلفي للترايسبس بالدمبل"</string>
+    <string name="exercise_cable_tricep_kickback" formatted="false">"ركل خلفي للترايسبس بالكابل"</string>
+    <string name="exercise_bench_dips" formatted="false">"متوازي على البنش"</string>
+    <string name="exercise_jm_press" formatted="false">"ضغط جي إم"</string>
+    <string name="exercise_diamond_push_up" formatted="false">"ضغط أرضي بقبضة الماسة"</string>
+    <string name="exercise_dumbbell_skull_crusher" formatted="false">"ترايسبس فرنسي بالدمبل"</string>
+    <string name="exercise_reverse_grip_pushdown" formatted="false">"دفع الترايسبس بقبضة عكسية"</string>
+    <string name="exercise_machine_tricep_extension" formatted="false">"تمديد الترايسبس بالجهاز"</string>
+    <string name="exercise_machine_dips" formatted="false">"متوازي بالجهاز"</string>
+    <!-- Forearms -->
+    <string name="exercise_reverse_curl" formatted="false">"بايسبس بقبضة عكسية"</string>
+    <string name="exercise_dead_hang" formatted="false">"تعلّق ثابت"</string>
+    <string name="exercise_wrist_roller" formatted="false">"لفّ الرسغ بالحبل"</string>
+    <string name="exercise_behind_the_back_wrist_curl" formatted="false">"ثني الرسغ خلف الظهر"</string>
+    <string name="exercise_cable_wrist_curl" formatted="false">"ثني الرسغ بالكابل"</string>
+    <string name="exercise_hand_gripper" formatted="false">"مقبض تقوية اليد"</string>
+    <string name="exercise_suitcase_carry" formatted="false">"مشية الحقيبة"</string>
+    <!-- Core -->
+    <string name="exercise_side_plank" formatted="false">"بلانك جانبي"</string>
+    <string name="exercise_lying_leg_raise" formatted="false">"رفع الأرجل مستلقيًا"</string>
+    <string name="exercise_hanging_knee_raise" formatted="false">"رفع الركبتين معلّقًا"</string>
+    <string name="exercise_captains_chair_leg_raise" formatted="false">"رفع الأرجل على مسند الذراعين"</string>
+    <string name="exercise_sit_up" formatted="false">"سيت أب"</string>
+    <string name="exercise_decline_sit_up" formatted="false">"سيت أب على بنش مائل"</string>
+    <string name="exercise_bicycle_crunch" formatted="false">"كرنش الدراجة"</string>
+    <string name="exercise_reverse_crunch" formatted="false">"كرنش عكسي"</string>
+    <string name="exercise_machine_crunch" formatted="false">"كرنش بالجهاز"</string>
+    <string name="exercise_oblique_crunch" formatted="false">"كرنش جانبي"</string>
+    <string name="exercise_v_up" formatted="false">"طيّ الجسم بشكل حرف V"</string>
+    <string name="exercise_dead_bug" formatted="false">"ديد باج"</string>
+    <string name="exercise_bird_dog" formatted="false">"بيرد دوج"</string>
+    <string name="exercise_hollow_hold" formatted="false">"تثبيت الجسم المقوّس"</string>
+    <string name="exercise_mountain_climber" formatted="false">"متسلق الجبل"</string>
+    <string name="exercise_flutter_kicks" formatted="false">"رفرفة الرجلين مستلقيًا"</string>
+    <string name="exercise_toes_to_bar" formatted="false">"لمس البار بالقدمين"</string>
+    <string name="exercise_cable_woodchopper" formatted="false">"حركة الحطّاب بالكابل"</string>
+    <string name="exercise_dumbbell_side_bend" formatted="false">"ميل جانبي بالدمبل"</string>
+    <string name="exercise_heel_taps" formatted="false">"لمس الكعبين"</string>
+</resources>

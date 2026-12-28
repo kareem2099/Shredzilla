@@ -71,4 +71,33 @@
     <string name="community_approved_gift_pill">"Mitwirkender + 6 Std. Pro"</string>
     <string name="community_approved_view_cta">"In Übungen ansehen"</string>
     <string name="community_approved_dismiss_cta">"Super!"</string>
+
+    <string name="community_duplicate_use_cta">"Diese verwenden"</string>
+    <string name="split_create_body">"Erstellt einen öffentlichen Link und Code. Wer sie hat, sieht Name und Übungen dieses Plans. Du kannst das Teilen jederzeit beenden."</string>
+    <string name="split_create_link">"Link erstellen"</string>
+    <string name="split_changed">"Du hast diese Liste nach dem Teilen geändert. Der Link zeigt noch die alte Version."</string>
+    <string name="split_update_link">"Geteilte Version aktualisieren"</string>
+    <string name="split_updated">"Geteilte Version aktualisiert"</string>
+    <string name="split_stop">"Teilen beenden"</string>
+    <string name="split_stop_title">"Teilen dieses Plans beenden?"</string>
+    <string name="split_stop_body">"Link und Code funktionieren in wenigen Minuten nicht mehr. Wer den Plan schon importiert hat, behält seine Kopie."</string>
+    <string name="split_stopped">"Teilen beendet"</string>
+    <string name="community_note_title">"Eine Nachricht für dich"</string>
+    <string name="community_renamed">"Du hast „%1$s“ vorgeschlagen. Veröffentlicht wurde es als „%2$s“."</string>
+    <string name="community_reviewed_title">"Zu deinem Vorschlag"</string>
+    <string name="community_reviewed_body">"Danke für deinen Vorschlag „%1$s“. Diesmal wurde er nicht aufgenommen, bleibt aber in deinen eigenen Übungen."</string>
+    <string name="account_moved_title">"Auf einem anderen Handy angemeldet"</string>
+    <string name="account_moved_body">"DotShredzilla läuft immer nur auf einem Handy, damit deine Daten nie durcheinandergeraten. Nichts, was du hier eingetragen hast, geht verloren. Melde dich einfach an, um dieses Handy wieder zu nutzen."</string>
+    <string name="account_moved_saving">"Deine Einträge werden vor dem Abmelden gespeichert…"</string>
+    <string name="account_took_over_title">"Auf deinem anderen Handy abgemeldet"</string>
+    <string name="account_took_over_body">"Dein Konto war auch auf einem anderen Handy geöffnet und wird dort jetzt abgemeldet. DotShredzilla läuft immer nur auf einem Handy, damit deine Daten nie durcheinandergeraten. Was dort eingetragen wurde, wird vorher gespeichert.\n\nApp gerade neu installiert? Dann ist nur die alte Installation gemeint.\n\nDu kennst kein anderes Handy? Ändere dein Passwort."</string>
+    <string name="google_no_account">"Auf diesem Handy gibt es kein Google-Konto. Füge eines in den Einstellungen hinzu oder nutze deine E-Mail-Adresse."</string>
+    <string name="report_action">"Melden"</string>
+    <string name="report_exercise_title">"%1$s melden?"</string>
+    <string name="report_exercise_body">"Was stimmt nicht? Wir prüfen jede Meldung und korrigieren oder entfernen die Übung."</string>
+    <string name="report_reason_offensive">"Anstößig oder Spam"</string>
+    <string name="report_reason_wrong">"Falscher Name oder Muskel"</string>
+    <string name="report_reason_duplicate">"Gleich wie eine andere Übung"</string>
+    <string name="report_queued">"Keine Verbindung. Deine Meldung ist gespeichert und wird gesendet, sobald du online bist."</string>
+    <string name="report_failed">"Die Meldung wurde nicht gesendet. Bitte versuche es noch einmal."</string>
 </resources>

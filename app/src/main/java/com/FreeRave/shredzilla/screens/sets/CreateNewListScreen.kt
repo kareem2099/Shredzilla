@@ -96,7 +96,7 @@ fun CreateNewListScreen(
     }
     val typed = query.trim()
     val sections = remember(typed, selectedMuscle, mine, mineIds, catalogGroups, AppText.locale) {
-        fun matches(n: String) = typed.isEmpty() || n.contains(typed, ignoreCase = true) || catalogText(n).contains(typed, ignoreCase = true)
+        fun matches(n: String) = typed.isEmpty() || com.FreeRave.shredzilla.community.ExerciseNames.matchesSearch(n, typed)
         when {
             typed.isNotEmpty() -> listOf(AppText.text(R.string.list_your_exercises) to mine.filter(::matches)) +
                 catalogGroups.map { group -> catalogText(group.muscle) to group.exercises.filter { exerciseIdOf(it) !in mineIds && matches(it) } }
@@ -105,11 +105,8 @@ fun CreateNewListScreen(
                 catalogGroups.map { group -> catalogText(group.muscle) to group.exercises.filter { exerciseIdOf(it) !in mineIds } }
         }.filter { it.second.isNotEmpty() }
     }
-    val canCreate = remember(typed, mine, catalogGroups, AppText.locale) {
-        typed.isNotEmpty() && (mine + catalogGroups.flatMap { it.exercises }).none {
-            it.equals(typed, ignoreCase = true) || catalogText(it).equals(typed, ignoreCase = true)
-        }
-    }
+    val existing = com.FreeRave.shredzilla.community.rememberExistingExercise(typed, mine)
+    val newName = remember(typed) { com.FreeRave.shredzilla.community.sanitizeExerciseName(typed) }
 
     Column(modifier = Modifier.fillMaxSize().imePadding()) {
         GlassTopBar(
@@ -170,14 +167,26 @@ fun CreateNewListScreen(
                     }
                 }
             }
-            if (canCreate) {
+            if (existing != null) {
+                item(key = "existing") {
+                    val id = exerciseIdOf(existing.canonicalName)
+                    com.FreeRave.shredzilla.community.ExistingExerciseCard(
+                        match = existing,
+                        actionText = if (id in selectedIds) null else AppText.text(R.string.community_duplicate_use_cta),
+                        onAction = {
+                            selectedIds = selectedIds + id
+                            query = ""
+                        }
+                    )
+                }
+            } else if (newName != null) {
                 item(key = "createCustom") {
                     GlassFilterChip(
-                        text = AppText.text(R.string.workout_add_new_exercise, typed),
+                        text = AppText.text(R.string.workout_add_new_exercise, newName),
                         selected = false,
                         onClick = {
-                            created = created + typed
-                            selectedIds = selectedIds + exerciseIdOf(typed)
+                            created = created + newName
+                            selectedIds = selectedIds + exerciseIdOf(newName)
                             query = ""
                         }
                     )

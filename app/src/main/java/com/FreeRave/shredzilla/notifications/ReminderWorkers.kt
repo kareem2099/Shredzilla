@@ -14,21 +14,39 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.FreeRave.shredzilla.navigation.AppRoutes
 import com.FreeRave.shredzilla.navigation.BottomNavItem
+import com.FreeRave.shredzilla.services.ActiveDevice
+import com.FreeRave.shredzilla.supplements.SupplementAlerts
 import com.FreeRave.shredzilla.utils.DeloadReturnMode
 import com.google.firebase.auth.FirebaseAuth
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import java.util.concurrent.TimeUnit
 
 /** Once a day at the chosen hour: inactivity, weekly goal and measurement reminders. */
 class DailyReminderWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return Result.success()
         val store = ReminderStore(applicationContext)
-        if (FirebaseAuth.getInstance().currentUser == null) return Result.success()
-        // A run the system deferred into the night waits for the next day instead of waking anyone
-        if (LocalDateTime.now().hour !in QUIET_HOURS_END..QUIET_HOURS_START) return Result.success()
+        store.lastCheckDay = LocalDate.now()
+        try {
+            when {
+                // This phone was replaced but not opened since: what it knows about the training is old
+                ActiveDevice.isReplaced(applicationContext, uid) -> {
+                    SupplementAlerts.stop(applicationContext, uid)
+                    ReminderScheduler.cancelProEnding(applicationContext)
+                }
+                // A run the system deferred into the night waits for the next day instead of waking anyone
+                !ReminderRules.isQuiet(LocalDateTime.now().hour, store.choices().reminderHour) -> postDue(store)
+            }
+        } finally {
+            ReminderScheduler.syncDaily(applicationContext) // back to the chosen hour, however late this one was
+        }
+        return Result.success()
+    }
 
+    private fun postDue(store: ReminderStore) {
         val today = LocalDate.now()
         val snapshot = store.snapshot()
         val firstDayOfWeek = snapshot.weekStartDay.resolveJavaDayOfWeek()
@@ -39,7 +57,6 @@ class DailyReminderWorker(context: Context, params: WorkerParameters) : Worker(c
                 store.markSent(reminder, today.toString(), weekKey)
             }
         }
-        return Result.success()
     }
 
     private fun post(context: Context, reminder: Reminder, isPro: Boolean): Boolean = when (reminder) {
@@ -89,11 +106,6 @@ class DailyReminderWorker(context: Context, params: WorkerParameters) : Worker(c
             )
         }
     }
-
-    private companion object {
-        const val QUIET_HOURS_END = 8
-        const val QUIET_HOURS_START = 22
-    }
 }
 
 /** Ten minutes before ad-earned Pro time runs out. */
@@ -108,6 +120,7 @@ class ProEndingWorker(context: Context, params: WorkerParameters) : Worker(conte
             title = AppText.text(R.string.text_pro_ends_in_value_minutes, TimeUnit.MILLISECONDS.toMinutes(left).coerceAtLeast(1)),
             text = AppText.text(R.string.text_watch_an_ad_for_another_hour_or_keep_pro_for_life),
             route = AppRoutes.PRO,
+            silent = ReminderRules.isQuiet(LocalDateTime.now().hour),
         )
         return Result.success()
     }
@@ -118,7 +131,7 @@ object ReminderScheduler {
     private const val PRO_ENDING = "pro_ending"
     val PRO_WARNING_MS = TimeUnit.MINUTES.toMillis(10)
 
-    /** Schedules (or stops) the daily check at the chosen hour; only re-times it when the hour changes. */
+    /** Schedules (or stops) the next daily check, always at the chosen hour. Safe to call any time, also from the check itself. */
     fun syncDaily(context: Context) {
         val store = ReminderStore(context)
         val choices = store.choices()
@@ -128,19 +141,17 @@ object ReminderScheduler {
             store.scheduledHour = -1
             return
         }
-        val hourChanged = store.scheduledHour != choices.reminderHour
-        val now = LocalDateTime.now()
-        var next = now.toLocalDate().atTime(choices.reminderHour, 0)
-        if (!next.isAfter(now)) next = next.plusDays(1)
-        val delay = java.time.Duration.between(now, next).toMillis()
-        val request = PeriodicWorkRequestBuilder<DailyReminderWorker>(24, TimeUnit.HOURS)
-            .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-            .build()
-        work.enqueueUniquePeriodicWork(
-            DAILY,
-            if (hourChanged) ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE else ExistingPeriodicWorkPolicy.KEEP,
-            request
+        val next = ReminderRules.nextCheck(
+            now = LocalDateTime.now(),
+            hour = choices.reminderHour,
+            lastCheck = store.lastCheckDay,
+            promised = store.scheduledHour == choices.reminderHour,
         )
+        val request = PeriodicWorkRequestBuilder<DailyReminderWorker>(24, TimeUnit.HOURS)
+            .setNextScheduleTimeOverride(next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
+            .build()
+        // UPDATE leaves a check that is running now alone and only sets the time of the next one
+        work.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.UPDATE, request)
         store.scheduledHour = choices.reminderHour
     }
 
@@ -160,8 +171,12 @@ object ReminderScheduler {
         )
     }
 
+    fun cancelProEnding(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(PRO_ENDING)
+    }
+
     fun cancelAll(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(DAILY)
-        WorkManager.getInstance(context).cancelUniqueWork(PRO_ENDING)
+        cancelProEnding(context)
     }
 }

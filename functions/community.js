@@ -39,12 +39,33 @@ function sanitizeContributorName(raw) {
   return clean.slice(0, 40);
 }
 
+/**
+ * The id the app uses for an exercise name. Must stay the same as exerciseIdOf() in
+ * ExerciseModels.kt, or the app can't match a catalog entry with what people log.
+ */
 function normalizeExerciseId(name) {
-  return String(name || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
+  const id = String(name || "").trim().toLowerCase().replace(/ /g, "_").replace(/\//g, "_");
+  if (!id) return "";
+  return id === "." || id === ".." || (id.startsWith("__") && id.endsWith("__")) ? `x${id}` : id;
+}
+
+/** The catalog's main name is shown in every language without its own, so it has to be readable in all of them. */
+function hasLatinLetters(name) {
+  return (String(name || "").match(/[a-z]/gi) || []).length >= 2;
+}
+
+const MAX_NOTE_LENGTH = 400;
+
+/** The reviewer's note as plain text: no control characters, at most one empty line in a row, 400 characters. */
+function sanitizeAdminNote(raw) {
+  if (typeof raw !== "string") return "";
+  const clean = raw
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, " ")
+    .replace(/[ ]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return Array.from(clean).slice(0, MAX_NOTE_LENGTH).join("").trim();
 }
 
 /** Extends Pro time by 6 hours from max(now, currentUntilMillis) as a Contributor reward. */
@@ -53,8 +74,12 @@ function grantContributorProHours(currentUntilMillis, nowMillis) {
   return base + CONTRIBUTOR_PRO_HOURS * HOUR_MS;
 }
 
-/** Builds a clean community catalog entry from an approved exerciseSubmissions doc, or null if invalid. */
-function buildCatalogExerciseEntry(data, fallbackContributorName = "") {
+/**
+ * Builds a clean community catalog entry from an approved exerciseSubmissions doc, or null if invalid.
+ * A name is credited only if the contributor asked for it (contributorName) and the reviewer didn't
+ * clear it (addedBy: ""); the account's name is never used on its own.
+ */
+function buildCatalogExerciseEntry(data) {
   if (!data) return null;
   const approvedName = String(data.approvedName || "").trim();
   const name = approvedName || String(data.name || "").trim();
@@ -62,9 +87,7 @@ function buildCatalogExerciseEntry(data, fallbackContributorName = "") {
   const muscle = String(data.muscle || "").trim();
   if (!VALID_MUSCLES.has(muscle)) return null;
   const loadMode = VALID_LOAD_MODES.has(data.loadMode) ? data.loadMode : "weight";
-  const id = approvedName
-    ? normalizeExerciseId(approvedName)
-    : (String(data.normalizedId || "").trim() || normalizeExerciseId(name));
+  const id = normalizeExerciseId(name);
   if (!id) return null;
   const names = {};
   if (data.names && typeof data.names === "object") {
@@ -74,14 +97,27 @@ function buildCatalogExerciseEntry(data, fallbackContributorName = "") {
       if (lang && label) names[lang] = label;
     }
   }
-  const addedBy = sanitizeContributorName(data.addedBy || data.contributorName || fallbackContributorName);
+  const addedBy = sanitizeContributorName(typeof data.addedBy === "string" ? data.addedBy : data.contributorName);
   return addedBy ? { id, name, muscle, loadMode, names, addedBy } : { id, name, muscle, loadMode, names };
+}
+
+/** Every id a catalog item is or was known by, so a rename never cuts it off from logged sets. */
+function withFormerIds(item, ...ids) {
+  const formerIds = [...new Set([...(Array.isArray(item.formerIds) ? item.formerIds : []), ...ids])]
+    .filter((id) => typeof id === "string" && id && id !== item.id);
+  const { formerIds: _old, ...rest } = item;
+  return formerIds.length > 0 ? { ...rest, formerIds } : rest;
+}
+
+/** Whether [item] is the exercise with this id; older entries have an id that doesn't match their name. */
+function isCatalogExercise(item, id) {
+  return Boolean(item) && (item.id === id || normalizeExerciseId(item.name) === id);
 }
 
 /** Merges [entry] into [existing] by canonical id (updating in place if already present). */
 function mergeCatalogExercises(existing, entry) {
   const list = Array.isArray(existing) ? existing.slice() : [];
-  const idx = list.findIndex((item) => item && item.id === entry.id);
+  const idx = list.findIndex((item) => isCatalogExercise(item, entry.id));
   if (idx >= 0) {
     const merged = {
       ...list[idx],
@@ -90,15 +126,63 @@ function mergeCatalogExercises(existing, entry) {
     };
     const addedBy = sanitizeContributorName(entry.addedBy || list[idx].addedBy || "");
     if (addedBy) merged.addedBy = addedBy;
-    list[idx] = merged;
+    list[idx] = withFormerIds(merged, list[idx].id);
   } else {
     list.push(entry);
   }
   return list;
 }
 
+/**
+ * Replaces the catalog exercise [exerciseId] with the reviewer's edit. A new name gives it a new id,
+ * the one the app looks for, and the old id is kept in formerIds.
+ * Returns { list } or { error: "exercise_not_found" | "name_already_exists" }.
+ */
+function editCatalogExercise(existing, exerciseId, { name, muscle, loadMode, names, addedBy }) {
+  const list = Array.isArray(existing) ? existing.slice() : [];
+  const idx = list.findIndex((item) => item && item.id === exerciseId);
+  if (idx < 0) return { error: "exercise_not_found" };
+  const id = normalizeExerciseId(name);
+  if (list.some((item, i) => i !== idx && isCatalogExercise(item, id))) return { error: "name_already_exists" };
+  const next = { id, name, muscle, loadMode, names, formerIds: list[idx].formerIds };
+  if (addedBy) next.addedBy = addedBy;
+  list[idx] = withFormerIds(next, exerciseId);
+  return { list };
+}
+
+/** Takes a deleted account's name off the exercises it contributed; the exercises stay. */
+function withoutContributor(existing, publishedIds) {
+  const ids = new Set(publishedIds);
+  return (Array.isArray(existing) ? existing : []).map((item) => {
+    if (!item || !item.addedBy || !(ids.has(item.id) || (item.formerIds || []).some((id) => ids.has(id)))) return item;
+    const { addedBy: _name, ...rest } = item;
+    return rest;
+  });
+}
+
 /** Localized FCM notification copy sent to a contributor when their suggested exercise is approved. */
-function buildApprovalPushMessage({ name, names = {}, locale = "en" }) {
+function buildApprovalPushMessage({ name, names = {}, locale = "en", note = "" }) {
+  const message = approvalPushCopy({ name, names, locale });
+  const clean = sanitizeAdminNote(note);
+  return clean ? { ...message, body: `${message.body}\n\n💬 ${clean}` } : message;
+}
+
+const NOTE_PUSH_TITLES = {
+  en: (name) => `About your suggestion: ${name}`,
+  ar: (name) => `بخصوص اقتراحك: ${name}`,
+  de: (name) => `Zu deinem Vorschlag: ${name}`,
+  fr: (name) => `À propos de votre suggestion : ${name}`,
+  ru: (name) => `О вашем предложении: ${name}`,
+};
+
+/** Push for a note on its own: a suggestion that wasn't added, or a note sent after the review. */
+function buildNotePushMessage({ name, names = {}, locale = "en", note }) {
+  const lang = String(locale || "en").trim().toLowerCase().split(/[-_]/)[0];
+  const title = NOTE_PUSH_TITLES[lang] || NOTE_PUSH_TITLES.en;
+  return { title: title(String(names?.[lang] || name || "").trim()), body: sanitizeAdminNote(note) };
+}
+
+function approvalPushCopy({ name, names = {}, locale = "en" }) {
   const lang = String(locale || "en").trim().toLowerCase().split(/[-_]/)[0];
   const displayName = String(names?.[lang] || name || "").trim();
   switch (lang) {
@@ -175,6 +259,9 @@ function buildContentReportEmail(reportId, data) {
   const targetId = String(data?.targetId || "unknown");
   const reason = String(data?.reason || "No reason given");
   const reporterUid = String(data?.reporterUid || "unknown");
+  const next = targetType === "exercise"
+    ? `Fix or remove it in the admin page, under Live Community Catalog (${targetId}).`
+    : `Review in Firestore (sharedSplits/${targetId}) and delete if abusive.`;
   const text = [
     `User-generated content report received:`,
     ``,
@@ -183,7 +270,7 @@ function buildContentReportEmail(reportId, data) {
     `Reason: ${reason}`,
     `Reporter UID: ${reporterUid}`,
     ``,
-    `Review in Firestore (sharedSplits/${targetId}) and delete if abusive.`,
+    next,
   ].join("\n");
   const html = `
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;color:#111;">
@@ -191,6 +278,7 @@ function buildContentReportEmail(reportId, data) {
       <p><strong>${escapeHtml(targetType)}</strong>: <code>${escapeHtml(targetId)}</code></p>
       <p><strong>Reason:</strong> ${escapeHtml(reason)}</p>
       <p><strong>Reporter UID:</strong> <code>${escapeHtml(reporterUid)}</code></p>
+      <p>${escapeHtml(next)}</p>
       <p style="font-size:12px;color:#666;">Report doc: <code>contentReports/${escapeHtml(reportId)}</code></p>
     </div>
   `.trim();
@@ -215,7 +303,7 @@ function sanitizePublicSplit(code, data) {
     .filter((e) => e && typeof e.name === "string" && e.name.trim().length > 0)
     .slice(0, 40)
     .map((e) => ({
-      id: String(e.id || normalizeExerciseId(e.name)),
+      id: normalizeExerciseId(e.name),
       name: String(e.name).trim().slice(0, 80),
       muscle: VALID_MUSCLES.has(e.muscle) ? e.muscle : null,
     }));
@@ -242,7 +330,13 @@ module.exports = {
   grantContributorProHours,
   buildCatalogExerciseEntry,
   mergeCatalogExercises,
+  editCatalogExercise,
+  withoutContributor,
+  hasLatinLetters,
+  sanitizeAdminNote,
+  MAX_NOTE_LENGTH,
   buildApprovalPushMessage,
+  buildNotePushMessage,
   buildSubmissionEmail,
   buildContentReportEmail,
   normalizeSplitCode,

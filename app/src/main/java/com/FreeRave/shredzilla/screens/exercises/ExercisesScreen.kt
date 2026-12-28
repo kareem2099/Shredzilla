@@ -110,7 +110,7 @@ fun ExercisesScreen(
     onToggleExerciseInList: (listId: String, exerciseName: String, currentlyInList: Boolean) -> Unit = { _, _, _ -> },
     onCreateNewListWithExercise: (exerciseName: String) -> Unit = {},
     onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null,
-    onCreateExerciseWithMeta: ((name: String, muscle: String, loadMode: ExerciseLoadMode, shareWithCommunity: Boolean) -> Unit)? = null,
+    onCreateExerciseWithMeta: ((name: String, muscle: String, loadMode: ExerciseLoadMode, shareWithCommunity: Boolean, creditName: String?) -> Unit)? = null,
     currentUserUid: String? = null,
     contributorName: String? = null
 ) {
@@ -143,6 +143,7 @@ fun ExercisesScreen(
     var exerciseToRecord by remember { mutableStateOf<String?>(null) }
     var exerciseToDelete by remember { mutableStateOf<String?>(null) }
     var exerciseForList by remember { mutableStateOf<String?>(null) }
+    var exerciseToReport by remember { mutableStateOf<CommunityExercise?>(null) }
     var createSheetInitialName by remember { mutableStateOf<String?>(null) }
     var createSheetShareDefault by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
@@ -279,6 +280,7 @@ fun ExercisesScreen(
                     onOpen = onOpenExercise,
                     onRecord = { exerciseToRecord = it },
                     onAddToList = { exerciseForList = it },
+                    onReport = if (currentUserUid != null) { ex -> exerciseToReport = ex } else null,
                     onScroll = { focusManager.clearFocus() }
                 )
                 else -> LazyColumn(
@@ -331,6 +333,14 @@ fun ExercisesScreen(
         onDismiss = { exerciseForList = null }
     )
 
+    exerciseToReport?.let { exercise ->
+        if (currentUserUid != null) com.FreeRave.shredzilla.community.ReportExerciseDialog(
+            uid = currentUserUid,
+            exercise = exercise,
+            onDismiss = { exerciseToReport = null }
+        )
+    }
+
     exerciseToDelete?.let { name ->
         GlassDialog(
             title = AppText.text(R.string.exercise_hide_title, catalogText(name)),
@@ -358,9 +368,9 @@ fun ExercisesScreen(
                 onOpenExercise(existingCanonical)
             },
             onDismiss = { createSheetInitialName = null },
-            onConfirm = { name, chosenMuscle, loadMode, share ->
+            onConfirm = { name, chosenMuscle, loadMode, share, creditName ->
                 if (onCreateExerciseWithMeta != null) {
-                    onCreateExerciseWithMeta(name, chosenMuscle, loadMode, share)
+                    onCreateExerciseWithMeta(name, chosenMuscle, loadMode, share, creditName)
                 } else {
                     onCreateExercise(name)
                 }
@@ -388,7 +398,7 @@ private fun UnifiedSearchList(
 ) {
     val palette = MaterialTheme.glass
     val collator = remember(AppText.locale) { java.text.Collator.getInstance(AppText.locale) }
-    fun matches(name: String) = name.contains(query, ignoreCase = true) || catalogText(name).contains(query, ignoreCase = true)
+    fun matches(name: String) = com.FreeRave.shredzilla.community.ExerciseNames.matchesSearch(name, query)
 
     val myIds = remember(myExercises) { myExercises.map { it.id }.toSet() }
     val matchingMine = remember(query, myExercises, AppText.locale) {
@@ -400,10 +410,8 @@ private fun UnifiedSearchList(
             .filter { exerciseIdOf(it) !in myIds && matches(it) }
             .sortedWith { a, b -> collator.compare(catalogText(a), catalogText(b)) }
     }
-    val allKnownNames = remember(myExercises, catalogGroups) {
-        (myExercises.map { it.name } + catalogGroups.flatMap { it.exercises }).distinctBy(::exerciseIdOf)
-    }
-    val canCreate = allKnownNames.none { it.equals(query, ignoreCase = true) || catalogText(it).equals(query, ignoreCase = true) }
+    val existing = com.FreeRave.shredzilla.community.rememberExistingExercise(query, remember(myExercises) { myExercises.map { it.name } })
+    val newName = remember(query) { com.FreeRave.shredzilla.community.sanitizeExerciseName(query) }
 
     LazyColumn(
         modifier = Modifier
@@ -412,9 +420,17 @@ private fun UnifiedSearchList(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        if (canCreate) {
+        if (existing != null) {
+            item(key = "existing") {
+                com.FreeRave.shredzilla.community.ExistingExerciseCard(
+                    match = existing,
+                    actionText = AppText.text(R.string.community_duplicate_open_cta),
+                    onAction = { onOpen(existing.canonicalName) }
+                )
+            }
+        } else if (newName != null) {
             item(key = "create") {
-                GlassFilterChip(text = AppText.text(R.string.workout_add_new_exercise, query), selected = false, onClick = { onCreate(query) })
+                GlassFilterChip(text = AppText.text(R.string.workout_add_new_exercise, newName), selected = false, onClick = { onCreate(newName) })
             }
         }
         if (matchingMine.isNotEmpty()) {
@@ -571,6 +587,7 @@ private fun CommunityExercisesList(
     onOpen: (String) -> Unit,
     onRecord: (String) -> Unit,
     onAddToList: (String) -> Unit,
+    onReport: ((CommunityExercise) -> Unit)?,
     onScroll: () -> Unit
 ) {
     val palette = MaterialTheme.glass
@@ -622,32 +639,35 @@ private fun CommunityExercisesList(
             item(key = "submissions-card") {
                 GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     userSubmissions.forEach { sub ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = sub.name,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = palette.content
-                                )
-                                if (sub.muscle.isNotBlank()) {
+                        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
-                                        text = catalogText(sub.muscle),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = palette.contentMuted
+                                        text = sub.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = palette.content
                                     )
+                                    if (sub.muscle.isNotBlank()) {
+                                        Text(
+                                            text = catalogText(sub.muscle),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.contentMuted
+                                        )
+                                    }
                                 }
+                                val statusText = when (sub.status) {
+                                    "approved" -> AppText.text(R.string.community_status_approved)
+                                    "rejected" -> AppText.text(R.string.community_status_rejected)
+                                    else -> AppText.text(R.string.community_status_pending)
+                                }
+                                GlassChip(text = statusText, highlighted = sub.status == "approved")
                             }
-                            val statusText = when (sub.status) {
-                                "approved" -> AppText.text(R.string.community_status_approved)
-                                "rejected" -> AppText.text(R.string.community_status_rejected)
-                                else -> AppText.text(R.string.community_status_pending)
-                            }
-                            GlassChip(text = statusText, highlighted = sub.status == "approved")
+                            com.FreeRave.shredzilla.community.SubmissionRemarks(sub)
                         }
                     }
                 }
@@ -692,6 +712,7 @@ private fun CommunityExercisesList(
                     onAddToList = { onAddToList(ex.name) },
                     inListCount = listCountByExerciseId[ex.id] ?: 0,
                     contributorBadge = ex.addedBy.takeIf { it.isNotBlank() }?.let { AppText.text(R.string.community_added_by, it) },
+                    onReport = onReport?.let { report -> { report(ex) } },
                     swipeEnabled = false
                 )
             }

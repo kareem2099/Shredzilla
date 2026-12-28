@@ -54,7 +54,7 @@ fun CreateExerciseSheet(
     contributorName: String? = null,
     onOpenExisting: ((String) -> Unit)? = null,
     onDismiss: () -> Unit,
-    onConfirm: (name: String, muscle: String, loadMode: ExerciseLoadMode, shareWithCommunity: Boolean) -> Unit
+    onConfirm: (name: String, muscle: String, loadMode: ExerciseLoadMode, shareWithCommunity: Boolean, creditName: String?) -> Unit
 ) {
     val palette = MaterialTheme.glass
     var name by rememberSaveable(initialName) { mutableStateOf(initialName.trim()) }
@@ -66,16 +66,10 @@ fun CreateExerciseSheet(
     }
     var selectedLoad by rememberSaveable { mutableStateOf(ExerciseLoadMode.WEIGHT) }
     var shareWithCommunity by rememberSaveable(initialShareWithCommunity) { mutableStateOf(initialShareWithCommunity) }
+    var showMyName by rememberSaveable { mutableStateOf(false) }
 
     val cleanName = sanitizeExerciseName(name)
-    val existingMatch = remember(name, existingUserExercises, ExerciseCatalogRegistry.revision, AppText.locale) {
-        ExerciseCatalogRegistry.findExistingExerciseMatch(
-            rawName = name,
-            customNames = existingUserExercises,
-            languageCode = AppText.locale.language,
-            localizedBuiltinLookup = ::catalogText
-        )
-    }
+    val existingMatch = rememberExistingExercise(name, existingUserExercises)
     val cleanContributor = remember(contributorName) { sanitizeContributorName(contributorName) }
 
     GlassBottomSheet(onDismiss = onDismiss) {
@@ -97,61 +91,11 @@ fun CreateExerciseSheet(
                 label = AppText.text(R.string.community_exercise_name_label)
             )
             if (existingMatch != null) {
-                val sourceLabel = when (existingMatch.source) {
-                    ExerciseSource.BUILT_IN -> AppText.text(R.string.exercises_tab_all)
-                    ExerciseSource.COMMUNITY -> AppText.text(R.string.exercises_tab_community)
-                    ExerciseSource.CUSTOM -> AppText.text(R.string.exercises_tab_mine)
-                }
-                val locationBody = if (existingMatch.muscle != null) {
-                    AppText.text(
-                        R.string.community_duplicate_found_body_muscle,
-                        existingMatch.displayName,
-                        sourceLabel,
-                        catalogText(existingMatch.muscle)
-                    )
-                } else {
-                    AppText.text(
-                        R.string.community_duplicate_found_body,
-                        existingMatch.displayName,
-                        sourceLabel
-                    )
-                }
-                GlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Info,
-                            contentDescription = null,
-                            tint = palette.accent,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = AppText.text(R.string.community_duplicate_found_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = palette.content
-                            )
-                            Text(
-                                text = locationBody,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = palette.contentMuted
-                            )
-                        }
-                    }
-                    if (onOpenExisting != null) {
-                        GlassFilterChip(
-                            text = AppText.text(R.string.community_duplicate_open_cta),
-                            selected = true,
-                            onClick = { onOpenExisting(existingMatch.canonicalName) }
-                        )
-                    }
-                }
+                ExistingExerciseCard(
+                    match = existingMatch,
+                    actionText = if (onOpenExisting != null) AppText.text(R.string.community_duplicate_open_cta) else null,
+                    onAction = { onOpenExisting?.invoke(existingMatch.canonicalName) }
+                )
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -223,22 +167,32 @@ fun CreateExerciseSheet(
                         )
                     )
                 }
+                // Their name is shown to everyone only if they ask for it
                 if (shareWithCommunity && existingMatch == null && cleanContributor.isNotBlank()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.WorkspacePremium,
-                            contentDescription = null,
-                            tint = palette.accent,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = AppText.text(R.string.community_credit_preview, cleanContributor),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = palette.accent
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = AppText.text(R.string.split_show_name_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = palette.content
+                            )
+                            Text(
+                                text = AppText.text(R.string.community_credit_preview, cleanContributor),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (showMyName) palette.accent else palette.contentMuted
+                            )
+                        }
+                        Switch(
+                            checked = showMyName,
+                            onCheckedChange = { showMyName = it },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = palette.onAccent,
+                                checkedTrackColor = palette.accent
+                            )
                         )
                     }
                 }
@@ -248,7 +202,7 @@ fun CreateExerciseSheet(
                 enabled = cleanName != null && existingMatch == null,
                 onClick = {
                     val finalName = cleanName ?: return@GlassPrimaryButton
-                    onConfirm(finalName, selectedMuscle, selectedLoad, shareWithCommunity)
+                    onConfirm(finalName, selectedMuscle, selectedLoad, shareWithCommunity, cleanContributor.takeIf { showMyName && it.isNotBlank() })
                 }
             )
         }

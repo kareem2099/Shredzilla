@@ -53,7 +53,7 @@ object AppNotifications {
 
     fun enabled(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
-    fun show(context: Context, kind: Kind, title: String, text: String, route: String?): Boolean {
+    fun show(context: Context, kind: Kind, title: String, text: String, route: String?, silent: Boolean = false): Boolean {
         createChannels(context)
         if (!enabled(context)) return false
         val intent = Intent(context, MainActivity::class.java)
@@ -70,6 +70,7 @@ object AppNotifications {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
+            .setSilent(silent)
             .setContentIntent(pending)
             .build()
         return try {

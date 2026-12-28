@@ -393,6 +393,18 @@ class SupplementPlanTest {
         assertTrue(forgotten.key in undone.deletedDoses)
         assertSame(fixed.entries, fixed.recordPast(forgotten, false, ZoneOffset.UTC).entries)
     }
+    @Test fun aPastDoseLoggedAgainAfterAnUndoSurvivesTheNextSync() {
+        val daily = slot.copy(quantity = BigDecimal.ONE, days = DayOfWeek.entries.toSet())
+        val creatine = item.copy(slots = listOf(daily), balance = BigDecimal("30"))
+        val past = Dose(creatine.id, daily.id, day.minusDays(2))
+        val now = day.atTime(18, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+        val undone = Planner(items = listOf(creatine)).recordPast(past, true, ZoneOffset.UTC).undo(past, at = now)
+        val again = undone.recordPast(past, true, ZoneOffset.UTC)
+        // The other copy still holds the undo
+        val merged = SupplementStore.mergePlanners(again, now + 1, undone, now).planner
+        assertEquals(listOf(past), merged.entries.map { it.dose })
+        assertEquals(BigDecimal("29"), merged.items.single().balance)
+    }
     @Test fun aPausedSupplementCanStillBeLoggedForAnEarlierDay() {
         val paused = item.copy(paused = true)
         val plan = Planner(items = listOf(paused))
@@ -416,6 +428,16 @@ class SupplementPlanTest {
         val readded = deleted.copy(items = listOf(again))
         assertEquals(day.minusDays(12), readded.lastTaken(again))
         assertTrue(readded.stopped().isEmpty())
+    }
+    @Test fun aReminderThatMissedItsTimeStillComes() {
+        fun at(time: String) = Instant.parse("2026-12-06T${time}:00Z")
+        // The 08:00 alarm is late, or the phone was off, and the app opens at 08:02
+        assertTrue(SupplementAlerts.isOverdue(at("08:00"), at("08:02"), awaited = at("08:00")))
+        assertTrue(SupplementAlerts.isOverdue(at("08:01"), at("08:02"), awaited = at("08:00")))
+        // Added at 08:30 for 08:00, while the next alarm is at 20:00: not a missed one
+        assertEquals(false, SupplementAlerts.isOverdue(at("08:00"), at("08:30"), awaited = at("20:00")))
+        assertEquals(false, SupplementAlerts.isOverdue(at("08:00"), at("08:30"), awaited = null))
+        assertEquals(false, SupplementAlerts.isOverdue(at("09:00"), at("08:30"), awaited = at("08:00")))
     }
     @Test fun theEveningCheckWaitsForTheLastDoseButStaysBeforeMidnight() {
         fun at(time: String) = Instant.parse("2026-12-06T${time}:00Z")

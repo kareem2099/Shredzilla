@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Add
@@ -68,6 +70,8 @@ fun SwipableExerciseListItem(
     progress: String? = null,
     progressDone: Boolean = false,
     contributorBadge: String? = null,
+    /** Shared by another user: offers to report it. */
+    onReport: (() -> Unit)? = null,
     dragHandle: (@Composable () -> Unit)? = null
 ) {
     val dismissState = rememberSwipeToDismissBoxState()
@@ -96,6 +100,7 @@ fun SwipableExerciseListItem(
             progress = progress,
             progressDone = progressDone,
             contributorBadge = contributorBadge,
+            onReport = onReport,
             onClick = onClick,
             onRecord = onRecord,
             onAddToList = onAddToList,
@@ -132,6 +137,7 @@ private fun ExerciseCard(
     progress: String?,
     progressDone: Boolean,
     contributorBadge: String?,
+    onReport: (() -> Unit)?,
     onClick: () -> Unit,
     onRecord: () -> Unit,
     onAddToList: (() -> Unit)?,
@@ -182,6 +188,20 @@ private fun ExerciseCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                }
+            }
+            if (onReport != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = onReport)
+                        .heightIn(min = 36.dp)
+                        .padding(end = 12.dp)
+                ) {
+                    Icon(Icons.Filled.Flag, contentDescription = null, tint = palette.contentMuted, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(AppText.text(R.string.report_action), style = MaterialTheme.typography.labelMedium, color = palette.contentMuted)
                 }
             }
         }

@@ -71,4 +71,33 @@
     <string name="community_approved_gift_pill">"Значок «Участник» + 6 ч Pro"</string>
     <string name="community_approved_view_cta">"Открыть в упражнениях"</string>
     <string name="community_approved_dismiss_cta">"Отлично!"</string>
+
+    <string name="community_duplicate_use_cta">"Выбрать это"</string>
+    <string name="split_create_body">"Создаёт публичную ссылку и код. Любой, у кого они есть, увидит название и упражнения этой программы. Вы можете прекратить доступ в любой момент."</string>
+    <string name="split_create_link">"Создать ссылку"</string>
+    <string name="split_changed">"Вы изменили список после публикации. По ссылке пока открывается старая версия."</string>
+    <string name="split_update_link">"Обновить общую версию"</string>
+    <string name="split_updated">"Общая версия обновлена"</string>
+    <string name="split_stop">"Прекратить доступ"</string>
+    <string name="split_stop_title">"Прекратить доступ к программе?"</string>
+    <string name="split_stop_body">"Ссылка и код перестанут работать в течение нескольких минут. У тех, кто уже импортировал программу, останется своя копия."</string>
+    <string name="split_stopped">"Доступ прекращён"</string>
+    <string name="community_note_title">"Сообщение для вас"</string>
+    <string name="community_renamed">"Вы предложили «%1$s». Опубликовано как «%2$s»."</string>
+    <string name="community_reviewed_title">"О вашем предложении"</string>
+    <string name="community_reviewed_body">"Спасибо за предложение «%1$s». В этот раз его не добавили, но оно остаётся в ваших упражнениях."</string>
+    <string name="account_moved_title">"Вход на другом телефоне"</string>
+    <string name="account_moved_body">"DotShredzilla работает только на одном телефоне одновременно, чтобы данные не смешивались. Всё, что вы записали здесь, сохранится. Чтобы снова пользоваться этим телефоном, просто войдите."</string>
+    <string name="account_moved_saving">"Сохраняем ваши записи перед выходом…"</string>
+    <string name="account_took_over_title">"Выполнен выход на другом телефоне"</string>
+    <string name="account_took_over_body">"Ваш аккаунт был открыт и на другом телефоне, там выполняется выход. DotShredzilla работает только на одном телефоне одновременно, чтобы данные не смешивались. Записанное там сначала сохранится.\n\nТолько что переустановили приложение? Тогда речь только о старой копии.\n\nНе узнаёте другой телефон? Смените пароль."</string>
+    <string name="google_no_account">"На этом телефоне нет аккаунта Google. Добавьте его в настройках или войдите по эл. почте."</string>
+    <string name="report_action">"Пожаловаться"</string>
+    <string name="report_exercise_title">"Пожаловаться на «%1$s»?"</string>
+    <string name="report_exercise_body">"Что не так? Мы проверяем каждую жалобу, а затем исправляем или удаляем упражнение."</string>
+    <string name="report_reason_offensive">"Оскорбление или спам"</string>
+    <string name="report_reason_wrong">"Неверное название или мышца"</string>
+    <string name="report_reason_duplicate">"Повторяет другое упражнение"</string>
+    <string name="report_queued">"Нет сети. Жалоба сохранена и будет отправлена, когда появится интернет."</string>
+    <string name="report_failed">"Жалоба не отправлена. Попробуйте ещё раз."</string>
 </resources>

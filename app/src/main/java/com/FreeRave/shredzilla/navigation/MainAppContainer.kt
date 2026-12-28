@@ -138,6 +138,10 @@ import com.FreeRave.shredzilla.utils.dateKeyOf
 import com.FreeRave.shredzilla.screens.programs.ProgramsScreen
 import com.FreeRave.shredzilla.models.workoutPrograms
 import com.FreeRave.shredzilla.models.recommendedProgramId
+import com.FreeRave.shredzilla.services.ActiveDevice
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PhonelinkLock
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 
 // Data classes (ExerciseDisplayInfo, UserExerciseList, RecordedSet) are now expected
 // to be defined in UserDataManager.kt or a shared models package.
@@ -166,6 +170,35 @@ fun MainAppContainer(
     }
 
     val currentUser = firebaseEmailAuthManager.getCurrentUser()
+
+    /** Leaves the account. When it moved to another phone, what was logged here is sent first. */
+    fun signOut(movedToAnotherPhone: Boolean = false) {
+        if (ActiveDevice.leaving) return
+        val uid = currentUser?.uid
+        ActiveDevice.leaving = movedToAnotherPhone
+        mainViewModel.viewModelScope.launch {
+            try {
+                if (movedToAnotherPhone) {
+                    mainViewModel.workout.finish() // a workout in progress is saved, not thrown away
+                    ActiveDevice.uploadBeforeLeaving()
+                } else if (uid != null) {
+                    ActiveDevice.release(context, uid)
+                }
+                uid?.let { com.FreeRave.shredzilla.supplements.SupplementAlerts.stop(context, it) }
+                firebaseEmailAuthManager.signOut()
+                firebaseGoogleAuthManager.signOut()
+                mainViewModel.clearSession() // the next account must not see this one's data
+                mainViewModel.updateStartDestination(AppRoutes.AUTH)
+                ActiveDevice.movedAway = movedToAnotherPhone
+                mainNavController.navigate(AppRoutes.AUTH) {
+                    popUpTo(mainNavController.graph.id) { inclusive = true }
+                    launchSingleTop = true
+                }
+            } finally {
+                ActiveDevice.leaving = false
+            }
+        }
+    }
 
     // --- Body data (height, weight, measurements, readiness, supplements): off until allowed where that's needed ---
     val healthRegion = remember { PrivacyRegion.mustAskFirst(context) }
@@ -354,10 +387,27 @@ fun MainAppContainer(
     var celebratingApproval by remember { mutableStateOf<com.FreeRave.shredzilla.community.ExerciseSubmissionSummary?>(null) }
     val communityScope = rememberCoroutineScope()
 
+    // One phone per account: this one follows the account and signs out when another takes it over
+    var isAccountPhone by remember(currentUser?.uid) { mutableStateOf(false) }
+    DisposableEffect(currentUser?.uid) {
+        val watching = currentUser?.uid?.let { uid ->
+            ActiveDevice.watch(
+                context, uid,
+                onConfirmed = { isAccountPhone = true },
+                onMoved = { signOut(movedToAnotherPhone = true) }
+            )
+        }
+        onDispose { watching?.remove() }
+    }
+
     LaunchedEffect(currentUser?.uid, AppText.locale) {
+        if (currentUser != null) com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.syncCommunityCatalog(context)
+    }
+    LaunchedEffect(Unit) { com.FreeRave.shredzilla.community.ExerciseNames.prepare() }
+    // Only the account's own phone may register for its messages, never one that is about to be signed out
+    LaunchedEffect(currentUser?.uid, AppText.locale, isAccountPhone) {
         val uid = currentUser?.uid
-        if (uid != null) {
-            com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.syncCommunityCatalog(context)
+        if (uid != null && isAccountPhone) {
             com.FreeRave.shredzilla.community.CommunityApprovalNotifier.syncFcmTokenAndLocale(
                 context,
                 uid,
@@ -374,14 +424,12 @@ fun MainAppContainer(
                 uid = it,
                 languageCode = AppText.locale.language
             ) { submissions ->
-                val newlyApproved = submissions.firstOrNull { sub ->
-                    sub.status == "approved" &&
-                        com.FreeRave.shredzilla.community.CommunityApprovalNotifier.markCelebrationShown(context, sub.id)
-                }
-                if (newlyApproved != null) {
-                    com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.syncCommunityCatalog(context, force = true)
-                    com.FreeRave.shredzilla.community.CommunityApprovalNotifier.notifyApprovedExercise(context, newlyApproved)
-                    celebratingApproval = newlyApproved
+                val news = com.FreeRave.shredzilla.community.CommunityApprovalNotifier.takeNews(context, submissions)
+                if (news != null) {
+                    if (news.status == "approved") {
+                        com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.syncCommunityCatalog(context, force = true)
+                    }
+                    celebratingApproval = news
                 }
             }
         }
@@ -460,7 +508,7 @@ fun MainAppContainer(
     }
 
     fun openExercise(exerciseName: String) {
-        bottomBarNavController.navigate(AppRoutes.EXERCISE_DETAIL.replace("{exerciseId}", exerciseIdOf(exerciseName)))
+        bottomBarNavController.navigate(AppRoutes.EXERCISE_DETAIL.replace("{exerciseId}", android.net.Uri.encode(exerciseIdOf(exerciseName))))
     }
 
     fun toggleExerciseInList(listId: String, exerciseName: String, currentlyInList: Boolean) {
@@ -515,7 +563,9 @@ fun MainAppContainer(
         }
     }
 
-    LaunchedEffect(userDataManager.notificationChoices) {
+    LaunchedEffect(userDataManager.notificationChoices, userDataManager.badgesLoaded) {
+        // Until the profile is read these are the defaults, and would move the reminder to their hour
+        if (!userDataManager.badgesLoaded) return@LaunchedEffect
         reminderStore.saveChoices(userDataManager.notificationChoices)
         ReminderScheduler.syncDaily(context)
         ReminderScheduler.syncProEnding(context)
@@ -713,7 +763,7 @@ fun MainAppContainer(
                             bottomBarNavController.navigate(
                                 AppRoutes.EXERCISE_LIST_DETAIL
                                     .replace("{listId}", listId)
-                                    .replace("{listName}", listName)
+                                    .replace("{listName}", android.net.Uri.encode(listName)) // "Push/Pull" would break the route
                             )
                         },
                         isTimerRunning = timerManager.isTimerRunning,
@@ -772,7 +822,7 @@ fun MainAppContainer(
                         onToggleExerciseInList = ::toggleExerciseInList,
                         onCreateNewListWithExercise = ::createNewListWithExercise,
                         onLogWarmUp = logWarmUpAction,
-                        onCreateExerciseWithMeta = { name, chosenMuscle, loadMode, shareWithCommunity ->
+                        onCreateExerciseWithMeta = { name, chosenMuscle, loadMode, shareWithCommunity, creditName ->
                             userDataManager.saveCustomExercise(name, chosenMuscle, loadMode, currentUser)
                             if (shareWithCommunity) {
                                 val uid = currentUser?.uid
@@ -785,7 +835,7 @@ fun MainAppContainer(
                                                 muscle = chosenMuscle,
                                                 loadMode = loadMode,
                                                 localeTag = AppText.locale.toLanguageTag(),
-                                                contributorName = currentUser.displayName
+                                                contributorName = creditName
                                             )
                                             .onSuccess {
                                                 android.widget.Toast.makeText(
@@ -869,19 +919,7 @@ fun MainAppContainer(
                     val user = firebaseEmailAuthManager.getCurrentUser()
                     AccountScreen(
                         onNavigateBack = { bottomBarNavController.popBackStack() },
-                        onSignOut = {
-                            mainViewModel.viewModelScope.launch {
-                                user?.uid?.let { com.FreeRave.shredzilla.supplements.SupplementAlerts.stop(context,it) }
-                                firebaseEmailAuthManager.signOut()
-                                firebaseGoogleAuthManager.signOut()
-                                mainViewModel.clearSession() // the next account must not see this one's data
-                                mainViewModel.updateStartDestination(AppRoutes.AUTH)
-                                mainNavController.navigate(AppRoutes.AUTH) {
-                                    popUpTo(mainNavController.graph.id) { inclusive = true }
-                                    launchSingleTop = true
-                                }
-                            }
-                        },
+                        onSignOut = { signOut() },
                         onNavigateToUpdateUsername = { bottomBarNavController.navigate(AppRoutes.UPDATE_USERNAME) },
                         userEmail = user?.email,
                         userName = user?.displayName,
@@ -1402,6 +1440,7 @@ fun MainAppContainer(
         }
         com.FreeRave.shredzilla.community.ShareSplitSheet(
             uid = currentUser?.uid,
+            listId = listToShare.id,
             splitTitle = listToShare.name,
             exercises = splitExercises,
             targetSets = targetSetsOf(listToShare),
@@ -1458,6 +1497,28 @@ fun MainAppContainer(
                 }
             },
             onDismiss = { celebratingApproval = null }
+        )
+    }
+    if (ActiveDevice.leaving) {
+        GlassDialog(
+            title = AppText.text(R.string.account_moved_title),
+            message = AppText.text(R.string.account_moved_saving),
+            confirmText = AppText.text(R.string.text_ok),
+            dismissText = null,
+            confirmLoading = true, // nothing to tap: it closes when everything is saved
+            onConfirm = {},
+            onDismiss = {}
+        )
+    }
+    if (ActiveDevice.tookOver && !ActiveDevice.leaving && celebratingApproval == null && healthStep == HealthStep.NONE) {
+        GlassDialog(
+            title = AppText.text(R.string.account_took_over_title),
+            message = AppText.text(R.string.account_took_over_body),
+            confirmText = AppText.text(R.string.text_ok),
+            dismissText = null,
+            icon = rememberVectorPainter(Icons.Filled.PhonelinkLock),
+            onConfirm = { ActiveDevice.tookOver = false },
+            onDismiss = { ActiveDevice.tookOver = false }
         )
     }
     HealthDataDialogs(

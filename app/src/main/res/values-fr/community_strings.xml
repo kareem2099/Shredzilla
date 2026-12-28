@@ -71,4 +71,33 @@
     <string name="community_approved_gift_pill">"Badge Contributeur + 6 h Pro"</string>
     <string name="community_approved_view_cta">"Voir dans Exercices"</string>
     <string name="community_approved_dismiss_cta">"Génial !"</string>
+
+    <string name="community_duplicate_use_cta">"Utiliser celui-ci"</string>
+    <string name="split_create_body">"Crée un lien et un code publics. Toute personne qui les possède peut voir le nom et les exercices de ce programme. Vous pouvez arrêter le partage à tout moment."</string>
+    <string name="split_create_link">"Créer le lien"</string>
+    <string name="split_changed">"Vous avez modifié cette liste après l\'avoir partagée. Le lien affiche encore l\'ancienne version."</string>
+    <string name="split_update_link">"Mettre à jour la version partagée"</string>
+    <string name="split_updated">"Version partagée mise à jour"</string>
+    <string name="split_stop">"Arrêter le partage"</string>
+    <string name="split_stop_title">"Arrêter de partager ce programme ?"</string>
+    <string name="split_stop_body">"Le lien et le code cesseront de fonctionner d\'ici quelques minutes. Les personnes qui l\'ont déjà importé gardent leur copie."</string>
+    <string name="split_stopped">"Partage arrêté"</string>
+    <string name="community_note_title">"Un mot pour vous"</string>
+    <string name="community_renamed">"Vous avez proposé « %1$s ». Il a été publié sous le nom « %2$s »."</string>
+    <string name="community_reviewed_title">"À propos de votre suggestion"</string>
+    <string name="community_reviewed_body">"Merci d\'avoir proposé « %1$s ». Il n\'a pas été retenu cette fois, mais il reste dans vos exercices."</string>
+    <string name="account_moved_title">"Connexion sur un autre téléphone"</string>
+    <string name="account_moved_body">"DotShredzilla fonctionne sur un seul téléphone à la fois pour que vos données ne se mélangent jamais. Rien de ce que vous avez noté ici n\'est perdu. Pour réutiliser ce téléphone, connectez-vous simplement."</string>
+    <string name="account_moved_saving">"Enregistrement de vos données avant la déconnexion…"</string>
+    <string name="account_took_over_title">"Déconnecté de votre autre téléphone"</string>
+    <string name="account_took_over_body">"Votre compte était aussi ouvert sur un autre téléphone, qui est en cours de déconnexion. DotShredzilla fonctionne sur un seul téléphone à la fois pour que vos données ne se mélangent jamais. Ce qui y a été noté est d\'abord enregistré.\n\nVous venez de réinstaller l\'application ? Il s\'agit alors seulement de l\'ancienne installation.\n\nVous ne reconnaissez pas cet autre téléphone ? Changez votre mot de passe."</string>
+    <string name="google_no_account">"Il n\'y a pas de compte Google sur ce téléphone. Ajoutez-en un dans les réglages, ou utilisez votre e-mail."</string>
+    <string name="report_action">"Signaler"</string>
+    <string name="report_exercise_title">"Signaler %1$s ?"</string>
+    <string name="report_exercise_body">"Quel est le problème ? Nous vérifions chaque signalement, puis corrigeons ou retirons l\'exercice."</string>
+    <string name="report_reason_offensive">"Offensant ou spam"</string>
+    <string name="report_reason_wrong">"Nom ou muscle erroné"</string>
+    <string name="report_reason_duplicate">"Identique à un autre exercice"</string>
+    <string name="report_queued">"Pas de connexion. Votre signalement est enregistré et sera envoyé une fois en ligne."</string>
+    <string name="report_failed">"Le signalement n\'a pas été envoyé. Réessayez."</string>
 </resources>
