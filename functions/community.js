@@ -1,3 +1,26 @@
+const { timingSafeEqual } = require("crypto");
+const { SUPPORT_EMAIL } = require("./feedback");
+
+const ADMIN_PANEL_URL = "https://dotsuite.dev/dashboard/admin/shredzilla";
+
+function verifyAdminBearer(authHeader, expectedSecret) {
+  if (typeof authHeader !== "string" || typeof expectedSecret !== "string" || !expectedSecret) return false;
+  if (!authHeader.startsWith("Bearer ")) return false;
+  const provided = Buffer.from(authHeader.slice("Bearer ".length).trim(), "utf8");
+  const expected = Buffer.from(expectedSecret.trim(), "utf8");
+  if (provided.length !== expected.length || provided.length === 0) return false;
+  return timingSafeEqual(provided, expected);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 const CONTRIBUTOR_PRO_HOURS = 6;
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -24,12 +47,15 @@ function grantContributorProHours(currentUntilMillis, nowMillis) {
 /** Builds a clean community catalog entry from an approved exerciseSubmissions doc, or null if invalid. */
 function buildCatalogExerciseEntry(data) {
   if (!data) return null;
-  const name = String(data.approvedName || data.name || "").trim();
+  const approvedName = String(data.approvedName || "").trim();
+  const name = approvedName || String(data.name || "").trim();
   if (name.length < 2 || name.length > 80) return null;
   const muscle = String(data.muscle || "").trim();
   if (!VALID_MUSCLES.has(muscle)) return null;
   const loadMode = VALID_LOAD_MODES.has(data.loadMode) ? data.loadMode : "weight";
-  const id = String(data.normalizedId || "").trim() || normalizeExerciseId(name);
+  const id = approvedName
+    ? normalizeExerciseId(approvedName)
+    : (String(data.normalizedId || "").trim() || normalizeExerciseId(name));
   if (!id) return null;
   const names = {};
   if (data.names && typeof data.names === "object") {
@@ -60,22 +86,37 @@ function buildSubmissionEmail(submissionId, data) {
   const loadMode = String(data?.loadMode || "weight");
   const locale = String(data?.locale || "unknown");
   const uid = String(data?.uid || "unknown");
+  const text = [
+    `New community exercise suggestion received!`,
+    ``,
+    `Submission ID: ${submissionId}`,
+    `Exercise: ${name}`,
+    `Muscle: ${muscle}`,
+    `Load mode: ${loadMode}`,
+    `Locale: ${locale}`,
+    `User UID: ${uid}`,
+    ``,
+    `To approve or edit 5-language names: ${ADMIN_PANEL_URL}`,
+    `Approving automatically publishes it to catalog/community_exercises and awards Contributor badge + 6h Pro.`,
+  ].join("\n");
+  const html = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;color:#111;">
+      <h2 style="margin:0 0 12px;">New Community Exercise Suggestion</h2>
+      <p style="font-size:16px;font-weight:700;margin:0 0 12px;">${escapeHtml(name)} (${escapeHtml(muscle)})</p>
+      <table style="border-collapse:collapse;font-size:13px;color:#444;">
+        <tr><td style="padding:3px 12px 3px 0;"><strong>Load mode</strong></td><td>${escapeHtml(loadMode)}</td></tr>
+        <tr><td style="padding:3px 12px 3px 0;"><strong>Locale</strong></td><td>${escapeHtml(locale)}</td></tr>
+        <tr><td style="padding:3px 12px 3px 0;"><strong>User UID</strong></td><td><code>${escapeHtml(uid)}</code></td></tr>
+        <tr><td style="padding:3px 12px 3px 0;"><strong>Firestore</strong></td><td><code>exerciseSubmissions/${escapeHtml(submissionId)}</code></td></tr>
+      </table>
+      <p style="margin-top:16px;"><a href="${ADMIN_PANEL_URL}" style="display:inline-block;background:#10b981;color:#052e16;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;">Review &amp; Approve in DotSuite Admin</a></p>
+    </div>
+  `.trim();
   return {
-    to: ["support@dotsuite.dev"],
+    to: SUPPORT_EMAIL,
     subject: `[DotShredzilla Community] New exercise suggestion: ${name} (${muscle})`,
-    text: [
-      `New community exercise suggestion received!`,
-      ``,
-      `Submission ID: ${submissionId}`,
-      `Exercise: ${name}`,
-      `Muscle: ${muscle}`,
-      `Load mode: ${loadMode}`,
-      `Locale: ${locale}`,
-      `User UID: ${uid}`,
-      ``,
-      `To approve: set status = "approved" on exerciseSubmissions/${submissionId} in Firestore.`,
-      `Approving automatically publishes it to catalog/community_exercises and awards Contributor badge + 6h Pro.`,
-    ].join("\n"),
+    text,
+    html,
   };
 }
 
@@ -84,19 +125,30 @@ function buildContentReportEmail(reportId, data) {
   const targetId = String(data?.targetId || "unknown");
   const reason = String(data?.reason || "No reason given");
   const reporterUid = String(data?.reporterUid || "unknown");
+  const text = [
+    `User-generated content report received:`,
+    ``,
+    `Report ID: ${reportId}`,
+    `Target: ${targetType} / ${targetId}`,
+    `Reason: ${reason}`,
+    `Reporter UID: ${reporterUid}`,
+    ``,
+    `Review in Firestore (sharedSplits/${targetId}) and delete if abusive.`,
+  ].join("\n");
+  const html = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;color:#111;">
+      <h2 style="margin:0 0 12px;">UGC Content Report</h2>
+      <p><strong>${escapeHtml(targetType)}</strong>: <code>${escapeHtml(targetId)}</code></p>
+      <p><strong>Reason:</strong> ${escapeHtml(reason)}</p>
+      <p><strong>Reporter UID:</strong> <code>${escapeHtml(reporterUid)}</code></p>
+      <p style="font-size:12px;color:#666;">Report doc: <code>contentReports/${escapeHtml(reportId)}</code></p>
+    </div>
+  `.trim();
   return {
-    to: ["support@dotsuite.dev"],
+    to: SUPPORT_EMAIL,
     subject: `[DotShredzilla UGC Report] ${targetType}: ${targetId}`,
-    text: [
-      `User-generated content report received:`,
-      ``,
-      `Report ID: ${reportId}`,
-      `Target: ${targetType} / ${targetId}`,
-      `Reason: ${reason}`,
-      `Reporter UID: ${reporterUid}`,
-      ``,
-      `Review in Firestore (sharedSplits/${targetId}) and delete if abusive.`,
-    ].join("\n"),
+    text,
+    html,
   };
 }
 
@@ -130,9 +182,11 @@ function sanitizePublicSplit(code, data) {
 }
 
 module.exports = {
+  ADMIN_PANEL_URL,
   CONTRIBUTOR_PRO_HOURS,
   VALID_MUSCLES,
   VALID_LOAD_MODES,
+  verifyAdminBearer,
   normalizeExerciseId,
   grantContributorProHours,
   buildCatalogExerciseEntry,

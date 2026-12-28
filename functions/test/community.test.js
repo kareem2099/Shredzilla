@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { sendViaResend } = require("../feedback");
 const {
   CONTRIBUTOR_PRO_HOURS,
   grantContributorProHours,
@@ -9,6 +10,7 @@ const {
   buildContentReportEmail,
   normalizeSplitCode,
   sanitizePublicSplit,
+  verifyAdminBearer,
 } = require("../community");
 
 test("grantContributorProHours adds 6 hours from now when no active Pro time", () => {
@@ -64,14 +66,29 @@ test("mergeCatalogExercises deduplicates by id and merges localized names", () =
   assert.equal(withSecond.length, 2);
 });
 
-test("emails format submission and content report cleanly", () => {
+test("emails format submission and content report cleanly and work with sendViaResend", async () => {
   const subEmail = buildSubmissionEmail("sub1", { name: "Pendulum Squat", muscle: "Legs", loadMode: "plates", uid: "u1" });
+  assert.equal(subEmail.to, "support@dotsuite.dev");
   assert.match(subEmail.subject, /Pendulum Squat/);
-  assert.match(subEmail.text, /exerciseSubmissions\/sub1/);
+  assert.match(subEmail.text, /dotsuite\.dev\/dashboard\/admin\/shredzilla/);
+  assert.match(subEmail.html, /Pendulum Squat/);
+
+  let capturedBody = null;
+  await sendViaResend({
+    apiKey: "re_test",
+    email: subEmail,
+    fetchImpl: async (_url, opts) => {
+      capturedBody = JSON.parse(opts.body);
+      return { ok: true, json: async () => ({ id: "em_123" }) };
+    },
+  });
+  assert.deepEqual(capturedBody.to, ["support@dotsuite.dev"]);
 
   const repEmail = buildContentReportEmail("rep1", { targetType: "split", targetId: "A7K9M2", reason: "Spam", reporterUid: "u2" });
+  assert.equal(repEmail.to, "support@dotsuite.dev");
   assert.match(repEmail.subject, /A7K9M2/);
   assert.match(repEmail.text, /sharedSplits\/A7K9M2/);
+  assert.match(repEmail.html, /A7K9M2/);
 });
 
 test("normalizeSplitCode and sanitizePublicSplit strip creatorUid cleanly", () => {
@@ -90,4 +107,12 @@ test("normalizeSplitCode and sanitizePublicSplit strip creatorUid cleanly", () =
   assert.equal(pub.creatorName, "Kareem");
   assert.equal("creatorUid" in pub, false);
   assert.equal(pub.exercises.length, 1);
+});
+
+test("verifyAdminBearer uses constant-time comparison and rejects invalid headers", () => {
+  assert.equal(verifyAdminBearer("Bearer super-secret-token", "super-secret-token"), true);
+  assert.equal(verifyAdminBearer("Bearer wrong-secret-token", "super-secret-token"), false);
+  assert.equal(verifyAdminBearer("Basic super-secret-token", "super-secret-token"), false);
+  assert.equal(verifyAdminBearer("", "super-secret-token"), false);
+  assert.equal(verifyAdminBearer("Bearer abc", ""), false);
 });

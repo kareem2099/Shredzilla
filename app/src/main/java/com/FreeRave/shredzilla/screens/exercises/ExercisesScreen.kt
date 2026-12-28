@@ -27,12 +27,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
+import com.FreeRave.shredzilla.community.CommunityExercise
 import com.FreeRave.shredzilla.community.CreateExerciseSheet
 import com.FreeRave.shredzilla.community.ExerciseCatalogRegistry
 import com.FreeRave.shredzilla.community.ExerciseLoadMode
+import com.FreeRave.shredzilla.community.ExerciseSubmissionSummary
 import com.FreeRave.shredzilla.models.CatalogGroup
+import com.FreeRave.shredzilla.ui.glass.GlassChip
 import com.FreeRave.shredzilla.ui.glass.GlassIconButton
+import com.FreeRave.shredzilla.ui.glass.GlassPrimaryButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,6 +86,8 @@ enum class SortOption(private val labelResource: Int) {
  * Typing in the search bar always searches both together and lets you create a new exercise on
  * the spot without switching tabs.
  */
+private enum class ExerciseTab { MINE, ALL, COMMUNITY }
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExercisesScreen(
@@ -101,16 +110,29 @@ fun ExercisesScreen(
     onToggleExerciseInList: (listId: String, exerciseName: String, currentlyInList: Boolean) -> Unit = { _, _, _ -> },
     onCreateNewListWithExercise: (exerciseName: String) -> Unit = {},
     onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null,
-    onCreateExerciseWithMeta: ((name: String, muscle: String, loadMode: ExerciseLoadMode, shareWithCommunity: Boolean) -> Unit)? = null
+    onCreateExerciseWithMeta: ((name: String, muscle: String, loadMode: ExerciseLoadMode, shareWithCommunity: Boolean) -> Unit)? = null,
+    currentUserUid: String? = null
 ) {
+    val context = LocalContext.current
     val catalogGroups = remember(ExerciseCatalogRegistry.revision) { ExerciseCatalogRegistry.allCatalogGroups() }
+    val communityExercises = remember(ExerciseCatalogRegistry.revision) { ExerciseCatalogRegistry.communityExercisesList() }
+    var userSubmissions by remember { mutableStateOf<List<ExerciseSubmissionSummary>>(emptyList()) }
+    DisposableEffect(currentUserUid) {
+        val reg = currentUserUid?.let { uid ->
+            ExerciseCatalogRegistry.listenUserSubmissions(context, uid) { userSubmissions = it }
+        }
+        onDispose { reg?.remove() }
+    }
     var sortOption by rememberSaveable { mutableStateOf(SortOption.MOST_RECENTLY_DONE) }
-    var showAll by rememberSaveable { mutableStateOf(exercisesDisplayInfo.isEmpty() && searchQuery.isBlank()) }
+    var activeTab by rememberSaveable {
+        mutableStateOf(if (exercisesDisplayInfo.isEmpty() && searchQuery.isBlank()) ExerciseTab.ALL else ExerciseTab.MINE)
+    }
     var muscle by rememberSaveable { mutableStateOf<String?>(null) }
     var exerciseToRecord by remember { mutableStateOf<String?>(null) }
     var exerciseToDelete by remember { mutableStateOf<String?>(null) }
     var exerciseForList by remember { mutableStateOf<String?>(null) }
     var createSheetInitialName by remember { mutableStateOf<String?>(null) }
+    var createSheetShareDefault by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val trimmedQuery = searchQuery.trim()
     val isSearching = trimmedQuery.isNotEmpty()
@@ -146,7 +168,10 @@ fun ExercisesScreen(
                     GlassIconButton(
                         icon = Icons.Filled.Add,
                         contentDescription = AppText.text(R.string.community_create_title),
-                        onClick = { createSheetInitialName = trimmedQuery }
+                        onClick = {
+                            createSheetShareDefault = activeTab == ExerciseTab.COMMUNITY
+                            createSheetInitialName = trimmedQuery
+                        }
                     )
                 }
             )
@@ -161,22 +186,35 @@ fun ExercisesScreen(
                 )
                 if (!isSearching) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        GlassFilterChip(text = AppText.text(R.string.exercises_tab_mine), selected = !showAll, onClick = { showAll = false })
-                        GlassFilterChip(text = AppText.text(R.string.exercises_tab_all), selected = showAll, onClick = { showAll = true })
+                        GlassFilterChip(
+                            text = AppText.text(R.string.exercises_tab_mine),
+                            selected = activeTab == ExerciseTab.MINE,
+                            onClick = { activeTab = ExerciseTab.MINE }
+                        )
+                        GlassFilterChip(
+                            text = AppText.text(R.string.exercises_tab_all),
+                            selected = activeTab == ExerciseTab.ALL,
+                            onClick = { activeTab = ExerciseTab.ALL }
+                        )
+                        GlassFilterChip(
+                            text = AppText.text(R.string.exercises_tab_community),
+                            selected = activeTab == ExerciseTab.COMMUNITY,
+                            onClick = { activeTab = ExerciseTab.COMMUNITY }
+                        )
                     }
-                    if (!showAll) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    when (activeTab) {
+                        ExerciseTab.MINE -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             SortOption.entries.forEach { option ->
                                 GlassFilterChip(text = option.label, selected = sortOption == option, onClick = { sortOption = option })
                             }
                         }
-                    } else {
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ExerciseTab.ALL -> Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             GlassFilterChip(text = AppText.text(R.string.text_all), selected = muscle == null, onClick = { muscle = null })
                             catalogGroups.forEach { group ->
                                 GlassFilterChip(text = catalogText(group.muscle), selected = muscle == group.muscle, onClick = { muscle = group.muscle })
                             }
                         }
+                        ExerciseTab.COMMUNITY -> Unit
                     }
                 }
             }
@@ -193,20 +231,39 @@ fun ExercisesScreen(
                     onHide = { exerciseToDelete = it },
                     onCreate = { name ->
                         if (onCreateExerciseWithMeta != null) {
+                            createSheetShareDefault = false
                             createSheetInitialName = name
                         } else {
                             onCreateExercise(name)
                             onSearchQueryChange("")
-                            showAll = false
+                            activeTab = ExerciseTab.MINE
                         }
                     },
                     onScroll = { focusManager.clearFocus() }
                 )
-                showAll -> AllExercisesList(
+                activeTab == ExerciseTab.ALL -> AllExercisesList(
                     muscle = muscle,
                     catalogGroups = catalogGroups,
                     mine = exercisesDisplayInfo.associateBy { it.id },
                     listCountByExerciseId = listCountByExerciseId,
+                    onOpen = onOpenExercise,
+                    onRecord = { exerciseToRecord = it },
+                    onAddToList = { exerciseForList = it },
+                    onSuggestExercise = {
+                        createSheetShareDefault = true
+                        createSheetInitialName = ""
+                    },
+                    onScroll = { focusManager.clearFocus() }
+                )
+                activeTab == ExerciseTab.COMMUNITY -> CommunityExercisesList(
+                    communityExercises = communityExercises,
+                    userSubmissions = userSubmissions,
+                    mine = exercisesDisplayInfo.associateBy { it.id },
+                    listCountByExerciseId = listCountByExerciseId,
+                    onSuggestExercise = {
+                        createSheetShareDefault = true
+                        createSheetInitialName = ""
+                    },
                     onOpen = onOpenExercise,
                     onRecord = { exerciseToRecord = it },
                     onAddToList = { exerciseForList = it },
@@ -221,7 +278,7 @@ fun ExercisesScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     if (sortedExercises.isEmpty()) {
-                        item { EmptyLibraryCard(onBrowseAll = { showAll = true }) }
+                        item { EmptyLibraryCard(onBrowseAll = { activeTab = ExerciseTab.ALL }) }
                     }
                     items(sortedExercises, key = { it.id }, contentType = { "exercise" }) { exercise ->
                         SwipableExerciseListItem(
@@ -280,6 +337,7 @@ fun ExercisesScreen(
         CreateExerciseSheet(
             initialName = initial,
             initialMuscle = muscle,
+            initialShareWithCommunity = createSheetShareDefault,
             onDismiss = { createSheetInitialName = null },
             onConfirm = { name, chosenMuscle, loadMode, share ->
                 if (onCreateExerciseWithMeta != null) {
@@ -289,7 +347,7 @@ fun ExercisesScreen(
                 }
                 createSheetInitialName = null
                 onSearchQueryChange("")
-                showAll = false
+                if (!share) activeTab = ExerciseTab.MINE
             }
         )
     }
@@ -401,6 +459,7 @@ private fun AllExercisesList(
     onOpen: (String) -> Unit,
     onRecord: (String) -> Unit,
     onAddToList: (String) -> Unit,
+    onSuggestExercise: () -> Unit,
     onScroll: () -> Unit
 ) {
     val palette = MaterialTheme.glass
@@ -450,6 +509,164 @@ private fun AllExercisesList(
                     onClick = { onOpen(name) },
                     onAddToList = { onAddToList(name) },
                     inListCount = listCountByExerciseId[id] ?: 0,
+                    swipeEnabled = false
+                )
+            }
+        }
+        item(key = "suggest-footer") {
+            GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = AppText.text(R.string.community_missing_footer),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.content
+                )
+                Text(
+                    text = AppText.text(R.string.community_suggest_toggle_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.contentMuted
+                )
+                GlassFilterChip(
+                    text = AppText.text(R.string.community_suggest_cta),
+                    selected = true,
+                    onClick = onSuggestExercise
+                )
+            }
+        }
+    }
+}
+
+/** Community tab: hero CTA to suggest exercises, live submission tracker, and live OTA community lifts. */
+@Composable
+private fun CommunityExercisesList(
+    communityExercises: List<CommunityExercise>,
+    userSubmissions: List<ExerciseSubmissionSummary>,
+    mine: Map<String, ExerciseDisplayInfo>,
+    listCountByExerciseId: Map<String, Int>,
+    onSuggestExercise: () -> Unit,
+    onOpen: (String) -> Unit,
+    onRecord: (String) -> Unit,
+    onAddToList: (String) -> Unit,
+    onScroll: () -> Unit
+) {
+    val palette = MaterialTheme.glass
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) { detectDragGestures { _, _ -> onScroll() } },
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 40.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item(key = "community-hero") {
+            GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    GlassIconBadge(painter = rememberVectorPainter(Icons.Filled.Public), size = 44.dp)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = AppText.text(R.string.community_hero_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.content
+                        )
+                        Text(
+                            text = AppText.text(R.string.community_hero_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.contentMuted
+                        )
+                    }
+                }
+                GlassPrimaryButton(
+                    text = AppText.text(R.string.community_suggest_cta),
+                    onClick = onSuggestExercise
+                )
+            }
+        }
+
+        if (userSubmissions.isNotEmpty()) {
+            item(key = "header-submissions") {
+                Text(
+                    AppText.text(R.string.community_your_suggestions).uppercase(AppText.locale),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.contentMuted,
+                    modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                )
+            }
+            item(key = "submissions-card") {
+                GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    userSubmissions.forEach { sub ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = sub.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = palette.content
+                                )
+                                if (sub.muscle.isNotBlank()) {
+                                    Text(
+                                        text = catalogText(sub.muscle),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.contentMuted
+                                    )
+                                }
+                            }
+                            val statusText = when (sub.status) {
+                                "approved" -> AppText.text(R.string.community_status_approved)
+                                "rejected" -> AppText.text(R.string.community_status_rejected)
+                                else -> AppText.text(R.string.community_status_pending)
+                            }
+                            GlassChip(text = statusText, highlighted = sub.status == "approved")
+                        }
+                    }
+                }
+            }
+        }
+
+        item(key = "header-community-lifts") {
+            Text(
+                AppText.text(R.string.community_added_section).uppercase(AppText.locale),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = palette.contentMuted,
+                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+            )
+        }
+
+        if (communityExercises.isEmpty()) {
+            item(key = "community-empty") {
+                GlassCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = AppText.text(R.string.community_empty_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.content
+                    )
+                    Text(
+                        text = AppText.text(R.string.community_empty_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.contentMuted
+                    )
+                }
+            }
+        } else {
+            items(communityExercises, key = { "comm-${it.id}" }) { ex ->
+                val own = mine[ex.id]
+                SwipableExerciseListItem(
+                    exerciseName = ex.name,
+                    lastPerformed = own?.lastPerformed,
+                    onDelete = {},
+                    onRecord = { onRecord(ex.name) },
+                    onClick = { onOpen(ex.name) },
+                    onAddToList = { onAddToList(ex.name) },
+                    inListCount = listCountByExerciseId[ex.id] ?: 0,
                     swipeEnabled = false
                 )
             }

@@ -13,6 +13,9 @@ const { PACKAGE_NAME, validTipRequest, tipCounts } = require("./tips");
 const { grantAdHour } = require("./adHours");
 const { DEFAULT_FROM_EMAIL, buildFeedbackEmail, sendViaResend } = require("./feedback");
 const {
+  VALID_MUSCLES,
+  VALID_LOAD_MODES,
+  verifyAdminBearer,
   grantContributorProHours,
   buildCatalogExerciseEntry,
   mergeCatalogExercises,
@@ -332,4 +335,173 @@ exports.getSharedSplit = onRequest({ region: "us-central1", invoker: "public", c
   res.set("Cache-Control", "public, max-age=60, s-maxage=300");
   res.status(200).json(clean);
 });
+
+const shredzillaAdminSecret = defineSecret("SHREDZILLA_ADMIN_SECRET");
+
+/**
+ * Admin moderation bridge called server-to-server from dotsuite.dev/api/admin/shredzilla
+ * (authenticated via timing-safe Bearer SHREDZILLA_ADMIN_SECRET).
+ */
+exports.adminShredzillaModeration = onRequest(
+  { region: "us-central1", invoker: "public", secrets: [shredzillaAdminSecret], maxInstances: 5 },
+  async (req, res) => {
+    if (!verifyAdminBearer(req.headers.authorization, shredzillaAdminSecret.value())) {
+      res.status(401).json({ error: "unauthorized" });
+      return;
+    }
+
+    if (req.method === "GET") {
+      const [subSnap, catSnap, repSnap] = await Promise.all([
+        db.collection("exerciseSubmissions").orderBy("createdAt", "desc").limit(100).get(),
+        db.collection("catalog").doc("community_exercises").get(),
+        db.collection("contentReports").orderBy("createdAt", "desc").limit(50).get(),
+      ]);
+      const submissions = subSnap.docs.map((doc) => {
+        const d = doc.data() || {};
+        return {
+          id: doc.id,
+          name: d.name || "",
+          approvedName: d.approvedName || null,
+          muscle: d.muscle || "",
+          loadMode: d.loadMode || "weight",
+          locale: d.locale || "",
+          uid: d.uid || "",
+          status: d.status || "pending",
+          names: d.names || {},
+          createdAt: d.createdAt?.toMillis?.() ?? null,
+          rewardedAt: d.rewardedAt?.toMillis?.() ?? null,
+        };
+      });
+      const catalog = catSnap.exists ? (catSnap.data()?.exercises || []) : [];
+      const reports = repSnap.docs.map((doc) => {
+        const d = doc.data() || {};
+        return {
+          id: doc.id,
+          targetType: d.targetType || "split",
+          targetId: d.targetId || "",
+          reason: d.reason || "",
+          reporterUid: d.reporterUid || "",
+          status: d.status || "open",
+          createdAt: d.createdAt?.toMillis?.() ?? null,
+        };
+      });
+      res.status(200).json({ submissions, catalog, reports });
+      return;
+    }
+
+    if (req.method !== "POST") {
+      res.status(405).json({ error: "method_not_allowed" });
+      return;
+    }
+
+    const body = req.body || {};
+    const action = String(body.action || "");
+    const reviewedBy = String(body.reviewedBy || "admin").slice(0, 120);
+
+    if (action === "approve_submission") {
+      const submissionId = String(body.submissionId || "").trim();
+      const approvedName = String(body.approvedName || "").trim();
+      const muscle = String(body.muscle || "").trim();
+      const loadMode = VALID_LOAD_MODES.has(body.loadMode) ? body.loadMode : "weight";
+      if (!submissionId || approvedName.length < 2 || approvedName.length > 80 || !VALID_MUSCLES.has(muscle)) {
+        res.status(400).json({ error: "invalid_submission_fields" });
+        return;
+      }
+      const names = {};
+      if (body.names && typeof body.names === "object") {
+        for (const [k, v] of Object.entries(body.names)) {
+          const lang = String(k).trim().toLowerCase();
+          const val = String(v || "").trim().slice(0, 80);
+          if (["en", "ar", "de", "fr", "ru"].includes(lang) && val) names[lang] = val;
+        }
+      }
+      const subRef = db.collection("exerciseSubmissions").doc(submissionId);
+      const existing = await subRef.get();
+      if (!existing.exists) {
+        res.status(404).json({ error: "submission_not_found" });
+        return;
+      }
+      await subRef.set({
+        status: "approved",
+        approvedName,
+        muscle,
+        loadMode,
+        names,
+        reviewedBy,
+        reviewedAt: Timestamp.now(),
+      }, { merge: true });
+      res.status(200).json({ ok: true, submissionId, status: "approved" });
+      return;
+    }
+
+    if (action === "reject_submission") {
+      const submissionId = String(body.submissionId || "").trim();
+      if (!submissionId) {
+        res.status(400).json({ error: "missing_submission_id" });
+        return;
+      }
+      const subRef = db.collection("exerciseSubmissions").doc(submissionId);
+      await subRef.set({
+        status: "rejected",
+        reviewedBy,
+        reviewedAt: Timestamp.now(),
+      }, { merge: true });
+      res.status(200).json({ ok: true, submissionId, status: "rejected" });
+      return;
+    }
+
+    if (action === "delete_catalog_exercise") {
+      const exerciseId = String(body.exerciseId || "").trim();
+      if (!exerciseId) {
+        res.status(400).json({ error: "missing_exercise_id" });
+        return;
+      }
+      const catalogRef = db.collection("catalog").doc("community_exercises");
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(catalogRef);
+        const list = snap.exists ? (snap.data()?.exercises || []) : [];
+        const filtered = list.filter((item) => item && item.id !== exerciseId);
+        tx.set(catalogRef, { exercises: filtered, updatedAt: Timestamp.now() }, { merge: true });
+      });
+      res.status(200).json({ ok: true, exerciseId });
+      return;
+    }
+
+    if (action === "delete_shared_split") {
+      const code = normalizeSplitCode(body.code);
+      if (!code) {
+        res.status(400).json({ error: "invalid_code" });
+        return;
+      }
+      await db.collection("sharedSplits").doc(code).delete();
+      const reportId = String(body.reportId || "").trim();
+      if (reportId) {
+        await db.collection("contentReports").doc(reportId).set({
+          status: "removed",
+          reviewedBy,
+          reviewedAt: Timestamp.now(),
+        }, { merge: true });
+      }
+      res.status(200).json({ ok: true, code });
+      return;
+    }
+
+    if (action === "dismiss_report") {
+      const reportId = String(body.reportId || "").trim();
+      if (!reportId) {
+        res.status(400).json({ error: "missing_report_id" });
+        return;
+      }
+      await db.collection("contentReports").doc(reportId).set({
+        status: "dismissed",
+        reviewedBy,
+        reviewedAt: Timestamp.now(),
+      }, { merge: true });
+      res.status(200).json({ ok: true, reportId });
+      return;
+    }
+
+    res.status(400).json({ error: "unknown_action" });
+  },
+);
 

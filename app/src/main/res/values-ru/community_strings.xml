@@ -42,4 +42,17 @@
     <string name="split_report_dialog_title">"Пожаловаться на программу?"</string>
     <string name="split_report_dialog_body">"Отправьте жалобу, если программа содержит спам или неприемлемый контент, и мы проверим её."</string>
     <string name="split_report_sent">"Жалоба отправлена. Спасибо за помощь!"</string>
+
+    <string name="exercises_tab_community">"Сообщество"</string>
+    <string name="community_hero_title">"Создадим каталог вместе"</string>
+    <string name="community_hero_body">"Не хватает тренажёра или вариации? Предложите всем — одобренные упражнения появятся сразу и принесут значок «Участник» + 6 ч Pro."</string>
+    <string name="community_suggest_cta">"Предложить упражнение"</string>
+    <string name="community_your_suggestions">"Ваши предложения"</string>
+    <string name="community_status_pending">"На проверке"</string>
+    <string name="community_status_approved">"Одобрено · +6 ч Pro"</string>
+    <string name="community_status_rejected">"Не добавлено"</string>
+    <string name="community_added_section">"Добавлено сообществом"</string>
+    <string name="community_empty_title">"Станьте первым участником"</string>
+    <string name="community_empty_body">"Предложите любимое упражнение из зала — после одобрения оно появится у всех, а вы получите значок «Участник» и 6 часов Pro."</string>
+    <string name="community_missing_footer">"Нет нужного упражнения? Добавьте и предложите"</string>
 </resources>

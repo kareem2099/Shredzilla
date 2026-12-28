@@ -42,4 +42,17 @@
     <string name="split_report_dialog_title">"Signaler ce programme ?"</string>
     <string name="split_report_dialog_body">"Signalez ce programme partagé s\'il contient du spam ou du contenu inapproprié afin que nous puissions le vérifier."</string>
     <string name="split_report_sent">"Signalement envoyé. Merci de votre aide."</string>
+
+    <string name="exercises_tab_community">"Communauté"</string>
+    <string name="community_hero_title">"Construisons le catalogue ensemble"</string>
+    <string name="community_hero_body">"Une machine ou variante manque ? Proposez-la à tous — les exercices approuvés s\'affichent en direct et vous offrent Contributeur + 6 h Pro."</string>
+    <string name="community_suggest_cta">"Proposer un exercice"</string>
+    <string name="community_your_suggestions">"Vos propositions"</string>
+    <string name="community_status_pending">"En révision"</string>
+    <string name="community_status_approved">"Approuvé · +6 h Pro"</string>
+    <string name="community_status_rejected">"Non retenu"</string>
+    <string name="community_added_section">"Ajoutés par la communauté"</string>
+    <string name="community_empty_title">"Soyez le premier contributeur"</string>
+    <string name="community_empty_body">"Proposez un exercice que vous aimez à la salle — une fois approuvé, tout le monde le reçoit en direct et vous débloquez Contributeur + 6 h Pro."</string>
+    <string name="community_missing_footer">"Un exercice manque ? Ajoutez et proposez-le"</string>
 </resources>

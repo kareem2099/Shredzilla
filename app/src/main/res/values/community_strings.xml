@@ -42,4 +42,17 @@
     <string name="split_report_dialog_title">"Report this split?"</string>
     <string name="split_report_dialog_body">"Flag this shared split if it contains spam or inappropriate content so we can review and remove it."</string>
     <string name="split_report_sent">"Report sent. Thank you for keeping DotShredzilla clean."</string>
+
+    <string name="exercises_tab_community">"Community"</string>
+    <string name="community_hero_title">"Build the catalog together"</string>
+    <string name="community_hero_body">"Missing a machine or variation? Suggest it for everyone — approved lifts go live immediately and earn Contributor + 6 free Pro hours."</string>
+    <string name="community_suggest_cta">"Suggest an exercise"</string>
+    <string name="community_your_suggestions">"Your suggestions"</string>
+    <string name="community_status_pending">"In review"</string>
+    <string name="community_status_approved">"Approved · +6h Pro"</string>
+    <string name="community_status_rejected">"Not added"</string>
+    <string name="community_added_section">"Added by the community"</string>
+    <string name="community_empty_title">"Be the first contributor"</string>
+    <string name="community_empty_body">"Suggest a lift you love in your gym — once approved, every lifter gets it live and you unlock the Contributor badge + 6 free Pro hours."</string>
+    <string name="community_missing_footer">"Missing an exercise? Add &amp; suggest it"</string>
 </resources>

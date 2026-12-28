@@ -43,6 +43,7 @@ import com.FreeRave.shredzilla.ui.theme.glass
 fun CreateExerciseSheet(
     initialName: String,
     initialMuscle: String? = null,
+    initialShareWithCommunity: Boolean = false,
     onDismiss: () -> Unit,
     onConfirm: (name: String, muscle: String, loadMode: ExerciseLoadMode, shareWithCommunity: Boolean) -> Unit
 ) {
@@ -55,7 +56,7 @@ fun CreateExerciseSheet(
         )
     }
     var selectedLoad by rememberSaveable { mutableStateOf(ExerciseLoadMode.WEIGHT) }
-    var shareWithCommunity by rememberSaveable { mutableStateOf(false) }
+    var shareWithCommunity by rememberSaveable(initialShareWithCommunity) { mutableStateOf(initialShareWithCommunity) }
 
     val cleanName = sanitizeExerciseName(name)
 

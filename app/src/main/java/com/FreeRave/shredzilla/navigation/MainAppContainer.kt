@@ -768,7 +768,8 @@ fun MainAppContainer(
                                     }
                                 }
                             }
-                        }
+                        },
+                        currentUserUid = currentUser?.uid
                     )
                 }
                 composable(AppRoutes.SETTINGS) {

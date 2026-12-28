@@ -12,6 +12,7 @@ import com.FreeRave.shredzilla.models.exerciseIdOf
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.Timestamp
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.tasks.await
 import org.json.JSONArray
@@ -52,6 +53,17 @@ data class CommunityExercise(
         return names[code]?.takeIf { it.isNotBlank() } ?: name
     }
 }
+
+/** One exercise suggestion submitted by the signed-in user, with live moderation status. */
+data class ExerciseSubmissionSummary(
+    val id: String,
+    val name: String,
+    val muscle: String,
+    val loadMode: ExerciseLoadMode = ExerciseLoadMode.WEIGHT,
+    /** `"pending"`, `"approved"`, or `"rejected"`. */
+    val status: String = "pending",
+    val createdAtMillis: Long = 0L
+)
 
 /**
  * Runtime registry merging the built-in catalog, live OTA community exercises (cached 24h locally),
@@ -135,6 +147,44 @@ object ExerciseCatalogRegistry {
 
     fun catalogNameForId(id: String): String? = synchronized(lock) {
         communityById[id]?.name ?: customMetaById[id]?.name
+    }
+
+    /** Approved exercises contributed by the community (live OTA). */
+    fun communityExercisesList(): List<CommunityExercise> = synchronized(lock) { communityList }
+
+    /**
+     * Listens to the signed-in user's own exercise suggestions so they can track In review /
+     * Approved status live without needing any Firestore composite index.
+     */
+    fun listenUserSubmissions(
+        context: Context,
+        uid: String,
+        onUpdate: (List<ExerciseSubmissionSummary>) -> Unit
+    ): ListenerRegistration? {
+        if (runCatching { FirebaseApp.getApps(context).isEmpty() }.getOrDefault(true)) return null
+        return runCatching {
+            Firebase.firestore.collection("exerciseSubmissions")
+                .whereEqualTo("uid", uid)
+                .addSnapshotListener { snap, e ->
+                    if (e != null || snap == null) return@addSnapshotListener
+                    val items = snap.documents.mapNotNull { doc ->
+                        val name = doc.getString("name")?.trim()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                        val muscle = doc.getString("muscle")?.trim().orEmpty()
+                        val loadMode = ExerciseLoadMode.fromStored(doc.getString("loadMode"))
+                        val status = doc.getString("status")?.trim()?.lowercase().orEmpty().ifBlank { "pending" }
+                        val created = doc.getTimestamp("createdAt")?.toDate()?.time ?: 0L
+                        ExerciseSubmissionSummary(
+                            id = doc.id,
+                            name = name,
+                            muscle = muscle,
+                            loadMode = loadMode,
+                            status = status,
+                            createdAtMillis = created
+                        )
+                    }.sortedByDescending { it.createdAtMillis }
+                    onUpdate(items)
+                }
+        }.getOrNull()
     }
 
     /**

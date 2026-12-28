@@ -42,4 +42,17 @@
     <string name="split_report_dialog_title">"Diesen Plan melden?"</string>
     <string name="split_report_dialog_body">"Melde diesen geteilten Plan, wenn er Spam oder unangebrachte Inhalte enthält, damit wir ihn prüfen können."</string>
     <string name="split_report_sent">"Meldung gesendet. Danke für deine Hilfe!"</string>
+
+    <string name="exercises_tab_community">"Community"</string>
+    <string name="community_hero_title">"Gemeinsam den Katalog bauen"</string>
+    <string name="community_hero_body">"Fehlt dir eine Maschine oder Variante? Schlage sie für alle vor — freigegebene Übungen erscheinen live und bringen Mitwirkender + 6 Std. Pro gratis."</string>
+    <string name="community_suggest_cta">"Übung vorschlagen"</string>
+    <string name="community_your_suggestions">"Deine Vorschläge"</string>
+    <string name="community_status_pending">"In Prüfung"</string>
+    <string name="community_status_approved">"Freigegeben · +6 Std. Pro"</string>
+    <string name="community_status_rejected">"Nicht aufgenommen"</string>
+    <string name="community_added_section">"Von der Community ergänzt"</string>
+    <string name="community_empty_title">"Sei der erste Mitwirkende"</string>
+    <string name="community_empty_body">"Schlage eine Übung aus deinem Gym vor — nach Freigabe erhalten alle sie live und du bekommst das Mitwirkender-Abzeichen + 6 Std. Pro."</string>
+    <string name="community_missing_footer">"Übung fehlt? Hinzufügen &amp; vorschlagen"</string>
 </resources>

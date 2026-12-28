@@ -42,4 +42,17 @@
     <string name="split_report_dialog_title">"الإبلاغ عن هذا الجدول؟"</string>
     <string name="split_report_dialog_body">"أبلغ عن هذا الجدول المشارك إذا احتوى على محتوى غير لائق أو مزعج لنراجعه ونزيله."</string>
     <string name="split_report_sent">"تم إرسال البلاغ. شكرًا لمساعدتك في الحفاظ على جودة المجتمع."</string>
+
+    <string name="exercises_tab_community">"المجتمع"</string>
+    <string name="community_hero_title">"ساهم في كتالوج التمارين"</string>
+    <string name="community_hero_body">"مش لاقي جهاز أو تمرين معيّن؟ اقترحه للجميع — التمارين المقبولة تنزل لايف فورًا وتمنحك شارة مساهم + 6 ساعات Pro مجانًا."</string>
+    <string name="community_suggest_cta">"اقترح تمرينًا"</string>
+    <string name="community_your_suggestions">"اقتراحاتك"</string>
+    <string name="community_status_pending">"قيد المراجعة"</string>
+    <string name="community_status_approved">"مقبول · +6 س Pro"</string>
+    <string name="community_status_rejected">"لم يُضف"</string>
+    <string name="community_added_section">"أضافها المجتمع"</string>
+    <string name="community_empty_title">"كن أول مساهم!"</string>
+    <string name="community_empty_body">"اقترح تمرينًا بتلعبه في الجيم — أول ما يتوافق عليه ينزل لكل المتدربين لايف وتربح شارة مساهم + 6 ساعات Pro مجانًا."</string>
+    <string name="community_missing_footer">"مش لاقي تمرينك؟ أضفه واقترحه للمجتمع"</string>
 </resources>
