@@ -785,7 +785,7 @@ fun MainAppContainer(
                                                 muscle = chosenMuscle,
                                                 loadMode = loadMode,
                                                 localeTag = AppText.locale.toLanguageTag(),
-                                                contributorName = currentUser?.displayName
+                                                contributorName = currentUser.displayName
                                             )
                                             .onSuccess {
                                                 android.widget.Toast.makeText(
@@ -794,11 +794,19 @@ fun MainAppContainer(
                                                     android.widget.Toast.LENGTH_LONG
                                                 ).show()
                                             }
-                                            .onFailure {
+                                            .onFailure { err ->
+                                                val msg = if (err is com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.PendingLimitExceededException) {
+                                                    AppText.text(
+                                                        R.string.community_suggest_pending_limit,
+                                                        com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.MAX_PENDING_SUBMISSIONS
+                                                    )
+                                                } else {
+                                                    AppText.text(R.string.community_suggest_failed)
+                                                }
                                                 android.widget.Toast.makeText(
                                                     context,
-                                                    AppText.text(R.string.community_suggest_failed),
-                                                    android.widget.Toast.LENGTH_SHORT
+                                                    msg,
+                                                    android.widget.Toast.LENGTH_LONG
                                                 ).show()
                                             }
                                     }
@@ -1444,6 +1452,7 @@ fun MainAppContainer(
             submission = approvedSub,
             onViewCommunity = {
                 celebratingApproval = null
+                PendingNavigation.openExercisesCommunityTab = true
                 bottomBarNavController.navigate(AppRoutes.EXERCISE_LIST_SCREEN) {
                     launchSingleTop = true
                 }

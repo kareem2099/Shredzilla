@@ -15,6 +15,7 @@
     <string name="community_suggest_toggle_subtitle">"Approved exercises appear live for all lifters and earn you the Contributor badge + 6 free Pro hours."</string>
     <string name="community_suggest_sent">"Exercise saved and sent for review! Approved picks earn Contributor + 6h Pro."</string>
     <string name="community_suggest_failed">"Saved to your library, but couldn\'t send the community suggestion right now."</string>
+    <string name="community_suggest_pending_limit">"Saved to your library. You already have %1$d suggestions in review — wait for them to be checked before sending more."</string>
 
     <string name="split_share_title">"Share split"</string>
     <string name="split_share_error">"Couldn\'t create a share link right now. Check your connection and try again."</string>

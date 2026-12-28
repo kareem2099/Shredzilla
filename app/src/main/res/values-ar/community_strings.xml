@@ -15,6 +15,7 @@
     <string name="community_suggest_toggle_subtitle">"التمارين المقبولة تظهر للجميع مباشرة وتمنحك شارة مساهم + 6 ساعات Pro مجانًا."</string>
     <string name="community_suggest_sent">"تم حفظ التمرين وإرساله للمراجعة! التمارين المقبولة تمنحك شارة مساهم + 6 ساعات Pro."</string>
     <string name="community_suggest_failed">"تم حفظه في مكتبتك، لكن تعذر إرسال اقتراح المجتمع الآن."</string>
+    <string name="community_suggest_pending_limit">"تم حفظه في مكتبتك. لديك بالفعل %1$d اقتراحات قيد المراجعة — انتظر مراجعتها قبل إرسال المزيد."</string>
 
     <string name="split_share_title">"مشاركة الجدول"</string>
     <string name="split_share_error">"تعذر إنشاء رابط المشاركة الآن. تحقق من الاتصال وحاول مجددًا."</string>

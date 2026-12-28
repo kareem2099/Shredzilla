@@ -216,4 +216,44 @@ class CommunityAndSharingTest {
         // Brand-new exercise should not match
         assertNull(ExerciseCatalogRegistry.findExistingExerciseMatch("Zero Gravity Squat"))
     }
+
+    @Test
+    fun defaultLoadModeAppliesOnlyOnFirstLoggedSet() {
+        val community = parseCommunityCatalogMaps(
+            listOf(
+                mapOf("id" to "pendulum_squat", "name" to "Pendulum Squat", "muscle" to "Legs", "loadMode" to "plates"),
+                mapOf("id" to "ring_dip", "name" to "Ring Dip", "muscle" to "Chest", "loadMode" to "bodyweight"),
+                mapOf("id" to "plate_row", "name" to "Plate Row", "muscle" to "Back", "loadMode" to "per_side")
+            )
+        )
+        ExerciseCatalogRegistry.setCommunityExercises(community)
+        assertEquals(ExerciseLoadMode.PLATES, ExerciseCatalogRegistry.loadModeForExercise("pendulum_squat"))
+        assertEquals(ExerciseLoadMode.BODYWEIGHT, ExerciseCatalogRegistry.loadModeForExercise("ring_dip"))
+        assertEquals(ExerciseLoadMode.PER_SIDE, ExerciseCatalogRegistry.loadModeForExercise("plate_row"))
+
+        val base = com.FreeRave.shredzilla.models.SetEntry(reps = 8, weight = 0.0)
+        val platesDefault = com.FreeRave.shredzilla.workout.WorkoutController.applyDefaultLoadMode(
+            base, hasHistory = false, loadMode = ExerciseLoadMode.PLATES
+        )
+        assertEquals(1, platesDefault.plates)
+        assertFalse(platesDefault.bodyweight)
+
+        val bwDefault = com.FreeRave.shredzilla.workout.WorkoutController.applyDefaultLoadMode(
+            base, hasHistory = false, loadMode = ExerciseLoadMode.BODYWEIGHT
+        )
+        assertTrue(bwDefault.bodyweight)
+        assertNull(bwDefault.plates)
+
+        val perSideDefault = com.FreeRave.shredzilla.workout.WorkoutController.applyDefaultLoadMode(
+            base, hasHistory = false, loadMode = ExerciseLoadMode.PER_SIDE
+        )
+        assertTrue(perSideDefault.perSide)
+
+        // Once the user has logged history, never override their recorded load style
+        val preserved = com.FreeRave.shredzilla.workout.WorkoutController.applyDefaultLoadMode(
+            base.copy(weight = 60.0), hasHistory = true, loadMode = ExerciseLoadMode.PLATES
+        )
+        assertNull(preserved.plates)
+        assertEquals(60.0, preserved.weight, 0.001)
+    }
 }

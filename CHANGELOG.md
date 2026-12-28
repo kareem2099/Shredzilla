@@ -7,16 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [2.0.0] — 2026-12-27
+## [2.0.0] — 2026-12-28
 
 ### Added
 - **Shareable Splits (`Share Your Split`)**: share any workout list via a 6-character code (`A7K-9M2`), a crisp offline-generated QR code, or a `https://dotsuite.dev/split/{code}` link. Friends with DotShredzilla open links directly in-app (Android App Links) and see exercises translated into their own language; friends without the app see a clean preview page on `dotsuite.dev`. Includes an optional "Show my name" toggle and UGC split reporting.
-- **Community Exercise Catalog**: creating a custom exercise now lets you pick its primary muscle group (so Muscle Heatmap and Stats count it immediately) and load style, plus a 1-tap **"Suggest for everyone"** option. Approved exercises publish live to all users without a Play Store update and award the **`Contributor 🏅` badge + 6 free Pro hours**.
+- **Community Exercise Catalog (`Community` tab)**:
+  - Creating a custom exercise now lets you pick its primary muscle group (counted immediately in Muscle Heatmap & Stats) and default load style (`Weight`, `Plates`, `Bodyweight`, `Per side` — automatically preselected on your first logged set).
+  - Live duplicate detection warns you while typing if an exercise already exists in All exercises, Community, or My exercises (across languages & minor spelling/plural variants) with a 1-tap **"Open exercise"** button.
+  - 1-tap **"Suggest for everyone"** publishes approved lifts live to all users without a Play Store update, credits the contributor (`Added by ...`), grants the **`Contributor 🏅` badge + 6 free Pro hours**, and delivers a localized approval push notification + in-app celebration modal.
 - **Battery optimization tip**: dismissible tip on the Supplements page to open Unrestricted battery settings on phones that delay background reminders.
 
 ### Fixed
 - **Multi-device supplement sync (`per-dose merge`)**: logging doses on two phones on the same account now merges per dose with undo/delete tombstones instead of last-write-wins overwriting the other phone's entries.
-- Unit suite expanded to **146 Android unit tests** + **23 Cloud Function tests**.
+- Unit suite expanded to **148 Android unit tests** + **26 Cloud Function tests**.
 - Version name **2.0.0**, version code **20**.
 
 ---

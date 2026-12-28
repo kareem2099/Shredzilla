@@ -22,6 +22,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     private val TAG = "MyFirebaseMsgService"
 
+    @Suppress("DEPRECATION")
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         val uid = runCatching { FirebaseAuth.getInstance().currentUser?.uid }.getOrNull() ?: return
@@ -39,7 +40,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             val exerciseName = data["exerciseName"].orEmpty()
             val body = remoteMessage.notification?.body
                 ?: com.FreeRave.shredzilla.localization.AppText.text(R.string.community_approved_notif_body, exerciseName)
-            val route = data["openRoute"]?.takeIf { it.isNotBlank() } ?: AppRoutes.EXERCISE_LIST_SCREEN
+            val route = data["openRoute"]?.takeIf { it.isNotBlank() }
+                ?: "${AppRoutes.EXERCISE_LIST_SCREEN}?tab=community"
             if (submissionId.isBlank() || CommunityApprovalNotifier.markNotificationShown(applicationContext, submissionId)) {
                 AppNotifications.show(applicationContext, AppNotifications.Kind.COMMUNITY, title, body, route)
             }

@@ -46,6 +46,7 @@ object CommunityApprovalNotifier {
     private const val TAG = "CommunityApproval"
 
     /** Saves the current FCM registration token + app language on `users/{uid}` for localized approval pushes. */
+    @Suppress("DEPRECATION")
     fun syncFcmTokenAndLocale(context: Context, uid: String, localeTag: String) {
         if (runCatching { FirebaseApp.getApps(context).isEmpty() }.getOrDefault(true)) return
         val lang = localeTag.substringBefore('-').lowercase().ifBlank { "en" }
@@ -100,7 +101,7 @@ object CommunityApprovalNotifier {
             kind = AppNotifications.Kind.COMMUNITY,
             title = title,
             text = body,
-            route = AppRoutes.EXERCISE_LIST_SCREEN
+            route = "${AppRoutes.EXERCISE_LIST_SCREEN}?tab=community"
         )
     }
 }

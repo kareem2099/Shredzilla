@@ -128,6 +128,12 @@ fun ExercisesScreen(
     var activeTab by rememberSaveable {
         mutableStateOf(if (exercisesDisplayInfo.isEmpty() && searchQuery.isBlank()) ExerciseTab.ALL else ExerciseTab.MINE)
     }
+    androidx.compose.runtime.LaunchedEffect(com.FreeRave.shredzilla.notifications.PendingNavigation.openExercisesCommunityTab) {
+        if (com.FreeRave.shredzilla.notifications.PendingNavigation.openExercisesCommunityTab) {
+            com.FreeRave.shredzilla.notifications.PendingNavigation.openExercisesCommunityTab = false
+            activeTab = ExerciseTab.COMMUNITY
+        }
+    }
     androidx.compose.runtime.LaunchedEffect(activeTab) {
         if (activeTab == ExerciseTab.COMMUNITY) {
             ExerciseCatalogRegistry.syncCommunityCatalog(context, force = true)

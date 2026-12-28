@@ -15,6 +15,7 @@
     <string name="community_suggest_toggle_subtitle">"Les exercices approuvés s\'affichent en direct pour tous et vous offrent le badge Contributeur + 6 h Pro gratuites."</string>
     <string name="community_suggest_sent">"Exercice enregistré et envoyé pour validation ! Une approbation offre Contributeur + 6 h Pro."</string>
     <string name="community_suggest_failed">"Enregistré dans votre bibliothèque, mais l\'envoi à la communauté a échoué."</string>
+    <string name="community_suggest_pending_limit">"Enregistré dans votre bibliothèque. Vous avez déjà %1$d propositions en révision — attendez leur validation avant d\'en envoyer d\'autres."</string>
 
     <string name="split_share_title">"Partager le programme"</string>
     <string name="split_share_error">"Impossible de créer un lien maintenant. Vérifiez votre connexion et réessayez."</string>

@@ -146,9 +146,19 @@ object ExerciseCatalogRegistry {
         }
     }
 
+    /** Maximum pending exercise suggestions a single user may have in review at once. */
+    const val MAX_PENDING_SUBMISSIONS = 5
+
+    class PendingLimitExceededException : IllegalStateException("Too many pending exercise suggestions.")
+
     /** Returns the muscle group for a custom or community exercise, or null to let built-in lookup run. */
     fun muscleForExercise(exerciseId: String): String? = synchronized(lock) {
         customMetaById[exerciseId]?.muscle ?: communityById[exerciseId]?.muscle
+    }
+
+    /** Returns the preferred load style for a custom or community exercise, or null to use default Weight. */
+    fun loadModeForExercise(exerciseId: String): ExerciseLoadMode? = synchronized(lock) {
+        customMetaById[exerciseId]?.loadMode ?: communityById[exerciseId]?.loadMode
     }
 
     /** Returns a localized display name if [canonicalName] came from the community catalog. */
@@ -327,6 +337,16 @@ object ExerciseCatalogRegistry {
         val cleanName = sanitizeExerciseName(name)
             ?: error("Exercise name must be between 2 and 80 characters.")
         require(muscle in validMuscles) { "Invalid muscle group: $muscle" }
+        val existingSnap = Firebase.firestore.collection("exerciseSubmissions")
+            .whereEqualTo("uid", uid)
+            .get()
+            .await()
+        val pendingCount = existingSnap.documents.count {
+            it.getString("status").orEmpty().ifBlank { "pending" }.equals("pending", ignoreCase = true)
+        }
+        if (pendingCount >= MAX_PENDING_SUBMISSIONS) {
+            throw PendingLimitExceededException()
+        }
         val cleanContributor = sanitizeContributorName(contributorName)
         val payload = hashMapOf<String, Any>(
             "uid" to uid,

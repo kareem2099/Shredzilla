@@ -233,11 +233,22 @@ exports.notifyExerciseSubmission = onDocumentCreated(
     const snap = event.data;
     if (!snap) return;
     const submissionId = event.params.submissionId;
-    const email = buildSubmissionEmail(submissionId, snap.data());
+    const data = snap.data() || {};
+    const uid = String(data.uid || "").trim();
+    if (uid) {
+      const userSubs = await db.collection("exerciseSubmissions").where("uid", "==", uid).get();
+      const pendingCount = userSubs.docs.filter((d) => (d.data()?.status || "pending") === "pending").length;
+      if (pendingCount > 5) {
+        logger.warn("exercise submission email suppressed (pending cap)", { submissionId, uid, pendingCount });
+        await snap.ref.set({ emailSuppressed: "pending_limit" }, { merge: true });
+        return;
+      }
+    }
+    const email = buildSubmissionEmail(submissionId, data);
     const from = process.env.FEEDBACK_FROM_EMAIL || DEFAULT_FROM_EMAIL;
     const result = await sendViaResend({ apiKey: resendApiKey.value(), from, email });
     await snap.ref.set({ notifiedAt: Timestamp.now(), resendId: result?.id ?? null }, { merge: true });
-    logger.info("exercise submission notified", { submissionId, name: snap.data()?.name });
+    logger.info("exercise submission notified", { submissionId, name: data.name });
   },
 );
 
@@ -314,7 +325,7 @@ async function publishAndRewardApprovedSubmission(subRef, submissionData) {
           submissionId: subRef.id,
           exerciseId: publishedEntry.id,
           exerciseName: publishedEntry.name,
-          openRoute: "exercise_list_screen",
+          openRoute: "exercise_list_screen?tab=community",
         },
         android: {
           priority: "high",
@@ -530,6 +541,49 @@ exports.adminShredzillaModeration = onRequest(
         reviewedAt: Timestamp.now(),
       }, { merge: true });
       res.status(200).json({ ok: true, submissionId, status: "rejected" });
+      return;
+    }
+
+    if (action === "update_catalog_exercise") {
+      const exerciseId = String(body.exerciseId || "").trim();
+      const name = String(body.name || "").trim();
+      const muscle = String(body.muscle || "").trim();
+      const loadMode = VALID_LOAD_MODES.has(body.loadMode) ? body.loadMode : "weight";
+      if (!exerciseId || name.length < 2 || name.length > 80 || !VALID_MUSCLES.has(muscle)) {
+        res.status(400).json({ error: "invalid_catalog_fields" });
+        return;
+      }
+      const names = {};
+      if (body.names && typeof body.names === "object") {
+        for (const [k, v] of Object.entries(body.names)) {
+          const lang = String(k).trim().toLowerCase();
+          const val = String(v || "").trim().slice(0, 80);
+          if (["en", "ar", "de", "fr", "ru"].includes(lang) && val) names[lang] = val;
+        }
+      }
+      const addedBy = sanitizeContributorName(body.addedBy || "");
+      const catalogRef = db.collection("catalog").doc("community_exercises");
+      let found = false;
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(catalogRef);
+        const list = snap.exists ? (snap.data()?.exercises || []) : [];
+        const updated = list.map((item) => {
+          if (!item || item.id !== exerciseId) return item;
+          found = true;
+          const next = { id: item.id, name, muscle, loadMode, names };
+          if (addedBy) next.addedBy = addedBy;
+          return next;
+        });
+        if (found) {
+          tx.set(catalogRef, { exercises: updated, updatedAt: Timestamp.now() }, { merge: true });
+        }
+      });
+      if (!found) {
+        res.status(404).json({ error: "exercise_not_found" });
+        return;
+      }
+      logger.info("admin updated live catalog exercise", { exerciseId, reviewedBy, addedBy: addedBy || null });
+      res.status(200).json({ ok: true, exerciseId, name, muscle, loadMode, addedBy: addedBy || null });
       return;
     }
 

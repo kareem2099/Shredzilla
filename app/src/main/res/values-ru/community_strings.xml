@@ -15,6 +15,7 @@
     <string name="community_suggest_toggle_subtitle">"Одобренные упражнения появляются у всех сразу и приносят значок «Участник» + 6 часов Pro бесплатно."</string>
     <string name="community_suggest_sent">"Упражнение сохранено и отправлено на проверку! После одобрения вы получите значок и 6 ч Pro."</string>
     <string name="community_suggest_failed">"Сохранено в вашей библиотеке, но отправить предложение сейчас не удалось."</string>
+    <string name="community_suggest_pending_limit">"Сохранено в вашей библиотеке. У вас уже %1$d предложений на проверке — дождитесь их рассмотрения перед отправкой новых."</string>
 
     <string name="split_share_title">"Поделиться программой"</string>
     <string name="split_share_error">"Не удалось создать ссылку. Проверьте подключение и попробуйте снова."</string>

@@ -113,7 +113,7 @@ class WorkoutController(
             deloadReturnMode = effectiveReturnMode,
             now = now
         )
-        val initial = resolveInitialSetEntry(
+        val baseInitial = resolveInitialSetEntry(
             history = sets,
             unitSystem = unitSystem,
             todayKey = todayKey,
@@ -124,6 +124,11 @@ class WorkoutController(
             deloadPeriods = periods,
             legacyDeloadWeeks = deloadWeeks,
             suggestion = suggestion
+        )
+        val initial = applyDefaultLoadMode(
+            initial = baseInitial,
+            hasHistory = sets.isNotEmpty(),
+            loadMode = com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.loadModeForExercise(exerciseIdOf(exerciseName))
         )
         return SetPrefill(initial = initial, suggestion = suggestion)
     }
@@ -273,5 +278,22 @@ class WorkoutController(
     companion object {
         /** The live controller, for notification actions; empty when the app process was restarted. */
         @Volatile var active: WeakReference<WorkoutController> = WeakReference(null)
+
+        internal fun applyDefaultLoadMode(
+            initial: SetEntry,
+            hasHistory: Boolean,
+            loadMode: com.FreeRave.shredzilla.community.ExerciseLoadMode?
+        ): SetEntry {
+            if (hasHistory || loadMode == null) return initial
+            return when (loadMode) {
+                com.FreeRave.shredzilla.community.ExerciseLoadMode.PLATES ->
+                    initial.copy(plates = 1, bodyweight = false, perSide = false)
+                com.FreeRave.shredzilla.community.ExerciseLoadMode.BODYWEIGHT ->
+                    initial.copy(bodyweight = true, plates = null, perSide = false)
+                com.FreeRave.shredzilla.community.ExerciseLoadMode.PER_SIDE ->
+                    initial.copy(perSide = true, plates = null, bodyweight = false)
+                com.FreeRave.shredzilla.community.ExerciseLoadMode.WEIGHT -> initial
+            }
+        }
     }
 }

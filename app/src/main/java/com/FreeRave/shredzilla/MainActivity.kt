@@ -122,9 +122,14 @@ class MainActivity : AppCompatActivity() {
             com.FreeRave.shredzilla.notifications.PendingNavigation.splitCode = deepLinkSplit
             intent?.data = null
         }
-        val route = intent?.getStringExtra(com.FreeRave.shredzilla.notifications.AppNotifications.EXTRA_OPEN_ROUTE) ?: return
-        com.FreeRave.shredzilla.notifications.PendingNavigation.route = route
+        val rawRoute = intent?.getStringExtra(com.FreeRave.shredzilla.notifications.AppNotifications.EXTRA_OPEN_ROUTE) ?: return
         intent.removeExtra(com.FreeRave.shredzilla.notifications.AppNotifications.EXTRA_OPEN_ROUTE)
+        if (rawRoute == "${com.FreeRave.shredzilla.navigation.AppRoutes.EXERCISE_LIST_SCREEN}?tab=community") {
+            com.FreeRave.shredzilla.notifications.PendingNavigation.openExercisesCommunityTab = true
+            com.FreeRave.shredzilla.notifications.PendingNavigation.route = com.FreeRave.shredzilla.navigation.AppRoutes.EXERCISE_LIST_SCREEN
+        } else {
+            com.FreeRave.shredzilla.notifications.PendingNavigation.route = rawRoute
+        }
     }
 
     override fun onResume() {

@@ -11,4 +11,6 @@ object PendingNavigation {
     var finishWorkout: Boolean by mutableStateOf(false)
     /** A shared split code opened from `https://dotsuite.dev/split/{code}` or `dotshredzilla://split/{code}`. */
     var splitCode: String? by mutableStateOf(null)
+    /** Opens Exercises directly on the Community tab when arriving from an approval alert. */
+    var openExercisesCommunityTab: Boolean by mutableStateOf(false)
 }
