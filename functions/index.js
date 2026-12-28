@@ -239,8 +239,51 @@ exports.notifyExerciseSubmission = onDocumentCreated(
 );
 
 /**
- * When an admin approves an exercise suggestion (sets status = "approved"), publishes it live to
- * catalog/community_exercises and awards the contributor: Contributor badge + 6 free Pro hours.
+ * Atomically publishes an approved exercise into `catalog/community_exercises`, increments the
+ * contributor's `approvedContributions`, grants +6 free Pro hours, and stamps `rewardedAt` so
+ * neither manual Firestore edits nor admin API calls can ever double-reward.
+ */
+async function publishAndRewardApprovedSubmission(subRef, submissionData) {
+  const entry = buildCatalogExerciseEntry(submissionData);
+  if (!entry) return { published: false, reason: "invalid_entry" };
+
+  const catalogRef = db.collection("catalog").doc("community_exercises");
+  const uid = submissionData.uid;
+  const userRef = uid ? db.collection("users").doc(String(uid)) : null;
+
+  let rewarded = false;
+  await db.runTransaction(async (tx) => {
+    // Firestore requires ALL reads before ANY writes inside a transaction.
+    const subSnap = await tx.get(subRef);
+    const liveData = subSnap.data() || {};
+    if (liveData.rewardedAt) return;
+
+    const catSnap = await tx.get(catalogRef);
+    const userSnap = userRef ? await tx.get(userRef) : null;
+
+    const currentList = catSnap.exists ? catSnap.data().exercises || [] : [];
+    const updatedList = mergeCatalogExercises(currentList, entry);
+    tx.set(catalogRef, { exercises: updatedList, updatedAt: Timestamp.now() }, { merge: true });
+
+    if (userRef && userSnap && userSnap.exists) {
+      const currentUntil = userSnap.data().proUntil?.toMillis?.() ?? 0;
+      const nextUntil = grantContributorProHours(currentUntil, Date.now());
+      tx.set(userRef, {
+        approvedContributions: FieldValue.increment(1),
+        proUntil: Timestamp.fromMillis(nextUntil),
+      }, { merge: true });
+    }
+
+    tx.set(subRef, { rewardedAt: Timestamp.now(), publishedId: entry.id }, { merge: true });
+    rewarded = true;
+  });
+
+  return { published: true, rewarded, exerciseId: entry.id };
+}
+
+/**
+ * Backup trigger when an admin approves an exercise directly in Firebase Console (sets status = "approved").
+ * Uses the same idempotent `rewardedAt` transaction as `adminShredzillaModeration`.
  */
 exports.onExerciseSubmissionApproved = onDocumentWritten(
   { document: "exerciseSubmissions/{submissionId}", region: "us-central1", maxInstances: 5 },
@@ -249,45 +292,11 @@ exports.onExerciseSubmissionApproved = onDocumentWritten(
     const after = event.data?.after?.data();
     if (!after || after.status !== "approved" || before?.status === "approved" || after.rewardedAt) return;
 
-    const entry = buildCatalogExerciseEntry(after);
-    if (!entry) {
-      logger.warn("approved submission invalid", { id: event.params.submissionId });
-      return;
-    }
-
-    const catalogRef = db.collection("catalog").doc("community_exercises");
-    const subRef = event.data.after.ref;
-    const uid = after.uid;
-    const userRef = uid ? db.collection("users").doc(String(uid)) : null;
-
-    await db.runTransaction(async (tx) => {
-      const subSnap = await tx.get(subRef);
-      if (subSnap.data()?.rewardedAt) return;
-
-      const catSnap = await tx.get(catalogRef);
-      const currentList = catSnap.exists ? catSnap.data().exercises || [] : [];
-      const updatedList = mergeCatalogExercises(currentList, entry);
-      tx.set(catalogRef, { exercises: updatedList, updatedAt: Timestamp.now() }, { merge: true });
-
-      if (userRef) {
-        const userSnap = await tx.get(userRef);
-        if (userSnap.exists) {
-          const currentUntil = userSnap.data().proUntil?.toMillis?.() ?? 0;
-          const nextUntil = grantContributorProHours(currentUntil, Date.now());
-          tx.set(userRef, {
-            approvedContributions: FieldValue.increment(1),
-            proUntil: Timestamp.fromMillis(nextUntil),
-          }, { merge: true });
-        }
-      }
-
-      tx.set(subRef, { rewardedAt: Timestamp.now(), publishedId: entry.id }, { merge: true });
-    });
-
-    logger.info("exercise submission approved and rewarded", {
+    const result = await publishAndRewardApprovedSubmission(event.data.after.ref, after);
+    logger.info("exercise submission trigger processed", {
       submissionId: event.params.submissionId,
-      exerciseId: entry.id,
-      uid,
+      ...result,
+      uid: after.uid,
     });
   },
 );
@@ -421,6 +430,16 @@ exports.adminShredzillaModeration = onRequest(
         res.status(404).json({ error: "submission_not_found" });
         return;
       }
+      const mergedData = {
+        ...existing.data(),
+        status: "approved",
+        approvedName,
+        muscle,
+        loadMode,
+        names,
+        reviewedBy,
+        reviewedAt: Timestamp.now(),
+      };
       await subRef.set({
         status: "approved",
         approvedName,
@@ -430,7 +449,9 @@ exports.adminShredzillaModeration = onRequest(
         reviewedBy,
         reviewedAt: Timestamp.now(),
       }, { merge: true });
-      res.status(200).json({ ok: true, submissionId, status: "approved" });
+      const pub = await publishAndRewardApprovedSubmission(subRef, mergedData);
+      logger.info("admin approved submission", { submissionId, reviewedBy, ...pub });
+      res.status(200).json({ ok: true, submissionId, status: "approved", ...pub });
       return;
     }
 
