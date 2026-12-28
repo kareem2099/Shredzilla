@@ -1,0 +1,3 @@
+• Share Your Split: share any workout list with a 6-character code, QR code, or dotsuite.dev/split link — friends import it in their own language with one tap.
+• Community Exercise Catalog: tag custom exercises by muscle & load style, suggest exercises for everyone to earn Contributor + 6 free Pro hours, with live duplicate check and instant approval alerts.
+• Polish: fixed contrast on the exercise approval celebration modal so it stays crisp over every screen.

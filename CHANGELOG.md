@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.1] — 2026-12-28
+
+### Fixed
+- **Community exercise approval modal contrast**: gave the in-app "Your exercise is live!" celebration dialog the same opaque gradient backdrop as `GlassDialog` so background text never bleeds through.
+- Version name **2.0.1**, version code **21**.
+
+---
+
 ## [2.0.0] — 2026-12-28
 
 ### Added

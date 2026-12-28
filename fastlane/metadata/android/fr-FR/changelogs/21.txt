@@ -1,0 +1,3 @@
+• Partage de programmes : partagez vos séances par code à 6 caractères, QR code ou lien dotsuite.dev/split — vos amis les importent dans leur langue en un geste.
+• Catalogue communautaire : choisissez le muscle et le type de charge, proposez des exercices et gagnez Contributeur + 6 h Pro avec détection des doublons et alerte instantanée.
+• Correctif : meilleur contraste de la fenêtre de félicitations lors de l'approbation d'un exercice.
