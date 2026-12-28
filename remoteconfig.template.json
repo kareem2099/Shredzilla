@@ -1,0 +1,54 @@
+{
+  "conditions": [
+    {
+      "name": "Arabic",
+      "expression": "device.language in ['ar']",
+      "tagColor": "GREEN"
+    },
+    {
+      "name": "German",
+      "expression": "device.language in ['de']",
+      "tagColor": "BLUE"
+    },
+    {
+      "name": "French",
+      "expression": "device.language in ['fr']",
+      "tagColor": "PURPLE"
+    },
+    {
+      "name": "Russian",
+      "expression": "device.language in ['ru']",
+      "tagColor": "ORANGE"
+    }
+  ],
+  "parameters": {
+    "min_supported_version_code": {
+      "defaultValue": {
+        "value": "7"
+      },
+      "description": "Lowest versionCode allowed to run. Installs below it must update from Google Play (7 = 1.4.0).",
+      "valueType": "NUMBER"
+    },
+    "update_message": {
+      "defaultValue": {
+        "value": "DotShredzilla 2.0 is live! Share any workout split with a 6-letter code or offline QR (auto-translated, zero weights leaked), plus suggest new gym machines to the live Community Catalog to earn the Contributor badge + 6 free Pro hours."
+      },
+      "conditionalValues": {
+        "Arabic": {
+          "value": "تحديث DotShredzilla 2.0 وصل! شارك أي جدول تمرين بكود من 6 أحرف أو QR (مترجم تلقائيًا وبدون إظهار أوزانك)، واقترح تمارين جديدة لكتالوج المجتمع لتربح شارة مساهم + 6 ساعات Pro مجانًا."
+        },
+        "German": {
+          "value": "DotShredzilla 2.0 ist da! Teile Trainingspläne per 6-stelligem Code oder Offline-QR (automatisch übersetzt, ohne Gewichte) und schlage neue Übungen für den Community-Katalog vor — für das Mitwirkender-Abzeichen + 6 Std. Pro gratis."
+        },
+        "French": {
+          "value": "DotShredzilla 2.0 est disponible ! Partagez vos programmes par code à 6 caractères ou QR hors ligne (traduit automatiquement, sans partager vos poids) et proposez des exercices au catalogue communautaire pour gagner Contributeur + 6 h Pro."
+        },
+        "Russian": {
+          "value": "Вышел DotShredzilla 2.0! Делитесь программами по 6-значному коду или офлайн QR-коду (с автопереводом и без передачи весов) и предлагайте упражнения в каталог сообщества, чтобы получить значок «Участник» + 6 ч Pro бесплатно."
+        }
+      },
+      "description": "What's new shown on the Google Play in-app update prompt (localized across EN/AR/DE/FR/RU).",
+      "valueType": "STRING"
+    }
+  }
+}
