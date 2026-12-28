@@ -55,4 +55,19 @@
     <string name="community_empty_title">"Станьте первым участником"</string>
     <string name="community_empty_body">"Предложите любимое упражнение из зала — после одобрения оно появится у всех, а вы получите значок «Участник» и 6 часов Pro."</string>
     <string name="community_missing_footer">"Нет нужного упражнения? Добавьте и предложите"</string>
+    <string name="community_duplicate_found_title">"Уже есть в DotShredzilla"</string>
+    <string name="community_duplicate_found_body_muscle">"«%1$s» уже существует — вы найдёте его в разделе «%2$s» → %3$s."</string>
+    <string name="community_duplicate_found_body">"«%1$s» уже существует — вы найдёте его в разделе «%2$s»."</string>
+    <string name="community_duplicate_open_cta">"Открыть упражнение"</string>
+    <string name="community_credit_preview">"Будет указано: Добавил(а) %1$s"</string>
+    <string name="community_added_by">"Добавил(а) %1$s"</string>
+    <string name="community_notif_channel_name">"Награды сообщества"</string>
+    <string name="community_notif_channel_desc">"Уведомления об одобрении предложенных упражнений и получении подарка."</string>
+    <string name="community_approved_notif_title">"Упражнение одобрено! 🎉"</string>
+    <string name="community_approved_notif_body">"Спасибо за помощь! «%1$s» уже доступно всем — ваш подарок: значок «Участник» + 6 ч Pro бесплатно."</string>
+    <string name="community_approved_dialog_title">"Ваше упражнение добавлено! 🎉"</string>
+    <string name="community_approved_dialog_body">"Спасибо за вклад в сообщество! «%1$s» одобрено и доступно всем. Вот ваш подарок:"</string>
+    <string name="community_approved_gift_pill">"Значок «Участник» + 6 ч Pro"</string>
+    <string name="community_approved_view_cta">"Открыть в упражнениях"</string>
+    <string name="community_approved_dismiss_cta">"Отлично!"</string>
 </resources>

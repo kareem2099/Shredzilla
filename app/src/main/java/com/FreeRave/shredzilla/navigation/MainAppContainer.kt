@@ -351,12 +351,41 @@ fun MainAppContainer(
     var sharingList by remember { mutableStateOf<UserExerciseList?>(null) }
     var showImportSplitSheet by remember { mutableStateOf(false) }
     var importSplitInitialCode by remember { mutableStateOf<String?>(null) }
+    var celebratingApproval by remember { mutableStateOf<com.FreeRave.shredzilla.community.ExerciseSubmissionSummary?>(null) }
     val communityScope = rememberCoroutineScope()
 
-    LaunchedEffect(currentUser?.uid) {
-        if (currentUser != null) {
+    LaunchedEffect(currentUser?.uid, AppText.locale) {
+        val uid = currentUser?.uid
+        if (uid != null) {
             com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.syncCommunityCatalog(context)
+            com.FreeRave.shredzilla.community.CommunityApprovalNotifier.syncFcmTokenAndLocale(
+                context,
+                uid,
+                AppText.locale.toLanguageTag()
+            )
         }
+    }
+
+    DisposableEffect(currentUser?.uid, AppText.locale) {
+        val uid = currentUser?.uid
+        val reg = uid?.let {
+            com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.listenUserSubmissions(
+                context = context,
+                uid = it,
+                languageCode = AppText.locale.language
+            ) { submissions ->
+                val newlyApproved = submissions.firstOrNull { sub ->
+                    sub.status == "approved" &&
+                        com.FreeRave.shredzilla.community.CommunityApprovalNotifier.markCelebrationShown(context, sub.id)
+                }
+                if (newlyApproved != null) {
+                    com.FreeRave.shredzilla.community.ExerciseCatalogRegistry.syncCommunityCatalog(context, force = true)
+                    com.FreeRave.shredzilla.community.CommunityApprovalNotifier.notifyApprovedExercise(context, newlyApproved)
+                    celebratingApproval = newlyApproved
+                }
+            }
+        }
+        onDispose { reg?.remove() }
     }
 
     val searchQuery by mainViewModel.searchQuery.collectAsState()
@@ -750,7 +779,14 @@ fun MainAppContainer(
                                 if (uid != null) {
                                     communityScope.launch {
                                         com.FreeRave.shredzilla.community.ExerciseCatalogRegistry
-                                            .submitExerciseSuggestion(uid, name, chosenMuscle, loadMode, AppText.locale.toLanguageTag())
+                                            .submitExerciseSuggestion(
+                                                uid = uid,
+                                                name = name,
+                                                muscle = chosenMuscle,
+                                                loadMode = loadMode,
+                                                localeTag = AppText.locale.toLanguageTag(),
+                                                contributorName = currentUser?.displayName
+                                            )
                                             .onSuccess {
                                                 android.widget.Toast.makeText(
                                                     context,
@@ -769,7 +805,8 @@ fun MainAppContainer(
                                 }
                             }
                         },
-                        currentUserUid = currentUser?.uid
+                        currentUserUid = currentUser?.uid,
+                        contributorName = currentUser?.displayName
                     )
                 }
                 composable(AppRoutes.SETTINGS) {
@@ -1400,6 +1437,18 @@ fun MainAppContainer(
                 showImportSplitSheet = false
                 importSplitInitialCode = null
             }
+        )
+    }
+    celebratingApproval?.let { approvedSub ->
+        com.FreeRave.shredzilla.community.ExerciseApprovedCelebrationDialog(
+            submission = approvedSub,
+            onViewCommunity = {
+                celebratingApproval = null
+                bottomBarNavController.navigate(AppRoutes.EXERCISE_LIST_SCREEN) {
+                    launchSingleTop = true
+                }
+            },
+            onDismiss = { celebratingApproval = null }
         )
     }
     HealthDataDialogs(

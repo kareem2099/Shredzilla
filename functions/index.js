@@ -2,6 +2,7 @@ const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https")
 const logger = require("firebase-functions/logger");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, Timestamp, FieldValue } = require("firebase-admin/firestore");
+const { getMessaging } = require("firebase-admin/messaging");
 const functionsV1 = require("firebase-functions/v1");
 const { verifyCallback } = require("./ssv");
 const { onDocumentWritten, onDocumentCreated } = require("firebase-functions/v2/firestore");
@@ -16,9 +17,11 @@ const {
   VALID_MUSCLES,
   VALID_LOAD_MODES,
   verifyAdminBearer,
+  sanitizeContributorName,
   grantContributorProHours,
   buildCatalogExerciseEntry,
   mergeCatalogExercises,
+  buildApprovalPushMessage,
   buildSubmissionEmail,
   buildContentReportEmail,
   normalizeSplitCode,
@@ -240,45 +243,100 @@ exports.notifyExerciseSubmission = onDocumentCreated(
 
 /**
  * Atomically publishes an approved exercise into `catalog/community_exercises`, increments the
- * contributor's `approvedContributions`, grants +6 free Pro hours, and stamps `rewardedAt` so
- * neither manual Firestore edits nor admin API calls can ever double-reward.
+ * contributor's `approvedContributions`, grants +6 free Pro hours, stamps `rewardedAt` (idempotent),
+ * and sends a localized FCM push notification thanking the contributor.
  */
 async function publishAndRewardApprovedSubmission(subRef, submissionData) {
-  const entry = buildCatalogExerciseEntry(submissionData);
-  if (!entry) return { published: false, reason: "invalid_entry" };
-
   const catalogRef = db.collection("catalog").doc("community_exercises");
   const uid = submissionData.uid;
   const userRef = uid ? db.collection("users").doc(String(uid)) : null;
 
   let rewarded = false;
+  let publishedEntry = null;
+  let notifyToken = "";
+  let notifyLocale = submissionData.locale || "en";
+
   await db.runTransaction(async (tx) => {
     // Firestore requires ALL reads before ANY writes inside a transaction.
     const subSnap = await tx.get(subRef);
     const liveData = subSnap.data() || {};
-    if (liveData.rewardedAt) return;
-
     const catSnap = await tx.get(catalogRef);
     const userSnap = userRef ? await tx.get(userRef) : null;
+
+    const userData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+    const fallbackContributor = sanitizeContributorName(userData.name || userData.displayName || "");
+    const entry = buildCatalogExerciseEntry(submissionData, fallbackContributor);
+    if (!entry) return;
+    publishedEntry = entry;
 
     const currentList = catSnap.exists ? catSnap.data().exercises || [] : [];
     const updatedList = mergeCatalogExercises(currentList, entry);
     tx.set(catalogRef, { exercises: updatedList, updatedAt: Timestamp.now() }, { merge: true });
 
-    if (userRef && userSnap && userSnap.exists) {
-      const currentUntil = userSnap.data().proUntil?.toMillis?.() ?? 0;
-      const nextUntil = grantContributorProHours(currentUntil, Date.now());
-      tx.set(userRef, {
-        approvedContributions: FieldValue.increment(1),
-        proUntil: Timestamp.fromMillis(nextUntil),
-      }, { merge: true });
+    const subUpdate = { publishedId: entry.id };
+    if (entry.addedBy) subUpdate.addedBy = entry.addedBy;
+
+    if (!liveData.rewardedAt) {
+      if (userRef && userSnap && userSnap.exists) {
+        const currentUntil = userData.proUntil?.toMillis?.() ?? 0;
+        const nextUntil = grantContributorProHours(currentUntil, Date.now());
+        tx.set(userRef, {
+          approvedContributions: FieldValue.increment(1),
+          proUntil: Timestamp.fromMillis(nextUntil),
+        }, { merge: true });
+        notifyToken = typeof userData.fcmToken === "string" ? userData.fcmToken.trim() : "";
+        if (typeof userData.appLocale === "string" && userData.appLocale.trim()) {
+          notifyLocale = userData.appLocale.trim();
+        }
+      }
+      subUpdate.rewardedAt = Timestamp.now();
+      rewarded = true;
     }
 
-    tx.set(subRef, { rewardedAt: Timestamp.now(), publishedId: entry.id }, { merge: true });
-    rewarded = true;
+    tx.set(subRef, subUpdate, { merge: true });
   });
 
-  return { published: true, rewarded, exerciseId: entry.id };
+  if (!publishedEntry) return { published: false, reason: "invalid_entry" };
+
+  let pushSent = false;
+  if (rewarded && notifyToken) {
+    try {
+      const msg = buildApprovalPushMessage({
+        name: publishedEntry.name,
+        names: publishedEntry.names,
+        locale: notifyLocale,
+      });
+      await getMessaging().send({
+        token: notifyToken,
+        notification: { title: msg.title, body: msg.body },
+        data: {
+          type: "exercise_approved",
+          submissionId: subRef.id,
+          exerciseId: publishedEntry.id,
+          exerciseName: publishedEntry.name,
+          openRoute: "exercise_list_screen",
+        },
+        android: {
+          priority: "high",
+          notification: {
+            channelId: "community_rewards",
+            color: "#7C4DFF",
+          },
+        },
+      });
+      pushSent = true;
+    } catch (e) {
+      logger.warn("approval push failed", { submissionId: subRef.id, message: e.message });
+    }
+  }
+
+  return {
+    published: true,
+    rewarded,
+    pushSent,
+    exerciseId: publishedEntry.id,
+    addedBy: publishedEntry.addedBy || null,
+  };
 }
 
 /**
@@ -375,6 +433,7 @@ exports.adminShredzillaModeration = onRequest(
           loadMode: d.loadMode || "weight",
           locale: d.locale || "",
           uid: d.uid || "",
+          contributorName: d.addedBy || d.contributorName || "",
           status: d.status || "pending",
           names: d.names || {},
           createdAt: d.createdAt?.toMillis?.() ?? null,
@@ -424,6 +483,7 @@ exports.adminShredzillaModeration = onRequest(
           if (["en", "ar", "de", "fr", "ru"].includes(lang) && val) names[lang] = val;
         }
       }
+      const addedBy = sanitizeContributorName(body.addedBy || "");
       const subRef = db.collection("exerciseSubmissions").doc(submissionId);
       const existing = await subRef.get();
       if (!existing.exists) {
@@ -437,6 +497,7 @@ exports.adminShredzillaModeration = onRequest(
         muscle,
         loadMode,
         names,
+        ...(addedBy ? { addedBy } : {}),
         reviewedBy,
         reviewedAt: Timestamp.now(),
       };
@@ -446,6 +507,7 @@ exports.adminShredzillaModeration = onRequest(
         muscle,
         loadMode,
         names,
+        ...(addedBy ? { addedBy } : {}),
         reviewedBy,
         reviewedAt: Timestamp.now(),
       }, { merge: true });

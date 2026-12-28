@@ -55,4 +55,19 @@
     <string name="community_empty_title">"Soyez le premier contributeur"</string>
     <string name="community_empty_body">"Proposez un exercice que vous aimez à la salle — une fois approuvé, tout le monde le reçoit en direct et vous débloquez Contributeur + 6 h Pro."</string>
     <string name="community_missing_footer">"Un exercice manque ? Ajoutez et proposez-le"</string>
+    <string name="community_duplicate_found_title">"Déjà dans DotShredzilla"</string>
+    <string name="community_duplicate_found_body_muscle">"« %1$s » existe déjà — vous pouvez le trouver dans %2$s → %3$s."</string>
+    <string name="community_duplicate_found_body">"« %1$s » existe déjà — vous pouvez le trouver dans %2$s."</string>
+    <string name="community_duplicate_open_cta">"Ouvrir l\'exercice"</string>
+    <string name="community_credit_preview">"Sera crédité : Ajouté par %1$s"</string>
+    <string name="community_added_by">"Ajouté par %1$s"</string>
+    <string name="community_notif_channel_name">"Récompenses communauté"</string>
+    <string name="community_notif_channel_desc">"Alertes lorsque vos exercices proposés sont approuvés avec votre cadeau Pro."</string>
+    <string name="community_approved_notif_title">"Exercice approuvé ! 🎉"</string>
+    <string name="community_approved_notif_body">"Merci pour votre aide ! « %1$s » est en ligne — votre cadeau : badge Contributeur + 6 h Pro offertes."</string>
+    <string name="community_approved_dialog_title">"Votre exercice est en ligne ! 🎉"</string>
+    <string name="community_approved_dialog_body">"Merci d\'aider la communauté ! « %1$s » a été approuvé et ajouté pour tous. Voici votre cadeau :"</string>
+    <string name="community_approved_gift_pill">"Badge Contributeur + 6 h Pro"</string>
+    <string name="community_approved_view_cta">"Voir dans Exercices"</string>
+    <string name="community_approved_dismiss_cta">"Génial !"</string>
 </resources>

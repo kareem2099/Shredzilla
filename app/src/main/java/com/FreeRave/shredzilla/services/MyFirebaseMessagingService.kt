@@ -11,6 +11,10 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.FreeRave.shredzilla.MainActivity // Assuming MainActivity is your entry point
 import com.FreeRave.shredzilla.R
+import com.FreeRave.shredzilla.community.CommunityApprovalNotifier
+import com.FreeRave.shredzilla.navigation.AppRoutes
+import com.FreeRave.shredzilla.notifications.AppNotifications
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
@@ -18,14 +22,28 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     private val TAG = "MyFirebaseMsgService"
 
+    override fun onNewToken(token: String) {
+        super.onNewToken(token)
+        val uid = runCatching { FirebaseAuth.getInstance().currentUser?.uid }.getOrNull() ?: return
+        CommunityApprovalNotifier.saveFcmToken(uid, token)
+    }
+
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         Log.d(TAG, "From: ${remoteMessage.from}")
 
-        // Check if message contains a data payload.
-        remoteMessage.data.isNotEmpty().let {
-            Log.d(TAG, "Message data payload: " + remoteMessage.data)
-            // Handle data payload here
-            // You can extract custom data and decide how to present the notification
+        val data = remoteMessage.data
+        if (data["type"] == "exercise_approved") {
+            val submissionId = data["submissionId"].orEmpty()
+            val title = remoteMessage.notification?.title
+                ?: com.FreeRave.shredzilla.localization.AppText.text(R.string.community_approved_notif_title)
+            val exerciseName = data["exerciseName"].orEmpty()
+            val body = remoteMessage.notification?.body
+                ?: com.FreeRave.shredzilla.localization.AppText.text(R.string.community_approved_notif_body, exerciseName)
+            val route = data["openRoute"]?.takeIf { it.isNotBlank() } ?: AppRoutes.EXERCISE_LIST_SCREEN
+            if (submissionId.isBlank() || CommunityApprovalNotifier.markNotificationShown(applicationContext, submissionId)) {
+                AppNotifications.show(applicationContext, AppNotifications.Kind.COMMUNITY, title, body, route)
+            }
+            return
         }
 
         // Check if message contains a notification payload.

@@ -30,6 +30,15 @@ const VALID_MUSCLES = new Set([
 
 const VALID_LOAD_MODES = new Set(["weight", "plates", "bodyweight", "per_side"]);
 
+function sanitizeContributorName(raw) {
+  let clean = String(raw || "").trim().replace(/\s+/g, " ");
+  if (!clean) return "";
+  if (clean.includes("@")) {
+    clean = clean.split("@")[0].trim();
+  }
+  return clean.slice(0, 40);
+}
+
 function normalizeExerciseId(name) {
   return String(name || "")
     .trim()
@@ -45,7 +54,7 @@ function grantContributorProHours(currentUntilMillis, nowMillis) {
 }
 
 /** Builds a clean community catalog entry from an approved exerciseSubmissions doc, or null if invalid. */
-function buildCatalogExerciseEntry(data) {
+function buildCatalogExerciseEntry(data, fallbackContributorName = "") {
   if (!data) return null;
   const approvedName = String(data.approvedName || "").trim();
   const name = approvedName || String(data.name || "").trim();
@@ -65,7 +74,8 @@ function buildCatalogExerciseEntry(data) {
       if (lang && label) names[lang] = label;
     }
   }
-  return { id, name, muscle, loadMode, names };
+  const addedBy = sanitizeContributorName(data.addedBy || data.contributorName || fallbackContributorName);
+  return addedBy ? { id, name, muscle, loadMode, names, addedBy } : { id, name, muscle, loadMode, names };
 }
 
 /** Merges [entry] into [existing] by canonical id (updating in place if already present). */
@@ -73,11 +83,51 @@ function mergeCatalogExercises(existing, entry) {
   const list = Array.isArray(existing) ? existing.slice() : [];
   const idx = list.findIndex((item) => item && item.id === entry.id);
   if (idx >= 0) {
-    list[idx] = { ...list[idx], ...entry, names: { ...(list[idx].names || {}), ...(entry.names || {}) } };
+    const merged = {
+      ...list[idx],
+      ...entry,
+      names: { ...(list[idx].names || {}), ...(entry.names || {}) },
+    };
+    const addedBy = sanitizeContributorName(entry.addedBy || list[idx].addedBy || "");
+    if (addedBy) merged.addedBy = addedBy;
+    list[idx] = merged;
   } else {
     list.push(entry);
   }
   return list;
+}
+
+/** Localized FCM notification copy sent to a contributor when their suggested exercise is approved. */
+function buildApprovalPushMessage({ name, names = {}, locale = "en" }) {
+  const lang = String(locale || "en").trim().toLowerCase().split(/[-_]/)[0];
+  const displayName = String(names?.[lang] || name || "").trim();
+  switch (lang) {
+    case "ar":
+      return {
+        title: "تم قبول تمرينك! 🎉",
+        body: `شكرًا على مساعدتك! "${displayName}" بقى متاح للجميع دلوقتي — تفضل هديتك: شارة المساهم + 6 ساعات Pro مجانًا.`,
+      };
+    case "de":
+      return {
+        title: "Übung freigegeben! 🎉",
+        body: `Danke für deine Hilfe! „${displayName}“ ist jetzt für alle live — dein Geschenk: Mitwirkender-Abzeichen + 6 Std. Pro gratis.`,
+      };
+    case "fr":
+      return {
+        title: "Exercice approuvé ! 🎉",
+        body: `Merci pour ta contribution ! « ${displayName} » est en ligne pour tous — ton cadeau : badge Contributeur + 6 h Pro offertes.`,
+      };
+    case "ru":
+      return {
+        title: "Упражнение одобрено! 🎉",
+        body: `Спасибо за помощь! «${displayName}» теперь доступно всем — твой подарок: значок участника + 6 ч. Pro бесплатно.`,
+      };
+    default:
+      return {
+        title: "Exercise approved! 🎉",
+        body: `Thanks for helping build DotShredzilla! "${displayName}" is now live — enjoy your gift: Contributor badge + 6 free Pro hours.`,
+      };
+  }
 }
 
 function buildSubmissionEmail(submissionId, data) {
@@ -187,10 +237,12 @@ module.exports = {
   VALID_MUSCLES,
   VALID_LOAD_MODES,
   verifyAdminBearer,
+  sanitizeContributorName,
   normalizeExerciseId,
   grantContributorProHours,
   buildCatalogExerciseEntry,
   mergeCatalogExercises,
+  buildApprovalPushMessage,
   buildSubmissionEmail,
   buildContentReportEmail,
   normalizeSplitCode,

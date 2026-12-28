@@ -55,4 +55,19 @@
     <string name="community_empty_title">"Sei der erste Mitwirkende"</string>
     <string name="community_empty_body">"Schlage eine Übung aus deinem Gym vor — nach Freigabe erhalten alle sie live und du bekommst das Mitwirkender-Abzeichen + 6 Std. Pro."</string>
     <string name="community_missing_footer">"Übung fehlt? Hinzufügen &amp; vorschlagen"</string>
+    <string name="community_duplicate_found_title">"Bereits in DotShredzilla"</string>
+    <string name="community_duplicate_found_body_muscle">"„%1$s“ existiert bereits — du findest es unter %2$s → %3$s."</string>
+    <string name="community_duplicate_found_body">"„%1$s“ existiert bereits — du findest es unter %2$s."</string>
+    <string name="community_duplicate_open_cta">"Übung öffnen"</string>
+    <string name="community_credit_preview">"Wird angezeigt als: Hinzugefügt von %1$s"</string>
+    <string name="community_added_by">"Hinzugefügt von %1$s"</string>
+    <string name="community_notif_channel_name">"Community-Belohnungen"</string>
+    <string name="community_notif_channel_desc">"Benachrichtigungen, wenn deine vorgeschlagenen Übungen freigegeben werden."</string>
+    <string name="community_approved_notif_title">"Übung freigegeben! 🎉"</string>
+    <string name="community_approved_notif_body">"Danke für deine Hilfe! „%1$s“ ist jetzt live — dein Geschenk: Mitwirkender-Abzeichen + 6 Std. Pro gratis."</string>
+    <string name="community_approved_dialog_title">"Deine Übung ist live! 🎉"</string>
+    <string name="community_approved_dialog_body">"Danke für deine Hilfe! „%1$s“ wurde freigegeben und ist jetzt für alle verfügbar. Hier ist dein Geschenk:"</string>
+    <string name="community_approved_gift_pill">"Mitwirkender + 6 Std. Pro"</string>
+    <string name="community_approved_view_cta">"In Übungen ansehen"</string>
+    <string name="community_approved_dismiss_cta">"Super!"</string>
 </resources>

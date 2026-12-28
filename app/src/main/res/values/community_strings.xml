@@ -55,4 +55,19 @@
     <string name="community_empty_title">"Be the first contributor"</string>
     <string name="community_empty_body">"Suggest a lift you love in your gym — once approved, every lifter gets it live and you unlock the Contributor badge + 6 free Pro hours."</string>
     <string name="community_missing_footer">"Missing an exercise? Add &amp; suggest it"</string>
+    <string name="community_duplicate_found_title">"Already in DotShredzilla"</string>
+    <string name="community_duplicate_found_body_muscle">"\"%1$s\" already exists — you can find it in %2$s → %3$s."</string>
+    <string name="community_duplicate_found_body">"\"%1$s\" already exists — you can find it in %2$s."</string>
+    <string name="community_duplicate_open_cta">"Open exercise"</string>
+    <string name="community_credit_preview">"Will be credited as: Added by %1$s"</string>
+    <string name="community_added_by">"Added by %1$s"</string>
+    <string name="community_notif_channel_name">"Community rewards"</string>
+    <string name="community_notif_channel_desc">"Alerts when your suggested exercises are approved and your Pro reward arrives."</string>
+    <string name="community_approved_notif_title">"Exercise approved! 🎉"</string>
+    <string name="community_approved_notif_body">"Thanks for helping build DotShredzilla! \"%1$s\" is now live — enjoy your gift: Contributor badge + 6 free Pro hours."</string>
+    <string name="community_approved_dialog_title">"Your exercise is live! 🎉"</string>
+    <string name="community_approved_dialog_body">"Thanks for helping the community! \"%1$s\" was approved and added for every lifter. Here is your thank-you gift:"</string>
+    <string name="community_approved_gift_pill">"Contributor badge + 6h Pro"</string>
+    <string name="community_approved_view_cta">"See it in Exercises"</string>
+    <string name="community_approved_dismiss_cta">"Awesome!"</string>
 </resources>

@@ -22,12 +22,19 @@ object AppNotifications {
     const val EXTRA_OPEN_ROUTE = "openRoute"
     private const val BRAND_COLOR = 0xFF7C4DFF.toInt()
 
-    enum class Kind(val channelId: String, private val channelNameResource: Int, private val descriptionResource: Int, val notificationId: Int) {
+    enum class Kind(
+        val channelId: String,
+        private val channelNameResource: Int,
+        private val descriptionResource: Int,
+        val notificationId: Int,
+        val importance: Int = NotificationManager.IMPORTANCE_DEFAULT
+    ) {
         INACTIVE("workout_reminders", R.string.text_workout_reminders, R.string.text_a_nudge_after_the_days_without_training_you_chose, 201),
         WEEKLY_GOAL("weekly_goal", R.string.text_weekly_goal, R.string.text_when_your_weekly_goal_needs_a_workout_every_day_that_s_left, 202),
         MEASUREMENTS("measurements", R.string.text_body_measurements, R.string.text_when_it_s_time_to_measure_again_weekly_or_monthly, 203),
         PRO_TIME("pro_time", R.string.text_pro_time, R.string.text_shortly_before_your_pro_hours_from_ads_run_out, 204),
-        DELOAD("deload_alerts", R.string.deload_notif_channel_name, R.string.deload_notif_channel_desc, 205);
+        DELOAD("deload_alerts", R.string.deload_notif_channel_name, R.string.deload_notif_channel_desc, 205),
+        COMMUNITY("community_rewards", R.string.community_notif_channel_name, R.string.community_notif_channel_desc, 206, NotificationManager.IMPORTANCE_HIGH);
 
         val channelName: String get() = AppText.text(channelNameResource)
         val description: String get() = AppText.text(descriptionResource)
@@ -37,7 +44,7 @@ object AppNotifications {
         val manager = context.getSystemService(NotificationManager::class.java)
         Kind.entries.forEach { kind ->
             manager.createNotificationChannel(
-                NotificationChannel(kind.channelId, kind.channelName, NotificationManager.IMPORTANCE_DEFAULT).apply {
+                NotificationChannel(kind.channelId, kind.channelName, kind.importance).apply {
                     description = kind.description
                 }
             )

@@ -55,4 +55,19 @@
     <string name="community_empty_title">"كن أول مساهم!"</string>
     <string name="community_empty_body">"اقترح تمرينًا بتلعبه في الجيم — أول ما يتوافق عليه ينزل لكل المتدربين لايف وتربح شارة مساهم + 6 ساعات Pro مجانًا."</string>
     <string name="community_missing_footer">"مش لاقي تمرينك؟ أضفه واقترحه للمجتمع"</string>
+    <string name="community_duplicate_found_title">"التمرين ده موجود بالفعل"</string>
+    <string name="community_duplicate_found_body_muscle">"\"%1$s\" موجود بالفعل — تقدر تلاقيه في %2$s ← %3$s."</string>
+    <string name="community_duplicate_found_body">"\"%1$s\" موجود بالفعل — تقدر تلاقيه في %2$s."</string>
+    <string name="community_duplicate_open_cta">"افتح التمرين"</string>
+    <string name="community_credit_preview">"هيظهر للجميع باسمك: أضافه %1$s"</string>
+    <string name="community_added_by">"أضافه %1$s"</string>
+    <string name="community_notif_channel_name">"مكافآت المجتمع"</string>
+    <string name="community_notif_channel_desc">"تنبيهات فور قبول التمارين التي اقترحتها ووصول هديتك."</string>
+    <string name="community_approved_notif_title">"تم قبول تمرينك! 🎉"</string>
+    <string name="community_approved_notif_body">"شكرًا على مساعدتك! \"%1$s\" بقى متاح للجميع دلوقتي — تفضل هديتك: شارة المساهم + 6 ساعات Pro مجانًا."</string>
+    <string name="community_approved_dialog_title">"تم قبول تمرينك! 🎉"</string>
+    <string name="community_approved_dialog_body">"شكرًا على مساعدتك لمجتمع DotShredzilla! تمرين \"%1$s\" اتوافق عليه ونزل للجميع. تفضل هديتك:"</string>
+    <string name="community_approved_gift_pill">"شارة المساهم + 6 ساعات Pro"</string>
+    <string name="community_approved_view_cta">"شوفه في التمارين"</string>
+    <string name="community_approved_dismiss_cta">"تمام، شكرًا!"</string>
 </resources>

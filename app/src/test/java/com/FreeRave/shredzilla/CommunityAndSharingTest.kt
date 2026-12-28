@@ -7,12 +7,14 @@ import com.FreeRave.shredzilla.community.CommunityExercise
 import com.FreeRave.shredzilla.community.CustomExerciseMeta
 import com.FreeRave.shredzilla.community.ExerciseCatalogRegistry
 import com.FreeRave.shredzilla.community.ExerciseLoadMode
+import com.FreeRave.shredzilla.community.ExerciseSource
 import com.FreeRave.shredzilla.community.QrCodeGenerator
 import com.FreeRave.shredzilla.community.extractSplitCode
 import com.FreeRave.shredzilla.community.formatShareCode
 import com.FreeRave.shredzilla.community.generateShareCode
 import com.FreeRave.shredzilla.community.parseCommunityCatalogMaps
 import com.FreeRave.shredzilla.community.parseSharedSplitMap
+import com.FreeRave.shredzilla.community.sanitizeContributorName
 import com.FreeRave.shredzilla.models.LoggedSet
 import com.FreeRave.shredzilla.models.exerciseIdOf
 import com.FreeRave.shredzilla.screens.settings.UnitSystem
@@ -166,5 +168,52 @@ class CommunityAndSharingTest {
             assertEquals(i % 2 == 0, matrix[6][i])
             assertEquals(i % 2 == 0, matrix[i][6])
         }
+    }
+
+    @Test
+    fun duplicateDetectionAndContributorAttributionWorkAcrossCatalogSources() {
+        val community = parseCommunityCatalogMaps(
+            listOf(
+                mapOf(
+                    "id" to "pendulum_squat",
+                    "name" to "Pendulum Squat",
+                    "muscle" to "Legs",
+                    "loadMode" to "plates",
+                    "addedBy" to "Kareem",
+                    "names" to mapOf("ar" to "سكوات البندول", "de" to "Pendulum-Kniebeuge")
+                )
+            )
+        )
+        ExerciseCatalogRegistry.setCommunityExercises(community)
+        assertEquals("Kareem", ExerciseCatalogRegistry.contributorForExercise("pendulum_squat"))
+        assertEquals("kareem", sanitizeContributorName("kareem@dotsuite.dev"))
+
+        // Built-in match (case-insensitive & hyphen tolerant)
+        val benchMatch = ExerciseCatalogRegistry.findExistingExerciseMatch("  bench-press ")
+        assertNotNull(benchMatch)
+        assertEquals(ExerciseSource.BUILT_IN, benchMatch!!.source)
+        assertEquals("Chest", benchMatch.muscle)
+
+        // Community match via plural English and via Arabic translation
+        val pluralMatch = ExerciseCatalogRegistry.findExistingExerciseMatch("pendulum squats", languageCode = "en")
+        assertNotNull(pluralMatch)
+        assertEquals(ExerciseSource.COMMUNITY, pluralMatch!!.source)
+        assertEquals("Legs", pluralMatch.muscle)
+
+        val arabicMatch = ExerciseCatalogRegistry.findExistingExerciseMatch("سكوات البندول", languageCode = "ar")
+        assertNotNull(arabicMatch)
+        assertEquals(ExerciseSource.COMMUNITY, arabicMatch!!.source)
+        assertEquals("سكوات البندول", arabicMatch.displayName)
+
+        // Custom exercise match
+        val customMatch = ExerciseCatalogRegistry.findExistingExerciseMatch(
+            "My Secret Curl",
+            customNames = listOf("My Secret Curl")
+        )
+        assertNotNull(customMatch)
+        assertEquals(ExerciseSource.CUSTOM, customMatch!!.source)
+
+        // Brand-new exercise should not match
+        assertNull(ExerciseCatalogRegistry.findExistingExerciseMatch("Zero Gravity Squat"))
     }
 }

@@ -111,21 +111,27 @@ fun ExercisesScreen(
     onCreateNewListWithExercise: (exerciseName: String) -> Unit = {},
     onLogWarmUp: ((exerciseName: String, entry: SetEntry) -> Unit)? = null,
     onCreateExerciseWithMeta: ((name: String, muscle: String, loadMode: ExerciseLoadMode, shareWithCommunity: Boolean) -> Unit)? = null,
-    currentUserUid: String? = null
+    currentUserUid: String? = null,
+    contributorName: String? = null
 ) {
     val context = LocalContext.current
     val catalogGroups = remember(ExerciseCatalogRegistry.revision) { ExerciseCatalogRegistry.allCatalogGroups() }
     val communityExercises = remember(ExerciseCatalogRegistry.revision) { ExerciseCatalogRegistry.communityExercisesList() }
     var userSubmissions by remember { mutableStateOf<List<ExerciseSubmissionSummary>>(emptyList()) }
-    DisposableEffect(currentUserUid) {
+    DisposableEffect(currentUserUid, AppText.locale) {
         val reg = currentUserUid?.let { uid ->
-            ExerciseCatalogRegistry.listenUserSubmissions(context, uid) { userSubmissions = it }
+            ExerciseCatalogRegistry.listenUserSubmissions(context, uid, AppText.locale.language) { userSubmissions = it }
         }
         onDispose { reg?.remove() }
     }
     var sortOption by rememberSaveable { mutableStateOf(SortOption.MOST_RECENTLY_DONE) }
     var activeTab by rememberSaveable {
         mutableStateOf(if (exercisesDisplayInfo.isEmpty() && searchQuery.isBlank()) ExerciseTab.ALL else ExerciseTab.MINE)
+    }
+    androidx.compose.runtime.LaunchedEffect(activeTab) {
+        if (activeTab == ExerciseTab.COMMUNITY) {
+            ExerciseCatalogRegistry.syncCommunityCatalog(context, force = true)
+        }
     }
     var muscle by rememberSaveable { mutableStateOf<String?>(null) }
     var exerciseToRecord by remember { mutableStateOf<String?>(null) }
@@ -338,6 +344,13 @@ fun ExercisesScreen(
             initialName = initial,
             initialMuscle = muscle,
             initialShareWithCommunity = createSheetShareDefault,
+            existingUserExercises = remember(exercisesDisplayInfo) { exercisesDisplayInfo.map { it.name } },
+            contributorName = contributorName,
+            onOpenExisting = { existingCanonical ->
+                createSheetInitialName = null
+                onSearchQueryChange("")
+                onOpenExercise(existingCanonical)
+            },
             onDismiss = { createSheetInitialName = null },
             onConfirm = { name, chosenMuscle, loadMode, share ->
                 if (onCreateExerciseWithMeta != null) {
@@ -434,6 +447,8 @@ private fun UnifiedSearchList(
                 )
             }
             items(matchingCatalog, key = { "cat-$it" }, contentType = { "catalog" }) { name ->
+                val id = exerciseIdOf(name)
+                val addedBy = ExerciseCatalogRegistry.contributorForExercise(id)
                 SwipableExerciseListItem(
                     exerciseName = name,
                     lastPerformed = null,
@@ -441,7 +456,8 @@ private fun UnifiedSearchList(
                     onRecord = { onRecord(name) },
                     onClick = { onOpen(name) },
                     onAddToList = { onAddToList(name) },
-                    inListCount = listCountByExerciseId[exerciseIdOf(name)] ?: 0,
+                    inListCount = listCountByExerciseId[id] ?: 0,
+                    contributorBadge = addedBy?.let { AppText.text(R.string.community_added_by, it) },
                     swipeEnabled = false
                 )
             }
@@ -501,6 +517,7 @@ private fun AllExercisesList(
             items(names, key = { "$title-$it" }) { name ->
                 val id = exerciseIdOf(name)
                 val own = mine[id]
+                val addedBy = ExerciseCatalogRegistry.contributorForExercise(id)
                 SwipableExerciseListItem(
                     exerciseName = name,
                     lastPerformed = own?.lastPerformed,
@@ -509,6 +526,7 @@ private fun AllExercisesList(
                     onClick = { onOpen(name) },
                     onAddToList = { onAddToList(name) },
                     inListCount = listCountByExerciseId[id] ?: 0,
+                    contributorBadge = addedBy?.let { AppText.text(R.string.community_added_by, it) },
                     swipeEnabled = false
                 )
             }
@@ -667,6 +685,7 @@ private fun CommunityExercisesList(
                     onClick = { onOpen(ex.name) },
                     onAddToList = { onAddToList(ex.name) },
                     inListCount = listCountByExerciseId[ex.id] ?: 0,
+                    contributorBadge = ex.addedBy.takeIf { it.isNotBlank() }?.let { AppText.text(R.string.community_added_by, it) },
                     swipeEnabled = false
                 )
             }

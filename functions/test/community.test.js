@@ -3,9 +3,11 @@ const assert = require("node:assert/strict");
 const { sendViaResend } = require("../feedback");
 const {
   CONTRIBUTOR_PRO_HOURS,
+  sanitizeContributorName,
   grantContributorProHours,
   buildCatalogExerciseEntry,
   mergeCatalogExercises,
+  buildApprovalPushMessage,
   buildSubmissionEmail,
   buildContentReportEmail,
   normalizeSplitCode,
@@ -115,4 +117,51 @@ test("verifyAdminBearer uses constant-time comparison and rejects invalid header
   assert.equal(verifyAdminBearer("Basic super-secret-token", "super-secret-token"), false);
   assert.equal(verifyAdminBearer("", "super-secret-token"), false);
   assert.equal(verifyAdminBearer("Bearer abc", ""), false);
+});
+
+test("sanitizeContributorName and addedBy attribution work cleanly", () => {
+  assert.equal(sanitizeContributorName("  Kareem   Dev  "), "Kareem Dev");
+  assert.equal(sanitizeContributorName("kareem@dotsuite.dev"), "kareem");
+  assert.equal(sanitizeContributorName(""), "");
+
+  const entry = buildCatalogExerciseEntry(
+    { name: "Pendulum Squat", muscle: "Legs", loadMode: "plates", contributorName: "Kareem" },
+    "Fallback",
+  );
+  assert.equal(entry.addedBy, "Kareem");
+
+  const fromFallback = buildCatalogExerciseEntry(
+    { name: "Pendulum Squat", muscle: "Legs", loadMode: "plates" },
+    "Kareem",
+  );
+  assert.equal(fromFallback.addedBy, "Kareem");
+
+  const merged = mergeCatalogExercises([entry], {
+    id: "pendulum_squat",
+    name: "Pendulum Squat",
+    muscle: "Legs",
+    loadMode: "plates",
+    names: { ar: "سكوات البندول" },
+  });
+  assert.equal(merged[0].addedBy, "Kareem");
+});
+
+test("buildApprovalPushMessage localizes across all 5 languages", () => {
+  const names = {
+    en: "Pendulum Squat",
+    ar: "سكوات البندول",
+    de: "Pendulum-Kniebeuge",
+    fr: "Squat pendulaire",
+    ru: "Маятниковые приседания",
+  };
+  const ar = buildApprovalPushMessage({ name: "Pendulum Squat", names, locale: "ar-EG" });
+  assert.match(ar.title, /قبول/);
+  assert.match(ar.body, /سكوات البندول/);
+  assert.match(ar.body, /6/);
+
+  for (const [loc, expected] of [["en", "Pendulum Squat"], ["de", "Pendulum-Kniebeuge"], ["fr", "Squat pendulaire"], ["ru", "Маятниковые приседания"]]) {
+    const msg = buildApprovalPushMessage({ name: "Pendulum Squat", names, locale: loc });
+    assert.ok(msg.title.length > 5);
+    assert.ok(msg.body.includes(expected));
+  }
 });

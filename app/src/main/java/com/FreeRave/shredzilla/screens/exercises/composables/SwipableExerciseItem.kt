@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
@@ -66,6 +67,7 @@ fun SwipableExerciseListItem(
     inListCount: Int = 0,
     progress: String? = null,
     progressDone: Boolean = false,
+    contributorBadge: String? = null,
     dragHandle: (@Composable () -> Unit)? = null
 ) {
     val dismissState = rememberSwipeToDismissBoxState()
@@ -93,6 +95,7 @@ fun SwipableExerciseListItem(
             lastPerformed = lastPerformed,
             progress = progress,
             progressDone = progressDone,
+            contributorBadge = contributorBadge,
             onClick = onClick,
             onRecord = onRecord,
             onAddToList = onAddToList,
@@ -128,6 +131,7 @@ private fun ExerciseCard(
     lastPerformed: String?,
     progress: String?,
     progressDone: Boolean,
+    contributorBadge: String?,
     onClick: () -> Unit,
     onRecord: () -> Unit,
     onAddToList: (() -> Unit)?,
@@ -158,6 +162,28 @@ private fun ExerciseCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.contentMuted
             )
+            if (!contributorBadge.isNullOrBlank()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(top = 3.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.WorkspacePremium,
+                        contentDescription = null,
+                        tint = palette.accent,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = contributorBadge,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.accent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
         if (progress != null) {
             GlassChip(text = progress, highlighted = progressDone)

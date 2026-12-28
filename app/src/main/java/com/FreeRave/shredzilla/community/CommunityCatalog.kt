@@ -46,13 +46,25 @@ data class CommunityExercise(
     val muscle: String,
     val loadMode: ExerciseLoadMode = ExerciseLoadMode.WEIGHT,
     /** Optional localized names keyed by ISO 639-1 code (`ar`, `de`, `fr`, `ru`, `en`). */
-    val names: Map<String, String> = emptyMap()
+    val names: Map<String, String> = emptyMap(),
+    /** Optional contributor display name shown to motivate other lifters to contribute. */
+    val addedBy: String = ""
 ) {
     fun localizedName(languageCode: String): String {
         val code = languageCode.substringBefore('-').lowercase()
         return names[code]?.takeIf { it.isNotBlank() } ?: name
     }
 }
+
+enum class ExerciseSource { BUILT_IN, COMMUNITY, CUSTOM }
+
+/** Describes where an already-existing exercise lives so users can jump straight to it instead of duplicating. */
+data class ExistingExerciseMatch(
+    val canonicalName: String,
+    val displayName: String,
+    val muscle: String?,
+    val source: ExerciseSource
+)
 
 /** One exercise suggestion submitted by the signed-in user, with live moderation status. */
 data class ExerciseSubmissionSummary(
@@ -145,6 +157,85 @@ object ExerciseCatalogRegistry {
         return synchronized(lock) { communityById[id]?.localizedName(languageCode) }
     }
 
+    /** Returns the contributor's public display name if [exerciseId] came from the community catalog. */
+    fun contributorForExercise(exerciseId: String): String? = synchronized(lock) {
+        communityById[exerciseId]?.addedBy?.takeIf { it.isNotBlank() }
+    }
+
+    /**
+     * Checks whether [rawName] already exists in the built-in catalog, live community catalog, or
+     * the user's own custom exercises (matching canonical English, localized names, and minor
+     * punctuation/plural variations) so we can point the lifter right to it instead of duplicating.
+     */
+    fun findExistingExerciseMatch(
+        rawName: String,
+        customNames: Collection<String> = emptyList(),
+        languageCode: String = "en",
+        localizedBuiltinLookup: (String) -> String = { it }
+    ): ExistingExerciseMatch? {
+        val targetKey = normalizeExerciseLookupKey(rawName)
+        if (targetKey.length < 2) return null
+
+        // 1. Built-in catalog
+        for (group in exerciseCatalog) {
+            for (exName in group.exercises) {
+                val localized = localizedBuiltinLookup(exName)
+                if (lookupKeysMatch(targetKey, normalizeExerciseLookupKey(exName)) ||
+                    lookupKeysMatch(targetKey, normalizeExerciseLookupKey(localized))
+                ) {
+                    return ExistingExerciseMatch(
+                        canonicalName = exName,
+                        displayName = localized,
+                        muscle = group.muscle,
+                        source = ExerciseSource.BUILT_IN
+                    )
+                }
+            }
+        }
+
+        // 2. Live community catalog (checks canonical name + all 5 localized translations)
+        val communitySnapshot = synchronized(lock) { communityList }
+        for (ex in communitySnapshot) {
+            val allAliases = buildList {
+                add(ex.name)
+                addAll(ex.names.values)
+            }
+            if (allAliases.any { lookupKeysMatch(targetKey, normalizeExerciseLookupKey(it)) }) {
+                return ExistingExerciseMatch(
+                    canonicalName = ex.name,
+                    displayName = ex.localizedName(languageCode),
+                    muscle = ex.muscle,
+                    source = ExerciseSource.COMMUNITY
+                )
+            }
+        }
+
+        // 3. User's own custom exercises
+        val customSnapshot = synchronized(lock) { customMetaById }
+        for (meta in customSnapshot.values) {
+            if (lookupKeysMatch(targetKey, normalizeExerciseLookupKey(meta.name))) {
+                return ExistingExerciseMatch(
+                    canonicalName = meta.name,
+                    displayName = meta.name,
+                    muscle = meta.muscle,
+                    source = ExerciseSource.CUSTOM
+                )
+            }
+        }
+        for (ownName in customNames) {
+            if (lookupKeysMatch(targetKey, normalizeExerciseLookupKey(ownName))) {
+                val id = exerciseIdOf(ownName)
+                return ExistingExerciseMatch(
+                    canonicalName = ownName,
+                    displayName = localizedBuiltinLookup(ownName),
+                    muscle = synchronized(lock) { customMetaById[id]?.muscle },
+                    source = ExerciseSource.CUSTOM
+                )
+            }
+        }
+        return null
+    }
+
     fun catalogNameForId(id: String): String? = synchronized(lock) {
         communityById[id]?.name ?: customMetaById[id]?.name
     }
@@ -159,23 +250,28 @@ object ExerciseCatalogRegistry {
     fun listenUserSubmissions(
         context: Context,
         uid: String,
+        languageCode: String = "en",
         onUpdate: (List<ExerciseSubmissionSummary>) -> Unit
     ): ListenerRegistration? {
         if (runCatching { FirebaseApp.getApps(context).isEmpty() }.getOrDefault(true)) return null
+        val lang = languageCode.substringBefore('-').lowercase()
         return runCatching {
             Firebase.firestore.collection("exerciseSubmissions")
                 .whereEqualTo("uid", uid)
                 .addSnapshotListener { snap, e ->
                     if (e != null || snap == null) return@addSnapshotListener
                     val items = snap.documents.mapNotNull { doc ->
-                        val name = doc.getString("name")?.trim()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                        val rawName = doc.getString("name")?.trim()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                        val approvedName = doc.getString("approvedName")?.trim()?.takeIf { it.isNotBlank() }
+                        val localizedFromMap = (doc.get("names") as? Map<*, *>)?.get(lang)?.toString()?.trim()?.takeIf { it.isNotBlank() }
+                        val displayName = localizedFromMap ?: approvedName ?: rawName
                         val muscle = doc.getString("muscle")?.trim().orEmpty()
                         val loadMode = ExerciseLoadMode.fromStored(doc.getString("loadMode"))
                         val status = doc.getString("status")?.trim()?.lowercase().orEmpty().ifBlank { "pending" }
                         val created = doc.getTimestamp("createdAt")?.toDate()?.time ?: 0L
                         ExerciseSubmissionSummary(
                             id = doc.id,
-                            name = name,
+                            name = displayName,
                             muscle = muscle,
                             loadMode = loadMode,
                             status = status,
@@ -189,16 +285,19 @@ object ExerciseCatalogRegistry {
 
     /**
      * Loads cached community exercises immediately (offline-first) and refreshes from Firestore
-     * `catalog/community_exercises` at most once every 24 hours.
+     * `catalog/community_exercises` at most once every 24 hours (or immediately if cache is empty
+     * or [force] is true).
      */
     fun syncCommunityCatalog(context: Context, force: Boolean = false) {
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        var cachedCount = 0
         prefs.getString(KEY_JSON, null)?.let { cached ->
             val parsed = parseCommunityCatalogJson(cached)
+            cachedCount = parsed.size
             if (parsed.isNotEmpty()) setCommunityExercises(parsed)
         }
         val lastFetched = prefs.getLong(KEY_FETCHED_AT, 0L)
-        if (!force && System.currentTimeMillis() - lastFetched < CACHE_TTL_MS) return
+        if (!force && cachedCount > 0 && System.currentTimeMillis() - lastFetched < CACHE_TTL_MS) return
         if (runCatching { FirebaseApp.getApps(context).isEmpty() }.getOrDefault(true)) return
 
         runCatching {
@@ -222,12 +321,14 @@ object ExerciseCatalogRegistry {
         name: String,
         muscle: String,
         loadMode: ExerciseLoadMode,
-        localeTag: String
+        localeTag: String,
+        contributorName: String? = null
     ): Result<Unit> = runCatching {
         val cleanName = sanitizeExerciseName(name)
             ?: error("Exercise name must be between 2 and 80 characters.")
         require(muscle in validMuscles) { "Invalid muscle group: $muscle" }
-        val payload = hashMapOf(
+        val cleanContributor = sanitizeContributorName(contributorName)
+        val payload = hashMapOf<String, Any>(
             "uid" to uid,
             "name" to cleanName,
             "normalizedId" to exerciseIdOf(cleanName),
@@ -237,6 +338,9 @@ object ExerciseCatalogRegistry {
             "status" to "pending",
             "createdAt" to Timestamp.now()
         )
+        if (cleanContributor.isNotBlank()) {
+            payload["contributorName"] = cleanContributor
+        }
         Firebase.firestore.collection("exerciseSubmissions").add(payload).await()
     }
 }
@@ -244,6 +348,34 @@ object ExerciseCatalogRegistry {
 internal fun sanitizeExerciseName(raw: String): String? {
     val cleaned = raw.trim().replace(Regex("\\s+"), " ")
     return cleaned.takeIf { it.length in 2..80 }
+}
+
+internal fun sanitizeContributorName(raw: String?): String {
+    var clean = raw?.trim()?.replace(Regex("\\s+"), " ").orEmpty()
+    if (clean.isBlank()) return ""
+    if ('@' in clean) clean = clean.substringBefore('@').trim()
+    return clean.take(40)
+}
+
+internal fun normalizeExerciseLookupKey(raw: String): String {
+    val lowered = raw.trim().lowercase()
+        .replace('أ', 'ا')
+        .replace('إ', 'ا')
+        .replace('آ', 'ا')
+        .replace('ة', 'ه')
+        .replace('ى', 'ي')
+    return lowered
+        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+        .trim()
+        .replace(Regex("\\s+"), " ")
+}
+
+private fun lookupKeysMatch(a: String, b: String): Boolean {
+    if (a.isBlank() || b.isBlank()) return false
+    if (a == b) return true
+    val aSingular = a.removeSuffix("s")
+    val bSingular = b.removeSuffix("s")
+    return aSingular.length >= 4 && aSingular == bSingular
 }
 
 internal fun parseCommunityCatalogMaps(rawList: List<*>): List<CommunityExercise> =
@@ -259,7 +391,8 @@ internal fun parseCommunityCatalogMaps(rawList: List<*>): List<CommunityExercise
             val vs = (v as? String)?.trim()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             ks to vs
         }?.toMap().orEmpty()
-        CommunityExercise(id = id, name = name, muscle = muscle, loadMode = loadMode, names = namesMap)
+        val addedBy = sanitizeContributorName(map["addedBy"] as? String)
+        CommunityExercise(id = id, name = name, muscle = muscle, loadMode = loadMode, names = namesMap, addedBy = addedBy)
     }
 
 internal fun serializeCommunityCatalogJson(entries: List<CommunityExercise>): String =
@@ -270,6 +403,7 @@ internal fun serializeCommunityCatalogJson(entries: List<CommunityExercise>): St
             .put("muscle", e.muscle)
             .put("loadMode", e.loadMode.key)
             .put("names", JSONObject(e.names))
+            .put("addedBy", e.addedBy)
     }).toString()
 
 internal fun parseCommunityCatalogJson(raw: String): List<CommunityExercise> = runCatching {
@@ -288,6 +422,7 @@ internal fun parseCommunityCatalogJson(raw: String): List<CommunityExercise> = r
                 if (v.isNotBlank()) put(k, v)
             }
         }
-        CommunityExercise(id = id, name = name, muscle = muscle, loadMode = loadMode, names = names)
+        val addedBy = sanitizeContributorName(obj.optString("addedBy"))
+        CommunityExercise(id = id, name = name, muscle = muscle, loadMode = loadMode, names = names, addedBy = addedBy)
     }
 }.getOrDefault(emptyList())
